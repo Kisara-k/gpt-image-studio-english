@@ -275,7 +275,7 @@ export function getAgentConversationTaskIds(conversation: AgentConversation | nu
 }
 
 export function getConversationSearchText(conversation: AgentConversation) {
-  // 去掉提及标记和评论胶囊中的编码数据，只按可见文字搜索
+  // Search visible text without hidden mention markers or comment data.
   return [
     conversation.title,
     ...conversation.messages.map((message) => message.content),

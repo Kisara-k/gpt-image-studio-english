@@ -72,7 +72,7 @@ function drawMaskImageToCanvas(maskImage: HTMLImageElement, maskCanvas: HTMLCanv
 export default function MaskEditorModal() {
   const imageId = useStore((s) => s.maskEditorImageId)
   if (!imageId) return null
-  // 以图片 id 作为 key，每次打开都是全新的编辑状态
+  // Key by image ID so the editor starts fresh each time it opens.
   return <MaskEditor key={imageId} imageId={imageId} />
 }
 
@@ -235,7 +235,7 @@ function MaskEditor({ imageId }: { imageId: string }) {
     renderPreview()
   }
 
-  // 关闭后丢弃仍在进行的保存结果
+  // Discard a save that completes after the editor closes.
   useEffect(() => () => {
     saveTokenRef.current++
   }, [])
@@ -334,7 +334,7 @@ function MaskEditor({ imageId }: { imageId: string }) {
   const canUndo = historyState.undo > 0 && isReady && !isSaving
   const canRedo = historyState.redo > 0 && isReady && !isSaving
   const hasMask = maskDraft?.targetImageId === imageId
-  // 屏幕像素与遮罩像素的换算比例，包含缩放
+  // Scale between screen pixels and mask pixels, including zoom.
   const viewScale = size ? (viewport.frameWidth / size.width) * viewport.transform.scale : 0
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -450,7 +450,7 @@ function MaskEditor({ imageId }: { imageId: string }) {
     }
   }
 
-  // 笔刷范围预览；调节大小且指针不在画布上时显示在可见区域中心，放大后也能看到
+  // When adjusting brush size outside the canvas, preview it in the visible center even when zoomed in.
   const brushPoint = !size || viewport.isAltPressed
     ? null
     : isAdjustingSize
@@ -491,7 +491,7 @@ function MaskEditor({ imageId }: { imageId: string }) {
         }
       />
 
-      {/* 画布区域：整个区域都是缩放视口，放大后图片可铺满 */}
+      {/* The entire canvas area is a zoom viewport, allowing the image to fill it when enlarged. */}
       <div ref={stageRef} className="relative min-h-0 flex-1 bg-gray-100/70 dark:bg-black/25">
         <div
           ref={viewRef}
@@ -553,7 +553,7 @@ function MaskEditor({ imageId }: { imageId: string }) {
         {viewport.isZoomed && <EditorResetViewButton onClick={resetViewTransform} />}
       </div>
 
-      {/* 底部说明与操作 */}
+      {/* Editing help and actions. */}
       <div className="flex flex-none items-center justify-between gap-3 px-3 py-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-1.5 pl-1">
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">Edit mask</span>

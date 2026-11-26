@@ -75,7 +75,7 @@ function getAllByPath(source: unknown, path: string | undefined): unknown[] {
     const next: unknown[] = []
     for (let item of current) {
       if (item == null) continue
-      // 部分任务接口把结果对象编码成 JSON 字符串。
+      // Some task APIs encode the result object as a JSON string.
       if (typeof item === 'string' && /^[\[{]/.test(item.trim())) {
         try { item = JSON.parse(item) } catch { continue }
       }
@@ -462,7 +462,7 @@ export async function callOpenAICompatibleImageApi(opts: CallApiOptions, profile
   } else if (family) {
     callSingle = (options) => callModelImagesApi(options, profile)
   } else if (profile.apiMode === 'responses') {
-    // Responses 的 GIF 可流式返回生命周期事件，但不请求中间图。
+    // The Responses API can stream GIF lifecycle events without asking for partial images.
     const requestProfile = opts.params.output_format === 'svg' ? { ...profile, streamImages: false } : profile
     callSingle = (options) => callResponsesImageApiSingle(options, requestProfile)
   } else {
@@ -575,7 +575,7 @@ async function callImagesApiSingle(opts: CallApiOptions, profile: ApiProfile): P
 
       const gptImage26Params: Record<string, unknown> = {}
       applyGptImage26Params(gptImage26Params, params, profile)
-      // 表单只能传字符串，嵌套的 svg 字段展开为 svg[model]、svg[reasoning][effort]
+      // Form fields are strings. Flatten nested SVG fields to names such as svg[model] and svg[reasoning][effort].
       const appendField = (key: string, value: unknown) => {
         if (value && typeof value === 'object') {
           for (const [name, item] of Object.entries(value)) appendField(`${key}[${name}]`, item)
@@ -763,10 +763,10 @@ function createCustomProviderContext(opts: CallApiOptions, profile: ApiProfile, 
   const prompt = profile.codexCli && !opts.settings.allowPromptRewrite
     ? `${PROMPT_REWRITE_GUARD_PREFIX}\n${sizePrompt}`
     : sizePrompt
-  // 2.6 参数与原生接口同样处理：不适用的字段为 undefined，模板中自动省略
+  // As with the native 2.6 API, use undefined for inapplicable fields so templates omit them.
   const gptImage26Params: Record<string, unknown> = {}
   applyGptImage26Params(gptImage26Params, opts.params, profile)
-  // sub2api 的编辑表单从单个 svg 字段读取 JSON。
+  // The sub2api edit form expects JSON in a single svg field.
   if (profile.provider === 'sb2api-async' && opts.inputImageDataUrls.length && gptImage26Params.svg) {
     gptImage26Params.svg = JSON.stringify(gptImage26Params.svg)
   }
@@ -904,7 +904,7 @@ async function submitCustomRequest(mapping: CustomProviderSubmitMapping, opts: C
   const requestHeaders = createRequestHeaders(profile)
   const context = createCustomProviderContext(opts, profile, imageSize)
   const template = JSON.stringify([mapping.body, mapping.query])
-  // 只用链接传参考图时，不能把其余参考图静默丢掉；同时用其他方式传参考图时链接只是补充
+  // If URLs are the sole way to pass references, require a URL for each image. Otherwise URLs can supplement the other inputs.
   const linkOnly = template.includes('$inputImages.urls')
     && !template.includes('$inputImages.dataUrls')
     && !template.includes('$inputImages.base64')
@@ -989,7 +989,7 @@ async function pollCustomTaskResult(
 
       if (!taskResponse.ok) {
         if (isRetryablePollingStatus(taskResponse.status)) {
-          // 不读的响应体要主动取消，否则客户端中连接会保留到服务端发完为止
+          // Cancel unread response bodies so the desktop connection can close before the server finishes sending.
           void taskResponse.body?.cancel().catch(() => undefined)
           continue
         }

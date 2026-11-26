@@ -149,7 +149,7 @@ export function getAgentAssistantBlocks(round: AgentRound | null, taskSlots: Age
   }
 
   const projectedTaskIds = new Set(imageCallProjections.flatMap((projection) => projection.slots.map((slot) => slot.taskId)))
-  // 被清洗的内置调用已无精确位置：中间和尾部槽贴前一调用，首段槽贴下一调用。
+  // The scrubbed tool calls have no exact index. Attach middle and trailing tasks to the preceding call, and leading tasks to the following one.
   for (const [slotIndex, slot] of uniqueTaskSlots.entries()) {
     if (slot.task || projectedTaskIds.has(slot.taskId)) continue
     let previous: (typeof imageCallProjections)[number] | undefined

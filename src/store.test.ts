@@ -262,7 +262,7 @@ describe('data operation locking', () => {
     await transfer
     expect(hasInterruptibleOperations([], [], null)).toBe(false)
 
-    // 批量中尚未开始的提示词只在内存中，即使已开始的任务都可恢复也要提示
+    // Unstarted batch prompts are memory-only. Warn even when tasks already in progress can be recovered.
     const recoverable = [task({ status: 'running', customTaskId: 'job' })]
     expect(hasInterruptibleOperations(recoverable, [], { total: 3, started: 1, finished: 0 })).toBe(true)
     expect(hasInterruptibleOperations(recoverable, [], { total: 3, started: 3, finished: 2 })).toBe(false)
@@ -521,7 +521,7 @@ describe('task retry', () => {
     const oldRequest = deferred<Awaited<ReturnType<typeof callImageApi>>>()
     const newRequest = deferred<Awaited<ReturnType<typeof callImageApi>>>()
     vi.mocked(callImageApi).mockImplementationOnce(() => oldRequest.promise).mockImplementationOnce(() => newRequest.promise)
-    // 第一轮仍在网络层执行，但界面已经判定超时。
+    // The first attempt is still running on the network when the UI times out.
     useStore.setState({ prompt: 'prompt', inputImages: [], params: { ...DEFAULT_PARAMS } })
     await submitTask()
     await vi.waitFor(() => expect(callImageApi).toHaveBeenCalledOnce())
@@ -588,7 +588,7 @@ describe('task retry', () => {
       setConfirmDialog,
     })
     await submitTask()
-    // 旧请求已通过成功前检查，正在做透明背景后处理时被判定失败并重试
+    // The old request is processing transparency after the pre-success checks when it is failed and retried.
     await vi.waitFor(() => expect(removeKeyedBackgroundFromDataUrl).toHaveBeenCalledOnce())
     const original = useStore.getState().tasks[0]
     useStore.setState({ tasks: useStore.getState().tasks.map((item) => item.id === original.id ? { ...item, status: 'error', error: '超时' } : item) })
@@ -6522,7 +6522,7 @@ describe('client connection errors', () => {
     useStore.setState({ settings: normalizeSettings({ ...DEFAULT_SETTINGS, profiles: [falProfile], activeProfileId: falProfile.id }) })
     vi.mocked(callImageApi).mockImplementationOnce(async (opts) => {
       opts.onFalRequestEnqueued?.({ requestId: 'fal-request', endpoint: 'fal-endpoint' })
-      // 消息不含“连接”“断开”等字样，只能靠错误类型判断为可恢复
+      // The message has no connection-related words, so recovery must use the error type.
       throw new FetchConnectError('无法解析域名，请检查 API 地址是否正确。（错误码 11001）')
     })
 

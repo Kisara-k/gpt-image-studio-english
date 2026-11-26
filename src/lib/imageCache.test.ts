@@ -84,10 +84,10 @@ describe('imageCache', () => {
     cacheThumbnail('shown', { src: 'blob:shown', thumbnailVersion: version })
     for (let i = 0; i < 200; i++) cacheThumbnail(`other-${i}`, { src: `blob:other-${i}`, thumbnailVersion: version })
 
-    // 最久未用但正在显示的项被跳过，淘汰下一个
+    // Skip the least-recently-used entry if it is still displayed and evict the next candidate.
     expect(revoke.mock.calls).toEqual([['blob:other-0']])
 
-    // 显示中被替换或删除，推迟到最后一个使用者离开再撤销
+    // Keep a retired object URL until the last subscriber leaves.
     cacheThumbnail('shown', { src: 'blob:shown-2', thumbnailVersion: version })
     deleteImageCacheEntry('shown')
     releaseA()
@@ -98,7 +98,7 @@ describe('imageCache', () => {
     expect(revoke).toHaveBeenCalledWith('blob:shown-2')
     expect(revoke).toHaveBeenCalledTimes(3)
 
-    // dataUrl 不需要撤销
+    // Data URLs do not require revocation.
     cacheThumbnail('data', { src: 'data:image/webp;base64,AA==', thumbnailVersion: version })
     clearImageCaches()
     expect(revoke).not.toHaveBeenCalledWith('data:image/webp;base64,AA==')

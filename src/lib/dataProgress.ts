@@ -1,32 +1,32 @@
 import { create } from 'zustand'
 
-/** 进度单位：决定进度条下方的计数文案；省略时只显示阶段 */
+/** Unit for the count below the progress bar. Omit to show the current step alone. */
 export type DataProgressUnit = 'image' | 'file' | 'byte'
 
 export interface DataProgress {
   mode: 'export' | 'import'
   stage: string
   done: number
-  /** 0 表示总量未知，显示不确定进度 */
+  /** Zero total means indeterminate progress. */
   total: number
   unit?: DataProgressUnit
-  /** 当前阶段能否取消；导入写入数据库后不可取消，避免留下半份数据 */
+  /** Allow cancellation before database writes begin so an import cannot leave partial data. */
   cancelable: boolean
 }
 
-// 独立的小 store，只有进度弹窗订阅，导出导入过程中不会让设置弹窗重渲染
+// Keep progress in a separate store so exporting or importing does not rerender Settings.
 export const useDataProgress = create<{ progress: DataProgress | null }>(() => ({ progress: null }))
 
-// 设置中从点击导出导入到结束（含选择保存位置）；隐私模式据此在传输期间保留设置弹窗
+// Track the whole Settings operation, including picking a destination, so Privacy mode can keep the transfer open.
 export const useSettingsDataTransfer = create<{ mode: DataProgress['mode'] | null }>(() => ({ mode: null }))
 
-// 同一阶段内的计数更新至多每 100ms 写一次 store，避免逐张图片触发渲染
+// Write counts at most every 100 ms within a step to avoid rendering for each image.
 const THROTTLE_MS = 100
 
 let controller: AbortController | null = null
 let lastEmitAt = 0
 
-/** 开始一次导出或导入，返回用于检查是否已取消的 signal */
+/** Start an export or import and return its cancellation signal. */
 export function startDataProgress(mode: DataProgress['mode'], cancelable: boolean) {
   controller = new AbortController()
   lastEmitAt = Date.now()
@@ -34,7 +34,7 @@ export function startDataProgress(mode: DataProgress['mode'], cancelable: boolea
   return controller.signal
 }
 
-/** 更新阶段与计数；阶段、单位变化或已完成时立即更新，其余按 THROTTLE_MS 节流 */
+/** Report stage and count. Update immediately on stage or unit changes or completion. Throttle the rest with THROTTLE_MS. */
 export function updateDataProgress(stage: string, done = 0, total = 0, unit?: DataProgressUnit) {
   const prev = useDataProgress.getState().progress
   if (!prev) return
@@ -50,7 +50,7 @@ export function setDataProgressCancelable(cancelable: boolean) {
   if (prev && prev.cancelable !== cancelable) useDataProgress.setState({ progress: { ...prev, cancelable } })
 }
 
-/** 用户点击取消；仅在当前阶段允许取消时生效 */
+/** Cancel only when the active step allows it. */
 export function cancelDataProgress() {
   if (!useDataProgress.getState().progress?.cancelable) return
   controller?.abort()

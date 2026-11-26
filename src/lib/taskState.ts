@@ -76,7 +76,7 @@ export function mapActualParamsByImage(outputIds: string[], paramsList: Array<Ac
   return mapped && Object.keys(mapped).length > 0 ? mapped : undefined
 }
 
-/** 尺寸类属性由图片宽高推算，响应参数只保留其他属性。 */
+/** Derive size fields from the output dimensions. Retain the other response parameters. */
 export function normalizeActualParams(params: ActualParams | undefined): ActualParams | undefined {
   if (!params) return undefined
   if (!('size' in params) && !('aspect_ratio' in params) && !('resolution' in params)) return hasActualParams(params) ? params : undefined

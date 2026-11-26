@@ -1,68 +1,67 @@
 ---
 name: gpt-image-studio
-description: Generate and edit images with the user's GPT Image Studio app on this Windows PC through its `gpt-image-studio` CLI, and read or change everything in the app's settings (API profiles and keys, models, providers, custom providers, image parameters, batch prompts, proxy and other preferences). Use when the user asks to draw, generate, edit or restyle an image, e.g. "画一张……", "生成一张图", "把这张图改成……", "用 GPT Image Studio 出图", or to look up past results in its history; also when they want to add or switch an API profile, set an API key, change the model, size, quality or other parameters, or configure a custom image API provider in the app.
+description: Use the GPT Image Studio CLI on this Windows PC to generate or edit images, look up past results, or read and change settings such as API profiles, models, providers, generation parameters, and the proxy.
 ---
 
-# 用 GPT Image Studio 生图与修改设置
+# Generate images with GPT Image Studio
 
-GPT Image Studio 是用户电脑上的生图应用。它的 CLI `gpt-image-studio` 操作的就是正在运行的应用：生图用应用里启用的 API 配置和参数，结果会出现在应用的历史记录中；修改设置与在设置页里操作一样，界面会立即更新。
+The CLI operates the running desktop app. It uses the active API profile, adds generated images to history, and applies settings changes immediately.
 
-## 调用方式
+## Connect to the app
 
-- 安装时勾选了“添加到 PATH”可以直接调用，否则写完整路径，默认是 `%LOCALAPPDATA%\GPT Image Studio\bin\gpt-image-studio.exe`。参数与 JSON 字段见 [references/cli.md](references/cli.md)。
-- 应用需要保持打开。提示应用没有运行时，请用户打开后再试。
+If you selected **Add gpt-image-studio to PATH** during installation, run `gpt-image-studio` from a new terminal. Otherwise use `%LOCALAPPDATA%\GPT Image Studio\bin\gpt-image-studio.exe` with the default installation location. See the [CLI reference](references/cli.md) for flags and JSON fields.
 
-## 生图
+The app must be open for commands that use it. If it is closed, ask the user to open it before retrying.
 
-先用 `parameters --json` 查看当前配置和模型的参数面板：当前值、可选值、数值范围和禁用原因。可用参数会随是否带参考图及输出格式变化：准备带参考图生成时，加 `--with-images`；准备使用其他输出格式时，加 `--format <格式>`。按这些条件下返回的可用选项选择参数。
+## Generate and edit images
 
-命令写法示例：
+Run `parameters --json` to get the current options, ranges, and disabled reasons. Add `--with-images` when planning to send reference images and `--format <format>` when planning to change the output format. Choose parameters available for those inputs.
 
+```powershell
+gpt-image-studio generate An orange cat lying on a keyboard
+gpt-image-studio generate Replace the background with a beach --image "D:\Pictures\cat.png" --size 1536x1024
+gpt-image-studio generate --prompt "A forest in spring" --prompt "A forest in winter" -n 2
+gpt-image-studio generate A quiet beach --aspect-ratio 16:9 --resolution 2K
 ```
-gpt-image-studio generate 一只趴在键盘上的橘猫
-gpt-image-studio generate 把背景换成海边 --image D:\图片\猫.png --size 1536x1024
-gpt-image-studio generate --prompt 春天的森林 --prompt 冬天的森林 -n 2
-gpt-image-studio generate 一片海滩 --aspect-ratio 16:9 --resolution 2K
-```
 
-- `generate` 要等全部图片生成完才返回，常常需要几分钟，**一律放到后台运行**，结束后再读输出。
-- 提交后先输出任务 ID，结束时输出每张图片的路径，可以直接打开查看。这些是应用数据目录里的文件，只读，不要改动、移动或删除；要另存一份，加 `--output <目录>`。
-- 多个 `--prompt` 会按应用的批量方式一起提交。批量任务进行中时应用不接受新的生图，需要等它结束。
-- `--image` 是参考图：本机图片的路径，或历史记录中的图片 ID，可以给多张。数量上限按当前启用的模型确定；超限时返回错误，不创建任务。
-- `--size`、`--quality`、`-n` 等参数会保存为应用的参数，之后的生图都沿用；只想用一次时，生成后再改回去。
-- 需要比较配置时用 `parameters --all --json`，只看某个模型用 `parameters --profile <配置 ID> --model <模型 ID> --json`。用 `profile use <配置 ID>` 启用配置；要切换该配置中的模型，用 `profile save` 修改 `selectedModel`，见 [CLI 参考](references/cli.md#profile)。
-- 比例与档位使用 `--aspect-ratio`、`--resolution`，取值以当前配置为准，不与 `--size` 同时使用。
-- 失败时输出原因。鉴权、额度、内容审核这类错误重试也没用，直接告诉用户。
-- 命令被中断时，应用里的生成会继续：用 `history <任务 ID>…` 查看结果，不要重新生成。
+- Run `generate` in the background and read its output after it finishes. Generation often takes several minutes.
+- The CLI prints task IDs after submission and file paths after generation. Treat files in the app data folder as read-only. Add `--output <folder>` to copy them elsewhere.
+- Repeating `--prompt` uses the app's batch submission settings. Wait for an active batch to finish before submitting another generation.
+- Repeat `--image` to supply local file paths or image IDs from history. The model determines the reference limit. If the limit is exceeded, no task is created.
+- Generation parameters provided on the command line are saved in the app. Restore the earlier values if the change was meant for one request.
+- Compare profiles with `parameters --all --json`. To inspect a particular model, use `parameters --profile <profile-id> --model <model-id> --json`. Use `profile use <profile-id>` to activate a profile. To change its selected model, use `profile save` with `selectedModel`.
+- Use `--aspect-ratio` and `--resolution` for profiles with separate ratio and tier controls. Use `--size` separately.
+- Report authentication, quota, and moderation errors to the user.
+- If the command is interrupted, started tasks continue in the app. Use `history <task-id>` to retrieve their results.
 
-## 历史记录
+## View history
 
-- `history` 按时间倒序列出任务，包括任务 ID、提示词、参数、图片 ID 和图片路径；`history <任务 ID>…` 只看这几个任务。
-- `params` 是请求参数；`outputs` 列出每项结果的序号，成功项包含真实宽高及推算出的比例和档位，失败项包含错误信息。图片尺寸无法读取时，尺寸字段为 `null`。
-- `image <图片 ID 或任务 ID>` 输出图片的路径。
-- 用户要求单独删除结果时，先用 `history` 查看当前序号，再执行 `result delete <任务 ID> <结果序号>`。只支持已完成任务，最后一项不能单独删除；删除后重新读取序号。
-- 用户可以在应用的任务详情里复制任务 ID 和图片 ID 给你。
+- `history` lists recent tasks in reverse chronological order with their IDs, prompts, parameters, image IDs, and paths. Pass task IDs to retrieve only those tasks.
+- `params` contains the requested values. `outputs` gives one-based result indices and either actual image dimensions and inferred ratio and resolution, or an error. Unavailable dimensions are `null`.
+- `image <image-id-or-task-id>` returns file paths.
+- To delete a result at the user's request, look up its current index in `history`, then run `result delete <task-id> <result-index>`. The task must be finished and have at least one remaining result. Check indices again after a deletion.
+- The user can copy task and image IDs from the task detail view.
 
-## 查看与修改设置
+## Read and change settings
 
-只在用户要求时修改，改之前说明要改什么；删除不能撤销，先确认。生图参数先用 `parameters --json` 看可选项，其他设置用 `settings --json` 看当前值，各项含义见 [references/settings.md](references/settings.md)。
+Apply changes the user requested and describe what will change. Confirm before irreversible deletions. Use `parameters --json` for generation options and `settings --json` for saved settings. See the [settings reference](references/settings.md) for field meanings.
 
-| 要做的事 | 命令 |
+| Task | Command |
 |---|---|
-| 改偏好设置、生图参数、网络代理 | `settings set <键> <值>` |
-| 切换启用的 API 配置 | `profile use <配置 ID>` |
-| 新建 API 配置、修改配置或换模型、填写 API Key | `profile save <JSON>`（修改时加 `--id <配置 ID>`） |
-| 删除 API 配置 | `profile delete <配置 ID>` |
-| 接入第三方图像 API | 先 `provider save <JSON>`，再新建一个使用它的 API 配置，见 [references/custom-provider.md](references/custom-provider.md) |
-| 删除自定义服务商 | `provider delete <服务商 ID>` |
+| Edit a setting, generation parameter, or proxy | `settings set <key> <value>` |
+| Activate an API profile | `profile use <profile-id>` |
+| Add or edit a profile, change its model, or set its API key | `profile save <JSON>`. Add `--id <profile-id>` to edit. |
+| Delete a profile | `profile delete <profile-id>` |
+| Set up a third-party image API | Use `provider save <JSON>`, then add a profile for it. See [custom providers](references/custom-provider.md). |
+| Delete a custom provider | `provider delete <provider-id>` |
 
-- API Key 只能写入，读不到原值；不要在回复里复述用户给的 Key。
-- 预置配置标有 `locked` 时只能改 API Key 和选中的模型。
-- 应用会纠正不合法的值，以输出中实际保存的值为准。
-- 清空数据、导入导出备份、更改数据目录只能在应用里操作。
+- API keys are write-only. Keep them out of replies.
+- A locked preset only allows changes to its API key and selected model.
+- Review the saved values returned by the app. It may normalize inputs.
+- Use the app itself to clear data, import or export backups, or change the data folder.
 
-## 须知
+## Handle CLI output
 
-- 要解析结果时加 `--json`，非 ASCII 字符会转义为 `\uXXXX`，任何代码页下都能正确解析。
-- Windows PowerShell 5.1 直接读取文本输出前，先执行 `[Console]::OutputEncoding = [Text.Encoding]::UTF8`，否则中文会乱码。
-- 退出码：0 成功，1 出错（应用没有运行、应用返回错误），2 参数不对；原因写在 stderr。
+Use `--json` for structured results. The CLI escapes non-ASCII characters as `\uXXXX` so JSON stays readable across Windows code pages. For text output in Windows PowerShell 5.1, set `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first so user content and file paths display correctly.
+
+Exit code 0 means success. Exit code 1 means the command failed or the app was unavailable, and 2 means invalid usage. Errors are written to stderr.

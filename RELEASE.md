@@ -1,15 +1,15 @@
 ## v0.9.9（2026-11-25）
 
-### 新增
+### Added
 
-- SheAPI 预设新增 `gpt-image-2.6` 和 `gpt-image-2.6-flare`，模型按 2.6、2.5、2 的顺序显示，默认使用 `gpt-image-2.6`。
-- 「sub2api（异步）」支持 GPT Image 2.6 的复杂度、GIF 帧数和每帧时长，以及 SVG 编写模型和推理强度。
+- The SheAPI preset includes `gpt-image-2.6` and `gpt-image-2.6-flare`. The model list shows 2.6, 2.5, then 2, with `gpt-image-2.6` selected by default.
+- Sub2API (Async) supports GPT Image 2.6 complexity, GIF frame count and duration, and the SVG authoring model and reasoning effort.
 
-### 变更
+### Changed
 
-- GPT Image 的背景选项支持自动、透明和不透明，默认使用自动。
-- 使用本地后处理生成透明背景时，参数面板会提示当前实现方式，并显示可用的设置入口。
+- GPT Image offers Auto, Transparent, and Opaque backgrounds. Auto is the default.
+- When the app removes backgrounds locally, the parameters panel shows how transparency is handled and links to the available settings.
 
-### 修复
+### Fixed
 
-- 修复旧配置升级后已开启的透明背景被切换为自动的问题。
+- Upgrading an older configuration preserves its transparent background setting.

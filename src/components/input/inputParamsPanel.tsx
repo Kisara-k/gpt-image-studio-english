@@ -15,7 +15,7 @@ import ParamPopoverChip, { CHIP_BASE_CLASS, CHIP_IDLE_CLASS } from './paramPopov
 
 const CHIP_CLASS = `${CHIP_BASE_CLASS} ${CHIP_IDLE_CLASS}`
 const CHIP_DISABLED_CLASS = 'h-8 px-3.5 rounded-full bg-black/[0.03] dark:bg-white/[0.04] opacity-50 cursor-not-allowed text-xs text-gray-700 dark:text-gray-200'
-// 与下拉框同高，开关行和下拉框行的间距保持一致
+// Match the dropdown height so spacing stays consistent across control rows.
 const ROW_CLASS = 'relative flex min-h-[30px] items-center justify-between gap-3'
 const ROW_LABEL_CLASS = 'text-gray-500 dark:text-gray-400'
 const CONTROL_DISABLED_CLASS = 'px-3 py-1.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.04] opacity-50 cursor-not-allowed text-xs transition-all duration-200'
@@ -63,20 +63,20 @@ function Switch({ checked, disabled, label, onToggle }: { checked: boolean; disa
   )
 }
 
-/** 输入为空或无效时保留原值 */
+/** Keep the saved value if the input is empty or invalid. */
 function parseConcurrency(input: string, fallback: number) {
   const parsed = Number(input)
   return input.trim() && Number.isFinite(parsed) ? normalizeBatchPromptConcurrency(parsed) : fallback
 }
 
-/** 并发数输入框：随弹层挂载，打开时从已保存的值初始化，聚焦输入时实时提示过高的并发数 */
+/** Initialize the concurrency field on popup open and warn about high values while typing. */
 function ConcurrencyInput({ value, disabled, onCommit }: { value: number; disabled: boolean; onCommit: (value: number) => void }) {
   const [input, setInput] = useState(String(value))
   const [focused, setFocused] = useState(false)
   const latestRef = useRef({ input, value, onCommit })
   latestRef.current = { input, value, onCommit }
 
-  // 直接关闭弹层时输入框被卸载而不会触发 blur，卸载时补一次提交
+  // Commit on unmount because dismissing the popup does not blur its input first.
   useEffect(() => () => {
     const latest = latestRef.current
     const next = parseConcurrency(latest.input, latest.value)
@@ -117,7 +117,7 @@ function ConcurrencyInput({ value, disabled, onCommit }: { value: number; disabl
   )
 }
 
-/** GIF 帧参数输入框：超出范围时取边界值，清空或无效时保留原值 */
+/** Clamp GIF frame values to the limits and retain the saved value for empty or invalid input. */
 function GifParamInput({ value, range, onCommit }: {
   value: number
   range: { min: number; max: number }
@@ -133,7 +133,7 @@ function GifParamInput({ value, range, onCommit }: {
     return Math.min(range.max, Math.max(range.min, Math.round(parsed)))
   }
 
-  // 直接关闭弹层时输入框被卸载而不会触发 blur，卸载时补一次提交
+  // Commit on unmount because dismissing the popup does not blur its input first.
   useEffect(() => () => {
     const latest = latestRef.current
     const next = parse(latest.input, latest.value)
@@ -285,7 +285,7 @@ export default function InputParamsPanel({
   onBatchChange: (patch: BatchSettingsPatch) => void
   onStopBatch: () => void
 }) {
-  // 折叠时也展示弹层内每一项的当前值，不支持的参数不显示
+  // The collapsed summary includes current values for supported controls.
   const family = getImageModelFamily(activeProfile)
   const sizeFamily = imageSize ? imageSize.mode === 'pixels' ? null : 'custom' : family
   const modelOptionsForImage = getImageModelOptions(activeProfile, imageSize)
@@ -555,7 +555,7 @@ export default function InputParamsPanel({
         </div>
       )}
       {family !== 'grok' && family !== 'seedream' && (
-        // 按 5rem 参与换行判断，再伸展到摘要全宽：空间不足时先截断摘要，连 5rem 都放不下才换行
+        // Use 5rem as the wrapping minimum and let the summary grow to fill the row before truncating.
         <ParamPopoverChip label="More" summary={moreSummary} className="sm:basis-20 sm:grow sm:max-w-max">
           {family === 'gemini' && (
             <>

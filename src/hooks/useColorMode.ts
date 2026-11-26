@@ -28,7 +28,7 @@ function subscribeDarkClass(onChange: () => void) {
   return () => observer.disconnect()
 }
 
-/** 当前是否为深色，随颜色模式设置和系统切换更新 */
+/** Track the current dark mode across settings changes and system theme changes. */
 export function useIsDarkMode() {
   return useSyncExternalStore(subscribeDarkClass, () => document.documentElement.classList.contains('dark'))
 }

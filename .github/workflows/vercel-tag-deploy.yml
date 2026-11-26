@@ -35,7 +35,7 @@ jobs:
             exit 0
           fi
 
-          # 配置了签名私钥时，推送 tag 先构建客户端，构建成功后由 workflow_run 部署；未配置时推送 tag 直接部署
+          # With a signing key, deploy after the tagged desktop build succeeds. Without one, deploy on tag push.
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
             [[ -n "$SIGNING_KEY" ]] && deploy=true || deploy=false
             echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
@@ -48,7 +48,7 @@ jobs:
             exit 0
           fi
 
-          # 自行发布客户端时，main 上的版本提交也等待客户端发布完成；未配置签名的 Fork 仍按版本变化部署。
+          # When a fork publishes desktop builds, version changes on main also wait for that release. Unsigned forks deploy on version changes.
           if [[ -n "$SIGNING_KEY" ]]; then
             echo "Desktop signing is configured. Waiting for the desktop release workflow."
             echo "deploy=false" >> "$GITHUB_OUTPUT"

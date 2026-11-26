@@ -51,7 +51,7 @@ export default function TaskGrid() {
       return taskMatchesSearchQuery(t, q)
     })
   }, [tasks, searchQuery, filterStatus, filterFavorite, activeFavoriteCollectionId, defaultFavoriteCollectionId])
-  // 框选的事件处理只在挂载时注册，通过 ref 读取最新列表
+  // Register marquee handlers once and read the current tasks through a ref.
   const filteredTasksRef = useRef(filteredTasks)
   filteredTasksRef.current = filteredTasks
   const { startIndex, endIndex, paddingTop, paddingBottom, metricsRef } = useVirtualGrid(gridRef, filteredTasks.length)
@@ -100,7 +100,7 @@ export default function TaskGrid() {
     const minY = Math.min(start.pageY, pageY)
     const maxY = Math.max(start.pageY, pageY)
 
-    // 虚拟列表只渲染了部分卡片，按布局计算框选范围内的全部卡片
+    // Calculate all cards in the selection from layout, including those outside the virtual render window.
     const list = filteredTasksRef.current
     const gridRect = gridRef.current.getBoundingClientRect()
     const gridLeft = gridRect.left + window.scrollX

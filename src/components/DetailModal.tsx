@@ -116,7 +116,7 @@ export default function DetailModal() {
     return () => window.clearInterval(id)
   }, [task?.customRecoverable, task?.falRecoverable, task?.status])
 
-  // 加载所有相关图片
+  // Load the task's images.
   useEffect(() => {
     if (!task) {
       setImageSrcs({})
@@ -240,8 +240,8 @@ export default function DetailModal() {
     : task.actualParams
   const currentActualParams = getImageActualParams(task, currentImageSize, baseActualParams)
   const currentRevisedPrompt = currentOutputImageId ? task.revisedPromptByImage?.[currentOutputImageId]?.trim() : ''
-  // 将 @图N 等 mention 标记和透明背景追加提示词都按实际请求内容比较，
-  // 避免仅由本地请求预处理导致的不一致被当作“API 改写”。
+  // Include mentions and transparency instructions in the comparison with the actual API prompt.
+  // Local request preparation should not appear as provider prompt rewriting.
   const requestPrompt = task.transparentOutput && task.transparentPrompt
     ? task.transparentPrompt
     : task.prompt
@@ -466,7 +466,7 @@ export default function DetailModal() {
           </button>
         </div>
 
-        {/* 左侧：图片 */}
+        {/* Image pane. */}
         <div className="md:w-1/2 w-full h-64 md:h-auto bg-gray-100 dark:bg-black/20 relative flex items-center justify-center flex-shrink-0 min-h-[16rem]">
           {task.status === 'done' && outputLen > 0 && (
             <div className="absolute right-3 top-[15px] z-20 flex items-center gap-1.5">
@@ -858,7 +858,7 @@ export default function DetailModal() {
           )}
         </div>
 
-        {/* 右侧：信息 */}
+        {/* Details pane. */}
         <div className="md:w-1/2 w-full min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 flex flex-col">
           <button
             onClick={() => setDetailTaskId(null)}
@@ -916,7 +916,7 @@ export default function DetailModal() {
               </div>
             )}
 
-            {/* 参考图 */}
+            {/* Reference images. */}
             {showReferenceSection && (
               <div className="mb-4">
                 <div className="flex items-center gap-1.5 mb-2">
@@ -977,7 +977,7 @@ export default function DetailModal() {
               </div>
             )}
 
-            {/* 参数 */}
+            {/* Parameters. */}
             <h3 className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">
               Parameters
             </h3>
@@ -1134,7 +1134,7 @@ export default function DetailModal() {
 
             <ImageSearchSources grounding={task.searchGrounding} />
 
-            {/* 时间 */}
+            {/* Timing. */}
             <div className={`text-xs text-gray-400 dark:text-gray-500 ${isTauri ? 'mb-2' : 'mb-4'}`}>
               <span>Created {formatTime(task.createdAt)}</span>
               {task.startedAt != null && task.startedAt > task.createdAt && (
@@ -1157,7 +1157,7 @@ export default function DetailModal() {
               {formatDuration() && <span> · Elapsed {formatDuration()}</span>}
             </div>
 
-            {/* 仅客户端：任务 ID 和图片 ID，可复制给使用命令行的 AI 工具，让它直接引用图片而不必重新上传 */}
+            {/* On desktop, copy IDs for CLI tools so they can reuse images without uploading them again. */}
             {isTauri && (
               <div className="mb-2 space-y-0.5 text-xs leading-5 text-gray-400 dark:text-gray-500">
                 {[
@@ -1193,7 +1193,7 @@ export default function DetailModal() {
             )}
           </div>
 
-          {/* 操作按钮 */}
+          {/* Task actions. */}
           <div className="grid grid-cols-4 sm:flex gap-2 pt-4 border-t border-gray-100 dark:border-white/[0.08]">
             <button
               onClick={handleReuse}

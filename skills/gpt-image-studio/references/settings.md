@@ -1,110 +1,107 @@
-# 设置项说明
+# Settings reference
 
-`settings --json` 输出的各部分及其修改方式。修改时只需给出要改的项。
+Run `settings --json` to read saved settings. When editing, supply only the fields you want to change.
 
-## 生图参数（params）
+## Image parameters (params)
 
-首页输入框下方的参数，`generate` 给出的参数也会存到这里。修改：`settings set params.<键> <值>`。
+These are the values shown below the Gallery prompt box. `generate` saves any parameters it receives. To edit one directly, run `settings set params.<key> <value>`.
 
-先用 `parameters --json` 查询当前配置的可选值、范围和禁用原因；要比较其他配置，用 `parameters --all --json`。`settings --json` 中的 `params` 是保存的值。
+Use `parameters --json` to read supported values, ranges, and disabled reasons for the current profile. Use `parameters --all --json` to compare profiles and models.
 
-| 键 | 含义与应用取值 |
+| Key | Meaning |
 |---|---|
-| `size` | 具体宽高，如 `1536x1024`；自动尺寸和档位取值见 `parameters.size.options`。适用方式见下方尺寸模式表，宽高会按应用规则规整 |
-| `aspect_ratio` | 图片比例，可选值见 `parameters.aspect_ratio.options`，如 `auto`、`16:9` |
-| `resolution` | 分辨率档位，可选值见 `parameters.resolution.options`，输入时大小写均可 |
-| `google_search`、`image_search` | Google Search、Image Search 开关（布尔值），用于支持搜索的 Google 图像模型或已映射搜索参数的自定义服务商 |
-| `thinking_level` | Gemini 思考等级：`auto` 使用模型默认值，其他可选值随模型和接口能力变化 |
-| `quality` | 质量档位，可选值见查询结果的 `parameters.quality.options` |
-| `complexity` | 渲染前的规划程度，是否可用和可选值见 `parameters.complexity` |
-| `output_format` | 输出格式，可选值见 `parameters.output_format.options` |
-| `frame_count`、`frame_duration_ms` | GIF 的帧数（2–16，默认 9）和每帧毫秒数（20–2000，默认 200） |
-| `output_compression` | 0–100，jpeg、webp 的压缩质量；`null` 为不指定 |
-| `moderation` | `auto`、`low` |
-| `n` | 每个任务生成的张数，上限取决于当前配置 |
-| `background` | GPT Image 和 Seedream 的背景选项，可选值见 `parameters.background.options` |
-| `watermark` | Seedream 的水印开关，布尔值，默认 `false` |
-| `transparent_output` | 透明背景，不支持 jpeg；自定义供应商未映射 `$params.background` 时 svg、gif 也不支持 |
+| `size` | Pixel dimensions such as `1536x1024`. The app adjusts dimensions to the model's limits. See `parameters.size.options` for available automatic sizes or tiers. |
+| `aspect_ratio` | An aspect ratio from `parameters.aspect_ratio.options`, such as `auto` or `16:9`. |
+| `resolution` | A resolution tier from `parameters.resolution.options`. Input is case-insensitive. |
+| `google_search`, `image_search` | Search switches for compatible Google models or custom providers that map these fields. |
+| `thinking_level` | Gemini thinking level. `auto` uses the model default. Other options depend on the model and provider. |
+| `quality` | Quality option from `parameters.quality.options`. |
+| `complexity` | Amount of planning before rendering. See `parameters.complexity` for support and options. |
+| `output_format` | An output format from `parameters.output_format.options`. |
+| `frame_count`, `frame_duration_ms` | GIF frames (2–16, default 9) and milliseconds per frame (20–2000, default 200). |
+| `output_compression` | JPEG or WebP compression quality from 0 to 100. Use `null` to omit it. |
+| `moderation` | `auto` or `low`. |
+| `n` | Images per task. The active profile determines the maximum. |
+| `background` | The background option for GPT Image or Seedream. See `parameters.background.options`. |
+| `watermark` | Seedream watermark switch. Defaults to `false`. |
+| `transparent_output` | Transparent background. Unavailable with JPEG, or with SVG and GIF when a custom provider has no `$params.background` mapping. |
 
-尺寸设置方式由 `parameters` 返回的 `size_mode` 决定：
+Use the `size_mode` returned by `parameters` to choose how to set dimensions.
 
-| `size_mode` | 设置方式 |
+| `size_mode` | How to configure it |
 |---|---|
-| `pixels` | 设置 `size`，如 `1536x1024`；支持自动尺寸时可填 `auto` |
-| `aspect-ratio` | 分别设置 `aspect_ratio` 和 `resolution`，从查询返回的选项中取值 |
-| `seedream` | 固定比例时设置 `aspect_ratio` 和 `resolution`，应用据此计算宽高；让模型决定比例时将 `aspect_ratio` 设为 `auto`；自定义宽高时直接设置 `size` |
+| `pixels` | Set `size` to dimensions such as `1536x1024` or to `auto` if available. |
+| `aspect-ratio` | Set `aspect_ratio` and `resolution` from the returned options. |
+| `seedream` | Set a fixed `aspect_ratio` and `resolution` to calculate dimensions. Use `aspect_ratio: "auto"` to let the model pick the shape, or set `size` for exact dimensions. |
 
-**尺寸设置示例**：某配置返回 `size_mode: "seedream"`，可选比例包含 `16:9`，档位包含 `2K`。此时设置 `aspect_ratio: "16:9"`、`resolution: "2K"` 会计算出固定宽高；设置 `size: "2K"` 则使用自动比例，由模型决定图片形状。自定义宽高后单独设置 `resolution`，也会切回自动比例。同一次命令中，`size` 不能与 `aspect_ratio` 或 `resolution` 一起传入。
+For a Seedream profile that offers `16:9` and `2K`, setting both gives fixed pixel dimensions. Setting `size: "2K"` lets the model choose the shape. Changing only `resolution` after setting a custom size returns to automatic aspect ratio. Use `size` separately from `aspect_ratio` and `resolution`.
 
-## 偏好设置（settings）
+## Preferences (settings)
 
-修改：`settings set <键> <值>`。
+Set individual preferences with `settings set <key> <value>`.
 
-| 键 | 含义 |
+| Key | Meaning |
 |---|---|
-| `showBatchPrompt` | 在首页提供多提示词批量提交 |
-| `batchPromptEnabled` | 开启批量提交：输入框中以空两行分隔的提示词拆成多个任务 |
-| `batchPromptMode` | `queue` 逐条提交、`concurrent` 同时提交 |
-| `batchPromptConcurrencyLimited`、`batchPromptConcurrency` | 同时提交时是否限制并发数、并发数 |
-| `clearInputAfterSubmit` | 提交任务后清空输入框 |
-| `persistInputOnRestart` | 重启后加载上次的输入框 |
-| `enterSubmit` | 为真时按 Enter 提交，否则 Ctrl+Enter |
-| `reuseTaskApiProfileTemporarily` | 复用某个任务的配置时，临时使用该任务的 API 配置 |
-| `saveTasksToActiveFavoriteCollection` | 在收藏夹页新建或重试出的任务自动加入当前收藏夹，重试出的任务同时沿用原任务的收藏夹（总览和“全部收藏”中新建的任务加入默认收藏夹） |
-| `alwaysShowRetryButton` | 成功的任务也显示重试按钮 |
-| `retryMode` | 重试时 `new` 新建任务、`overwriteFailed` 覆盖失败的任务、`overwriteAll` 覆盖任何任务（需开启 `alwaysShowRetryButton`） |
-| `allowPromptRewrite` | 允许模型改写优化提示词 |
-| `imagePromptHints` | 附加图像生成提示词：为 Google 图像请求添加“生成图像：”前缀，启用 Google Search 或 Image Search 时附加搜索提示词；关闭后仍保留搜索工具 |
-| `referenceImageEditAction` | 参考图预览中“编辑图片”的默认行为：`ask` 每次询问、`sketch` 画板、`mask` 遮罩 |
-| `taskCompletionNotification` | 任务完成或失败时发送系统通知 |
-| `autoCheckUpdate` | 启动时检查新版本 |
-| `writeLogFile` | 把警告和错误写入日志文件 |
-| `saveLocationMode` | 下载时 `ask` 每次询问保存位置、`default` 直接保存到默认保存地址 |
-| `zipDownloadRoutes` | 用压缩包批量下载的途径：`task-selection`（任务多选）、`favorite-collection-selection`（收藏夹多选）、`image-context-menu-all`（图片右键“下载全部”）、`task-detail-all`（任务详情“下载全部”）、`task-detail-partial`（任务详情中间步骤图）、`agent-round-all`（Agent 对话一轮的全部图片） |
-| `privacyModeShortcut` | 切换隐私模式的快捷键，如 `Ctrl+Shift+H`；空字符串为禁用 |
-| `colorMode` | `system`、`light`、`dark` |
-| `uiFont`、`monoFont` | 界面、代码字体：`default`、`builtin`、`system`、`custom`；`custom` 时字体名写在 `uiFontName`、`monoFontName` |
-| `providerOrder` | 服务商下拉列表的顺序（服务商 id 数组） |
-| `agentApiConfigMode` | 应用内 Agent 对话使用的 API 配置：`off` 用当前配置、`native` 用独立的 Responses API 配置、`hybrid` 文本模型与图像模型分开 |
-| `agentTextProfileId`、`agentImageProfileId` | Agent 对话的文本模型、图像模型所用的 API 配置 id |
-| `agentWebSearch` | Agent 对话允许网络搜索 |
-| `agentMaxToolRounds` | Agent 对话每轮最多调用工具的次数 |
-| `agentMathFormattingPrompt` | Agent 对话附带公式输出提示 |
-| `agentScrollToBottomAfterSubmit` | Agent 对话发送后滚动到底部 |
+| `showBatchPrompt` | Show the Batch control in Gallery. |
+| `batchPromptEnabled` | Split prompts separated by two blank lines into multiple tasks. |
+| `batchPromptMode` | `queue` submits in order. `concurrent` submits in parallel. |
+| `batchPromptConcurrencyLimited`, `batchPromptConcurrency` | Enable a concurrency limit and set the maximum. |
+| `clearInputAfterSubmit` | Clear input after submission. |
+| `persistInputOnRestart` | Restore the previous input on startup. |
+| `enterSubmit` | Use Enter to submit when true, or Ctrl+Enter otherwise. |
+| `reuseTaskApiProfileTemporarily` | Temporarily use a task's API profile when reusing its settings. |
+| `saveTasksToActiveFavoriteCollection` | Save new and retried tasks to the current collection. Retried tasks keep their original collections. The collection overview and All view use the default collection. |
+| `alwaysShowRetryButton` | Show Retry on successful tasks. |
+| `retryMode` | `new` creates a new task, `overwriteFailed` replaces failures, and `overwriteAll` replaces any task. Replacing a successful task requires `alwaysShowRetryButton`. |
+| `allowPromptRewrite` | Let the model revise prompts. |
+| `imagePromptHints` | Add a generation prefix to Google requests and search guidance when search is enabled. Search tools remain available when the hints are off. |
+| `referenceImageEditAction` | Default action for Edit image. Use `ask`, `sketch`, or `mask`. |
+| `taskCompletionNotification` | Send notifications when tasks finish or fail. |
+| `autoCheckUpdate` | Check for updates on startup. |
+| `writeLogFile` | Save warnings and errors to a log file. |
+| `saveLocationMode` | `ask` prompts for a location, and `default` saves to the default folder. |
+| `zipDownloadRoutes` | Bulk download actions that use ZIP files. Values are `task-selection`, `favorite-collection-selection`, `image-context-menu-all`, `task-detail-all`, `task-detail-partial`, and `agent-round-all`. |
+| `privacyModeShortcut` | Shortcut to toggle Privacy mode, such as `Ctrl+Shift+H`. An empty string disables it. |
+| `colorMode` | `system`, `light`, or `dark`. |
+| `uiFont`, `monoFont` | `default`, `builtin`, `system`, or `custom`. Set `uiFontName` or `monoFontName` for a custom font. |
+| `providerOrder` | Provider IDs in the order shown in the provider selector. |
+| `agentApiConfigMode` | `off` uses the current profile, `native` uses a dedicated Responses API profile, and `hybrid` uses separate text and image profiles. |
+| `agentTextProfileId`, `agentImageProfileId` | Profile IDs for the Agent text and image models. |
+| `agentWebSearch` | Allow web search in Agent. |
+| `agentMaxToolRounds` | Maximum consecutive tool-call turns in Agent. |
+| `agentMathFormattingPrompt` | Add math formatting instructions to Agent requests. |
+| `agentScrollToBottomAfterSubmit` | Scroll to the bottom after sending an Agent message. |
 
-## API 配置（profiles）
+## API profiles (profiles)
 
-修改：`profile save <JSON> --id <配置 ID>`，只写要改的字段。
+Run `profile save <JSON> --id <profile-id>` to edit a profile. Include only the fields you want to change.
 
-| 字段 | 含义 |
+| Field | Meaning |
 |---|---|
-| `name` | 配置名称 |
-| `provider` | `openai`（OpenAI 兼容接口）、`google`（Google）、`xai`（xAI）、`bytedance`（字节跳动）、`sb2api-async`（sub2api 异步）、`fal`（fal.ai），或自定义服务商的 id。改服务商时，应用会恢复该配置在这个服务商下保存过的地址和模型 |
-| `baseUrl` | API 地址，如 `https://api.openai.com/v1`。末尾带 `/` 时直接在该地址后拼接口路径，不补 `/v1` |
-| `apiKey` | API Key，只能写入 |
-| `model` | 模型 ID 列表，多个以 `, ` 分隔 |
-| `selectedModel` | 该配置当前选中的模型，启用配置后用于生成，值须在 `model` 列表中 |
-| `apiMode` | `images`（Images API）或 `responses`（Responses API，需要支持 `image_generation` 工具的文本模型） |
-| `imageGenerationModel` | Responses API 下 `image_generation` 工具使用的图像模型；留空时使用接口默认值 |
-| `svgModel` | SVG 编写模型；Images API 留空使用 `gpt-6.1-sol`，Responses API 留空由接口使用外层 Responses 模型或默认编写模型 |
-| `svgReasoningEffort` | SVG 编写模型的独立推理强度：`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`；省略时使用编写模型自身默认值 |
-| `reasoningEffort` | Responses API 的推理强度：`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max` |
-| `timeout` | 请求超时（秒） |
-| `streamImages`、`streamPartialImages` | 流式传输，及请求的中间步骤图数（0–3），仅 OpenAI 兼容接口；Responses API 的 GIF 可流式返回任务状态和最终结果，不请求中间图 |
-| `responseFormatB64Json` | 要求接口返回 Base64 图片数据；未设置时，客户端默认关闭，网页版仅对 `x.ai`、`volces.com`、`bytepluses.com` 及其子域名默认开启；明确设置后不随地址变化 |
-| `codexCli` | Codex CLI 兼容模式 |
-| `apiProxy` | 使用部署端的 API 代理（网页版功能，客户端不使用） |
-| `transparentBackgroundMethod` | 透明背景：`api` 接口原生、`local` 本地后处理 |
+| `name` | Display name. |
+| `provider` | `openai` for an OpenAI-compatible endpoint, `google`, `xai`, `bytedance`, `sb2api-async`, `fal`, or a custom provider ID. Switching providers restores the URL and model previously saved for that provider. |
+| `baseUrl` | API address, such as `https://api.openai.com/v1`. A trailing `/` appends endpoints directly without inserting `/v1`. |
+| `apiKey` | Write-only API key. |
+| `model` | Model IDs separated by `, `. |
+| `selectedModel` | Model used for generation when the profile is active. Must appear in `model`. |
+| `apiMode` | `images` for Images API or `responses` for Responses API. The Responses text model must support the `image_generation` tool. |
+| `imageGenerationModel` | Image model used by Responses API's `image_generation` tool. Leave empty for the API default. |
+| `svgModel` | SVG authoring model. If blank, Images API uses `gpt-6.1-sol` and Responses API chooses the outer Responses model or its default authoring model. |
+| `svgReasoningEffort` | Reasoning effort for the SVG model. Use `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. Omit to use the model default. |
+| `reasoningEffort` | Responses API reasoning effort. Use `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
+| `timeout` | Request timeout in seconds. |
+| `streamImages`, `streamPartialImages` | Streaming and preview images per request (0–3) for OpenAI-compatible endpoints. Responses API streams GIF status and final output without previews. |
+| `responseFormatB64Json` | Request Base64 image data. The desktop default is off. On the web the default is on for `x.ai`, `volces.com`, `bytepluses.com` and their subdomains. An explicit setting persists when the URL changes. |
+| `codexCli` | Codex CLI compatibility mode. |
+| `apiProxy` | Use the deployment API proxy in the web app. |
+| `transparentBackgroundMethod` | `api` requests native transparency, and `local` uses local background removal. |
 
-输出中每个配置另有只读的 `id`、`apiKeySet`（是否已填 API Key）、`models`（模型列表）、`active`（是否启用）、`preset`（是否预置）、`locked`（预置且锁定）。
+Read-only profile fields include `id`, `apiKeySet`, `models`, `active`, `preset`, and `locked`.
 
-## 网络代理（proxy）
+## Network proxy (proxy)
 
-- `mode`：`system` 跟随系统、`none` 不使用、`custom` 自定义。
-- `url`：自定义时的代理地址，如 `http://127.0.0.1:7890`。
+`mode` is `system`, `none`, or `custom`. For a custom proxy, first run `settings set proxy.url <address>`, then `settings set proxy.mode custom`. An example address is `http://127.0.0.1:7890`.
 
-改为自定义时先 `settings set proxy.url <地址>`，再 `settings set proxy.mode custom`。
+## Custom providers (custom_providers)
 
-## 自定义服务商（custom_providers）
-
-用 `provider save`、`provider delete` 修改，格式见 [custom-provider.md](custom-provider.md)。
+Use `provider save` or `provider delete`. See [custom providers](custom-provider.md) for the manifest format.

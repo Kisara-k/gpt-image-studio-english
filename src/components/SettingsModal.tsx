@@ -130,7 +130,7 @@ function saveCopyImportUrlOptions(options: CopyImportUrlOptions) {
       useNewApiModel: options.useNewApiModel,
     }))
   } catch {
-    // localStorage 不可用时只保留当前会话状态。
+    // Keep this session's state in memory if localStorage is unavailable.
   }
 }
 
@@ -194,7 +194,7 @@ export default function SettingsModal() {
   const zipDownloadRouteScrollBoundaryRef = useRef<HTMLDivElement>(null)
   const fontLicensesScrollBoundaryRef = useRef<HTMLDivElement>(null)
   const tabScrollRef = useRef<HTMLDivElement>(null)
-  // 各选项卡共用一个滚动容器，按选项卡记录滚动位置，切换时各自恢复
+  // Share one scroll container while restoring a separate position for each tab.
   const tabScrollTopsRef = useRef<Partial<Record<SettingsTab, number>>>({})
 
   const [draft, setDraft] = useState<AppSettings>(normalizeSettings(settings))
@@ -263,7 +263,7 @@ export default function SettingsModal() {
   const activeProfileApiProxyEligible = isProfileApiProxyEligible(draft, activeProfile)
   const activeCustomProviderAsync = isAsyncCustomProvider(activeCustomProvider)
   const isResponsesProfile = activeProfile.provider === 'openai' && (activeProfile.apiMode ?? DEFAULT_SETTINGS.apiMode) === 'responses'
-  // 只有 GPT Image 2.6 及以上能输出 SVG，才需要填写编写 SVG 的文本模型
+  // Show the SVG authoring model only for GPT Image 2.6 and later, which support SVG.
   const showSvgModel = !activeProfile.codexCli && (isResponsesProfile
     ? isGptImage26PlusModel(getEffectiveImageGenerationModel(activeProfile))
     : splitModelList(activeProfile.model).some(isGptImage26PlusModel))
@@ -338,8 +338,8 @@ export default function SettingsModal() {
     value: profile.id,
   }))
 
-  // 草稿所对应的已保存设置。设置页打开期间设置被别处修改（例如 AI 工具通过命令行）时按新设置重建草稿，
-  // 避免之后提交草稿时把别处的修改改回去
+  // Rebuild the draft if saved settings change while Settings is open, such as through the CLI.
+  // This prevents an open draft from overwriting concurrent settings changes.
   const draftSourceRef = useRef<AppSettings | null>(null)
 
   useEffect(() => {
@@ -359,7 +359,7 @@ export default function SettingsModal() {
       ...displaySettings,
       profiles: displaySettings.profiles.map((profile) => ({
         ...profile,
-        // 客户端不使用代理，但保留已保存的设置，导回网页版时仍然有效
+        // Retain the web API proxy setting on desktop so it survives an export back to the web app.
         apiProxy: isProfileApiProxyEligible(displaySettings, profile) && apiProxyAvailable
           ? (apiProxyLocked || profile.apiProxy)
           : isTauri && profile.apiProxy,
@@ -374,7 +374,7 @@ export default function SettingsModal() {
     setTimeoutInput(String(activeProfile.timeout))
   }, [activeProfile.id, activeProfile.timeout])
 
-  // 设置打开期间首次保存（例如导出备份）时会询问并写入保存方式，同步到草稿，避免之后提交草稿时被改回
+  // If the first save while Settings is open records a location preference, copy it into the draft so later edits keep it.
   useEffect(() => {
     setDraft((prev) => prev.saveLocationMode === settings.saveLocationMode ? prev : { ...prev, saveLocationMode: settings.saveLocationMode })
   }, [settings.saveLocationMode])
@@ -488,7 +488,7 @@ export default function SettingsModal() {
     try {
       const url = createProfileImportUrl(profile, options)
       await copyTextToClipboard(url)
-      // 客户端切回窗口时会检查剪贴板，本机刚复制的链接不再提示导入
+      // The desktop app checks the clipboard on focus. Suppress the link it just copied itself.
       handledImportLinks.add(url)
       const message = options.includeApiKey ? 'Import URL copied with API key' : 'Import URL copied'
       showToast(isTauri ? `${message}. Copy the link on another device and return to the desktop app to import the profile` : message, 'success')
@@ -636,7 +636,7 @@ export default function SettingsModal() {
   }
 
   useCloseOnEscape(showSettings && !dataTransferMode, handleClose)
-  // 从“关于”打开的更新弹窗叠在设置之上，需要放行它的滚动
+  // Updates opened from About sit above Settings and need their own scrolling.
   const updateModalOpen = useReleaseUpdates((s) => s.modalOpen)
   usePreventBackgroundScroll(showSettings, updateModalOpen ? updateModalScrollRef : showZipDownloadRouteManager ? zipDownloadRouteScrollBoundaryRef : showFontLicenses ? fontLicensesScrollBoundaryRef : showCustomProviderImport ? customProviderScrollBoundaryRef : settingsScrollBoundaryRef)
 
@@ -1012,7 +1012,7 @@ export default function SettingsModal() {
   const handleCustomProviderJsonPaste = async () => {
     setIsImportingJson(true)
     try {
-      // 客户端中 navigator.clipboard.readText 会弹出 WebView2 的剪贴板权限框，改由插件读取；剪贴板为空或不是文本时插件抛英文错误，按空处理
+      // Use the desktop clipboard plugin to avoid WebView2's permission dialog. Treat an empty or non-text clipboard as empty.
       const text = isTauri ? await readText().catch(() => '') : await navigator.clipboard.readText()
       if (!text.trim()) {
         throw new Error('Clipboard is empty')
@@ -1337,7 +1337,7 @@ export default function SettingsModal() {
                                     onTouchEnd={handleProfileTouchEnd}
                                     onTouchCancel={handleProfileDragEnd}
                                     onClick={(e) => {
-                                      // 点击拖拽柄时不切换配置。
+                                      // Drag handles reorder profiles without selecting them.
                                       if ((e.target as HTMLElement).closest('[data-drag-handle]')) return
                                       e.preventDefault()
                                       switchProfile(profile.id)
@@ -1442,7 +1442,7 @@ export default function SettingsModal() {
                   )}
                 </div>
 
-              {/* 1. 配置名称 */}
+              {/* Profile name. */}
               <label className="block">
                 <span className="mb-1.5 block text-sm text-gray-600 dark:text-gray-300">Profile name</span>
                 <input
@@ -1455,7 +1455,7 @@ export default function SettingsModal() {
                 />
               </label>
 
-              {/* 2. 服务商类型 */}
+              {/* Provider type. */}
               <div className="block">
                 <span className="mb-1.5 block text-sm text-gray-600 dark:text-gray-300">Provider Type</span>
                 <Select
@@ -1497,7 +1497,7 @@ export default function SettingsModal() {
                 </label>
               )}
 
-              {/* 4. API 代理（紧跟 URL） */}
+              {/* API proxy follows the URL. */}
               {apiProxyAvailable && activeProviderIsOpenAICompatible && !activeCustomProviderAsync && (
                 <div className="block">
                   <div className="mb-1.5 flex items-center justify-between">
@@ -1560,7 +1560,7 @@ export default function SettingsModal() {
                 </div>
               </div>
 
-              {/* 6. API 接口（Images/Responses） */}
+              {/* Images or Responses API. */}
               {activeProfile.provider === 'openai' && (
                 <div className="block">
                   <span className="mb-1.5 block text-sm text-gray-600 dark:text-gray-300">API type</span>
@@ -1583,7 +1583,7 @@ export default function SettingsModal() {
                 </div>
               )}
 
-              {/* 7. 模型 ID（紧跟接口选择） */}
+              {/* Model ID follows the API selection. */}
               <label className="block">
                 <span className="mb-1.5 block text-sm text-gray-600 dark:text-gray-300">
                   {isResponsesProfile ? 'Text model ID' : 'Model ID'}
@@ -1708,7 +1708,7 @@ export default function SettingsModal() {
                 </div>
               )}
 
-              {/* 8. 流式传输 + 中间步骤图像数 */}
+              {/* Streaming and preview images. */}
               {activeProfile.provider === 'openai' && !activeImageFamily && (
                 <div className="block space-y-3">
                   <div>
@@ -1755,7 +1755,7 @@ export default function SettingsModal() {
                 </div>
               )}
 
-              {/* 9. 透明背景实现方式 */}
+              {/* Transparency method. */}
               <div className="block">
                 <div className="mb-1.5 flex items-center justify-between gap-3">
                   <span className="block text-sm text-gray-600 dark:text-gray-300">Transparency method</span>
@@ -1779,7 +1779,7 @@ export default function SettingsModal() {
                 </div>
               </div>
 
-              {/* 10. 返回 Base64 图片数据 */}
+              {/* Base64 image responses. */}
               {(activeProviderIsOpenAICompatible || activeProfile.provider === 'xai' || activeProfile.provider === 'bytedance') && (
                 <div className="block">
                   <div className="mb-1.5 flex items-center justify-between">
@@ -1802,7 +1802,7 @@ export default function SettingsModal() {
                 </div>
               )}
 
-              {/* 11. Codex CLI 兼容模式 */}
+              {/* Codex CLI compatibility. */}
               {activeProviderIsOpenAICompatible && !activeImageFamily && (
                 <div className="block">
                   <div className="mb-1.5 flex items-center justify-between">
@@ -1825,7 +1825,7 @@ export default function SettingsModal() {
                 </div>
               )}
 
-              {/* 12. 请求超时 */}
+              {/* Request timeout. */}
               {(activeProviderIsOpenAICompatible || nativeImageProvider) && (
                 <label className="block">
                   <span className="mb-1.5 block text-sm text-gray-600 dark:text-gray-300">Request timeout (seconds)</span>

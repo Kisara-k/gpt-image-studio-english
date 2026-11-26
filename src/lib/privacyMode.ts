@@ -2,7 +2,7 @@ import type { AgentConversation, AgentInputDraft, AppMode, BatchProgress, InputI
 import { isEmptyAgentConversation } from './agentConversationState'
 import { restoreAgentInputDraftState, restoreGalleryInputDraftState, saveActiveAgentInputDrafts, saveGalleryInputDraft } from './inputDraftState'
 
-/** 进入隐私模式前的输入框，退出时恢复；隐私模式期间持久化也使用它，刷新后不丢失 */
+/** Restore this composer state when leaving Privacy Mode. Persist this snapshot during Privacy Mode so a refresh preserves it. */
 export interface PrivacyInputSnapshot {
   appMode: AppMode
   prompt: string
@@ -21,10 +21,10 @@ export interface PrivacyInputSnapshot {
 export interface PrivacyModeState {
   startedAt: number
   hiddenTaskIds: Set<string>
-  /** 进入时已有内容的对话；其中仍在进行的回合之后创建的任务也要隐藏 */
+  /** Hide existing conversations with content and tasks created later by their in-progress turns. */
   hiddenConversationIds: Set<string>
   inputSnapshot: PrivacyInputSnapshot
-  /** 进入时停止的批量提交中尚未提交的提示词数，退出时提示 */
+  /** Report the number of skipped prompts when leaving Privacy Mode if entering it stopped a batch. */
   stoppedBatchPrompts: number
 }
 
@@ -34,14 +34,14 @@ export function createPrivacyModeState(state: PrivacySourceState, now: number): 
   return {
     startedAt: now,
     hiddenTaskIds: new Set(state.tasks.map((task) => task.id)),
-    // 空对话会被“新对话”复用并刷新创建时间，不需要隐藏
+    // New Conversation reuses empty conversations and resets their creation time, so they can stay visible.
     hiddenConversationIds: new Set(state.agentConversations.filter((c) => !isEmptyAgentConversation(c)).map((c) => c.id)),
     inputSnapshot: {
       appMode: state.appMode,
       prompt: state.prompt,
       inputImages: state.inputImages,
       maskDraft: state.maskDraft,
-      // 退出时不重新打开遮罩编辑器
+      // Leave the mask editor closed when exiting Privacy Mode.
       maskEditorImageId: null,
       galleryInputDraft: state.galleryInputDraft,
       agentInputDrafts: state.agentInputDrafts,
@@ -55,7 +55,7 @@ export function createPrivacyModeState(state: PrivacySourceState, now: number): 
   }
 }
 
-// 导入的旧数据创建时间早于进入时间，也一并隐藏
+// Hide imported records that predate the start of Privacy Mode.
 export function isPrivacyHiddenConversation(privacy: PrivacyModeState | null, conversation: Pick<AgentConversation, 'id' | 'createdAt'>) {
   if (!privacy) return false
   return conversation.createdAt < privacy.startedAt || privacy.hiddenConversationIds.has(conversation.id)
@@ -73,7 +73,7 @@ export function getPrivacySnapshotImageIds(privacy: PrivacyModeState | null) {
     .flatMap((draft) => draft?.inputImages.flatMap((img) => img.markupImageId ? [img.id, img.markupImageId] : [img.id]) ?? [])
 }
 
-/** 退出隐私模式时的输入框：恢复进入前的草稿，丢弃隐私模式中未提交的输入 */
+/** Restore the pre-privacy draft and discard any unsubmitted input from Privacy Mode. */
 export function restorePrivacyInputState(snapshot: PrivacyInputSnapshot, current: { appMode: AppMode; activeAgentConversationId: string | null }) {
   const galleryInputDraft = saveGalleryInputDraft(snapshot)
   const agentInputDrafts = saveActiveAgentInputDrafts(snapshot)

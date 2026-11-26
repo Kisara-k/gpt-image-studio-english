@@ -10,7 +10,7 @@ import { getFreshThumbnailIds, getThumbnailSource } from './imageBlob'
 import { isTauri } from './platform'
 import { hasImageDimensions } from './size'
 
-/** 从存储读出的 src 是 Blob URL（旧格式记录为 dataUrl），生成或导入时缓存的仍是 dataUrl */
+/** Storage returns object URLs for Blobs and data URLs for older strings. Generated and imported cache entries use data URLs. */
 type ImageThumbnail = {
   src: string
   width?: number
@@ -26,8 +26,8 @@ const thumbnailBackfillIds = new Map<string, 'visible' | 'background'>()
 const thumbnailBackfillRunningIds = new Map<string, { cancelled: boolean }>()
 const thumbnailSubscribers = new Map<string, Set<(thumbnail: ImageThumbnail) => void>>()
 const dimensionsWaiters = new Map<string, Array<(size: ImageDimensions | undefined) => void>>()
-// 正在显示某张缩略图的组件数（以订阅计）。使用中的缓存项不淘汰，其 Blob URL 被替换或删除时推迟到无人使用再撤销，
-// 避免撤销仍在页面上的图片
+// Count subscriptions per image. Protect active entries from eviction and defer revoking replaced or removed object URLs until unused.
+// This keeps images already on screen visible.
 const thumbnailUsers = new Map<string, number>()
 const pendingRevokeSrcs = new Map<string, string[]>()
 let thumbnailBackfillScheduled = false
@@ -55,7 +55,7 @@ function deleteCachedThumbnail(id: string) {
   releaseThumbnailSrc(id, thumbnail.src)
 }
 
-/** 从最久未用的开始淘汰，跳过使用中的项，因此缓存可能暂时超过上限 */
+/** Evict least-recently-used items while skipping active entries. The cache can briefly exceed its target size. */
 function trimThumbnailCache() {
   for (const id of thumbnailCache.keys()) {
     if (thumbnailCache.size <= MAX_THUMBNAIL_CACHE_ENTRIES) return
@@ -150,7 +150,7 @@ export async function ensureImageThumbnailCached(id: string): Promise<ImageThumb
     return undefined
   }
 
-  // 并发读取同一张时以先写入缓存的为准；多余的 Blob URL 从未交给组件，立即撤销
+  // The first concurrent load populates the cache. Revoke any duplicate object URL before returning the cached value.
   const raced = getCachedThumbnail(id)
   if (raced) {
     if (raced.src !== thumbnail.src && thumbnail.src.startsWith('blob:')) URL.revokeObjectURL(thumbnail.src)
@@ -161,7 +161,7 @@ export async function ensureImageThumbnailCached(id: string): Promise<ImageThumb
   return thumbnail
 }
 
-/** 元数据读取无需排队；原图解码与缩略图重建共用补全队列。 */
+/** Fetch metadata directly. Decoding originals and regenerating thumbnails share a work queue. */
 export async function ensureImageDimensionsCached(id: string): Promise<ImageDimensions | undefined> {
   try {
     const cached = getCachedThumbnail(id)
@@ -184,7 +184,7 @@ export async function ensureImageDimensionsCached(id: string): Promise<ImageDime
   }
 }
 
-/** 客户端直接用文件二进制生成 Blob URL，省去 base64 编码和超长 dataUrl 字符串 */
+/** Build object URLs from desktop bytes to skip Base64 and large strings. */
 async function readTauriThumbnail(id: string): Promise<ImageThumbnail | undefined> {
   const file = await getThumbnailFile(id)
   if (!file || file.meta.thumbnailVersion !== CURRENT_THUMBNAIL_VERSION) return undefined
@@ -198,7 +198,7 @@ async function readTauriThumbnail(id: string): Promise<ImageThumbnail | undefine
   }
 }
 
-/** 订阅期间视为该缩略图正在显示：缓存不会淘汰它，其 Blob URL 也不会被撤销 */
+/** Treat a subscribed thumbnail as visible and preserve its cached entry and object URL. */
 export function subscribeImageThumbnail(id: string, callback: (thumbnail: ImageThumbnail) => void) {
   let subscribers = thumbnailSubscribers.get(id)
   if (!subscribers) {
@@ -236,8 +236,8 @@ export function scheduleThumbnailBackfill(ids: Iterable<string>, priority: 'visi
 }
 
 /**
- * 启动或导入后批量补全缩略图。补全任务会读取原图，因此先筛出缺少当前版本缩略图的图片（客户端查数据库记录，
- * 网页版查缩略图版本索引），避免在后台把全部原图读一遍；查询失败时退回全部补全
+ * Rebuild missing thumbnails on startup or after imports. Identify missing current versions first so originals are opened only when needed.
+ * Query database records on desktop and the version index on web. Fall back to rebuilding all if the query fails.
  */
 export async function scheduleMissingThumbnailBackfill(ids: string[]) {
   try {
@@ -283,7 +283,7 @@ async function getNextThumbnailBackfillBatch() {
   const candidates = getOrderedThumbnailBackfillIds().slice(0, MAX_THUMBNAIL_BACKFILL_CONCURRENT)
   if (candidates.length === 0) return []
 
-  // 只查询候选图片的元数据，尺寸未知时按并发 1 处理。
+  // Read candidate metadata only. Process unknown dimensions one at a time.
   const sizes = await Promise.all(candidates.map(async (id) => {
     const meta = await getImageMeta(id).catch(() => undefined)
     return { width: meta?.width ?? undefined, height: meta?.height ?? undefined }

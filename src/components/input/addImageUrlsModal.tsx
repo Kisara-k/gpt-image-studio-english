@@ -7,7 +7,7 @@ import { useCloseOnEscape } from '../../hooks/useCloseOnEscape'
 import { usePreventBackgroundScroll } from '../../hooks/usePreventBackgroundScroll'
 import { LinkIcon } from '../icons'
 
-/** 以图片链接添加参考图：每行一个链接，按顺序下载入库，并记录原链接 */
+/** Download one reference image per URL in order and keep the original URLs. */
 export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState('')
   const [errorLines, setErrorLines] = useState<Set<number>>(() => new Set())
@@ -51,7 +51,7 @@ export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) 
 
     setErrorLines(new Set())
     setProgress({ done: 0, total: urls.length })
-    // 弹窗随隐私模式切换卸载时停止添加，避免参考图出现在切换后的输入框中
+    // Cancel additions if switching Privacy mode unmounts the dialog so results cannot reach the new input.
     const epoch = useStore.getState().privacyModeEpoch
     const countBefore = useStore.getState().inputImages.length
     const failures: Array<{ url: string; reason: string }> = []
@@ -63,7 +63,7 @@ export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) 
         console.warn('addImageFromUrl failed', url, err)
         failures.push({
           url,
-          // fetch 本身失败时只有 TypeError，没有具体原因
+          // A failed fetch can expose only a TypeError and no details.
           reason: err instanceof TypeError
             ? isTauri ? 'The URL may be invalid or the network may be unavailable' : 'The URL may be invalid, unreachable, or blocked by CORS'
             : err instanceof Error ? err.message : String(err),
@@ -83,7 +83,7 @@ export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) 
       return
     }
 
-    // 只留下失败的链接并全部标红，成功的已经添加，不再重复提交
+    // Keep and highlight failed URLs. Successful URLs were already added.
     setText(failures.map((item) => item.url).join('\n'))
     setErrorLines(new Set(failures.map((_, idx) => idx)))
     if (failures.length === 1) {
@@ -92,7 +92,7 @@ export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) 
       return
     }
 
-    // 多个链接失败时原因可能各不相同，逐条列出
+    // List each failed URL and its own reason.
     useStore.getState().setConfirmDialog({
       title: 'Some images could not be added',
       message: `${summary ? `${summary}. ` : ''}These URLs could not be added and remain in the input:`,
@@ -127,13 +127,13 @@ export default function AddImageUrlsModal({ onClose }: { onClose: () => void }) 
           <LinkIcon className="h-5 w-5 shrink-0 text-blue-500" />
           Add image URLs
         </h3>
-        {/* 窗口较矮时只滚动说明和输入框，标题和按钮始终可见 */}
+        {/* On short windows, scroll instructions and input while leaving the title and actions visible. */}
         <div className="custom-scrollbar -mx-2 min-h-0 overflow-y-auto overscroll-contain px-2">
           <p className="mb-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400 text-pretty">
             Enter one image URL per line. The current model uses up to {inputImageLimit}  reference images. Extra images stay in the list and are dimmed. The original URLs are kept for providers that require them.
           </p>
-          {/* 文本框文字透明，文字由下方同样排版的一层绘制，以便把出错行标红；不换行。
-              这一层没有滚动条，可滚动范围与文本框不同，因此按文本框的滚动位置整体平移 */}
+          {/* Use transparent input text and an identically laid-out overlay to highlight invalid lines without wrapping.
+              The overlay has no scrollbar and a different scroll range, so translate its content to match the editor's scroll position. */}
           <div className="relative h-40">
             <div
               aria-hidden

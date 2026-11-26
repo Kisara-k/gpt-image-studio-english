@@ -46,7 +46,7 @@ export const DEFAULT_CUSTOM_PROVIDER_JSON = JSON.stringify({
   },
 }, null, 2)
 
-/** 自定义服务商 Manifest 的格式说明，“复制给 LLM”的提示词与随附 Skill 的 references/custom-provider.md 共用 */
+/** Keep the manifest instructions copied for an LLM in sync with references/custom-provider.md in the bundled skill. */
 export const CUSTOM_PROVIDER_MANIFEST_SPEC = `Fields for each element: id, name, imageSize, submit, editSubmit, poll, modelOverrides.
 id is the provider's unique identifier. Reference it from profiles[].provider. Use a stable ID such as custom-example.
 submit is required and describes text-to-image submission.
@@ -117,7 +117,7 @@ Multipart file examples
 - {"field":"image[]","source":"inputImages","array":true}
 - {"field":"mask","source":"mask"}`
 
-/** 导入格式的示例（customProviders 与 profiles），共用方式同上 */
+/** Keep this import example (customProviders and profiles) in sync with the same reference. */
 export const CUSTOM_PROVIDER_EXAMPLES = `## Synchronous API example
 {"customProviders":[{"id":"custom-example-sync","name":"Example synchronous provider","submit":{"path":"images/generations","method":"POST","contentType":"json","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}},"editSubmit":{"path":"images/edits","method":"POST","contentType":"multipart","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"files":[{"field":"image[]","source":"inputImages","array":true},{"field":"mask","source":"mask"}],"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}}}],"profiles":[{"id":"custom-example-sync-profile","name":"Example synchronous provider","provider":"custom-example-sync","baseUrl":"https://api.example.com/v1","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}
 

@@ -8,7 +8,7 @@ function hasParam(value: unknown, param: string): boolean {
   return Boolean(value) && typeof value === 'object' && Object.values(value as Record<string, unknown>).some((item) => hasParam(item, param))
 }
 
-/** undefined 表示可用，否则为参数占位的说明。 */
+/** Undefined means supported. A string explains why the control is disabled. */
 export function getImageSearchSupport(profile: ApiProfile, provider?: CustomProviderDefinition | null) {
   if (getImageModelFamily(profile) !== 'gemini') return { googleSearch: 'This model does not support Google Search', imageSearch: 'This model does not support Image Search' }
   if (provider) {
@@ -70,7 +70,7 @@ export function parseImageSearchGrounding(value: unknown): ImageSearchGrounding 
     const source = item?.image ?? item?.web
     const uri = source?.sourceUri ?? source?.source_uri ?? source?.uri
     if (typeof uri !== 'string' || !/^https?:\/\//i.test(uri) || sources.some((item) => item.uri === uri)) continue
-    // 只保留 https 图片，避免 https 页面加载 http 资源被拦截
+    // Keep HTTPS image sources to avoid mixed-content failures.
     const image = source.imageUri ?? source.image_uri
     const imageUri = typeof image === 'string' && /^https:\/\//i.test(image) ? image : undefined
     const domain = typeof source.domain === 'string' && source.domain ? source.domain : undefined

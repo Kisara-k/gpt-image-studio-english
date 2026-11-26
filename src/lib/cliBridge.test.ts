@@ -44,7 +44,7 @@ beforeEach(() => {
   mocks.listen.mockResolvedValue(() => {})
   mocks.dimensions.mockResolvedValue(undefined)
   mocks.removeTaskOutput.mockResolvedValue(true)
-  // 在提交入口截取参数，不执行真实生成请求。
+  // Capture parameters at submission without sending a generation request.
   mocks.submitTask.mockResolvedValue([])
   installCliBridge()
 })

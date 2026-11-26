@@ -5,7 +5,7 @@ const m = { columns: 3, rowHeight: 100, rowGap: 10, columnGap: 10, width: 320 }
 
 describe('getVisibleRange', () => {
   it('只渲染视口及上下 overscan 范围内的行，占位加已渲染行等于完整高度', () => {
-    // 100 项共 34 行，行距 110；视口 1100~1650，上下各多 550
+    // 100 items span 34 rows with a pitch of 110 px. The viewport runs from 1100 to 1650 with 550 px of overscan at each end.
     const r = getVisibleRange(100, m, 1100, 1650, 550)
     expect(r).toEqual({ startIndex: 15, endIndex: 60, paddingTop: 550, paddingBottom: 14 * 110 })
     const rendered = (r.endIndex - r.startIndex) / 3
@@ -31,7 +31,7 @@ describe('getVisibleRange', () => {
 
 describe('getIndexesInRect', () => {
   it('返回与矩形相交的卡片，落在间距里的部分不算', () => {
-    // 列宽 100，第二列 110~210，第二行 110~210
+    // Columns are 100 px wide. The second row and column each span 110 to 210.
     expect(getIndexesInRect(100, m, { left: 50, top: 50, right: 150, bottom: 150 })).toEqual([0, 1, 3, 4])
     expect(getIndexesInRect(100, m, { left: 102, top: 102, right: 108, bottom: 108 })).toEqual([])
     expect(getIndexesInRect(100, m, { left: 0, top: 0, right: 320, bottom: 5 })).toEqual([0, 1, 2])

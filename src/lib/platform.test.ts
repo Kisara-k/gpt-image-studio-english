@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiFetch, FetchConnectError } from './platform'
 
 const invoke = vi.hoisted(() => vi.fn())
-// 替换 FinalizationRegistry，用来检查登记、注销，并模拟回收
+// Replace FinalizationRegistry to inspect registration and removal and simulate garbage collection.
 const registry = vi.hoisted(() => {
   const state = { cleanup: (_id: string) => undefined as unknown, live: new Map<object, string>() }
   globalThis.FinalizationRegistry = class {
-    // 其他库也会创建实例，只记下 apiFetch 登记过的那个
+    // Other libraries create registries too. Track the one apiFetch registers with.
     constructor(private cleanup: (id: string) => unknown) {}
     register(_target: object, id: string, token: object) {
       state.cleanup = this.cleanup
@@ -22,7 +22,7 @@ vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => true, invoke }))
 
 const encode = (text: string) => new TextEncoder().encode(text).buffer
 
-/** 按 Rust 侧的行为模拟 http_send / http_read / http_cancel：chunks 用完时读到结尾；取消后读取立即失败，挂起中的读取也随之失败 */
+/** Simulate Rust's http_send, http_read, and http_cancel. Reading reaches EOF when chunks run out. Cancellation rejects pending and future reads. */
 function fakeBackend(head: Record<string, unknown>, chunks: Array<ArrayBuffer | 'hang' | Error>) {
   let canceled = false
   let cancelPending: ((reason: string) => void) | null = null
@@ -140,7 +140,7 @@ describe('apiFetch（客户端）', () => {
   })
 
   it('响应体读完后注销回收登记；未读就被回收时通知 Rust 取消', async () => {
-    // 前面的用例有未读的响应体，登记仍在
+    // Earlier tests left unread bodies registered.
     registry.live.clear()
     fakeBackend({}, [encode('ok')])
     expect(await (await apiFetch('https://api.example.com')).text()).toBe('ok')
@@ -171,7 +171,7 @@ describe('apiFetch（客户端）', () => {
     const reader = res.body!.getReader()
     expect(new TextDecoder().decode((await reader.read()).value)).toBe('data: 1\n\n')
     const pending = reader.read()
-    // 等第二次 http_read 挂起后再取消，对应流式停顿时点击停止或超时
+    // Cancel while the second http_read is pending to simulate stopping or timing out during a pause in the stream.
     await vi.waitFor(() => expect(invoke.mock.calls.filter((call) => call[0] === 'http_read')).toHaveLength(2))
     controller.abort(new DOMException('请求超时', 'AbortError'))
 

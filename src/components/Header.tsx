@@ -18,7 +18,7 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
 
-// 客户端目前只有 Windows 版，只向网页版的 Windows 用户显示下载入口
+// Show the Windows download only to Windows users on the web.
 const SHOW_CLIENT_DOWNLOAD = !isTauri
   && detectOs(navigator.userAgent, (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform, navigator.maxTouchPoints) === 'windows'
 
@@ -53,14 +53,14 @@ export default function Header() {
   const createConversation = useStore((s) => s.createAgentConversation)
   const privacyModeEpoch = useStore((s) => s.privacyModeEpoch)
   const [popupEpoch, setPopupEpoch] = useState(privacyModeEpoch)
-  // 进入隐私模式时在渲染中直接关闭帮助和历史弹窗；整个顶栏不重新挂载，保留已捕获的 PWA 安装事件
+  // Close Help and History in Privacy mode without remounting the header, preserving the captured PWA install event.
   if (popupEpoch !== privacyModeEpoch) {
     setPopupEpoch(privacyModeEpoch)
     setShowHelp(false)
     setShowHistoryModal(false)
   }
 
-  // 页面滚动条的起点随顶栏实际高度变化（index.css 的 --header-height），窄屏以外 CSS 不使用这个标记
+  // Use the actual header height for the page scrollbar start. The style only uses this marker at narrow widths.
   const headerState = appMode === 'agent' && !agentMobileHeaderVisible
     ? 'hidden'
     : appMode === 'gallery' && scrollDirection === 'down' ? 'compact' : undefined
@@ -208,7 +208,7 @@ export default function Header() {
                   GPT Image<span className="block sm:inline"> Studio</span>
                 </a>
               )}
-              {/* 透明伪元素把点击区域扩大到 32px 以上，外观不变 */}
+              {/* Enlarge the hit area to at least 32 px without changing the icon's appearance. */}
               {hasUpdate && latestRelease && (
                 <button
                   type="button"
@@ -287,7 +287,7 @@ export default function Header() {
             </button>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* 客户端本身就是安装版，不显示 PWA 安装入口 */}
+            {/* The desktop app is already installed, so omit the PWA shortcut. */}
             {!isTauri && !isPwaInstalled && (
               <div
                 className="relative"
@@ -308,7 +308,7 @@ export default function Header() {
                 </ViewportTooltip>
               </div>
             )}
-            {/* 窄屏时按钮区空间不足，同样不显示 */}
+            {/* Hide the shortcut on narrow screens to leave room for other controls. */}
             {SHOW_CLIENT_DOWNLOAD && (
               <div
                 className="relative hidden sm:block"
@@ -396,7 +396,7 @@ export default function Header() {
             </div>
           </div>
         </div>
-        {/* 这一行的高度与 index.css 的 --header-row2-height、下方占位块的第二行一致，改动尺寸时需同步 */}
+        {/* Keep the row height aligned with --header-row2-height and the matching spacer row. */}
         <div className={`safe-area-x sm:hidden overflow-hidden transition-all duration-300 ease-in-out ${appMode === 'gallery' && scrollDirection === 'down' ? 'max-h-0 opacity-0 pb-0' : 'max-h-20 opacity-100 pb-2'}`}>
           <div className="grid grid-cols-2 gap-1 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] p-1 mx-2">
             <button
@@ -416,7 +416,7 @@ export default function Header() {
           </div>
         </div>
       </header>
-      {/* Agent 模式下顶栏上推隐藏时的提示；停在 --safe-area-top 下方，客户端不被标题栏挡住 */}
+      {/* Show a hint below --safe-area-top when Agent hides the toolbar so it clears the desktop title bar. */}
       <div className={`fixed top-0 left-0 right-0 pr-[var(--page-scrollbar-width)] z-30 flex justify-center pointer-events-none transition-all duration-300 ease-in-out sm:hidden ${appMode === 'agent' && hintVisible && !agentMobileHeaderVisible ? 'translate-y-[var(--safe-area-top)] opacity-100' : '-translate-y-full opacity-0'}`}>
         <div className="bg-black/60 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-b-xl shadow-lg">
           Pull down to show the toolbar

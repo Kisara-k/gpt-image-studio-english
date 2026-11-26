@@ -617,7 +617,7 @@ function normalizeProviderDrafts(
   return entries.length ? Object.fromEntries(entries) : undefined
 }
 
-/** 历史 Grok 配置复用现有入口，启用代理的配置使用 OpenAI 兼容接口。 */
+/** Legacy Grok profiles keep their existing path. Proxied requests use the OpenAI-compatible API. */
 export function migrateLegacyGrokProfile(input: Record<string, unknown>, customProviderIds = new Set<string>()): Record<string, unknown> {
   if (input.provider !== 'grok' || customProviderIds.has('grok')) return input
   return {
@@ -953,7 +953,7 @@ export function importCustomProviderSettingsFromJson(
 
   const record = parsed as Record<string, unknown>
 
-  // 包裹结构：profiles 可独立于自定义服务商配置导入。
+  // Wrapped imports can include profiles without custom provider definitions.
   if (Array.isArray(record.profiles) || Array.isArray(record.customProviders)) {
     if (options.deploymentConfig) validateDeploymentProviderIds(record.customProviders)
     const customProviders = normalizeCustomProviderDefinitions(record.customProviders)
@@ -978,7 +978,7 @@ export function importCustomProviderSettingsFromJson(
     }
   }
 
-  // 单个 Manifest 对象：{name, submit, ...}
+  // A single manifest object contains name, submit, and optional fields.
   if (options.deploymentConfig) validateDeploymentProviderIds([parsed])
   const usedIds = new Set(existingProviders.map((provider) => provider.id))
   const direct = normalizeCustomProviderDefinition(parsed, usedIds)
@@ -995,7 +995,7 @@ export function importCustomProviderDefinitionFromJson(jsonText: string, existin
   return result.customProviders[0]
 }
 
-/** 拆分模型列表，兼容中英文逗号并去重 */
+/** Split on ASCII or fullwidth commas and deduplicate models. */
 export function splitModelList(value: string) {
   return Array.from(new Set(value.split(/[,，]/).map((item) => item.trim()).filter(Boolean)))
 }
@@ -1004,7 +1004,7 @@ export function normalizeModelList(value: string) {
   return splitModelList(value).join(', ')
 }
 
-/** 将模型列表解析为实际请求使用的单个模型，优先使用 preferred，其次是首页选中的模型 */
+/** Choose the preferred model first, then the one selected in Gallery. */
 export function resolveApiProfileModel(profile: ApiProfile, preferred?: string, customProvider?: CustomProviderDefinition | null): ApiProfile {
   const models = splitModelList(profile.model)
   const model = [preferred, profile.selectedModel].find((item) => item && models.includes(item)) ?? models[0] ?? profile.model
@@ -1064,8 +1064,8 @@ export interface ApiProfileModelGroup {
 }
 
 /**
- * 实际使用的配置排在最前；允许跨配置选择时，追加开启展示的配置并保持原有顺序。
- * 模型列表从保存的配置读取，解析后的运行时配置只包含当前选中的模型。
+ * List the effective profile first. When switching is available, append opted-in profiles in their saved order.
+ * Get the model list from saved settings. The request profile already contains only the resolved model.
  */
 export function getApiProfileModelGroups(
   settings: Partial<AppSettings> | unknown,
@@ -1151,7 +1151,7 @@ function createPresetProfileId(provider: ApiProvider, record: Record<string, unk
   return id
 }
 
-/** 配置内容比较忽略本地身份和默认标记，输入须已规整 */
+/** Compare normalized profile contents without local identity or default flags. */
 export function getApiProfileContentKey(profile: ApiProfile): string {
   return JSON.stringify({ ...profile, id: undefined, isDefault: undefined, showInModelList: undefined })
 }

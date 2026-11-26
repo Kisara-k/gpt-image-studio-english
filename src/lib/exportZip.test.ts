@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS } from './apiProfiles'
 import { buildExportZip, getExportFileEstimatedBytes, getExportZipPlan, readExportZip, readExportZipFileAsDataUrl } from './exportZip'
 import { getDataUrlDecodedByteSize } from './imageApiShared'
 
-// 按 dataUrl 解码后的字节数估算，作为只取文件大小估算的对照
+// Compare ZIP estimates against decoded data URL lengths.
 const estimateFromDataUrl = (image: StoredImage, thumbnail?: StoredImageThumbnail) => getExportFileEstimatedBytes(
   getDataUrlDecodedByteSize(image.dataUrl),
   thumbnail?.thumbnailDataUrl ? getDataUrlDecodedByteSize(thumbnail.thumbnailDataUrl) : undefined,

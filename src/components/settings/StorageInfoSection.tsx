@@ -6,7 +6,7 @@ import { useStore } from '../../store'
 import { ExternalLinkIcon } from '../icons'
 import { PathBox } from './saveDirMigration'
 
-/** 仅客户端：显示本地数据目录与占用空间，可更改数据目录 */
+/** Desktop storage totals and controls for changing the data folder. */
 export default function StorageInfoSection() {
   const showToast = useStore((s) => s.showToast)
   const setConfirmDialog = useStore((s) => s.setConfirmDialog)
@@ -69,7 +69,7 @@ export default function StorageInfoSection() {
       awaitAction: true,
       action: async () => {
         try {
-          // 重启前写入尚未保存的设置
+          // Save outstanding settings before restart.
           await flushTauriStorage()
           await changeDataDir()
           return false
@@ -106,7 +106,7 @@ export default function StorageInfoSection() {
             <span className="text-gray-600 dark:text-gray-300">Data folder:</span>
             <span className="select-text">{info?.dataDir ?? 'Reading…'}</span>
             {info && (
-              // 紧跟在路径末尾，与文字同高同色，悬停时才加深
+              // Match the inline path text and emphasize the control only on hover.
               <button
                 type="button"
                 onClick={handleOpen}
@@ -118,7 +118,7 @@ export default function StorageInfoSection() {
               </button>
             )}
           </div>
-          {/* 统计期间占住一行，避免加载完后内容下移、恢复的滚动位置被截短 */}
+          {/* Reserve a row while calculating so the result cannot shift content or clamp a restored scroll position. */}
           {rows.length > 0 ? (
             <div className="flex flex-wrap gap-x-6 gap-y-1">
               {rows.map(([label, value]) => (

@@ -11,7 +11,7 @@ import { readRuntimeEnv } from '../lib/runtimeEnv'
 import { buildSettingsFromUrlParams, getExplicitUrlSettingsIds } from '../lib/urlSettings'
 import ImportLinkDiff from '../components/ImportLinkDiff'
 
-/** 按链接参数计算导入后的设置；需在预置配置加载完成后调用 */
+/** Compute imported settings after deployment presets are available. */
 export async function applyUrlSettings(baseSettings: Partial<AppSettings>, searchParams: URLSearchParams) {
   const ids = getExplicitUrlSettingsIds(searchParams)
   const restored = await restoreExplicitPresetConfig(ids)
@@ -24,10 +24,10 @@ export async function applyUrlSettings(baseSettings: Partial<AppSettings>, searc
 }
 
 let promptQueue = Promise.resolve()
-// 冷启动的 deep link 只读取一次，StrictMode 下 effect 会执行两次
+// Read a launch deep link once even if StrictMode reruns the effect.
 let launchLinkChecked = false
 
-/** 等待没有其他对话框且设置弹窗已关闭；设置弹窗中的草稿会在保存时覆盖导入结果 */
+/** Wait for Settings and other dialogs to close. A settings draft could otherwise overwrite the import. */
 function waitIdle() {
   const idle = () => {
     const state = useStore.getState()
@@ -44,8 +44,8 @@ function waitIdle() {
 }
 
 /**
- * 提示导入链接中的配置。input 为链接文本，或网页版启动时已从地址栏取出的参数。
- * opened 表示用户主动打开的链接（deep link 或网页链接）；剪贴板中的同一条链接本次运行只处理一次
+ * Confirm importing a link or URL parameters already extracted at browser startup.
+ * opened marks a deliberately opened link. Process identical clipboard links once per session.
  */
 export function promptImportLink(input: string | URLSearchParams, opened = false) {
   const link = typeof input === 'string' ? input.trim() : ''
@@ -54,9 +54,9 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
   if (!params) return
   if (link) handledImportLinks.add(link)
 
-  // 对话框只有一个，多个链接同时到达时依次提示，也不覆盖其他正在显示的对话框
+  // Queue links so a confirmation never overwrites another dialog.
   promptQueue = promptQueue.then(async () => {
-    // 用户刚打开的链接暂缓时告知原因；剪贴板触发的不提示，避免打扰
+    // Tell the user if an opened link is deferred. Keep clipboard-triggered imports quiet.
     if (opened && useStore.getState().showSettings) useStore.getState().showToast('The import link will be processed after Settings closes', 'info')
     await waitIdle()
     const desc = describeImportLink(params, useStore.getState().settings)
@@ -72,10 +72,10 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
           const state = useStore.getState()
           const before = normalizeSettings(state.settings)
           state.setSettings(await applyUrlSettings(state.settings, params))
-          // 以写入后 store 中的实际结果判断，部署策略可能把修改还原
+          // Use the actual saved result because deployment rules may revert some changes.
           const after = normalizeSettings(useStore.getState().settings)
           if (JSON.stringify(after) === JSON.stringify(before)) return
-          // 恢复原活动配置时同步还原地址、模型等派生字段，只剩切换时配置内容应一致
+          // Restore derived fields when reverting the active profile so profile data matches if only selection changed.
           const switched = after.activeProfileId !== before.activeProfileId
             && JSON.stringify(normalizeSettings({ ...after, activeProfileId: before.activeProfileId })) === JSON.stringify(before)
           state.showToast(switched ? `Switched to “${after.profiles.find((profile) => profile.id === after.activeProfileId)?.name}”` : 'Profile imported', 'success')
@@ -93,7 +93,7 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
     await new Promise<void>((resolve) => {
       const unsubscribe = useStore.subscribe((state) => {
         if (state.confirmDialog === dialog) return
-        // 被其他对话框替换或因进入隐私模式关闭时用户没有做出选择，允许下次再提示
+        // If another dialog or Privacy mode closes the prompt before a choice, allow it to be shown again.
         if (state.confirmDialog || state.privacyMode) handledImportLinks.delete(link)
         unsubscribe()
         resolve()
@@ -102,12 +102,12 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
   })
 }
 
-/** 客户端中识别剪贴板和 deep link 里的导入链接；ready 表示启动时的预置配置已写入 */
+/** On desktop, watch clipboard and deep links once startup presets have been applied. */
 export function useImportLinks(ready: boolean) {
   useEffect(() => {
     if (!isTauri || !ready) return
 
-    // 剪贴板为空或不是文本时 readText 会报错，属于正常情况，直接忽略
+    // An empty or non-text clipboard can throw. Ignore it.
     const checkClipboard = () => void readText().then((text) => promptImportLink(text), () => {})
     const unlisteners = [
       getCurrentWindow().onFocusChanged(({ payload: focused }) => {
@@ -115,7 +115,7 @@ export function useImportLinks(ready: boolean) {
       }),
       onOpenUrl((urls) => urls.forEach((url) => promptImportLink(url, true))),
     ]
-    // 通过 deep link 启动时，链接在前端监听之前就已到达，需主动读取一次
+    // A startup deep link arrives before the frontend listener, so explicitly read it once.
     if (!launchLinkChecked) {
       launchLinkChecked = true
       getCurrent()

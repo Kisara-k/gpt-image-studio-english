@@ -36,7 +36,7 @@ import InputBatchBars from './input/inputBatchBars'
 import InputParamsPanel from './input/inputParamsPanel'
 import MarkupOverlay from './input/markupOverlay'
 
-/** API 支持的最大参考图数量 */
+/** Reference image limit reported for the API. */
 const API_MAX_IMAGES = 16
 const MOBILE_MIN_PROMPT_HEIGHT = 48
 const DESKTOP_MIN_PROMPT_HEIGHT = 48
@@ -300,7 +300,7 @@ export default function InputBar() {
     const timeStr = formatExportFileTime(new Date())
 
     try {
-      // 客户端选中多个收藏夹时只选择一次目录，避免每个收藏夹各弹一次对话框
+      // Pick one output folder for a multi-collection download on desktop.
       const dir = isTauri && selectedCollections.length > 1 ? await pickSaveDir() : null
       if (isTauri && selectedCollections.length > 1 && !dir) return
       for (const collection of selectedCollections) {
@@ -489,13 +489,13 @@ export default function InputBar() {
   ), [appMode, settings, settingsActiveProfile])
   const activeProfile = useMemo(() => getInputImageProfile({ settings, appMode, reusedTaskApiProfileId, reusedTaskApiModel }), [settings, appMode, reusedTaskApiProfileId, reusedTaskApiModel])
   const isTemporarilyReusedProfile = activeProfile.id !== currentActiveProfile.id
-  // 首页可选择其他勾选了展示在输入框模型列表中的配置；Agent 和临时复用其他配置时只列出当前配置
+  // Show profiles opted into the model picker. In Agent or temporary reuse, show only the active profile.
   const canSwitchProfile = appMode === 'gallery' && !isTemporarilyReusedProfile
   const visibleModelGroups = useMemo(() => (
     getApiProfileModelGroups(settings, activeProfile.id, canSwitchProfile)
   ), [settings, activeProfile.id, canSwitchProfile])
   const handleModelChange = useCallback((model: string) => {
-    // 临时复用其他配置时只切换本次复用的模型，不改动该配置记住的选择
+    // For a temporarily reused profile, change the model for this request without updating its saved selection.
     if (isTemporarilyReusedProfile) {
       setReusedTaskApiModel(model)
       return
@@ -509,7 +509,7 @@ export default function InputBar() {
       handleModelChange(model)
       return
     }
-    // 切换配置时一并记住该配置选中的模型
+    // Remember the selected model when switching profiles.
     setSettings({
       activeProfileId: profileId,
       profiles: settings.profiles.map((profile) => profile.id === profileId ? { ...profile, selectedModel: model } : profile),
@@ -524,13 +524,13 @@ export default function InputBar() {
   const activeAgentIsRunning = Boolean(activeAgentConversation?.rounds.some((round) => round.status === 'running'))
   const effectiveSettings = useMemo(() => createSettingsForApiProfile(settings, activeProfile), [settings, activeProfile])
   const hasSubmitApiConfig = Boolean(activeProfile.apiKey)
-  // 批量进行中暂停画廊和 Agent 的提交，需等待完成或停止后再提交
+  // Wait for batch submission to finish or stop before submitting from Gallery or Agent.
   const batchRunning = Boolean(batchProgress)
   const parameterControls = getImageParameterControls(effectiveSettings, activeProfile, params, { hasInputImages: inputImages.length > 0, agent: appMode === 'agent' })
   const maskDisabledReason = maskDraft ? getMaskDisabledReason(activeProfile, parameterControls.output.format) : undefined
   const canSubmit = Boolean(prompt.trim() && hasSubmitApiConfig && !activeAgentIsRunning && !batchRunning && !maskDisabledReason)
   const batchEnabled = appMode === 'gallery' && settings.showBatchPrompt && settings.batchPromptEnabled
-  // 批量进行中始终在画廊显示入口，以便查看进度和停止
+  // Keep batch progress and Stop visible in Gallery while a batch runs.
   const showBatch = appMode === 'gallery' && (settings.showBatchPrompt || batchRunning)
   const batchPromptCount = useMemo(() => batchEnabled ? splitBatchPrompts(prompt).length : 0, [batchEnabled, prompt])
   const submitButtonAriaLabel = activeAgentIsRunning
@@ -578,7 +578,7 @@ export default function InputBar() {
   const transparentOutputAvailable = appMode === 'gallery'
   const showTransparentOutputControl = transparentOutputAvailable && !parameterControls.output.transparentReason
   const compressionDisabled = Boolean(parameterControls.parameters.output_compression.disabledReason)
-  // 不可用的参数和格式仍然显示，置灰并说明原因
+  // Show disabled formats and parameters with a reason.
   const disabledReasons = parameterControls.disabledReasons
   const outputImageLimit = parameterControls.output.limit
   const nDraftValue = Number(nInput)
@@ -698,7 +698,7 @@ export default function InputBar() {
 
   const insertPromptTextAtSelection = useCallback((text: string) => {
     const el = textareaRef.current
-    // 换行文本改用 state 渲染以避免 execCommand 插入 <br>/<div> 导致高度和换行异常
+    // Render newlines from state to avoid layout differences from execCommand inserting <br> or <div>.
     if (el && !text.includes('\n')) {
       el.focus()
       if (document.execCommand('insertText', false, text)) {
@@ -929,8 +929,8 @@ export default function InputBar() {
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    // 兼容某些输入法：用 Enter 确认候选字时会额外派发 Enter keydown，
-    // 组字期间忽略该事件，避免重复插入或误触发提交/换行。
+    // Some IMEs fire an extra Enter keydown when accepting a candidate.
+    // Ignore that key while composing so it cannot insert another line or submit the prompt.
     if (e.key === 'Enter' && (e.nativeEvent.isComposing || isComposingRef.current || e.nativeEvent.keyCode === 229)) {
       return
     }
@@ -959,7 +959,7 @@ export default function InputBar() {
       }
     }
 
-    // 阻止 contentEditable 默认换行
+    // Prevent contentEditable from inserting its own newline.
     if (e.key === 'Enter') {
       e.preventDefault()
 
@@ -1029,7 +1029,7 @@ export default function InputBar() {
     prevHeightRef.current = nextHeight
   }, [isMobile, promptExpanded])
 
-  // 粘贴图片
+  // Paste images.
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items
@@ -1050,7 +1050,7 @@ export default function InputBar() {
     return () => document.removeEventListener('paste', handlePaste)
   }, [])
 
-  // 拖拽图片 - 监听整个页面
+  // Listen for dropped images anywhere on the page.
   useEffect(() => {
     const handleDragEnter = (e: DragEvent) => {
       e.preventDefault()
@@ -1130,7 +1130,7 @@ export default function InputBar() {
     el.style.transition = 'none'
     el.style.height = '0'
     el.style.overflowY = 'hidden'
-    // 先把输入框压到最小再测量占位文案，避免测到上一次高度或过渡中的中间值
+    // Shrink the editor before measuring the placeholder so an old height or ongoing transition cannot affect the result.
     const placeholderEl = el.parentElement?.querySelector<HTMLElement>('.prompt-placeholder')
     const placeholderHeight = placeholderEl ? placeholderEl.scrollHeight : 0
     const { targetHeight, shouldScroll, canExpand, isSingleLine } = getPromptTextareaLayout({
@@ -1157,11 +1157,11 @@ export default function InputBar() {
     prevHeightRef.current = targetHeight
   }, [isMobile, promptExpanded])
 
-  // 同步 prompt 至 contentEditable
+  // Synchronize the prompt into contentEditable.
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
-    // 输入时不重复渲染以防光标跳动
+    // Avoid re-rendering while typing to preserve the caret.
     if (isUserInputRef.current) {
       isUserInputRef.current = false
       return
@@ -1179,7 +1179,7 @@ export default function InputBar() {
     }
   }, [prompt, inputImages])
 
-  // 补 <br> 哨兵避免 pre-wrap 吃掉行尾 \n，同时不影响纯文本读取。
+  // Add a trailing <br> so pre-wrap preserves the final newline without changing the plain-text value.
   useEffect(() => {
     const el = textareaRef.current
     if (!el) return
@@ -1199,7 +1199,7 @@ export default function InputBar() {
     adjustTextareaHeight()
   }, [prompt, inputImages, adjustTextareaHeight, isMobile, mobileCollapsed, promptExpanded])
 
-  // 监听 selectionchange 更新光标位置（onSelect 在 contentEditable 下不可靠）
+  // Use selectionchange because onSelect is unreliable for contentEditable.
   useEffect(() => {
     const handleSelectionChange = () => {
       const el = textareaRef.current
@@ -1219,8 +1219,8 @@ export default function InputBar() {
 
       const range = getContentEditableSelection(el)
       setCursorPos(range.start)
-      // 记到 store 中，画板等弹窗关闭后可把评论胶囊插回这里，并覆盖选中的内容；
-      // 只记录完全落在输入框内的选区，整页全选或拖选越界时不能当成要覆盖的范围
+      // Save the selection so the sketch board can replace it with a comment mention after closing.
+      // Ignore ranges that extend outside the editor, including Select All on the page.
       if (el.contains(domRange.startContainer) && el.contains(domRange.endContainer)) {
         useStore.getState().setPromptSelection(range)
       }
@@ -1235,8 +1235,8 @@ export default function InputBar() {
     return () => document.removeEventListener('selectionchange', handleSelectionChange)
   }, [])
 
-  // 输入栏卡片带 backdrop-blur，fixed 遮罩只能覆盖卡片内部，因此改为监听全局按下来关闭菜单，
-  // 并吞掉随后的点击，避免关闭菜单时误触发外部按钮
+  // The backdrop filter confines fixed overlays to the card, so listen for an outside pointerdown instead.
+  // Suppress the resulting click so dismissing the menu does not activate an outside button.
   useEffect(() => {
     if (!showUploadMenu) return
     const closeMenu = (event: Event) => {
@@ -1252,16 +1252,16 @@ export default function InputBar() {
     }
   }, [showUploadMenu])
 
-  // 点击外部时使 input 栏失焦
+  // Blur the input bar on an outside click.
   useEffect(() => {
     const handleGlobalMouseDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null
       if (!target) return
 
       if (document.activeElement instanceof HTMLElement) {
-        // 若当前聚焦在输入栏内
+        // If focus is inside the input bar.
         if (document.activeElement.closest('[data-input-bar]')) {
-          // 若点击在输入栏外部
+          // If the pointer lands outside the input bar.
           if (!target.closest('[data-input-bar]')) {
             document.activeElement.blur()
           }
@@ -1283,7 +1283,7 @@ export default function InputBar() {
     return () => window.removeEventListener('resize', adjustTextareaHeight)
   }, [adjustTextareaHeight])
 
-  // 移动端拖动条手势
+  // Mobile drag handle gestures.
   useEffect(() => {
     const el = handleRef.current
     if (!el) return
@@ -1471,7 +1471,7 @@ export default function InputBar() {
       const dy = Math.abs(touch.clientY - touchDrag.startY)
       if (dx <= 6 && dy <= 6) return
       clearImageHintTimer()
-      // 纵向滑动交给参考图区滚动，横向起拖才调整图片顺序。
+      // Give vertical swipes to scrolling. Start reordering only on a horizontal gesture.
       if (!touchDrag.moved && dy >= dx) {
         resetImageDrag()
         return
@@ -1533,7 +1533,7 @@ export default function InputBar() {
           e.preventDefault()
           if (isMobile && imageHintText) return
           const el = textareaRef.current
-          // 按输入框最后的选区插入，选中了其他内容（包括胶囊）时直接覆盖
+          // Insert at the editor's last selection, replacing any selected content including mentions.
           const visibleLength = stripImageMentionMarkers(prompt).length
           const recorded = useStore.getState().promptSelection
           const selection = recorded?.prompt === prompt ? recorded : { start: visibleLength, end: visibleLength }
@@ -1629,7 +1629,7 @@ export default function InputBar() {
     )
   }
 
-  // 桌面端与移动端共用的“添加图片”按钮与菜单，移动端额外提供拍照
+  // Share Add images across layouts. Mobile also offers the camera.
   const renderAddImageButton = (mobile: boolean) => (
     <div
       data-add-image-menu
@@ -1848,7 +1848,7 @@ export default function InputBar() {
         className={`fixed bottom-4 sm:bottom-6 left-[calc((100%-var(--page-scrollbar-width))/2)] -translate-x-1/2 z-30 w-[calc(100%-var(--page-scrollbar-width))] max-w-4xl sm:w-max sm:min-w-[min(56rem,calc(100%-var(--page-scrollbar-width)))] sm:max-w-[min(80rem,calc(100%-var(--page-scrollbar-width)))] px-3 sm:px-4 transition-all duration-300${promptExpanded ? ' flex flex-col' : ''}`}
         style={promptExpanded ? { top: `${promptExpandedTop}px`, transitionProperty: 'none' } : undefined}
       >
-        {/* 桌面端输入栏宽度只由参数栏内容决定（最宽与任务卡片区域对齐），其余区域用 contain 排除在宽度计算之外 */}
+        {/* Size the desktop input bar from its controls, up to the task grid width. Contain the other sections so they do not affect that width. */}
         <div className="sm:[contain:inline-size]">
           <InputBatchBars
             showFavoriteCollectionBatchBar={showFavoriteCollectionBatchBar}
@@ -1869,7 +1869,7 @@ export default function InputBar() {
           />
         </div>
         <div ref={cardRef} className={`bg-white/70 dark:bg-gray-900/70 backdrop-blur-2xl border border-white/50 dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] rounded-2xl sm:rounded-3xl p-3 sm:p-4 ring-1 ring-black/5 dark:ring-white/10${promptExpanded ? ' flex min-h-0 flex-1 flex-col' : ''}`}>
-          {/* 移动端拖动条 */}
+          {/* Mobile drag handle. */}
           <div
             ref={handleRef}
             className={promptExpanded ? 'hidden' : 'sm:hidden flex justify-center pt-0.5 pb-2 -mt-1 cursor-pointer touch-none'}
@@ -1884,7 +1884,7 @@ export default function InputBar() {
             <div className={`w-10 h-1 rounded-full bg-gray-300 dark:bg-white/[0.06] transition-transform duration-200 ${mobileCollapsed ? 'scale-x-75' : ''}`} />
           </div>
 
-          {/* 输入图片行（移动端可折叠） */}
+          {/* Reference image row, collapsible on mobile. */}
           {inputImages.length > 0 && (
             isMobile ? (
               <>
@@ -1904,7 +1904,7 @@ export default function InputBar() {
             )
           )}
 
-          {/* 输入框 */}
+          {/* Prompt editor. */}
           <div className={`relative grid sm:[contain:inline-size]${promptExpanded ? ' min-h-0 flex-1' : ''}`}>
             {showAtImageMenu && (
               <div style={{ left: `${menuLeft}px` }} className="absolute bottom-full z-50 mb-2 w-64 overflow-hidden rounded-2xl border border-transparent bg-white/95 p-1.5 shadow-xl ring-1 ring-black/5 backdrop-blur-xl dark:bg-gray-800/95 dark:ring-white/[0.06]">
@@ -2043,9 +2043,9 @@ export default function InputBar() {
             )}
           </div>
 
-          {/* 参数 + 按钮 */}
+          {/* Parameters and actions. */}
           <div className="mt-3">
-            {/* 桌面端布局 */}
+            {/* Desktop layout. */}
             <div className="hidden sm:flex items-center justify-between gap-3">
               {renderParams()}
 
@@ -2083,7 +2083,7 @@ export default function InputBar() {
               </div>
             </div>
 
-            {/* 移动端布局 */}
+            {/* Mobile layout. */}
             <div className="sm:hidden flex flex-col gap-2">
               <div className={`collapse-section${mobileCollapsed ? ' collapsed' : ''}`}>
                 <div className="collapse-inner">

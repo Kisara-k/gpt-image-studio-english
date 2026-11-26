@@ -5,7 +5,7 @@ import { isTauri } from '../lib/platform'
 
 const UNIT_LABELS = { image: ' images', file: 'files' }
 
-/** 数据导出、导入的进度弹窗；超过 300ms 才显示，避免短任务一闪而过。层级在设置弹窗之上、确认框和 Toast 之下 */
+/** Delay the transfer progress dialog by 300 ms to avoid flashes. It sits above Settings and below confirmations and toasts. */
 export default function DataProgressDialog() {
   const progress = useDataProgress((s) => s.progress)
   const active = progress !== null

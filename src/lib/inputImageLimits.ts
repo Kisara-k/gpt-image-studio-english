@@ -9,7 +9,7 @@ export function getInputImageLimit(profile: ApiProfile) {
   if (family === 'grok') return profile.provider === 'fal' && !supportsGrokQuality(model) ? 3 : 5
   if (family === 'gemini') {
     if (/gemini-3(?:\.\d+)?-.*image|nano[-_]?banana-(?:pro|2)(?:$|[./-])/.test(model)) return 14
-    // Gemini 2.5 的 3 张是效果建议，未公布硬上限时沿用应用上限。
+    // Gemini 2.5 recommends three references for quality. Use the app's limit when the provider has no hard cap.
   }
   return MAX_INPUT_IMAGES
 }

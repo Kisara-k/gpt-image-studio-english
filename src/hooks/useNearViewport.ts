@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-// 所有卡片共用一个观察器；上下各预留一屏，滚动到达前就开始加载
+// Share one observer and preload cards up to one screen beyond each viewport edge.
 let observer: IntersectionObserver | null = null
 const callbacks = new WeakMap<Element, () => void>()
 
@@ -14,7 +14,7 @@ function getObserver() {
   return observer
 }
 
-/** 元素首次进入（或接近）可视区域后返回 true，之后保持 true；不支持 IntersectionObserver 时直接为 true */
+/** Keep the result true after the first intersection with the buffered viewport. Return true if IntersectionObserver is unavailable. */
 export function useNearViewport(ref: RefObject<Element | null>) {
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
 

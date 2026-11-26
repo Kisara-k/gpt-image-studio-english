@@ -173,7 +173,7 @@ export default function AgentWorkspace() {
   }, [appMode])
 
   const scrollToAgentBottom = useCallback(() => {
-    // 超出可滚动范围时浏览器会停在底部
+    // The browser clamps a scroll beyond the scrollable range to the bottom.
     getPageScroller().scrollTo({ top: Number.MAX_SAFE_INTEGER, behavior: 'smooth' })
   }, [])
 
@@ -257,8 +257,8 @@ export default function AgentWorkspace() {
     }
   }, [agentMobileHeaderVisible, appMode, setAgentMobileHeaderVisible])
 
-  // 鼠标没有下拉手势：页面已在顶部时继续向上滚动滚轮展示顶栏，向下滚动收起。
-  // 只认页面上的滚动：弹窗、大图和输入栏不在 [data-page-scroll] 里，窄屏的对话列表抽屉在里面，打开时不处理；Ctrl+滚轮与触控板捏合是缩放
+  // On desktop, wheel up at the top to reveal the header and wheel down to hide it.
+  // Handle only page scrolling. Skip dialogs, image previews, the input bar, and the open mobile conversation drawer. Ctrl+wheel and pinch zoom stay native.
   useEffect(() => {
     if (appMode !== 'agent' || !sidebarCollapsed) return
 
@@ -1010,7 +1010,7 @@ export default function AgentWorkspace() {
                         ) : (
                           <>
                             <AgentActionButton tooltip="Copy prompt" className="p-1.5 rounded-md hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200/50 dark:hover:bg-white/[0.04] transition-colors" onClick={() => {
-                              // 与画廊一致，复制实际发送给接口的文字
+                              // Copy the text actually sent to the API as Gallery does.
                               void handleCopyMessage(round ? replaceAgentPromptImageReferencesForApi(message.content, round, getAgentRoundPath(conversation, round.id), tasks) : message.content);
                             }}>
                               <CopyIcon className="w-4 h-4" />

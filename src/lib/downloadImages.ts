@@ -17,11 +17,11 @@ const MIME_EXTENSIONS: Record<string, string> = {
 export interface DownloadImagesResult {
   successCount: number
   failCount: number
-  /** 客户端中用户取消了保存对话框，调用方应静默返回 */
+  /** On desktop, return quietly if the user cancels the save dialog. */
   canceled?: boolean
-  /** 客户端中的保存位置：保存到目录时为目录，否则为文件路径 */
+  /** On desktop, the save location can be a folder for many files or a file path for one. */
   location?: string
-  /** 最后一个写入失败的原因（Rust 命令的错误），例如默认保存地址不可用 */
+  /** Most recent native write error, such as an unavailable default folder. */
   error?: string
 }
 
@@ -34,17 +34,17 @@ type TaskOutputZipTask = Pick<TaskRecord, 'id' | 'createdAt' | 'outputImages'>
 
 export { formatExportFileTime } from './exportFileName'
 
-/** 客户端的下载成功提示附上保存位置，便于找到文件 */
+/** Include the desktop save path in the success message so the file is easy to find. */
 export function withSaveLocation(msg: string, location?: string) {
   return location ? `${msg}. Saved to ${location}` : msg
 }
 
-/** Rust 命令的错误是字符串（例如默认保存地址不可用），附上原因；其他错误只提示下载失败 */
+/** Show native error strings with the download failure. Use a generic message for other errors. */
 export function getDownloadErrorMessage(err: unknown) {
   return typeof err === 'string' ? `Download failed: ${err}` : 'Download failed'
 }
 
-/** dir 为客户端中已选好的保存目录；未传入时，客户端下载多张会先弹出一次目录选择框，单张弹出保存对话框（“默认地址”模式下都直接写入默认保存地址） */
+/** On desktop, reuse dir if provided. Otherwise pick one folder for multiple files or a filename for one, unless using the default folder. */
 export async function downloadImageIds(imageIds: string[], fileNameBase = 'images', dir?: SaveDir | null): Promise<DownloadImagesResult> {
   if (imageIds.length === 0) return { successCount: 0, failCount: 0 }
 
@@ -56,7 +56,7 @@ export async function downloadImageIds(imageIds: string[], fileNameBase = 'image
   const targetDir = dir ?? (isTauri && multiple ? await pickSaveDir() : null)
   if (isTauri && multiple && !targetDir) return { successCount, failCount, canceled: true }
 
-  // 逐张写入期间计入进行中的数据操作，客户端关闭窗口时会先确认
+  // Track multi-file writes so closing the desktop app can prompt before interrupting them.
   return trackDataTransfer(async () => {
     for (let index = 0; index < imageIds.length; index++) {
       try {
@@ -65,7 +65,7 @@ export async function downloadImageIds(imageIds: string[], fileNameBase = 'image
         const fileName = multiple
           ? `${fileNameBase}-${order}.${getBlobExtension(blob)}`
           : `${fileNameBase}.${getBlobExtension(blob)}`
-        // 客户端写入文件时不经过浏览器清洗文件名，收藏夹名称等可能含有非法字符
+        // Sanitize names on desktop because the browser never processes them and collection names may contain invalid characters.
         const name = isTauri ? sanitizeFileNamePart(fileName) || `image-${order}.${getBlobExtension(blob)}` : fileName
         const saved = targetDir ? await saveFileToDir(targetDir, blob, name) : await saveFile(blob, name)
         if (!saved) return { successCount, failCount, canceled: true }
@@ -83,10 +83,10 @@ export async function downloadImageIds(imageIds: string[], fileNameBase = 'image
   })
 }
 
-/** dir 为客户端中已选好的保存目录；未传入时客户端弹出保存对话框 */
+/** dir is the selected desktop folder. Without it, open the save dialog. */
 export async function downloadImageEntriesAsZip(entries: DownloadImageZipEntry[], zipFileNameBase = 'images', dir?: SaveDir | null): Promise<DownloadImagesResult> {
   if (entries.length === 0) return { successCount: 0, failCount: 0 }
-  // 打包期间计入进行中的数据操作，客户端关闭窗口时会先确认
+  // Track ZIP creation as an active operation so closing the app requests confirmation.
   return trackDataTransfer(async () => {
     let successCount = 0
     let failCount = 0

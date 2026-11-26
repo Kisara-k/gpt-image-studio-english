@@ -1,7 +1,7 @@
-//! 关闭窗口的兜底：前端用 onCloseRequested 接管关闭（确认、写入设置后再销毁窗口），
-//! 页面卡死时监听不会执行，点关闭按钮或 Alt+F4 都关不掉窗口。
-//! 收到关闭请求时开始计时，前端监听一开始就回执；超时仍未回执说明页面无响应，直接销毁窗口。
-//! 回执后的确认和写入不受此计时限制，等待用户选择期间不会被关闭
+//! The frontend handles close confirmation and saves settings before destroying the window.
+//! A hung page cannot run its listener, so ordinary close requests and Alt+F4 would otherwise fail.
+//! Start a timer on close. Destroy an unresponsive window if the frontend has not acknowledged the request before the deadline.
+//! The acknowledgement stops the timer while the frontend confirms and saves, so the user can take time to decide.
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -9,13 +9,13 @@ use tauri::{Runtime, Window};
 
 const TIMEOUT: Duration = Duration::from_secs(8);
 
-/// 等待回执的关闭请求编号，0 表示没有
+/// Pending close request ID. Zero means there is no request.
 static PENDING: AtomicU64 = AtomicU64::new(0);
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 pub fn on_close_requested<R: Runtime>(window: &Window<R>) {
     let id = NEXT.fetch_add(1, Ordering::Relaxed) + 1;
-    // 已有请求在等待时沿用它的计时，连续点关闭不会推迟兜底
+    // Keep the original deadline across repeated close requests.
     if PENDING
         .compare_exchange(0, id, Ordering::AcqRel, Ordering::Acquire)
         .is_err()
@@ -38,7 +38,7 @@ pub fn on_close_requested<R: Runtime>(window: &Window<R>) {
     });
 }
 
-/// 前端开始处理关闭请求时调用
+/// Acknowledge as soon as the frontend begins handling the close request.
 #[tauri::command]
 pub fn close_ack() {
     PENDING.store(0, Ordering::Release);

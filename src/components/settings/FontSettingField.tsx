@@ -19,7 +19,7 @@ const PREVIEW_TEXT = {
   mono: 'const value = fn(42) => "Hello" // 0O 1lI',
 }
 
-// 本机字体列表在模块级缓存，两个字段共用，只请求一次，避免反复弹出权限提示
+// Cache the system font list for both fields to avoid repeated permission prompts.
 let localFamiliesPromise: Promise<string[]> | null = null
 
 function loadLocalFamilies() {
@@ -30,7 +30,7 @@ function loadLocalFamilies() {
       const fonts = await query()
       return Array.from(new Set(fonts.map((font) => font.family))).sort((a, b) => a.localeCompare(b))
     } catch (err) {
-      // 不支持、被拒绝或失败时静默退回手动输入
+      // Fall back quietly to manual input when querying fonts fails or is unavailable.
       console.warn('Could not load system fonts:', err)
       return []
     }
@@ -70,10 +70,10 @@ export default function FontSettingField({ slot, label, description, mode, name,
     setActiveIdx(-1)
   }
 
-  // 第一项即部署默认对应的选项（保存为 default），其余选项不再重复该模式；部署默认为自定义字体名时仍保留“自定义”
+  // The first option represents the deployment default and saves as default. Keep Custom available when the deployed default is a custom font.
   const deployFont = resolveSlotFont(slot, 'default', '')
   const otherModes = (['builtin', 'system', 'custom'] as const).filter((m) => m !== deployFont.source || m === 'custom')
-  // 选项用各自的字体渲染；字体未加载时自然回退，不为预览主动加载字体文件
+  // Render each option with its own family and use the normal fallback for unloaded fonts.
   const optionStyle = (font: ResolvedFont) => ({ fontFamily: buildFontStack(slot, font) })
   const previewFont = mode === 'custom' ? resolveFont('custom', nameInput, '') : resolveSlotFont(slot, mode, name)
 
@@ -127,7 +127,7 @@ export default function FontSettingField({ slot, label, description, mode, name,
                 setActiveIdx(-1)
                 return
               }
-              // 只关闭候选列表，不关闭设置弹窗
+              // Close only the suggestions list and leave Settings open.
               if (e.key === 'Escape' && showList) {
                 e.stopPropagation()
                 setListOpen(false)
@@ -158,7 +158,7 @@ export default function FontSettingField({ slot, label, description, mode, name,
                     role="option"
                     aria-selected={idx === activeIdx}
                     onMouseDown={(e) => {
-                      // 阻止输入框失焦，保证点击能选中
+                      // Prevent blur so clicking the option can select it.
                       e.preventDefault()
                       pick(family)
                     }}

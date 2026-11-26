@@ -1,7 +1,7 @@
 import { isTauri } from './platform'
 import { tauriStorage } from './tauriStorage'
 
-// 更新检查、公告等只属于本机的记录：网页版用 localStorage，客户端用 SQLite kv；两者都不在设置中，不会进入备份 ZIP
+// Store device-local records such as update checks and announcements in localStorage or desktop SQLite kv. Omit them from settings backups.
 export function readLocal(key: string) {
   try {
     return (isTauri ? tauriStorage.getItem(key) : localStorage.getItem(key)) as string | null

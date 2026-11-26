@@ -3,7 +3,7 @@ import { setShortcutRecording } from '../../hooks/usePrivacyMode'
 import { formatShortcut, getShortcutFromEvent } from '../../lib/keyboardShortcut'
 
 const IS_MAC = navigator.userAgent.includes('Mac')
-// 全局监听会拦截快捷键的默认行为，不能占用全选、复制、粘贴、剪切、撤销和重做
+// The global handler prevents default actions, so reserve Select All, clipboard, Undo, and Redo shortcuts.
 const RESERVED_SHORTCUTS = new Set([
   'Ctrl+A', 'Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z',
   'Meta+A', 'Meta+C', 'Meta+V', 'Meta+X', 'Meta+Z', 'Shift+Meta+Z',
@@ -24,7 +24,7 @@ export default function ShortcutRecorder({ value, defaultValue, onChange }: Shor
   useEffect(() => {
     if (!recording) return
     setShortcutRecording(true)
-    // 捕获阶段拦截，避免 Esc 关闭设置弹窗或按键触发其他快捷操作
+    // Capture the key before Escape can close Settings or another shortcut can run.
     const handleKeyDown = (e: KeyboardEvent) => {
       e.preventDefault()
       e.stopPropagation()

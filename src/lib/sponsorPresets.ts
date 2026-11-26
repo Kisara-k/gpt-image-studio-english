@@ -11,7 +11,7 @@ export function mergeSponsorPresets(deployed: ImportedProviderSettings | null, c
     .filter((profile) => !deployedIds.has(profile.id) && (!profile.isDefault || !deployedProfiles.length))
     .flatMap((profile) => {
       const existing = current.profiles.find((item) => item.id === profile.id)
-      // 已切换服务商的用户配置保持原样，不注册为新的预置配置。
+      // Keep a user's profile if they switched providers, and leave it outside the preset registry.
       if (existing && existing.provider !== profile.provider) return []
       const updateModels = existing && profile.id === 'sheapi' && existing.apiMode === 'images' && [
         'gpt-image-2, gpt-image-2.5-sunburst, gpt-image-2.5-flare',
@@ -20,7 +20,7 @@ export function mergeSponsorPresets(deployed: ImportedProviderSettings | null, c
       const model = updateModels ? profile.model : existing?.model ?? profile.model
       const imageGenerationModel = updateModels && existing?.imageGenerationModel === 'gpt-image-2.5-sunburst'
         ? profile.imageGenerationModel : existing?.imageGenerationModel ?? profile.imageGenerationModel
-      // 保留用户的接口参数；Key 留在用户配置中，不写进部署快照。
+      // Preserve user API parameters. Keep the key in the user's profile and out of the deployment snapshot.
       return [existing ? { ...existing, model, imageGenerationModel, apiKey: '', description: profile.description, isDefault: profile.isDefault } : profile]
     })
   const profiles = [...deployedProfiles, ...extras]

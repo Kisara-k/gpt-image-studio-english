@@ -18,7 +18,7 @@ vi.mock('../lib/tauriStorage', async (importOriginal) => ({
   flushTauriStorageBeforeExit: vi.fn(async () => { calls.push('flush') }),
 }))
 
-// 显式提供浏览器存储，避免 Node 的实验性 localStorage 覆盖 jsdom。
+// Provide jsdom storage explicitly so Node's experimental localStorage cannot replace it.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} })
 afterAll(() => vi.unstubAllGlobals())
 

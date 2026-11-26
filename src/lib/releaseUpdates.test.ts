@@ -59,7 +59,7 @@ describe('parseReleasePage', () => {
       publishedAt: '2026-10-08T12:00:00Z',
       url: 'https://github.com/88lin/gpt-image-studio/releases/tag/v0.8.0',
     })
-    // 非 https 的链接替换为仓库的 Release 页面
+    // Replace non-HTTPS links with the repository's Releases page.
     expect(result.releases[1].url).toBe('https://github.com/88lin/gpt-image-studio/releases/tag/v0.7.17')
   })
 

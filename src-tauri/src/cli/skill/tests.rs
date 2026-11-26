@@ -34,11 +34,11 @@ fn skill_replace_keeps_old_copy_on_failure() {
 
     replace_dir(&src, &dst).unwrap();
     assert_eq!(fs::read_to_string(dst.join("SKILL.md")).unwrap(), "new");
-    // 临时文件夹不留在 skills 目录中
+    // Keep temporary directories out of skills.
     assert_eq!(fs::read_dir(&skills).unwrap().count(), 1);
     assert_eq!(fs::read_dir(tmp.path().join(".claude")).unwrap().count(), 1);
 
-    // 复制失败时保留原有的 Skill
+    // Keep the installed Skill when copying fails.
     assert!(replace_dir(&tmp.path().join("missing"), &dst).is_err());
     assert_eq!(fs::read_to_string(dst.join("SKILL.md")).unwrap(), "new");
     assert_eq!(fs::read_dir(tmp.path().join(".claude")).unwrap().count(), 1);
@@ -50,7 +50,7 @@ fn skill_replace_restores_interrupted_backup() {
     let base = tmp.path().join(".claude");
     let dst = base.join("skills").join(NAME);
     fs::create_dir_all(dst.parent().unwrap()).unwrap();
-    // 上次替换中断：正式文件夹已改名为备份，新版未就位
+    // Simulate an interrupted replacement where the original was moved to backup before the new copy was installed.
     let old = base.join(format!(".{NAME}-skill-old"));
     fs::create_dir_all(&old).unwrap();
     fs::write(old.join("SKILL.md"), "old").unwrap();
@@ -58,10 +58,10 @@ fn skill_replace_restores_interrupted_backup() {
     let src = tmp.path().join("src");
     fs::create_dir_all(&src).unwrap();
     fs::write(src.join("SKILL.md"), "---\nname: gpt-image-studio\n---\n").unwrap();
-    // 正式文件夹不在但有备份时按需要更新处理，启动时会自动恢复
+    // A missing target with a backup is outdated and can be restored on startup.
     assert_eq!(dir_state(&src, &dst), State::Outdated);
 
-    // 这次复制也失败时，备份恢复为正式文件夹
+    // If the replacement copy fails too, restore the backup to the installed folder.
     assert!(replace_dir(&tmp.path().join("missing"), &dst).is_err());
     assert_eq!(fs::read_to_string(dst.join("SKILL.md")).unwrap(), "old");
     assert!(!old.exists());
@@ -76,6 +76,6 @@ fn skill_swap_dirs_follow_real_skills_location() {
     let base = fs::canonicalize(&skills).unwrap().parent().unwrap().to_path_buf();
     assert_eq!(new.parent(), Some(base.as_path()));
     assert_eq!(old.parent(), Some(base.as_path()));
-    // skills 文件夹还不存在时没有临时文件夹可用
+    // There is no staging directory if skills has not been created.
     assert!(swap_dirs(&tmp.path().join(".agents").join("skills").join(NAME)).is_err());
 }

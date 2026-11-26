@@ -92,7 +92,7 @@ export default function TaskCard({
   const swipeDirectionRef = useRef<-1 | 0 | 1>(0)
   const swipeActionActiveRef = useRef(false)
   const cardRef = useRef<HTMLDivElement>(null)
-  // 虚拟列表会多渲染上下各一屏；仍等卡片接近可视区域再读缩略图，快速拖动滚动条时一闪而过的卡片不必读取
+  // The virtual list renders one extra screen in each direction. Delay loading thumbnails until their cards approach the viewport.
   const nearViewport = useNearViewport(cardRef)
   const swipeOffsetRef = useRef(0)
   const pendingSwipeOffsetRef = useRef(0)
@@ -170,11 +170,11 @@ export default function TaskCard({
     const deltaX = e.touches[0].clientX - touchStartRef.current.x
     const deltaY = e.touches[0].clientY - touchStartRef.current.y
     
-    // 如果主要是水平滑动
+    // Check whether the swipe is mainly horizontal.
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
       horizontalSwipeRef.current = true
       e.preventDefault()
-      // 限制滑动距离，例如最大 60px
+      // Cap the swipe distance, for example at 60 px.
       const boundedOffset = Math.max(-60, Math.min(60, deltaX))
       const nextDirection = boundedOffset > 0 ? 1 : boundedOffset < 0 ? -1 : 0
       const nextActionActive = Math.abs(deltaX) >= 40
@@ -210,7 +210,7 @@ export default function TaskCard({
       swipeResetTimerRef.current = null
     }, 220)
 
-    // 如果是水平滑动，且垂直偏移较小，认为是滑动选择
+    // A horizontal swipe selects only if vertical movement stays small.
     if (isSwipeAction) {
       suppressClickUntilRef.current = Date.now() + 350
       e.preventDefault()
@@ -245,7 +245,7 @@ export default function TaskCard({
     setStreamPreviewLoaded(false)
   }, [streamPreviewSrc, task.id])
 
-  // 定时更新运行中任务的计时
+  // Tick elapsed time for active tasks.
   useEffect(() => {
     if (task.status !== 'running' && !(task.status === 'error' && (task.falRecoverable || task.customRecoverable))) return
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -253,7 +253,7 @@ export default function TaskCard({
     return () => clearInterval(id)
   }, [task.customRecoverable, task.falRecoverable, task.status])
 
-  // 加载缩略图
+  // Load the thumbnail.
   useEffect(() => {
     if (!nearViewport) return
     setCoverRatio('')
@@ -314,7 +314,7 @@ export default function TaskCard({
 
   const qualityDisplay = getParamDisplay(task, 'quality')
   const showQuality = task.params.quality !== 'auto' || qualityDisplay.isMismatch
-  // 接口不回传 complexity，只显示设置的值
+  // Responses do not include complexity, so show the requested value.
   const showComplexity = task.params.complexity !== 'auto'
 
   const coverActualParams = getImageActualParams(task, coverSize, task.actualParamsByImage?.[task.outputImages[0]] ?? task.actualParams)
@@ -342,7 +342,7 @@ export default function TaskCard({
 
   return (
     <div className="relative rounded-xl">
-      {/* 侧滑底图 */}
+      {/* Swipe background. */}
       <div
         className={`absolute inset-0 rounded-xl flex items-center transition-opacity duration-200 pointer-events-none ${
           isSwiping || swipeDirection !== 0 || swipeActionActive ? 'opacity-100' : 'opacity-0'
@@ -404,7 +404,7 @@ export default function TaskCard({
           }
         }}
       >
-        {/* 选中时的角标 */}
+        {/* Selection badge. */}
       {isSelected && (
         <div className="absolute top-2 right-2 z-10 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
           <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -413,7 +413,7 @@ export default function TaskCard({
         </div>
       )}
       <div className="flex h-40">
-        {/* 左侧图片区域 */}
+        {/* Image area. */}
         <div className="w-40 min-w-[10rem] h-full bg-gray-100 dark:bg-black/20 relative flex items-center justify-center overflow-hidden flex-shrink-0">
           {task.status === 'running' && streamPreviewSrc && (
             <>
@@ -527,7 +527,7 @@ export default function TaskCard({
               />
             </svg>
           )}
-          {/* 运行中显示耗时，完成后显示封面图比例与分辨率标签 */}
+          {/* Show elapsed time while running and the cover image's ratio and resolution once complete. */}
           <div className="absolute top-1.5 left-1.5 flex items-center gap-1">
             {showRunningTimer || task.status !== 'done' || !coverRatio || !coverSize ? (
               <span className="flex items-center gap-1 bg-black/50 text-white text-[10px] sm:text-xs px-1.5 py-0.5 rounded backdrop-blur-sm font-mono">
@@ -549,7 +549,7 @@ export default function TaskCard({
           </div>
         </div>
 
-        {/* 右侧信息区域 */}
+        {/* Task information. */}
         <div className="flex-1 p-3 flex flex-col min-w-0">
           <div className="flex-1 min-h-0 mb-2 overflow-hidden">
             {showPendingPrompt ? (
@@ -564,7 +564,7 @@ export default function TaskCard({
             )}
           </div>
           <div className="mt-auto flex flex-col gap-1.5">
-            {/* 参数与信息：横向滚动 */}
+            {/* Scroll parameters and task information horizontally. */}
             <div 
               data-tag-scroll-area
               className="flex overflow-x-auto hide-scrollbar pt-0.5 gap-1.5 whitespace-nowrap mask-edge-r min-w-0 pr-2"
@@ -681,7 +681,7 @@ export default function TaskCard({
                 </span>
               )}
             </div>
-            {/* 操作按钮 */}
+            {/* Task actions. */}
             <div
               data-tag-scroll-area
               className="flex items-center gap-1 flex-shrink-0 mt-0.5 ml-auto max-w-full overflow-x-auto hide-scrollbar mask-edge-r pr-2"

@@ -1,4 +1,4 @@
-//! 本地数据存储：SQLite 保存任务、对话和图片元数据，原图与缩略图以文件形式保存在数据目录中
+//! Store task, conversation, and image metadata in SQLite. Originals and thumbnails are files in the data folder.
 pub mod commands;
 mod images;
 
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 pub use images::{FileMeta, ImageStat, Kind};
 
-/// 按版本顺序执行的迁移，第 N 项把 schema 从 N 升到 N+1；已发布的项不能修改，只能追加
+/// Migration N upgrades schema N to N+1. Append changes because released migrations must stay stable.
 const MIGRATIONS: &[&str] = &["
 CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE tasks (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
@@ -28,7 +28,7 @@ CREATE TABLE thumbnails (
   width INTEGER, height INTEGER, version INTEGER
 );
 ", "
--- 孤儿清理按文件路径核对记录（文件名不一定等于 id）
+-- Check database records by path during orphan cleanup because filenames can differ from IDs.
 CREATE INDEX images_file ON images (file);
 CREATE INDEX thumbnails_file ON thumbnails (file);
 "];
@@ -36,7 +36,7 @@ CREATE INDEX thumbnails_file ON thumbnails (file);
 pub const TASKS: &str = "tasks";
 pub const CONVERSATIONS: &str = "agent_conversations";
 
-/// 返回给前端的错误，code 供前端识别（例如 unavailable 表示数据目录不可用，前端据此弹窗提示）
+/// The frontend uses code to handle errors such as unavailable, which triggers the storage notice.
 #[derive(Debug, Clone, Serialize)]
 pub struct StorageError {
     pub code: &'static str,
@@ -72,7 +72,7 @@ impl From<std::io::Error> for StorageError {
 
 pub type Result<T> = std::result::Result<T, StorageError>;
 
-/// 任务或对话：id 与前端序列化好的 JSON 原文，Rust 不解析业务字段
+/// Store an ID and the frontend's JSON for each task or conversation without parsing application fields in Rust.
 #[derive(Debug, Deserialize)]
 pub struct Doc {
     pub id: String,
@@ -84,27 +84,27 @@ pub struct Storage {
     conn: Mutex<Connection>,
 }
 
-/// 设置页“数据管理”中展示的存储占用
+/// Storage totals shown in Settings → Data Management.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StorageInfo {
     pub data_dir: String,
-    /// data.db 及其 WAL 文件
+    /// data.db and its WAL files.
     pub db_bytes: u64,
     pub image_bytes: u64,
     pub image_count: u64,
     pub thumbnail_bytes: u64,
 }
 
-/// 初始化失败时也放入 State，命令统一返回 unavailable 错误
+/// Keep startup failures in managed state so commands can return unavailable consistently.
 pub struct StorageState(pub std::result::Result<Arc<Storage>, StorageError>);
 
-/// 本次运行使用的数据目录，见 data_dir 模块
+/// Data folder for this session. See data_dir.
 pub fn data_dir() -> std::io::Result<PathBuf> {
     crate::data_dir::current()
 }
 
-/// 启动时调用：打开存储并在后台清理孤儿文件；失败只记录日志，由命令把错误交给前端
+/// Open storage at startup and clear orphaned files in the background. Commands surface initialization errors to the frontend.
 pub fn init() -> StorageState {
     let opened = data_dir()
         .map_err(|err| {
@@ -181,7 +181,7 @@ fn put_doc(conn: &Connection, table: &str, doc: &Doc, now: i64) -> Result<()> {
     if doc.id.is_empty() {
         return Err(StorageError::new("invalid_argument", "id cannot be empty"));
     }
-    // 读取时会把所有记录拼成一个 JSON 数组，提前拦下非法 JSON，避免一条坏数据导致全部读取失败
+    // Validate written JSON so one malformed row cannot break the combined array returned when reading.
     serde_json::from_str::<serde::de::IgnoredAny>(&doc.data).map_err(|err| {
         StorageError::new("invalid_argument", format!("Invalid JSON data: {err}"))
     })?;
@@ -210,10 +210,10 @@ impl Storage {
         for dir in ["images", "thumbnails", "tmp"] {
             fs::create_dir_all(root.join(dir)).map_err(unavailable)?;
         }
-        // 目录已存在时 create_dir_all 不会报错，用实际写文件探测权限（例如安装在 Program Files 下）
+        // create_dir_all can succeed on a read-only existing folder, so probe write access with a file.
         let tmp = root.join("tmp");
         fs::write(tmp.join(".write-test"), b"ok").map_err(unavailable)?;
-        // 清掉上次崩溃留下的临时文件，此时还没有写入在进行
+        // Remove staging files left by an interrupted run before accepting writes.
         for entry in fs::read_dir(&tmp).map_err(unavailable)?.flatten() {
             let _ = fs::remove_file(entry.path());
         }
@@ -237,7 +237,7 @@ impl Storage {
         self.conn.lock().unwrap_or_else(|err| err.into_inner())
     }
 
-    /// 按 id 排序（与 IndexedDB getAll 一致），直接拼成 JSON 数组文本返回，前端只需一次 JSON.parse
+    /// Return one JSON array, ordered by ID like IndexedDB getAll, so the frontend parses it once.
     pub fn docs_get_all(&self, table: &str) -> Result<String> {
         let conn = self.lock();
         let mut stmt = conn.prepare(&format!("SELECT data FROM {table} ORDER BY id"))?;
@@ -268,7 +268,7 @@ impl Storage {
         Ok(())
     }
 
-    /// 删除任务并更新受影响的任务和对话，全部在一个事务中完成
+    /// Delete tasks and update related tasks and conversations in one transaction.
     pub fn commit_task_deletion(
         &self,
         deleted_ids: &[String],
@@ -312,7 +312,7 @@ impl Storage {
         Ok(())
     }
 
-    /// meta 表只由 Rust 读写，不向前端开放命令，用于保存不允许前端直接修改的值（例如默认保存地址）
+    /// Only Rust can read and write meta values such as the default save folder, which has no direct frontend setter.
     pub fn meta_get(&self, key: &str) -> Result<Option<String>> {
         Ok(self
             .lock()
@@ -330,7 +330,7 @@ impl Storage {
         Ok(())
     }
 
-    /// 原图大小取自数据库记录；缩略图表没有记录大小，直接统计目录中的文件
+    /// Read original image sizes from the database and thumbnail sizes from their directory.
     pub fn info(&self) -> Result<StorageInfo> {
         let (image_bytes, image_count): (i64, i64) = self.lock().query_row(
             "SELECT COALESCE(SUM(bytes), 0), COUNT(*) FROM images",
@@ -360,7 +360,7 @@ impl Storage {
         })
     }
 
-    /// 用给定列表整体替换对话，单个事务
+    /// Replace the entire conversation list in one transaction.
     pub fn replace_conversations(&self, conversations: &[Doc]) -> Result<()> {
         let mut conn = self.lock();
         let tx = conn.transaction()?;
@@ -433,9 +433,9 @@ mod tests {
             .unwrap();
         drop(storage);
 
-        // 再次打开不会重复执行迁移
+        // Reopening does not rerun migrations.
         Storage::open_with(dir.path(), &migrations).unwrap();
-        // 旧客户端打开新版本数据库时拒绝
+        // An older client rejects a newer database schema.
         let err = Storage::open(dir.path()).err().unwrap();
         assert_eq!(err.code, "unavailable");
     }
@@ -452,7 +452,7 @@ mod tests {
     #[test]
     fn unwritable_dir_returns_unavailable() {
         let dir = tempfile::tempdir().unwrap();
-        // 用普通文件占住数据目录的位置，模拟无法创建目录
+        // Place a regular file at the data path to simulate a folder creation failure.
         let blocked = dir.path().join("data");
         fs::write(&blocked, b"").unwrap();
         let err = Storage::open(&blocked).err().unwrap();
@@ -536,7 +536,7 @@ mod tests {
         storage.meta_set("x", "1").unwrap();
         storage.meta_set("x", "2").unwrap();
         assert_eq!(storage.meta_get("x").unwrap().as_deref(), Some("2"));
-        // 不影响 schema 版本
+        // The schema version is unaffected.
         assert_eq!(schema_version(&storage), MIGRATIONS.len().to_string());
     }
 
@@ -567,7 +567,7 @@ mod tests {
         storage
             .put_file(Kind::Thumbnail, &meta(id(1), "image/webp"), b"12")
             .unwrap();
-        // webview/ 等其他目录不计入
+        // Exclude non-image folders such as webview/.
         fs::create_dir_all(dir.path().join("webview")).unwrap();
         fs::write(dir.path().join("webview").join("x"), b"123456").unwrap();
         let info = storage.info().unwrap();
@@ -603,7 +603,7 @@ mod tests {
             r#"[{"id":"c","v":2}]"#
         );
 
-        // 中途出错时整体回滚
+        // Roll back the entire operation on failure.
         let err = storage
             .commit_task_deletion(&["b".into()], &[], &[doc("d", "{bad")])
             .err()

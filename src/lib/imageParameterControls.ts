@@ -9,7 +9,7 @@ import { getImageOutputOptions } from './paramCompatibility'
 import { isPresetProfileLocked } from './presetConfig'
 import { calculateImageSize, SIZE_TIERS, SIZE_RATIOS, SIZE_LIMIT_TEXT, CODEX_CLI_SIZE_LIMIT_TEXT, SEEDREAM_SIZE_LIMIT_TEXT } from './size'
 
-/** 参数面板和 CLI 共用的选项；上下文只影响查询结果，不修改配置。 */
+/** Shared options for the UI and CLI. Query context affects availability without changing settings. */
 export function getImageParameterControls(settings: AppSettings, profile: ApiProfile, params: TaskParams, context: { hasInputImages?: boolean; agent?: boolean } = {}) {
   const family = getImageModelFamily(profile)
   const provider = getCustomProviderDefinition(settings, profile.provider)

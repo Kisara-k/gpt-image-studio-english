@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { attachLogger, LogLevel } from '@tauri-apps/plugin-log'
 
-// 单条日志的长度上限，避免把图片 data URL 等大对象整个写进日志文件
+// Cap individual log entries to avoid dumping large values such as image data URLs.
 const MAX_MESSAGE_LENGTH = 10000
 
 function format(args: unknown[]) {
@@ -14,31 +14,31 @@ function format(args: unknown[]) {
       return String(arg)
     }
   }).join(' ').slice(0, MAX_MESSAGE_LENGTH)
-    // 日志文件可能被附在反馈中，遮盖 API 密钥；控制台仍原样打印
+    // Mask API keys in log files that could be attached to feedback. Leave console output intact.
     .replace(/(Bearer\s+|\bsk-)[A-Za-z0-9._-]{8,}/g, '$1***')
 }
 
 /**
- * 插件的 warn/error 固定取调用栈第 4 行作为位置，经过 console 包装后总是指向包装函数，所以直接调用日志命令。
- * location 为 console.warn/error 调用处那一帧（发布版是压缩后的 bundle 位置，仍能区分各调用处），
- * 全局异常和 Promise 拒绝的调用处没有意义，不传，原始位置见消息中的错误堆栈
+ * Call the logging command directly. The plugin takes a fixed stack frame that would otherwise point to our console wrapper.
+ * Set location to the console.warn or console.error call site. The minified location still distinguishes callers in a release build.
+ * Uncaught exceptions and promise rejections carry their original stack in the message, so omit the handler's location.
  */
 function write(level: LogLevel, args: unknown[], location?: string) {
-  // 写入失败时不能再调用 console，否则会被包装函数再次转发
+  // Avoid calling console here because the wrapper would send the failure back to the log.
   void invoke('plugin:log|log', { level, message: format(args), location }).catch(() => {})
 }
 
-/** 取包装函数调用者那一帧，转成插件的 函数名@文件:行:列 格式；栈依次为 Error、本函数、包装函数、调用处 */
+/** Convert the wrapper's caller to the plugin's function@file:line:column format. The stack has Error, this function, the wrapper, then the caller. */
 function callerLocation() {
   const frame = new Error().stack?.split('\n')[3]?.trim().replace(/^at\s+/, '')
   if (!frame) return
-  // 匿名帧没有函数名和括号，与插件一样补上 <anonymous>@
+  // V8 omits the name and parentheses for anonymous frames. Supply <anonymous>@ to match the plugin.
   return frame.endsWith(')') ? frame.replace(/^(.*?) \((.*)\)$/, '$1@$2') : `<anonymous>@${frame}`
 }
 
 /**
- * 客户端启动时尽早调用：console.warn / console.error 照常打印到控制台，同时写入日志文件；
- * 未捕获的异常和未处理的 Promise 拒绝也一并记录
+ * Install the desktop hook early so console warnings and errors appear both in the console and in the log file.
+ * Also capture uncaught exceptions and unhandled promise rejections.
  */
 export function installTauriLog() {
   const rawWarn = console.warn.bind(console)
@@ -55,12 +55,12 @@ export function installTauriLog() {
   window.addEventListener('error', (e) => write(LogLevel.Error, ['Uncaught exception:', e.error ?? e.message]))
   window.addEventListener('unhandledrejection', (e) => write(LogLevel.Error, ['Unhandled Promise rejection:', e.reason]))
 
-  // Rust 侧日志转发到控制台时用原始 console 打印，不经过上面的包装，避免再写回插件形成回环
+  // Use the original console for Rust log output to avoid sending it back through the wrapper.
   void attachLogger(({ level, message }) => (level === LogLevel.Error ? rawError : rawWarn)(message))
     .catch((err) => rawError('Could not listen for Rust logs:', err))
 }
 
-/** 开关由 Rust 侧的文件 target 统一拦截，前端日志照常发送，关闭后只是不写入文件 */
+/** The Rust file target applies the switch. Frontend logging continues and file writes stop when disabled. */
 export function setTauriLogEnabled(value: boolean) {
   void invoke('log_set_enabled', { enabled: value }).catch((err) => console.warn('Could not change logging settings:', err))
 }

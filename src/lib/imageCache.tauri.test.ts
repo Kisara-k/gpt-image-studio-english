@@ -62,7 +62,7 @@ describe('imageCache（客户端）', () => {
     await vi.advanceTimersByTimeAsync(250)
     await vi.waitFor(() => expect(mocks.db.getImageThumbnail).toHaveBeenCalledTimes(2))
     expect(mocks.db.getImageThumbnail.mock.calls.map(([id]) => id).sort()).toEqual(['none', 'stale'])
-    // 宽高取自数据库记录，不为此读取图片文件
+    // Get dimensions from database metadata without reading image bytes.
     expect(mocks.db.getImageMeta.mock.calls.map(([id]) => id)).toEqual(['stale', 'none'])
     expect(mocks.getImageStats).toHaveBeenCalledOnce()
   })
@@ -84,7 +84,7 @@ describe('imageCache（客户端）', () => {
     expect(created[0].type).toBe('image/webp')
     expect(new Uint8Array(await created[0].arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))
 
-    // 命中缓存时不再读盘
+    // A cache hit avoids disk access.
     await expect(ensureImageThumbnailCached('a')).resolves.toBe(thumbnail)
     expect(mocks.getThumbnailFile).toHaveBeenCalledOnce()
   })
@@ -105,7 +105,7 @@ describe('imageCache（客户端）', () => {
 
   it('并发读取同一张时只保留一个 URL，多余的立即撤销', async () => {
     mocks.getThumbnailFile.mockResolvedValue(file(2))
-    // 两个组件都已订阅（使用中），多余的 URL 从未交给组件，仍应立即撤销
+    // Both consumers are subscribed. Revoke the duplicate URL immediately because neither received it.
     const releaseA = subscribeImageThumbnail('same', () => {})
     const releaseB = subscribeImageThumbnail('same', () => {})
     const [a, b] = await Promise.all([ensureImageThumbnailCached('same'), ensureImageThumbnailCached('same')])

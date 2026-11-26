@@ -21,16 +21,16 @@ export default function ImageContextMenu() {
       const target = e.target as HTMLElement
       if (target && target.tagName === 'IMG') {
         const imgTarget = target as HTMLImageElement
-        // 忽略没有 src 或空的 img
+        // Ignore images with a missing or empty src.
         if (!imgTarget.src) return
 
-        // iOS 触控设备上，放行原生长按菜单（以支持原生保存图片）
+        // Keep the iOS long-press menu so users can save images with system controls.
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
         const isTouch = window.matchMedia('(pointer: coarse)').matches
         if (isIOS && isTouch) return
 
         const canCopyImage = canCopyImageToClipboard()
-        // 非安全上下文没有图片剪贴板 API；原图区域放行原生菜单，缩略图仍保留下载/编辑能力。
+        // Without a secure clipboard context, preserve the original image's native menu. Keep custom download and edit actions for thumbnails.
         if (!canCopyImage && imgTarget.classList.contains('object-contain')) return
 
         e.preventDefault()
@@ -45,14 +45,14 @@ export default function ImageContextMenu() {
       }
     }
 
-    // 监听全局 contextmenu，兼容桌面端右键和大部分移动端长按
+    // Listen for contextmenu globally to handle desktop right-click and most mobile long presses.
     window.addEventListener('contextmenu', onContextMenu)
     return () => {
       window.removeEventListener('contextmenu', onContextMenu)
     }
   }, [])
 
-  // 点击其他地方、滚动或缩放时关闭菜单
+  // Close on outside click, scroll, or zoom.
   useEffect(() => {
     if (!menuInfo) return
     const close = (e: Event) => {
@@ -187,7 +187,7 @@ export default function ImageContextMenu() {
     }
   }
 
-  // 保证菜单在视口内
+  // Clamp the menu to the viewport.
   let left = menuInfo.x
   let top = menuInfo.y
   const MENU_WIDTH = 120

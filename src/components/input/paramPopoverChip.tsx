@@ -8,7 +8,7 @@ export const CHIP_IDLE_CLASS = 'bg-black/[0.04] dark:bg-white/[0.06] hover:bg-bl
 const PANEL_WIDTH = 240
 const ACTIVE_CLASS = 'bg-blue-500/[0.1] dark:bg-blue-500/[0.16] hover:bg-blue-500/[0.14] dark:hover:bg-blue-500/[0.22] text-blue-600 dark:text-blue-400'
 
-/** 参数栏中点击展开弹层的胶囊，summary 为折叠时显示的当前值 */
+/** Parameter popover trigger with a summary of current values. */
 export default function ParamPopoverChip({
   label,
   summary,
@@ -36,7 +36,7 @@ export default function ParamPopoverChip({
         type="button"
         onClick={() => {
           dismissAllTooltips()
-          // 胶囊靠近窗口右侧时弹层改为右对齐，避免超出屏幕
+          // Align the popup to the right near the window edge.
           const rect = buttonRef.current?.getBoundingClientRect()
           if (rect) setAlignRight(rect.left + PANEL_WIDTH > window.innerWidth - 8)
           setOpen((value) => !value)

@@ -9,10 +9,10 @@ export type BuiltinFontSource = 'local' | 'cdn'
 
 const FONT_MODES: FontMode[] = ['default', 'builtin', 'system', 'custom']
 
-// 内置字体的加载来源由部署决定：local 为随应用分发的字体文件，其他值（含未设置）为公共 CDN
+// The deployment chooses built-in font sources. local uses bundled fonts, and other values use the public CDN.
 const BUILTIN_FONT_SOURCE: BuiltinFontSource = readRuntimeEnv(import.meta.env.VITE_BUILTIN_FONT_SOURCE).toLowerCase() === 'local' ? 'local' : 'cdn'
 
-// 内置字体的族名与 CDN 切片 CSS 保持一致，两种加载来源共用同一套 CSS 变量
+// Both sources use the CDN stylesheet's family names so they share the same CSS variables.
 const FONT_SLOTS = {
   ui: {
     family: 'HarmonyOS Sans SC',
@@ -36,7 +36,7 @@ export function normalizeFontMode(value: unknown): FontMode {
   return FONT_MODES.includes(value as FontMode) ? value as FontMode : 'default'
 }
 
-/** 解析部署默认值：builtin 为内置字体，system 为系统字体，其他非空字符串视为自定义字体名称，未设置时为内置字体 */
+/** Deployment defaults accept builtin, system, or a font family name. An unset value uses the built-in font. */
 export function parseDeployFont(value: string): ResolvedFont {
   const raw = value.trim()
   const lower = raw.toLowerCase()
@@ -45,7 +45,7 @@ export function parseDeployFont(value: string): ResolvedFont {
   return { source: 'custom', name: raw }
 }
 
-/** 用户设置优先；选择部署默认（default）时使用部署值，自定义但未填写名称时退回系统字体 */
+/** Honor the saved preference first. default uses the deployment's choice, and an unnamed custom font falls back to the system font. */
 export function resolveFont(mode: FontMode, name: string, deployValue: string): ResolvedFont {
   if (mode === 'default') return parseDeployFont(deployValue)
   if (mode !== 'custom') return { source: mode }
@@ -66,7 +66,7 @@ export function buildFontStack(slot: FontSlot, font: ResolvedFont) {
   return `${quoteFontFamily(font.source === 'custom' ? font.name : cfg.family)}, ${cfg.fallback}`
 }
 
-/** 按需加载字体：只有内置字体才加载字体文件，来源为 CDN 时插入样式表，来源为本地时动态加载本地 @font-face */
+/** Load font files on demand. For built-in fonts, add the CDN stylesheet or load local @font-face rules. */
 export function applyFont(slot: FontSlot, font: ResolvedFont, source = BUILTIN_FONT_SOURCE) {
   const cfg = FONT_SLOTS[slot]
   const linkId = `cdn-font-${slot}`
@@ -80,7 +80,7 @@ export function applyFont(slot: FontSlot, font: ResolvedFont, source = BUILTIN_F
     el.href = cfg.cdnCss
     document.head.appendChild(el)
   }
-  // 本地样式表加载后无法移除，但只有切到其他字体时才会出现，此时 CSS 变量已不再引用内置字体
+  // Local font styles remain loaded. Other choices stop referencing those families through the CSS variables.
   if (font.source === 'builtin' && source === 'local') cfg.loadLocal().catch((err) => console.error('Could not load the local font:', err))
   document.documentElement.style.setProperty(cfg.cssVar, buildFontStack(slot, font))
 }

@@ -55,7 +55,7 @@ export default function Lightbox() {
   useCloseOnEscape(Boolean(lightboxImageId), close)
   usePreventBackgroundScroll(Boolean(lightboxImageId))
 
-  // 图片加载
+  // Load the image.
   useEffect(() => {
     let cancelled = false
 
@@ -81,7 +81,7 @@ export default function Lightbox() {
     }
   }, [lightboxImageId])
 
-  // 遮罩图加载
+  // Load the mask.
   useEffect(() => {
     let cancelled = false
 
@@ -116,7 +116,7 @@ export default function Lightbox() {
     }
   }, [lightboxImageId, maskDraft?.targetImageId, maskDraft?.maskDataUrl, lightboxContext])
 
-  // 生成遮罩预览
+  // Build the mask preview.
   useEffect(() => {
     let cancelled = false
     if (!src || !maskImageSrc) {
@@ -137,7 +137,7 @@ export default function Lightbox() {
     }
   }, [src, maskImageSrc])
 
-  // 导航
+  // Image navigation.
   const currentIndex = lightboxImageId ? lightboxImageList.indexOf(lightboxImageId) : -1
   const total = lightboxImageList.length
   const showNav = total > 1
@@ -203,7 +203,7 @@ export default function Lightbox() {
     const imageId = lightboxImageId
     const baseImageSrc = src
 
-    // 已是遮罩主图时继续编辑遮罩
+    // Continue editing the existing mask on its source image.
     if (maskDraft?.targetImageId === imageId && !maskDisabledReason) {
       close()
       setMaskEditorImageId(imageId)
@@ -261,7 +261,7 @@ export default function Lightbox() {
     })
   }, [close, isInputImage, lightboxImageId, maskDraft, maskDisabledReason, setConfirmDialog, setMaskEditorImageId, setSettings, setSketchBoard, settings.referenceImageEditAction, showToast, src])
 
-  // 键盘左右切换
+  // Navigate with the arrow keys.
   useEffect(() => {
     if (!lightboxImageId || !showNav) return
     const onKey = (e: KeyboardEvent) => {
@@ -274,7 +274,7 @@ export default function Lightbox() {
 
   if (!lightboxImageId || !src) return null
 
-  // 打开预览的入口（输入栏、任务详情、Agent 消息）会传入对应的提示词，图片在列表中的位置即其序号
+  // The opener supplies the relevant prompt. An image's list position determines its mention index.
   const comments = lightboxCommentPrompt != null && currentIndex >= 0 ? getImageComments(lightboxCommentPrompt, currentIndex) : []
 
   return (
@@ -328,25 +328,25 @@ interface LightboxInnerProps {
   onEdit: () => void
 }
 
-/** 内部组件：保证挂载时 DOM 已经存在，所有 ref / effect 都可靠 */
+/** Mount the inner component after the DOM exists so its refs and effects have their targets. */
 function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, onClose, showNav, currentIndex, total, onPrev, onNext, showInputActions, onReplace, onRemoveMask, onEdit }: LightboxInnerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const openedAtRef = useRef(Date.now())
 
-  // 用 ref 追踪最新变换，避免闭包过期
+  // Keep the latest transform in a ref so handlers do not capture a stale value.
   const scaleRef = useRef(1)
   const txRef = useRef(0)
   const tyRef = useRef(0)
 
-  // 仅用于触发渲染
+  // Trigger rendering only.
   const [, forceRender] = useState(0)
   const rerender = useCallback(() => forceRender((n) => n + 1), [])
 
-  // 缩放倍率显示：2s 无操作后自动隐藏
+  // Hide the zoom indicator after two seconds of inactivity.
   const [showZoomBadge, setShowZoomBadge] = useState(false)
-  // 点击评论气泡可收起 / 展开其文字，切换到其他图片时恢复全部展开
+  // Toggle comments on click and expand all comments when the image changes.
   const [hiddenComments, setHiddenComments] = useState<{ imageId: string; indexes: number[] }>({ imageId, indexes: [] })
-  // 渲染期间发现图片已切换就直接重置，避免切回原图时沿用旧的收起状态，也不会闪一帧
+  // Reset during render so switching back cannot show old collapsed states or a one-frame flash.
   if (hiddenComments.imageId !== imageId) setHiddenComments({ imageId, indexes: [] })
   const hiddenCommentIndexes = hiddenComments.indexes
   const toggleComment = (idx: number) => {
@@ -356,7 +356,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     })
   }
   const zoomTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // 拖拽状态
+  // Drag state.
   const dragRef = useRef({
     active: false,
     startX: 0,
@@ -365,7 +365,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     baseTy: 0,
   })
 
-  // 双指缩放状态
+  // Pinch zoom state.
   const pinchRef = useRef({
     active: false,
     startDist: 0,
@@ -376,7 +376,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     midY: 0,
   })
 
-  // 双击检测（触控）
+  // Touch double-tap detection.
   const tapRef = useRef({ time: 0, x: 0, y: 0 })
   const hadMultiTouchRef = useRef(false)
   const touchStartedOnImageRef = useRef(false)
@@ -388,12 +388,12 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
   const doubleTapHandledRef = useRef(false)
   const closeTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // 判断本次 mousedown → mouseup 是否发生了拖拽，用于区分点击和拖拽
+  // Distinguish a click from a drag between mousedown and mouseup.
   const didDragRef = useRef(false)
   const suppressNextClickRef = useRef(false)
   const suppressClickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // 切换图片时重置缩放
+  // Reset zoom when switching images.
   useEffect(() => {
     openedAtRef.current = Date.now()
     scaleRef.current = 1
@@ -411,7 +411,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     return () => window.removeEventListener('image-context-menu-dismiss-lightbox-click', suppressClick)
   }, [])
 
-  // 卸载时清掉缩放徽标的隐藏计时器
+  // Clear the zoom indicator timer on unmount.
   useEffect(() => () => {
     if (zoomTimerRef.current) {
       clearTimeout(zoomTimerRef.current)
@@ -455,7 +455,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     txRef.current = ns <= 1 ? 0 : tx
     tyRef.current = ns <= 1 ? 0 : ty
 
-    // 显示缩放倍率并重置自动隐藏计时器
+    // Show the scale and restart its hide timer.
     if (ns > 1) {
       setShowZoomBadge(true)
       if (zoomTimerRef.current) clearTimeout(zoomTimerRef.current)
@@ -468,7 +468,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     rerender()
   }, [rerender])
 
-  // ====== 滚轮缩放 ======
+  // Wheel zoom
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -492,7 +492,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     return () => el.removeEventListener('wheel', onWheel)
   }, [apply])
 
-  // ====== 鼠标拖拽 + 点击关闭 ======
+  // Mouse dragging and click to close
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -534,7 +534,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     }
   }, [apply])
 
-  // ====== 单击关闭（仅未缩放且非拖拽） ======
+  // Close on click when unzoomed and not dragging
   const onClick = useCallback((e: React.MouseEvent) => {
     if (suppressNextClickRef.current) {
       suppressNextClickRef.current = false
@@ -546,7 +546,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     onClose()
   }, [onClose])
 
-  // ====== 鼠标双击缩放 ======
+  // Double-click zoom
   const onDoubleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
     if (Date.now() - openedAtRef.current < DOUBLE_TAP_DELAY) return
@@ -560,7 +560,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
     }
   }, [apply, getCenter])
 
-  // ====== 触控事件 ======
+  // Touch gestures
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -597,7 +597,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
         touchMovedRef.current = false
         swipeHandledRef.current = false
 
-        // 双击检测
+        // Double-tap detection.
         if (
           touchStartedOnImageRef.current &&
           now - prev.time < DOUBLE_TAP_DELAY &&
@@ -720,10 +720,10 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
           return
         }
 
-        // 触摸设备会在 touchend 后补发 click，这里接管点按，避免首个点按关闭导致双击缩放失效。
+        // Handle taps before the synthetic click after touchend so the first tap cannot close the preview during a double tap.
         suppressNextClickBriefly()
 
-        // 单击关闭：未缩放时图片也可点按关闭；图片上的关闭延迟到双击窗口后，避免破坏双击缩放。
+        // On an unzoomed image, wait for the double-tap window before closing a single tap.
         if (touchStartedOnControlRef.current) {
           resetTouchGesture()
           return
@@ -820,7 +820,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
           )}
           {markupImageId && <MarkupOverlay key={markupImageId} imageId={markupImageId} className="object-contain rounded-lg" />}
           {comments.map((comment, idx) => (
-            // 气泡尖角落在评论位置，并抵消外层缩放，保持屏幕上的大小不变；靠右的评论文字放到气泡左侧，避免伸出图片
+            // Anchor bubbles at the comment position and counter-scale them to keep a fixed onscreen size. Place text on the left for right-edge markers.
             <div
               key={idx}
               className="pointer-events-none absolute"
@@ -832,7 +832,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
                 transition: isDragging ? 'none' : 'transform 0.2s ease-out',
               }}
             >
-              {/* 用按钮承载气泡，触摸手势会把它识别为控件，点按不会关闭预览 */}
+              {/* Use a button so touch handling treats the bubble as a control and keeps the preview open. */}
               <button
                 type="button"
                 aria-label={hiddenCommentIndexes.includes(idx) ? `Show comment ${idx + 1}` : `Hide comment ${idx + 1}`}
@@ -846,7 +846,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
               >
                 <CommentPin index={idx} />
               </button>
-              {/* 收起时向气泡一侧缩小淡出 */}
+              {/* Fade and collapse toward the bubble. */}
               <span className={`absolute bottom-0 w-max max-w-[18rem] whitespace-pre-wrap break-words rounded-xl border border-gray-200/80 bg-white/95 px-3 py-2 text-sm leading-snug text-gray-800 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-150 ease-out dark:border-white/[0.08] dark:bg-gray-800/95 dark:text-gray-100 ${
                 comment.x > 0.6 ? 'right-full mr-1.5 origin-bottom-right' : 'left-full ml-1.5 origin-bottom-left'
               } ${hiddenCommentIndexes.includes(idx) ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}>
@@ -857,7 +857,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
         </div>
       </div>
 
-      {/* 左右切换按钮 */}
+      {/* Previous and next buttons. */}
       {showNav && !isZoomed && (
         <>
           <button
@@ -881,7 +881,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
         </>
       )}
 
-      {/* 参考图操作 */}
+      {/* Reference image actions. */}
       {showInputActions && !isZoomed && (
         <div className="absolute bottom-8 left-1/2 z-10 flex w-max -translate-x-1/2 items-center gap-2 rounded-2xl bg-white/90 dark:bg-black/60 p-2 backdrop-blur-xl border border-gray-200/80 dark:border-white/15 shadow-2xl transition-colors" onClick={(e) => e.stopPropagation()}>
           <button
@@ -903,7 +903,7 @@ function LightboxInner({ src, comments, imageId, markupImageId, maskPreviewSrc, 
         </div>
       )}
 
-      {/* 指示器 */}
+      {/* Image position indicators. */}
       {showZoomBadge && isZoomed && zoomPercent !== 100 && (
         <div className="absolute right-4 bottom-[calc(var(--safe-area-bottom,0px)+1.25rem)] pointer-events-none">
           <span className="px-3 py-1.5 bg-black/55 text-white/90 text-xs rounded-full backdrop-blur-md ring-1 ring-white/10 transition-opacity duration-500 font-mono">

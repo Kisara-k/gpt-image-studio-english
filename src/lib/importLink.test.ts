@@ -60,7 +60,7 @@ describe('describeImportLink', () => {
   }
   const row = (desc: ReturnType<typeof describeImportLink>, title: string, label: string) =>
     desc.groups.find((group) => group.title === title)?.rows.find((item) => item.label === label)
-  // 汇总确认框中的全部展示文本，用于断言某段内容是否出现
+  // Collect displayed confirmation text to test what the user can see.
   const allText = (desc: ReturnType<typeof describeImportLink>) => JSON.stringify(desc)
 
   it('新增配置时列出内容，不显示 API Key 明文', () => {
@@ -110,7 +110,7 @@ describe('describeImportLink', () => {
     const desc = describeImportLink(new URLSearchParams({ apiUrl: 'https://a.example.com/v1', profileName: 'A\nAPI Key：未包含\r\n模型：x' }), current())
     expect(desc.groups.map((group) => group.title)).toEqual(['Add profile “A API Key：未包含 模型：x”'])
     expect(desc.groups[0].rows.map((item) => item.label)).toEqual(['API address', 'Model', 'API Key'])
-    // 任何展示文本中都不再含有换行、回车或 Tab
+    // Display values contain no embedded newlines, carriage returns, or tabs.
     expect(allText(desc)).not.toMatch(/\\[nrt]/)
   })
 

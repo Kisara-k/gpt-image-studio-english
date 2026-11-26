@@ -66,7 +66,7 @@ export default function App() {
   useSaveLocationPrompt()
   useAutoUpdateCheck(autoCheckUpdate)
   usePrivacyModeShortcut()
-  // 运行中的链接导入要等启动时的预置配置写入完，否则会被启动流程覆盖
+  // Wait for startup presets before importing a link so initialization cannot overwrite the result.
   useImportLinks(startupImportDone)
 
   useEffect(() => {
@@ -75,12 +75,12 @@ export default function App() {
 
   useEffect(() => {
     if (!isTauri) return
-    // 安装的 Skill 是复制过去的，不会随客户端升级；启动时把内容已过时的更新为当前版本，未安装的不处理
+    // Update outdated installed Skills at startup. Each installed copy lives outside the app bundle.
     void invoke<SkillInfo>('skill_info')
       .then(async (info) => {
         const outdated = info.skills.filter((s) => s.state === 'outdated')
         if (!outdated.length) return
-        // 各处分别更新，一处失败不影响另一处；失败时原有的 Skill 保持不变
+        // Update each location independently and keep the old copy if updating fails.
         const failed: string[] = []
         for (const s of outdated) {
           try {
@@ -109,7 +109,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isTauri) return
-    // 启动时的提示合并到一个弹窗中，避免后到的覆盖先到的：存储无法使用的原因，以及更改数据目录的结果
+    // Combine storage errors and data migration notices into one startup dialog so one cannot overwrite the other.
     void takeDataDirNotice()
       .catch((err) => {
         console.error('Could not read the data folder notice:', err)
@@ -122,7 +122,7 @@ export default function App() {
         const sections: NoticeSection[] = []
         const err = getTauriStorageLoadError()
         if (err) {
-          // unavailable 涵盖目录不可写、数据库版本过高、版本信息损坏、无法打开数据库等，按 Rust 侧的说明区分建议
+          // Use the native cause to tailor advice for write access, unsupported database versions, corruption, or an unavailable database.
           const unavailable = err.code === 'unavailable'
           const advice = !unavailable
             ? 'The database could not be read and may be damaged. Try exporting a backup from “Settings → Data Management” before reporting the issue.'
@@ -151,7 +151,7 @@ export default function App() {
   }, [writeLogFile])
 
   useEffect(() => {
-    // 网页版始终由浏览器下载，忽略备份中带来的该设置
+    // Web downloads always use the browser, even if an imported backup selected another save method.
     setSaveToDefaultDir(isTauri && saveLocationMode === 'default')
   }, [saveLocationMode])
 
@@ -159,7 +159,7 @@ export default function App() {
     if (defaultConfigImportStarted) return
     defaultConfigImportStarted = true
 
-    // 链接中的设置参数先取出留待确认，再立即从地址栏清除，避免刷新后再次提示或密钥留在地址栏
+    // Capture import settings for confirmation and remove them from the URL immediately to avoid reimport prompts or exposed keys on refresh.
     const searchParams = new URLSearchParams(window.location.search)
     const importParams = hasUrlSettingParams(searchParams) ? new URLSearchParams(searchParams) : null
     if (importParams) {
@@ -217,9 +217,9 @@ export default function App() {
         setPresetConfig(null)
       })
       .finally(() => {
-        // 不等待用户确认，客户端的剪贴板和 deep link 监听依赖它
+        // Clipboard and deep link listeners need initialization to continue while confirmation is pending.
         setStartupImportDone(true)
-        // 预置配置写入后再提示，确认框按导入前的实际设置描述变化
+        // Show link confirmation after presets are loaded so it describes the actual changes.
         if (importParams) promptImportLink(importParams, true)
       })
   }, [])
@@ -235,7 +235,7 @@ export default function App() {
     return () => document.removeEventListener('dragstart', preventPageImageDrag)
   }, [])
 
-  // 进入隐私模式时重新挂载带有内部弹窗或菜单的组件，直接丢弃其中未保存的内容
+  // Remount components with transient dialogs or menus when Privacy mode starts to clear their unsaved content.
   return (
     <>
       <div data-page-scroll>
@@ -258,7 +258,7 @@ export default function App() {
       <UpdateModal />
       <DataProgressDialog />
       <ConfirmDialog />
-      {/* 等启动时的任务加载和预置配置导入完成，再按图片数量等条件筛选公告 */}
+      {/* Wait for tasks and presets before filtering announcements by counts or other startup state. */}
       <AnnouncementModal ready={startupImportDone} />
       <FavoriteCollectionPickerModal />
       <ManageCollectionsModal />

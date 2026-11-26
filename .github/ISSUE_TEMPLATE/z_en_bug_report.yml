@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible bug in GPT Image Playground
+description: Report a reproducible bug in GPT Image Studio
 title: "[Bug] "
 labels: ["bug"]
 body:
@@ -100,7 +100,7 @@ body:
     id: app_version
     attributes:
       label: App version
-      description: Find the version next to the Settings heading or under **Settings → About**.
+      description: Find the version next to the Settings heading or under <b>Settings → About</b>.
     validations:
       required: true
 
@@ -144,7 +144,7 @@ body:
       description: |-
         Attach relevant console errors, screenshots, or a recording. Omit API keys.
 
-        For web errors, check the browser console and the Network panel. In the Windows client, you can attach logs from **Settings → Preferences → Diagnostics**.
+        For web errors, check the browser console and the Network panel. In the Windows client, open the log folder from <b>Settings → General → Diagnostics</b> and attach the relevant logs.
     validations:
       required: false
 

@@ -47,7 +47,7 @@ describe('parseAnnouncements', () => {
       { id: 'a', title: '第一条', content: '', note: 1 },
       { id: 'a', title: '重复', content: '' },
     ])
-    // note 不是字符串或为空时忽略
+    // Ignore a note that is empty or not a string.
     expect(list).toEqual([{ id: 'a', title: '第一条', content: '' }])
   })
 
@@ -69,7 +69,7 @@ describe('parseAnnouncements media', () => {
     expect(media({ type: 'image', src: 'a.svg', aspectRatio: ' 2.35 / 1 ' })?.aspectRatio).toBe('2.35 / 1')
     expect(media({ type: 'image', src: 'a.svg', aspectRatio: '0/1' })?.aspectRatio).toBe('16 / 9')
     expect(media({ type: 'image', src: 'a.svg', aspectRatio: 'auto' })?.aspectRatio).toBe('16 / 9')
-    // 单个反斜杠和省略斜杠的同协议写法仍解析到本站，可以接受
+    // A single backslash or omitted slash can still resolve to the app's origin under the same scheme.
     expect(media({ type: 'image', src: '\\a.svg' })?.src).toBe('https://web.example.com/a.svg')
     expect(media({ type: 'image', src: 'https:a.svg' })?.src).toBe('https://web.example.com/app/a.svg')
   })

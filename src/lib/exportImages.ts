@@ -7,11 +7,11 @@ import { fromImageRecord, getStoredImageRecord, getStoredThumbnailRecord } from 
 import { cacheThumbnail } from './imageCache'
 import { isTauri } from './platform'
 
-// 经 dataUrl 导出时 dataUrlToBytes 只从 data:image/<单词>;base64 推出扩展名，其他情况一律为 png 且解码方式不同。
-// 客户端文件与网页版 Blob 只对这种 mime 直接使用二进制，其余回退到 dataUrl，保证 ZIP 内容与经 dataUrl 导出时完全一致
+// dataUrlToBytes gets the extension only from Base64 data URLs with a simple image subtype. Otherwise use the PNG fallback and the data URL decoder.
+// Use direct file or Blob bytes only for supported MIME types so ZIP output matches the data URL path.
 const SIMPLE_IMAGE_MIME = /^image\/(\w+)$/
 
-/** 估算每张图片在备份中的大小，只取文件大小、不读出图片；缺少当前版本缩略图时不计缩略图 */
+/** Estimate backup size from file lengths, excluding thumbnails that need rebuilding. */
 export async function getExportImageSizes(imageIds: string[], onProgress?: (done: number) => void): Promise<ExportImageSize[]> {
   if (isTauri) {
     const ids = new Set(imageIds)
@@ -38,9 +38,9 @@ export async function getExportImageSizes(imageIds: string[], onProgress?: (done
 }
 
 /**
- * 读取一批要导出的原图和缩略图，按传入顺序排列（ZIP 内容依赖顺序）。客户端直接取文件二进制、8 张一批并发读取；
- * 网页版逐张读取。缩略图缺失或过期时与网页版一样经 getImageThumbnail 重新生成，生成需解码原图，逐张执行。
- * onProgress 在每批读完后收到已读取的张数
+ * Read originals and thumbnails in the requested order. Desktop reads raw bytes in concurrent groups of eight.
+ * Read web images one at a time. Regenerate missing or outdated thumbnails sequentially because they require decoding originals.
+ * onProgress receives the count after each group finishes.
  */
 export async function readExportImages(ids: string[], onProgress?: (done: number) => void) {
   const images: Array<StoredImage | ExportImageFile> = []
@@ -70,7 +70,7 @@ export async function readExportImages(ids: string[], onProgress?: (done: number
   return { images, thumbnailsByImageId }
 }
 
-/** 读取原图；顺带读取可直接使用的缩略图二进制，返回的 thumbnail 为空表示需要 getImageThumbnail */
+/** Return the original and any reusable thumbnail bytes. A missing thumbnail calls for getImageThumbnail. */
 async function readExportImage(id: string): Promise<{ image: StoredImage | ExportImageFile; thumbnail?: ExportThumbnailFile } | undefined> {
   if (!isTauri) return readWebExportImage(id)
 
@@ -106,7 +106,7 @@ async function readExportImage(id: string): Promise<{ image: StoredImage | Expor
   }
 }
 
-/** 网页版：Blob 记录直接取二进制，省去 base64 编码再解码；旧版字符串记录仍经 dataUrl */
+/** Read web Blobs directly to avoid a Base64 round trip. Use data URLs for legacy strings. */
 async function readWebExportImage(id: string): Promise<{ image: StoredImage | ExportImageFile; thumbnail?: ExportThumbnailFile } | undefined> {
   const rec = await getStoredImageRecord(id)
   if (!rec) return undefined

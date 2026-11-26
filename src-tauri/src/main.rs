@@ -1,4 +1,4 @@
-// 发布版本不弹出额外的控制台窗口
+// Release builds have no separate console window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {

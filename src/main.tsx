@@ -12,9 +12,9 @@ import { installMobileViewportGuards } from './lib/viewport'
 
 installMobileViewportGuards()
 
-// 经典滚动条占着右侧一整列，会伸进顶栏和标题栏，此时改用细滚动条并让页面在 [data-page-scroll] 里滚动（见 index.css）；
-// 手机等悬浮滚动条不占宽度，仍滚动窗口，保留地址栏收起和下拉刷新。须在细滚动条样式生效前测量浏览器原生的滚动条。
-// Firefox 不支持 ::-webkit-scrollbar，滚动条无法从顶栏下方开始，改为容器滚动后反而被顶栏遮住，所以仍滚动窗口
+// Classic scrollbars take a full column beside the toolbar and title bar. Use a thin scrollbar on [data-page-scroll] to keep the bars full width.
+// With overlay scrollbars, keep window scrolling so phones retain address bar collapse and pull to refresh. Measure the native scrollbar before styling it.
+// Keep window scrolling in Firefox because it cannot position a ::-webkit-scrollbar below the toolbar and a container scrollbar would be obscured.
 if (CSS.supports('selector(::-webkit-scrollbar)')) {
   const probe = document.createElement('div')
   probe.style.cssText = 'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll'
@@ -28,11 +28,11 @@ if (isTauri) {
   installExternalLinkHandler()
   installBrowserBehaviorGuards()
   document.documentElement.style.setProperty('--safe-area-top', `${TITLEBAR_HEIGHT}px`)
-  // 预先读取代理设置，打开设置时不必等待；失败时由设置页重新读取并显示原因
+  // Prefetch proxy settings. Settings retries and shows the reason if the initial read fails.
   void getProxySetting().catch((err) => console.warn('Could not prefetch proxy settings:', err))
 }
 
-// 客户端不注册 Service Worker，避免缓存与客户端版本更新冲突
+// Skip the service worker on desktop so the cache cannot conflict with client updates.
 if (!isTauri && 'serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
     window.addEventListener('load', () => {
@@ -47,7 +47,7 @@ if (!isTauri && 'serviceWorker' in navigator) {
   }
 }
 
-// store 在模块加载时就会同步完成 persist hydration，因此 App（以及它引入的 store）必须在客户端设置读入内存之后才动态加载
+// The store hydrates synchronously on import, so dynamically load App and its store once desktop settings are in memory.
 async function start() {
   if (isTauri) {
     await loadTauriStorage()

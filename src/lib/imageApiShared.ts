@@ -17,7 +17,7 @@ export function getRequestBackground(params: TaskParams, nativeTransparentBackgr
   return params.background
 }
 
-/** GPT Image 2.6 的 complexity、SVG 和 GIF 字段；Images API 生成请求和 Responses 图像工具格式相同 */
+/** GPT Image 2.6 complexity, SVG, and GIF fields. Images API and Responses image tool requests share their representation. */
 export function applyGptImage26Params(target: Record<string, unknown>, params: TaskParams, profile: ApiProfile) {
   if (profile.codexCli && profile.provider !== 'fal') return
   if (params.complexity !== 'auto') target.complexity = params.complexity
@@ -46,12 +46,12 @@ export interface CallApiOptions {
   prompt: string
   params: TaskParams
   nativeTransparentBackground?: boolean
-  /** 输入图片的 data URL 列表 */
+  /** Input image data URLs. */
   inputImageDataUrls: string[]
-  /** 与 inputImageDataUrls 按索引对齐的原链接，不是通过链接添加的为 null */
+  /** Original URLs aligned with inputImageDataUrls. Use null when an image was not added by URL. */
   inputImageUrls?: (string | null)[]
   maskDataUrl?: string
-  /** 第一张输入图上的透明标注层，仅 Images API 编辑接口原生支持 */
+  /** Transparent annotation layer on the first image, supported by the Images API edit endpoint. */
   markupDataUrl?: string
   skipCodexCliSizePrompt?: boolean
   onPromptHintsPrepared?: (hints: TaskRecord['promptHints']) => void
@@ -62,17 +62,17 @@ export interface CallApiOptions {
 
 export interface CallApiResult {
   searchGrounding?: ImageSearchGrounding[]
-  /** base64 data URL 列表 */
+  /** Base64 data URLs. */
   images: string[]
-  /** API 返回的实际生效参数 */
+  /** Actual parameters reported by the API. */
   actualParams?: Partial<TaskParams>
-  /** 每张图片对应的实际生效参数 */
+  /** Actual parameters per image. */
   actualParamsList?: Array<Partial<TaskParams> | undefined>
-  /** 每张图片对应的 API 改写提示词 */
+  /** Revised prompts reported by the API per image. */
   revisedPrompts?: Array<string | undefined>
-  /** API 返回的原始图片 HTTP URL（非 base64 时记录） */
+  /** Original result URLs when the API does not return Base64. */
   rawImageUrls?: string[]
-  /** 并发多图请求中失败的单张请求 */
+  /** Failed requests from a concurrent image batch. */
   failedRequests?: Array<{ requestIndex: number; error: string }>
 }
 
@@ -163,18 +163,18 @@ export function maybeAppendTransparentBackgroundHint(message: string): string {
   return `${message}\n${TRANSPARENT_BACKGROUND_UNSUPPORTED_HINT}`
 }
 
-/** 部分 API 转发 Responses 请求时会丢弃 image_generation 工具，却保留 tool_choice，服务端因此报错 */
+/** Some Responses proxies drop the image_generation tool but keep tool_choice, which causes an API error. */
 export function maybeAppendImageToolDroppedHint(message: string): string {
   if (!IMAGE_TOOL_DROPPED_ERROR.test(message)) return message
   return `${message}\n${IMAGE_TOOL_DROPPED_HINT}`
 }
 
-/** 请求超时中止时使用的原因，替代浏览器默认的英文“signal is aborted without reason”；仍为 AbortError，不改变错误分类 */
+/** Give timeout aborts a readable reason while preserving AbortError classification. */
 export function createRequestTimeoutError(timeoutSeconds: number) {
   return new DOMException(`Request timed out after ${timeoutSeconds} seconds. Try again or increase the request timeout.`, 'AbortError')
 }
 
-/** 排除明确与流式无关的状态码后追加提示 */
+/** Exclude status codes that cannot indicate streaming issues before adding a streaming hint. */
 export function maybeAppendStreamingHint(message: string, status: number, streamImages?: boolean): string {
   const transparentMessage = maybeAppendTransparentBackgroundHint(message)
   if (transparentMessage !== message) return transparentMessage
@@ -216,7 +216,7 @@ export async function fetchImageUrlAsDataUrl(url: string, fallbackMime: string, 
     })
   } catch (err) {
     if (err instanceof TypeError) {
-      // 客户端由 Rust 侧发出请求，不存在跨域问题，也不需要 no-cors 探测
+      // Desktop requests run in Rust and need neither browser CORS checks nor a no-cors probe.
       if (isTauri) throw new Error(`Could not download the image. The URL may have expired or the network may be unavailable. ${IMAGE_FETCH_CORS_HINT}`)
       const probe = await probeNoCorsReachability(url)
       if (probe === 'opaque') {
@@ -243,7 +243,7 @@ const MODERATION_STAGE_LABELS: Record<string, string> = {
   output: 'Generated result',
 }
 
-/** moderation_blocked 错误可能附带拦截阶段和粗粒度类别 */
+/** moderation_blocked errors may include the stage and broad categories. */
 export function appendModerationDetails(message: string, details: unknown): string {
   if (!details || typeof details !== 'object') return message
   const record = details as Record<string, unknown>

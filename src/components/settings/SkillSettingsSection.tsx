@@ -20,7 +20,7 @@ const SUBTITLE = 'mt-0.5 block text-xs text-gray-500 dark:text-gray-400'
 const SUBTITLE_WARN = 'mt-0.5 block text-xs text-amber-600 dark:text-amber-400/90'
 const SMALL_BUTTON = 'rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.08] dark:text-gray-200 dark:shadow-none dark:hover:bg-white/[0.12]'
 
-/** 卡片中的一行：图标、名称、下方的路径或状态说明，右侧为操作；手机宽度下操作移到文字下方 */
+/** Show the icon, name, status, and actions in one row. On small screens move the actions under the text. */
 function Row({ icon, title, path, note, warn, children }: { icon: ReactNode; title: string; path?: string; note?: string; warn?: boolean; children: ReactNode }) {
   const tooltip = useTooltip()
   return (
@@ -43,12 +43,12 @@ function Row({ icon, title, path, note, warn, children }: { icon: ReactNode; tit
   )
 }
 
-/** 仅客户端：把随安装包附带的 Skill 安装到 Claude Code 或 `~/.agents/skills`；改动由 Rust 侧完成，只改名为 gpt-image-studio 的文件夹 */
+/** Rust installs the bundled Skill in a Claude Code or agents skills directory. Change only the gpt-image-studio folder. */
 export default function SkillSettingsSection() {
   const showToast = useStore((s) => s.showToast)
   const [info, setInfo] = useState<SkillInfo | null>(null)
   const [error, setError] = useState('')
-  // 正在处理的行，处理期间该行的按钮不可用
+  // Disable actions on the row currently running an operation.
   const [busy, setBusy] = useState('')
 
   const load = useCallback(() => {

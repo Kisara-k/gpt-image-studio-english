@@ -121,15 +121,15 @@ export function normalizeParamsForSettings(
   return { ...nextParams, ...customSizeParams }
 }
 
-/** 参数面板中不可选的项及原因；normalizeParamsForSettings 按同一结果清洗参数 */
+/** The parameter panel and normalizeParamsForSettings use the same compatibility checks and reasons. */
 export function getParamDisabledReasons(profile: ApiProfile, options: { hasInputImages?: boolean; agent?: boolean } = {}): ParamDisabledReasons {
   const isFal = profile.provider === 'fal'
   const codexCli = profile.codexCli && !isFal && !getImageModelFamily(profile)
-  // Responses API 的能力取决于 image_generation 工具的图像模型，而不是首页选择的文本模型
+  // Responses API capabilities depend on the image model used by image_generation. The text model on the home screen is independent.
   const isResponses = profile.provider === 'openai' && profile.apiMode === 'responses'
   const gptImage26 = supportsGptImage26Params(profile)
   const outputFormat = codexCli ? 'Codex CLI outputs PNG only' : undefined
-  // Agent 的图片会进入对话上下文继续编辑，只用位图格式
+  // Agent images stay in conversation context for further editing, so they use raster formats.
   const gif = outputFormat ?? (options.agent ? 'Agent mode outputs raster images only'
     : gptImage26 ? undefined
     : isResponses ? 'This image model does not support this format' : 'This model does not support this format')
@@ -148,7 +148,7 @@ export function getParamDisabledReasons(profile: ApiProfile, options: { hasInput
   }
 }
 
-/** 透明背景：JPEG 不支持；SVG 和 GIF 无法本地抠图，需要接口原生透明背景，未映射 $params.background 的自定义服务商不可用 */
+/** JPEG has no transparency. SVG and GIF need native transparency because local background removal cannot process them. Custom providers must map $params.background. */
 export function supportsTransparentOutput(settings: AppSettings, profile: ApiProfile, format: TaskParams['output_format']) {
   if (format === 'jpeg') return false
   if (!isVectorOrAnimatedFormat(format)) return true

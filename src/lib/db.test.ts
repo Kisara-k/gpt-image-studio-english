@@ -13,7 +13,7 @@ describe('db 门面（网页版）', () => {
 
   it('底层存取全部使用 IndexedDB 实现', () => {
     for (const [name, fn] of Object.entries(indexedDbBackend)) {
-      // 任务读写包含参数清洗，单独测试
+      // Test task parameter normalization separately from storage.
       if (name === 'getAllTasks' || name === 'putTask') continue
       expect(db[name as keyof typeof db], name).toBe(fn)
     }

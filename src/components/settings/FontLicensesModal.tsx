@@ -11,7 +11,7 @@ export default function FontLicensesModal({ scrollBoundaryRef, onClose }: FontLi
   const [text, setText] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
 
-  // 清单由 npm run notices 生成，约 700 KB，打开弹窗时才加载，不进主包
+  // Load the generated license list on demand to keep its roughly 700 KB out of the main bundle.
   useEffect(() => {
     import('../../assets/third-party-notices.txt?raw')
       .then((mod) => setText(mod.default))

@@ -66,7 +66,7 @@ export default function InputBatchBars({
   clearSelection: () => void
   onSelectAllVisibleTasks: () => void
   onInvertVisibleTasks: () => void
-  /** 隐私模式中不传，隐藏收藏按钮 */
+  /** Omit the callback to hide the collection action in Privacy mode. */
   onToggleFavorite?: () => void
   onDownloadSelected: () => void | Promise<void>
   onDeleteSelected: () => void

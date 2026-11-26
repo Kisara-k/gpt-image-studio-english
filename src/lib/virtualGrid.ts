@@ -1,4 +1,4 @@
-/** 固定行高网格的布局参数（px），由实际渲染的网格测量得到 */
+/** Fixed-row grid layout measurements in pixels, taken from the rendered grid. */
 export interface GridMetrics {
   columns: number
   rowHeight: number
@@ -8,8 +8,8 @@ export interface GridMetrics {
 }
 
 /**
- * 计算需要渲染的项目区间：viewTop、viewBottom 是视口相对网格顶部的位置，上下各多渲染 overscan 像素。
- * 至少渲染一行，这样上下占位加上已渲染的行正好等于完整网格的高度（行数 × 行距 − 行间距）。
+ * Take the viewport top and bottom relative to the grid and render overscan pixels beyond each.
+ * Render at least one row so the spacers and rendered rows add up to the full grid height, or row count × pitch minus the final gap.
  */
 export function getVisibleRange(count: number, m: GridMetrics, viewTop: number, viewBottom: number, overscan: number) {
   const rows = Math.ceil(count / m.columns)
@@ -25,7 +25,7 @@ export function getVisibleRange(count: number, m: GridMetrics, viewTop: number, 
   }
 }
 
-/** 与矩形（相对网格左上角）相交的项目下标，按卡片实际占据的区域判断，不含间距 */
+/** Return the indices of cards intersecting the grid-relative rectangle. Exclude gaps from the card bounds. */
 export function getIndexesInRect(count: number, m: GridMetrics, rect: { left: number; top: number; right: number; bottom: number }) {
   const stride = m.rowHeight + m.rowGap
   const colWidth = (m.width - (m.columns - 1) * m.columnGap) / m.columns

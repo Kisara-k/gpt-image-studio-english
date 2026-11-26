@@ -14,7 +14,7 @@ body:
         <summary>API compatibility, subscriptions, and provider configurations</summary>
 
         - **API compatibility:** For a nonstandard API, first check whether a [custom provider configuration](https://github.com/CookSleep/gpt_image_playground/blob/main/README.md#custom-provider-config) can describe its requests and responses. If a configuration option is missing, explain what you need to express.
-        - **Subscription access:** This project will not support connecting subscription accounts directly. Use another project to expose your subscription through a compatible API, then add that API to GPT Image Playground. For Codex subscriptions, we recommend [CLIProxyAPI (CPA)](https://github.com/router-for-me/CLIProxyAPI).
+        - **Subscription access:** This project will not support connecting subscription accounts directly. Use another project to expose your subscription through a compatible API, then add that API to GPT Image Studio. For Codex subscriptions, we recommend [CLIProxyAPI (CPA)](https://github.com/router-for-me/CLIProxyAPI).
         - **Third-party providers:** Providers can generate a custom configuration URL and share it in the New API chat interface or their documentation so users can import it in one click. You can also change the default configuration in your own deployment or fork the project under the MIT license.
 
         </details>

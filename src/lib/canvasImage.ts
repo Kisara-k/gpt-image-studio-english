@@ -11,11 +11,11 @@ export async function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   })
 }
 
-/** 宽高缺失、为百分比或 auto 的 SVG 会按 300×150 的默认尺寸加载，画到 Canvas 上会很小，用 viewBox 的宽高补上 */
+/** Use viewBox dimensions if an SVG has missing, percentage, or automatic dimensions. A browser would otherwise load it at 300×150. */
 async function withSvgIntrinsicSize(dataUrl: string): Promise<string> {
   if (!/^data:image\/svg\+xml[;,]/i.test(dataUrl)) return dataUrl
   const svg = new DOMParser().parseFromString(await (await fetch(dataUrl)).text(), 'image/svg+xml').documentElement
-  // pt、mm 等绝对单位浏览器能自行换算，保留原值
+  // Keep absolute units such as pt and mm because the browser resolves them.
   const hasSize = (name: string) => !/^(|auto|.*%)$/i.test(svg.getAttribute(name)?.trim() ?? '')
   if (hasSize('width') && hasSize('height')) return dataUrl
   const box = svg.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number)
@@ -42,13 +42,13 @@ export async function imageDataUrlToPngBlob(dataUrl: string): Promise<Blob> {
   return canvasToBlob(canvas, 'image/png')
 }
 
-/** 图像接口不接受 SVG 和 GIF 作为输入图，转成 PNG（GIF 取第一帧） */
+/** Convert SVG and GIF reference images to PNG for APIs that reject those inputs. Use the first GIF frame. */
 export async function toApiInputImageDataUrl(dataUrl: string): Promise<string> {
   if (!/^data:image\/(svg\+xml|gif)[;,]/i.test(dataUrl)) return dataUrl
   return blobToDataUrl(await imageDataUrlToPngBlob(dataUrl))
 }
 
-/** 把 markup 标注层画到原图上，供不支持 markup 的接口使用 */
+/** Flatten markup onto the original for providers without a separate markup input. */
 export async function composeMarkupDataUrl(imageDataUrl: string, markupDataUrl: string): Promise<string> {
   const [image, markup] = await Promise.all([loadImage(imageDataUrl), loadImage(markupDataUrl)])
   const canvas = document.createElement('canvas')

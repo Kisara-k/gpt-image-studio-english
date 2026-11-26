@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desktop app features</title>
-<!-- 样式和脚本放在外部文件：客户端 CSP 不允许内联 <style> 和 <script> -->
+<!-- Keep CSS and scripts external because the desktop app's CSP blocks inline styles and scripts. -->
 <link rel="stylesheet" href="client-intro.css">
 <script src="client-intro.js" defer></script>
 </head>
-<!-- 脚本未执行或开启减少动态效果时，四项特性以静态网格同时显示；脚本运行后改为逐页轮播 -->
+<!-- Show a static grid before the script runs or when reduced motion is enabled. -->
 <body data-i="0">
 <main class="slides" aria-label="Desktop app features">
   <section class="slide">

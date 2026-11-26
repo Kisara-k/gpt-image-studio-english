@@ -1,8 +1,8 @@
-//! 保存文件：保存对话框和目录选择都在 Rust 侧弹出，前端只能写入用户刚在对话框中选择的位置，
-//! 不开放写任意路径的命令。默认保存地址同样只能经 Rust 侧的目录选择框更改，前端只能读取用于显示；
-//! 更改后可把原地址中的内容迁移到新地址，原地址由 Rust 侧记下，前端不能指定。
-//! 文件内容以二进制 IPC 请求体分块传输：先在目标目录中创建临时文件，逐块追加，写完后改名为目标文件。
-//! 整个文件一次传输时，WebView2 浏览器进程会为几百 MB 的请求体占用数 GB 内存
+//! Rust owns save and folder dialogs so the frontend can write only to locations the user has selected.
+//! The frontend can display the default save folder. Only Rust's folder picker can change it.
+//! After changing the save folder, Rust records the old path for optional migration. The frontend cannot provide a source path.
+//! Receive file chunks as binary IPC, append them to a temporary file in the destination, and rename it on completion.
+//! Sending an entire file in one request can consume several gigabytes in WebView2 for a payload of only a few hundred megabytes.
 use std::collections::HashMap;
 use std::fs;
 use std::io::{self, ErrorKind, Write};
@@ -19,7 +19,7 @@ use crate::data_dir;
 use crate::migrate::{self, MoveReport};
 use crate::storage::{self, Storage, StorageState};
 
-/// 本次运行中用户选择过的保存目录，前端凭序号写入，无法借此写入其他目录
+/// Register folders selected during this session by ID so the frontend cannot use the write commands for arbitrary paths.
 #[derive(Default)]
 pub struct SaveDirs(Mutex<Vec<PathBuf>>);
 
@@ -49,10 +49,10 @@ const RESERVED_NAMES: [&str; 22] = [
     "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
 
-/// 只接受单个合法的 Windows 文件名：防止借 ../、盘符或绝对路径写到所选位置之外，
-/// 也避免写入 NUL 等设备，或因尾随点、空格被系统悄悄改名。“.”和“..”由尾随点规则排除
+/// Accept a single valid Windows filename to prevent writing outside the chosen folder using traversal, drive letters, or absolute paths.
+/// Reject device names and trailing dots or spaces to prevent silent Windows renames. Reject "." and ".." through the trailing-dot rule.
 fn is_plain_file_name(name: &str) -> bool {
-    // 保留名带扩展名同样无效，例如 nul.txt；主名末尾的空格会被系统忽略
+    // Reject reserved basenames even with extensions, such as nul.txt. Windows ignores trailing spaces in the basename.
     let stem = name.split('.').next().unwrap_or_default().trim_end();
     !name.is_empty()
         && name.chars().count() <= 255
@@ -70,7 +70,7 @@ fn check_name(name: &str) -> Result<(), String> {
 
 const IN_DATA_DIR: &str = "Choose a location outside the app’s data folder.";
 
-/// 目录可能尚不存在：规范化最近的已存在上级，再接上其余部分
+/// For paths that do not exist, canonicalize the nearest existing parent and append the remaining components.
 pub(crate) fn normalize(path: &Path) -> PathBuf {
     let mut existing = path;
     let mut rest = Vec::new();
@@ -88,14 +88,14 @@ pub(crate) fn normalize(path: &Path) -> PathBuf {
     }
 }
 
-/// 保存位置不能落在数据目录内，否则可能覆盖 data.db 或混入孤儿清理的范围。
-/// 无法消解的“..”一律视为在数据目录内
+/// Saving inside the data folder could overwrite data.db or put an unrelated file in the orphan cleanup scope.
+/// Treat unresolved ".." as inside the data folder.
 fn in_data_dir(path: &Path, data_dir: &Path) -> bool {
     let path = normalize(path);
     path.components().any(|c| c == Component::ParentDir) || path.starts_with(normalize(data_dir))
 }
 
-/// 存储不可用时仍按约定位置判断，保证保存命令不会写进数据目录
+/// Use the configured data path even if storage is unavailable so save commands still exclude it.
 fn data_root(state: &State<'_, StorageState>) -> Option<PathBuf> {
     match &state.0 {
         Ok(storage) => Some(storage.root().to_path_buf()),
@@ -119,11 +119,11 @@ fn into_path(picked: Option<FilePath>) -> Result<Option<PathBuf>, String> {
         .transpose()
 }
 
-/// 写入完成后的去向
+/// Destination when the write commits.
 enum Target {
-    /// 保存对话框选中的路径，对话框已确认覆盖
+    /// File selected by the save dialog, which has already confirmed overwrite.
     Replace(PathBuf),
-    /// 登记目录中的文件名，已有同名文件时加序号
+    /// Name in a registered folder. Append a number if the name already exists.
     Unique(PathBuf, String),
 }
 
@@ -132,8 +132,8 @@ struct PendingWrite {
     target: Target,
 }
 
-/// 进行中的分块写入。临时文件建在目标目录中，提交时同卷改名；记录被丢弃时临时文件随之删除，
-/// 页面重载和应用退出时全部丢弃，前端中途出错或重载不会留下临时文件
+/// Stage chunked writes in the destination folder so commit is a same-volume rename.
+/// Reloading or exiting drops outstanding writes and removes their temporary files.
 #[derive(Default)]
 pub struct Writes(Mutex<(u32, HashMap<u32, PendingWrite>)>);
 
@@ -142,7 +142,7 @@ impl Writes {
         self.0.lock().unwrap_or_else(|err| err.into_inner())
     }
 
-    /// 在 dir 中创建临时文件，返回前端凭以追加和提交的序号
+    /// Create a temporary file in dir and return the ID used to append or commit the write.
     fn begin(&self, dir: &Path, target: Target) -> io::Result<u32> {
         let tmp = tempfile::Builder::new()
             .prefix(".gpt-image-studio-")
@@ -155,7 +155,7 @@ impl Writes {
         Ok(id)
     }
 
-    /// 追加一块；写入失败时丢弃整个记录
+    /// Append a chunk. Discard the entire write if appending fails.
     fn write(&self, id: u32, bytes: &[u8]) -> Result<(), String> {
         let mut guard = self.lock();
         let pending = guard.1.get_mut(&id).ok_or(WRITE_GONE)?;
@@ -166,7 +166,7 @@ impl Writes {
         Ok(())
     }
 
-    /// 把临时文件改名为目标文件，返回实际写入的路径；失败时临时文件随之删除，用户原有的同名文件不受影响
+    /// Rename the temporary file and return its final path. A failed rename removes the temporary file and leaves existing files intact.
     fn commit(&self, id: u32) -> Result<PathBuf, String> {
         let pending = self.lock().1.remove(&id).ok_or(WRITE_GONE)?;
         match pending.target {
@@ -183,7 +183,7 @@ impl Writes {
         self.lock().1.remove(&id);
     }
 
-    /// 页面重载和应用退出时调用：丢弃全部未提交的写入，删除临时文件
+    /// Drop uncommitted writes on page reload or app exit to remove temporary files.
     pub fn clear(&self) {
         self.lock().1.clear();
     }
@@ -191,8 +191,8 @@ impl Writes {
 
 const WRITE_GONE: &str = "Saving was interrupted. Try again";
 
-/// 目录中已有同名文件时依次改用“名称 (2).扩展名”“名称 (3).扩展名”……，不覆盖用户已有的文件。
-/// 改名本身拒绝覆盖，挑选名称与写入之间不会被其他程序抢先
+/// Use numbered names such as "name (2).ext" and "name (3).ext" if the file already exists.
+/// The rename rejects overwrites, so another process cannot claim the name between selection and commit.
 fn persist_unique(mut tmp: NamedTempFile, dir: &Path, name: &str) -> io::Result<PathBuf> {
     let base = Path::new(name);
     let stem = base.file_stem().and_then(|s| s.to_str()).unwrap_or(name);
@@ -216,7 +216,7 @@ fn persist_unique(mut tmp: NamedTempFile, dir: &Path, name: &str) -> io::Result<
     ))
 }
 
-/// 弹出保存对话框，在所选位置开始一次分块写入，返回写入序号；用户取消时返回 None。对话框自带覆盖确认
+/// Start a chunked write at the path selected in the save dialog. Canceling returns None. The dialog handles overwrite confirmation.
 #[tauri::command]
 pub async fn save_file(
     window: WebviewWindow,
@@ -273,7 +273,7 @@ pub(crate) fn pick_folder(
     into_path(picked)
 }
 
-/// 记下目录供 save_dir_begin 使用，返回前端凭以写入的序号；同一目录复用已有序号，列表不会随保存次数增长
+/// Register the folder for save_dir_begin and return its ID. Reuse the same ID when the folder is picked again.
 fn register_dir(dirs: &SaveDirs, path: PathBuf) -> Result<SaveDir, String> {
     let mut list = dirs
         .0
@@ -292,7 +292,7 @@ fn register_dir(dirs: &SaveDirs, path: PathBuf) -> Result<SaveDir, String> {
     })
 }
 
-/// 弹出目录选择框，记下所选目录供 save_dir_begin 使用；用户取消时返回 None
+/// Pick a folder for save_dir_begin. Canceling returns None.
 #[tauri::command]
 pub async fn save_dir_pick(
     window: WebviewWindow,
@@ -310,8 +310,8 @@ pub async fn save_dir_pick(
     register_dir(&dirs, path).map(Some)
 }
 
-/// 在 save_dir_pick 或 download_dir_use 登记的目录中开始一次分块写入，返回写入序号；
-/// 提交时已有同名文件则加序号
+/// Stage a chunked write in a folder registered by save_dir_pick or download_dir_use and return its ID.
+/// Use a numbered filename at commit if the name has already been taken.
 #[tauri::command]
 pub async fn save_dir_begin(
     dirs: State<'_, SaveDirs>,
@@ -333,24 +333,24 @@ pub async fn save_dir_begin(
     })
 }
 
-/// 把请求体追加到写入序号（x-id 头）对应的临时文件
+/// Append the request body to the temporary file identified by the x-id header.
 #[tauri::command]
 pub async fn save_write(writes: State<'_, Writes>, request: Request<'_>) -> Result<(), String> {
     let bytes = body(&request)?;
     let id = header(&request, "x-id")
         .parse::<u32>()
         .map_err(|_| WRITE_GONE.to_string())?;
-    // 请求体借用自 IPC 消息，block_in_place 原地写入，不必再复制一份
+    // Borrow the body from the IPC message and write it in block_in_place without copying it.
     tokio::task::block_in_place(|| writes.write(id, bytes))
 }
 
-/// 写完全部分块后调用，返回实际写入的完整路径
+/// Commit after the final chunk and return the full path.
 #[tauri::command]
 pub async fn save_commit(writes: State<'_, Writes>, id: u32) -> Result<String, String> {
     tokio::task::block_in_place(|| writes.commit(id)).map(|path| path.display().to_string())
 }
 
-/// 前端出错时调用，删除临时文件；序号不存在时什么也不做
+/// Discard a failed frontend write and remove its temporary file. An unknown write ID does nothing.
 #[tauri::command]
 pub async fn save_abort(writes: State<'_, Writes>, id: u32) -> Result<(), String> {
     tokio::task::block_in_place(|| writes.abort(id));
@@ -359,9 +359,9 @@ pub async fn save_abort(writes: State<'_, Writes>, id: u32) -> Result<(), String
 
 const DOWNLOAD_DIR_KEY: &str = "download_dir";
 
-/// 用户未在设置中更改时的默认保存地址：优先使用安装程序写入 <数据目录>/download-dir.txt 的目录
-/// （一行绝对路径，UTF-8；相对路径或位于数据目录内时忽略），否则为安装目录下的 downloads/，不随数据目录的位置变化。
-/// 开发版改用 src-tauri/ 下已被 git 忽略的 dev-downloads/
+/// Default to the folder from the installer's <data-dir>/download-dir.txt when the user has not chosen a folder.
+/// The file contains one absolute UTF-8 path outside the data folder. Otherwise use downloads/ under the installation.
+/// Development builds use the ignored src-tauri/dev-downloads/ folder.
 fn initial_download_dir(data_dir: &Path, base: &Path) -> PathBuf {
     let from_installer = fs::read_to_string(data_dir.join("download-dir.txt"))
         .ok()
@@ -385,8 +385,8 @@ fn storage<'a>(state: &'a State<'_, StorageState>) -> Result<&'a Storage, String
     state.0.as_deref().map_err(|err| err.message.clone())
 }
 
-/// 默认保存地址保存在 meta 表中，前端没有写 meta 的命令，只能经 download_dir_pick 的目录选择框更改。
-/// 会访问数据库和磁盘，调用方需放在 block_in_place 中
+/// Store the default save folder in the meta table. The frontend can only update it through download_dir_pick.
+/// Use block_in_place because this accesses the database and disk.
 fn download_dir(storage: &Storage) -> Result<PathBuf, String> {
     let saved = storage
         .meta_get(DOWNLOAD_DIR_KEY)
@@ -399,7 +399,7 @@ fn download_dir(storage: &Storage) -> Result<PathBuf, String> {
     Ok(initial_download_dir(storage.root(), &base))
 }
 
-/// 不存在时创建，并实际创建临时文件探测权限，提前发现目录不可写或所在磁盘已移除
+/// Create the folder if necessary. Test write access with a temporary file so unavailable drives and permissions fail early.
 fn ensure_writable(dir: &Path) -> io::Result<()> {
     fs::create_dir_all(dir)?;
     tempfile::tempfile_in(dir)?;
@@ -413,7 +413,7 @@ pub async fn download_dir_get(state: State<'_, StorageState>) -> Result<String, 
     Ok(dir.display().to_string())
 }
 
-/// 更改默认保存地址后待迁移的原目录，由 download_dir_pick 记下，前端无法指定其他目录
+/// download_dir_pick records the old folder for migration. The frontend cannot choose a different source.
 #[derive(Default)]
 pub struct MigrateSource(Mutex<Option<PathBuf>>);
 
@@ -421,9 +421,9 @@ const NESTED: &str = "The old and new folders cannot contain one another.";
 const CONTAINS_DATA: &str = "The previous folder contains app data or program files.";
 const SYSTEM_DIR: &str = "The previous folder is a drive root, user folder, or system folder.";
 
-/// 已规范化的系统目录：protected（用户主目录、AppData 下的 Roaming 和 Local）及其上级不能迁移；
-/// 已知文件夹（下载、图片等）可以迁移内容，但保留文件夹本身，包含已知文件夹的上级目录不能迁移；
-/// system（Windows、Program Files、ProgramData、临时文件夹）和 cloud（OneDrive）只用于限制数据目录的位置
+/// For canonical system paths, exclude the user's home, AppData Roaming and Local, and any of their ancestors from migration.
+/// Move contents of known folders such as Downloads or Pictures while preserving the folder. Exclude their ancestors.
+/// The Windows, Program Files, ProgramData, temp, and OneDrive folders only restrict data folder placement.
 #[derive(Default)]
 pub(crate) struct SystemDirs {
     pub protected: Vec<PathBuf>,
@@ -441,7 +441,7 @@ fn env_paths(names: &[&str]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// 只靠环境变量就能确定的系统目录，启动时（还没有 AppHandle）也能使用；不含已知文件夹
+/// Resolve system locations that can be found from environment variables before an AppHandle exists. Known folders are resolved separately.
 pub(crate) fn env_dirs() -> SystemDirs {
     let mut system = env_paths(&[
         "SystemRoot",
@@ -484,7 +484,7 @@ pub(crate) fn system_dirs<R: Runtime>(app: &AppHandle<R>) -> SystemDirs {
     dirs
 }
 
-/// 不能迁移的原因，参数均已规范化；数据目录只按包含关系判断（原地址在数据目录内另由 check_outside 拦截）
+/// Check normalized candidates. Only test overlap here because check_outside already rejects paths inside the data folder.
 fn migration_block(
     from: &Path,
     to: &Path,
@@ -515,20 +515,20 @@ pub struct PreviousDir {
     path: String,
     files: u64,
     bytes: u64,
-    /// 不能迁移的原因
+    /// Reason the folder cannot be migrated.
     blocked: Option<&'static str>,
-    /// 原地址是系统已知文件夹，迁移后保留文件夹本身
+    /// Keep the source itself when it is a known folder.
     keep_source: bool,
 }
 
 #[derive(Serialize)]
 pub struct DirChange {
     path: String,
-    /// 原地址中有文件时返回，供前端询问是否迁移
+    /// Return source file statistics so the frontend can ask whether to move the files.
     previous: Option<PreviousDir>,
 }
 
-/// 原地址存在且有文件时返回其统计；与新地址相同或位于数据目录内时返回 None。会遍历原目录，调用方需放在 block_in_place 中
+/// Return statistics only for a distinct existing source outside the data folder. Use block_in_place because this walks the directory.
 fn previous_dir(old: &Path, new: &Path, data_dir: &Path, dirs: &SystemDirs) -> Option<PreviousDir> {
     let (old_real, new_real) = (normalize(old), normalize(new));
     if old_real == new_real || !old.is_dir() || in_data_dir(old, data_dir) {
@@ -536,7 +536,7 @@ fn previous_dir(old: &Path, new: &Path, data_dir: &Path, dirs: &SystemDirs) -> O
     }
     let blocked = migration_block(&old_real, &new_real, &normalize(data_dir), dirs);
     let keep_source = dirs.known.contains(&old_real);
-    // 不能迁移时不遍历（可能是整个磁盘），只告知原因
+    // Return the reason without walking a rejected source, which could be an entire drive.
     let stats = match blocked {
         Some(_) => migrate::DirStats::default(),
         None => migrate::dir_stats(old, keep_source),
@@ -553,7 +553,7 @@ fn previous_dir(old: &Path, new: &Path, data_dir: &Path, dirs: &SystemDirs) -> O
     })
 }
 
-/// 迁移前再次确认可以迁移，返回是否保留原文件夹本身
+/// Recheck migration eligibility and decide whether to keep the source folder.
 fn check_migration(
     from: &Path,
     to: &Path,
@@ -569,14 +569,14 @@ fn check_migration(
     Ok(dirs.known.contains(&from_real))
 }
 
-/// 弹出目录选择框更改默认保存地址，返回新地址，原地址中有文件时附上其统计；用户取消时返回 None
+/// Choose the new default save folder and report any files in the old folder. Canceling returns None.
 #[tauri::command]
 pub async fn download_dir_pick(
     window: WebviewWindow,
     state: State<'_, StorageState>,
     source: State<'_, MigrateSource>,
 ) -> Result<Option<DirChange>, String> {
-    // 之前记下的待迁移地址一律作废，取消选择或出错时也不能再迁移
+    // Clear the pending source before every pick so canceling or failing cannot migrate a stale path.
     source
         .0
         .lock()
@@ -585,7 +585,7 @@ pub async fn download_dir_pick(
     let storage = storage(&state)?;
     let dirs = system_dirs(window.app_handle());
     let old = tokio::task::block_in_place(|| download_dir(storage))?;
-    // 从当前地址开始选择；目录不存在时由系统决定起始位置
+    // Start the picker in the current folder if it exists. Otherwise let Windows choose the location.
     let start = Some(old.clone()).filter(|d| d.is_dir());
     let picked = tauri::async_runtime::spawn_blocking(move || pick_folder(window, start))
         .await
@@ -615,7 +615,7 @@ pub async fn download_dir_pick(
     }))
 }
 
-/// 把上次更改前的原地址中的全部内容移动到当前默认保存地址，移空后删除原目录本身（系统已知文件夹除外）
+/// Move the old folder's contents to the new default. Remove the emptied source except for known folders.
 #[tauri::command]
 pub async fn download_dir_migrate(
     app: AppHandle,
@@ -643,7 +643,7 @@ pub async fn download_dir_migrate(
         .map_err(|err| format!("Move failed: {err}"))
 }
 
-/// “默认地址”模式下保存前调用：确认默认保存地址可写，并像 save_dir_pick 一样登记，之后用 save_dir_begin 写入
+/// In default mode, verify that the save folder is writable and register it for save_dir_begin.
 #[tauri::command]
 pub async fn download_dir_use(
     state: State<'_, StorageState>,
@@ -652,7 +652,7 @@ pub async fn download_dir_use(
     let storage = storage(&state)?;
     let dir = tokio::task::block_in_place(|| {
         let dir = download_dir(storage)?;
-        // 纵深防御：meta 中的值只能经 download_dir_pick 写入，写入前仍再确认不在数据目录内
+        // Recheck the data-folder restriction before saving even though only download_dir_pick writes the meta entry.
         check_outside(&dir, Some(storage.root()))?;
         ensure_writable(&dir).map_err(|err| {
             log::warn!("Default save folder unavailable ({}): {err}", dir.display());
@@ -666,7 +666,7 @@ pub async fn download_dir_use(
     register_dir(&dirs, dir)
 }
 
-/// 只打开默认保存地址本身，不存在时先创建
+/// Open only the default save folder and create it if needed.
 #[tauri::command]
 pub async fn download_dir_open(state: State<'_, StorageState>) -> Result<(), String> {
     let storage = storage(&state)?;
@@ -736,14 +736,14 @@ mod tests {
             .begin(dir.path(), Target::Replace(path.clone()))
             .unwrap();
         writes.write(id, b"ne").unwrap();
-        // 提交前原有文件不变，临时文件在同一目录中
+        // Before commit, the existing file is untouched and the temporary file is in the same directory.
         assert_eq!(fs::read(&path).unwrap(), b"old");
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 2);
         writes.write(id, b"w").unwrap();
         assert_eq!(writes.commit(id).unwrap(), path);
         assert_eq!(fs::read(&path).unwrap(), b"new");
         assert_eq!(entries(dir.path()), ["a.zip"]);
-        // 提交后序号失效
+        // A committed write ID cannot be reused.
         assert_eq!(writes.write(id, b"x").unwrap_err(), WRITE_GONE);
         assert_eq!(writes.commit(id).unwrap_err(), WRITE_GONE);
     }
@@ -770,7 +770,7 @@ mod tests {
     #[test]
     fn commit_failure_keeps_target_and_removes_temp() {
         let dir = tempfile::tempdir().unwrap();
-        // 目标路径被目录占用，改名失败
+        // A directory at the destination prevents the rename.
         let path = dir.path().join("a.zip");
         fs::create_dir(&path).unwrap();
         let writes = Writes::default();
@@ -794,10 +794,10 @@ mod tests {
             "downloads"
         });
         assert_eq!(initial_download_dir(&data, dir.path()), fallback);
-        // 相对路径不可信，忽略
+        // Ignore relative paths.
         fs::write(data.join("download-dir.txt"), "downloads").unwrap();
         assert_eq!(initial_download_dir(&data, dir.path()), fallback);
-        // 指向数据目录内（含尚不存在的子目录）时忽略
+        // Ignore paths inside the data folder, including subfolders that do not exist yet.
         for inside in [data.clone(), data.join("images"), data.join("x").join("y")] {
             fs::write(data.join("download-dir.txt"), inside.display().to_string()).unwrap();
             assert_eq!(
@@ -824,14 +824,14 @@ mod tests {
         assert!(in_data_dir(&data, &data));
         assert!(in_data_dir(&data.join("images"), &data));
         assert!(in_data_dir(&data.join("new").join("sub"), &data));
-        // 经“..”绕回数据目录
+        // A ".." segment can lead back into the data folder.
         assert!(in_data_dir(
             &dir.path().join("other").join("..").join("data"),
             &data
         ));
         assert!(!in_data_dir(&dir.path().join("downloads"), &data));
         assert!(!in_data_dir(dir.path(), &data));
-        // 仅名称前缀相同不算
+        // A matching name prefix alone does not imply containment.
         assert!(!in_data_dir(&dir.path().join("data2"), &data));
         assert_eq!(
             check_outside(&data.join("images"), Some(&data)).unwrap_err(),
@@ -850,7 +850,7 @@ mod tests {
         fs::create_dir_all(old.join("empty")).unwrap();
         fs::create_dir_all(&new).unwrap();
         let dirs = SystemDirs::default();
-        // 没有文件、不存在、与新地址相同时不询问
+        // Skip the prompt for an empty or absent source or when the destination is unchanged.
         assert!(previous_dir(&old, &new, &data, &dirs).is_none());
         assert!(previous_dir(&root.path().join("missing"), &new, &data, &dirs).is_none());
         fs::write(old.join("a.png"), b"abc").unwrap();
@@ -861,7 +861,7 @@ mod tests {
             (1, 3, None, false)
         );
         assert_eq!(check_migration(&old, &new, &data, &dirs), Ok(false));
-        // 新地址在原地址内，或原地址在新地址内，都拒绝迁移
+        // Reject either direction of overlap between source and destination.
         let inner = old.join("inner");
         fs::create_dir_all(&inner).unwrap();
         let outer = root.path().join("outer");
@@ -888,21 +888,21 @@ mod tests {
             check_migration(&old, &old, &data, &dirs).unwrap_err(),
             NESTED
         );
-        // 原地址是数据目录的上级（例如安装目录）：拒绝，且不遍历统计
+        // Reject an ancestor of the data folder without walking it.
         let prev = previous_dir(root.path(), &new, &data, &dirs).unwrap();
         assert_eq!((prev.blocked, prev.files), (Some(CONTAINS_DATA), 0));
         assert_eq!(
             check_migration(root.path(), &new, &data, &dirs).unwrap_err(),
             CONTAINS_DATA
         );
-        // 数据目录内的位置不参与迁移
+        // Paths inside the data folder are excluded from migration.
         assert_eq!(
             check_migration(&old, &data.join("images"), &data, &dirs).unwrap_err(),
             IN_DATA_DIR
         );
         fs::write(data.join("x.png"), b"x").unwrap();
         assert!(previous_dir(&data, &new, &data, &dirs).is_none());
-        // 用户主目录及其上级拒绝；已知文件夹可以迁移，但保留文件夹本身
+        // Reject the user's home and its ancestors. A known folder may be emptied but is kept.
         let sys = SystemDirs {
             protected: vec![normalize(&old)],
             known: vec![normalize(&old2)],
@@ -990,9 +990,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("a").join("b");
         ensure_writable(&target).unwrap();
-        // 探测用的临时文件不留在目录中
+        // The write test leaves no temporary file.
         assert_eq!(fs::read_dir(&target).unwrap().count(), 0);
-        // 路径被普通文件占用时报错
+        // Fail if a regular file occupies the folder path.
         let blocked = dir.path().join("file");
         fs::write(&blocked, b"").unwrap();
         assert!(ensure_writable(&blocked).is_err());
@@ -1011,7 +1011,7 @@ mod tests {
         };
         let names: Vec<_> = (0..3u8).map(|i| save("a.zip", &[i])).collect();
         assert_eq!(names, ["a.zip", "a (2).zip", "a (3).zip"]);
-        // 已有文件不被覆盖
+        // Existing files are preserved.
         assert_eq!(fs::read(dir.path().join("a.zip")).unwrap(), [0]);
         assert_eq!(fs::read(dir.path().join("a (3).zip")).unwrap(), [2]);
         assert_eq!(save("noext", b""), "noext");

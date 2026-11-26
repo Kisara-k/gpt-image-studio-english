@@ -367,7 +367,7 @@ async function handleResponses(req, res, url) {
     return
   }
 
-  // 模拟中转丢弃 image_generation 工具但保留 tool_choice，用于验证应用的报错提示
+  // Drop the image_generation tool but retain tool_choice to exercise the app's proxy error hint.
   if (mode === 'drop-image-tool') {
     sendJson(res, 400, { error: { message: "Tool choice 'required' must be specified with 'tools' parameter." } })
     return

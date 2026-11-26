@@ -8,7 +8,7 @@ import { CHIP_BASE_CLASS, CHIP_IDLE_CLASS } from './paramPopoverChip'
 import ViewportTooltip from '../ViewportTooltip'
 
 const PANEL_MAX_WIDTH = 340
-// 模型列表比参数下拉框更需要一屏看全，最大高度放宽到常见视口的一半左右
+// Give the model list about half the viewport height so more choices fit than in a parameter dropdown.
 const PANEL_MAX_HEIGHT = 340
 const PANEL_MIN_HEIGHT = 160
 
@@ -16,13 +16,13 @@ interface ModelPickerProps {
   value: string
   groups: ApiProfileModelGroup[]
   activeProfileId: string
-  /** 选择其他配置时一并切换当前配置；为 false 时只切换模型 */
+  /** Switch both profile and model if enabled. Otherwise change only the model. */
   canSwitchProfile: boolean
   onChange: (profileId: string, model: string) => void
   onOpenSettings: () => void
 }
 
-/** 首页输入框模型列表：当前配置和勾选了展示在列表中的配置按配置分组，可搜索，选择其他配置时同时切换配置 */
+/** Group the current and opted-in profiles in the searchable Gallery model picker. */
 export default function ModelPicker({ value, groups, activeProfileId, canSwitchProfile, onChange, onOpenSettings }: ModelPickerProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -48,7 +48,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
   const visibleGroups = useMemo(() => {
     const keyword = query.trim().toLowerCase()
     if (!keyword) return groups
-    // 配置名称或服务商命中时列出该配置的全部模型，否则只列命中的模型
+    // Show a profile's whole list if its name or provider matches. Otherwise show only matching models.
     return groups.flatMap((group) => {
       const groupMatched = group.name.toLowerCase().includes(keyword) || group.providerLabel.toLowerCase().includes(keyword)
       const models = groupMatched ? group.models : group.models.filter((model) => model.toLowerCase().includes(keyword))
@@ -77,10 +77,10 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
       const rect = trigger.getBoundingClientRect()
       const rootRect = root.getBoundingClientRect()
       const space = getDropdownSpace(trigger)
-      // 先决定上下：下方放不下最小高度时改为向上
+      // Open upward if there is too little space below for the minimum height.
       const nextOpenUp = space.below < PANEL_MIN_HEIGHT && space.above > space.below
       setOpenUp(nextOpenUp)
-      // 面板比胶囊宽，靠近窗口边时向内收，左右都留出间距
+      // Inset the wider popup near either window edge.
       const viewportPadding = 12
       const panelWidth = Math.max(0, Math.min(PANEL_MAX_WIDTH, window.innerWidth - viewportPadding * 2))
       const panelLeft = Math.min(
@@ -89,7 +89,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
       )
       setOffsetLeft(panelLeft - rootRect.left)
       setPanelWidth(panelWidth)
-      // 高度只受展开方向那一侧的空间限制，搜索框和底部入口用 flex 分配，不预留估算值
+      // Limit height to the available space on the chosen side. Flexbox allocates the search and footer heights.
       const available = nextOpenUp ? space.above : space.below
       setMaxHeight(Math.max(0, Math.min(PANEL_MAX_HEIGHT, Math.floor(available))))
     }
@@ -169,7 +169,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                         onPointerDown={() => { longPressTriggeredRef.current = false }}
                         onClick={() => {
                           clearTooltipTimer()
-                          // 触摸事件可能是被动监听，长按后的兼容点击也在这里拦截
+                          // Touch listeners may be passive, so also intercept the synthetic click after a long press.
                           if (longPressTriggeredRef.current) {
                             longPressTriggeredRef.current = false
                             return

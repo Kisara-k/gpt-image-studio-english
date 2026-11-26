@@ -8,10 +8,10 @@ import { useTooltip } from '../hooks/useTooltip'
 export interface SelectOption {
   label: string
   value: string | number
-  /** 选项文字的样式，如用对应字体渲染字体名 */
+  /** Text styling for an option, such as using its own font family. */
   style?: CSSProperties
   variant?: 'action' | 'danger'
-  /** 不可选的原因；设置后选项置灰，悬停或点击时显示原因 */
+  /** Disable the option and show this reason on hover or click. */
   disabledReason?: string
   draggable?: boolean
   actions?: Array<{
@@ -30,9 +30,9 @@ interface SelectProps {
   className?: string
   onOpenChange?: (isOpen: boolean) => void
   showValueTooltips?: boolean
-  /** 触发器中显示在当前值之前的内容 */
+  /** Content before the selected value in the trigger. */
   prefix?: ReactNode
-  /** 追加到下拉菜单的类名，如 min-w-max 让菜单宽于触发器 */
+  /** Classes for the menu, such as min-w-max to make it wider than the trigger. */
   menuClassName?: string
 }
 
@@ -142,7 +142,7 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
     if (disabled) return
     e.preventDefault()
     e.stopPropagation()
-    // 动画和位置的计算在 useEffect 中进行，这里可以先假设一个默认值或保留当前状态
+    // The effect computes the transition and position. Preserve the existing state or use a default until then.
     setIsOpen(!isOpen)
   }
 

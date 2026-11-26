@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => true, invoke }))
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ onCloseRequested }) }))
 vi.mock('@tauri-apps/plugin-opener', () => ({ openUrl: vi.fn() }))
 
-// 模块内有加载状态和待写队列，每个用例重新加载一份
+// Reload the module for each test because it holds load state and a write queue.
 async function setup(stored: Record<string, string> = {}) {
   vi.resetModules()
   invoke.mockReset()
@@ -68,7 +68,7 @@ describe('tauriStorage', () => {
     let closed = false
     const closing = handler().then(() => { closed = true })
     await Promise.resolve()
-    // 先回执关闭请求，再写入
+    // Acknowledge the close request before writing.
     expect(invoke).toHaveBeenNthCalledWith(1, 'close_ack')
     expect(invoke).toHaveBeenCalledWith('kv_set', { key: 'k', value: 'v' }, undefined)
     expect(closed).toBe(false)
@@ -76,7 +76,7 @@ describe('tauriStorage', () => {
     await closing
     expect(closed).toBe(true)
 
-    // 已写入后计时器不会再重复写
+    // The timer must not repeat a flushed write.
     await vi.advanceTimersByTimeAsync(300)
     expect(invoke).toHaveBeenCalledTimes(2)
   })
@@ -91,7 +91,7 @@ describe('tauriStorage', () => {
     const cancelled = { preventDefault: vi.fn() }
     await handler(cancelled)
     expect(cancelled.preventDefault).toHaveBeenCalled()
-    // 等待确认前已回执，确认期间不会被 Rust 侧强制关闭；取消时不写入
+    // Acknowledge first to prevent Rust from forcing the window closed while the confirmation is open. Canceling skips the write.
     expect(invoke).toHaveBeenCalledTimes(1)
     expect(invoke).toHaveBeenCalledWith('close_ack')
 
@@ -153,7 +153,7 @@ describe('tauriStorage', () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(invoke).toHaveBeenCalledTimes(1)
 
-    // 例如关闭窗口时的那次写入
+    // This can be the write made when the window closes.
     await flushTauriStorage()
     expect(invoke).toHaveBeenCalledTimes(2)
     expect(invoke).toHaveBeenLastCalledWith('kv_set', { key: 'k', value: '1' }, undefined)
@@ -191,7 +191,7 @@ describe('tauriStorage', () => {
 
   it('store 加载时同步完成 hydration，修改后以相同的 key 和格式写回', async () => {
     const persisted = JSON.stringify({ state: { supportPromptDismissed: true, agentSidebarCollapsed: true, agentAssetPanelCollapsed: true }, version: 2 })
-    // setup 已在导入 store 之前把 kv 读入内存，与 main.tsx 的启动顺序一致
+    // As in main.tsx, setup loads the key-value data before importing the store.
     await setup({ 'gpt-image-playground': persisted })
     const { useStore } = await import('../store')
     expect(useStore.persist.hasHydrated()).toBe(true)

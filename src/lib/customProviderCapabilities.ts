@@ -13,7 +13,7 @@ function customProviderSubmitSupportsNativeTransparentBackground(mapping: Custom
 }
 
 export function customProviderSupportsNativeTransparentBackground(provider: CustomProviderDefinition, model?: string): boolean {
-  // 保存配置时保留任一模型可用的偏好，请求时按实际模型判断。
+  // Keep preferences supported by any model when saving. Apply the resolved model's restrictions when sending.
   const mappings = model === undefined ? [provider, ...provider.modelOverrides ?? []] : [resolveCustomProviderModel(provider, model)]
   return mappings.some((mapping) => customProviderSubmitSupportsNativeTransparentBackground(mapping.submit)
     && (!mapping.editSubmit || customProviderSubmitSupportsNativeTransparentBackground(mapping.editSubmit)))

@@ -37,8 +37,8 @@ import {
 } from './settingsActions'
 import { createInputImageFromFile, removeTaskOutput, submitTask, useStore, waitForTaskSettled } from '../store'
 
-// 仅客户端：执行命令行发来的命令（Rust 侧见 src-tauri/src/cli.rs）。
-// 命令直接操作应用里的设置、参数和历史，与用户在界面上操作的效果相同，结果立即反映到界面
+// Desktop CLI command handler. See src-tauri/src/cli.rs.
+// Commands share the app's settings, parameters, and history actions so changes appear immediately.
 
 interface CliRequest {
   id: number
@@ -46,15 +46,15 @@ interface CliRequest {
   arguments: Record<string, unknown>
 }
 
-/** text 给人看，data 是 --json 的输出；files 是结果图片在应用数据目录中的路径，命令行按 --output 以 name 另外复制 */
+/** text is the readable result and data is JSON. files lists output paths and names used when copying with --output. */
 interface CliReply {
   text: string
   data: unknown
   files?: Array<{ path: string, name: string }>
 }
 
-// get_settings 返回、update_settings 可修改的设置项。旧版单配置字段以启用中的 API 配置为准，
-// API 配置、自定义服务商和启用的配置由各自的参数或工具修改
+// Shared get_settings and update_settings preferences. Read legacy profile fields from the active profile.
+// Dedicated commands update profiles, custom providers, and active profile selection.
 const SETTING_KEYS = [
   'providerOrder', 'clearInputAfterSubmit', 'persistInputOnRestart', 'reuseTaskApiProfileTemporarily', 'alwaysShowRetryButton',
   'saveTasksToActiveFavoriteCollection', 'retryMode', 'allowPromptRewrite', 'imagePromptHints', 'taskCompletionNotification', 'autoCheckUpdate', 'writeLogFile', 'enterSubmit',
@@ -82,13 +82,13 @@ function getSettings() {
   return normalizeSettings(useStore.getState().settings)
 }
 
-/** 与设置页保存时相同：整理后交给 store，返回实际保存的设置 */
+/** Normalize settings and use the store save path so the response reflects the values actually saved. */
 function commit(next: AppSettings) {
   useStore.getState().setSettings(prepareSettingsForCommit(next))
   return getSettings()
 }
 
-/** 输出的 API 配置：不含密钥，只说明是否已填写 */
+/** Report whether a key is set without returning it. */
 function describeProfile(settings: AppSettings, profile: ApiProfile) {
   const { apiKey, providerDrafts, ...rest } = profile
   return {
@@ -101,7 +101,7 @@ function describeProfile(settings: AppSettings, profile: ApiProfile) {
   }
 }
 
-/** 校验并解析生图参数，只返回传入的字段 */
+/** Validate generation parameters and return only the supplied fields. */
 function parseParams(args: Record<string, unknown>, settings = getSettings(), hasInputImages?: boolean) {
   const profile = getActiveApiProfile(settings)
   const provider = getCustomProviderDefinition(settings, profile.provider)
@@ -207,7 +207,7 @@ function parseParams(args: Record<string, unknown>, settings = getSettings(), ha
   return patch
 }
 
-/** 图片文件在应用数据目录中的路径；name 是 --output 复制时用的文件名，同一任务多张时加序号 */
+/** Image paths point into app storage. name is used for --output copies, with numbered suffixes for multiple images. */
 async function imageFiles(ids: string[], fileNameBase: string) {
   const paths = await invoke<Array<string | null>>('image_paths', { ids })
   return paths.flatMap((path, idx) => {
@@ -240,7 +240,7 @@ async function generateImage(requestId: number, args: Record<string, unknown>): 
     .filter(Boolean)
   if (!prompts.length) throw new Error('Prompt is required')
 
-  // submitTask 遇到这些情况只在界面上提示，这里先检查，把原因交给命令行
+  // Validate before calling submitTask so the CLI receives an error instead of only an in-app toast.
   const profileError = validateApiProfile(getActiveApiProfile(getSettings()))
   if (profileError) throw new Error(`The active API profile is incomplete: ${profileError}`)
   if (useStore.getState().batchProgress) throw new Error('A batch is being submitted. Try again when it finishes')
@@ -252,7 +252,7 @@ async function generateImage(requestId: number, args: Record<string, unknown>): 
   for (const item of references) {
     if (typeof item !== 'string') throw new Error('An entry in the reference image list is invalid')
     if (item.startsWith('data:')) {
-      // 与在应用里上传图片相同
+      // Use the same preparation as an image upload in the app.
       const blob = await (await fetch(item)).blob()
       const image = await createInputImageFromFile(new File([blob], 'image', { type: blob.type }))
       if (!image) throw new Error('Unrecognized reference image')
@@ -267,7 +267,7 @@ async function generateImage(requestId: number, args: Record<string, unknown>): 
   if (Object.keys(params).length) useStore.getState().setParams(params)
   const taskIds = await submitTask({ input: { prompts, inputImages } })
   if (!taskIds.length) throw new Error('No task was created. Check the app for details')
-  // 命令行中途被中断时，凭这些 ID 用 history 查结果
+  // If the CLI exits early, use the reported IDs to find results with history.
   await invoke('cli_progress', { id: requestId, text: `Task submitted: ${taskIds.join(', ')}` })
   await Promise.all(taskIds.map((id) => waitForTaskSettled(id, () => false)))
   const tasks = taskIds.map((id) => useStore.getState().tasks.find((task) => task.id === id))
@@ -417,7 +417,7 @@ async function updateSettings(args: Record<string, unknown>) {
     if (!settings.profiles.some((profile) => profile.id === activeId)) throw new Error(`API profile not found: ${activeId}`)
     if (isPresetConfigOnlyEnabled() && !getPresetProfileIds().has(activeId)) throw new Error('This app only allows preset API profiles')
   }
-  // 与设置页相同：开启任务完成通知前先取得通知权限
+  // Request notification permission before enabling task notifications, as Settings does.
   if (patch.taskCompletionNotification === true && !settings.taskCompletionNotification) {
     const result = await requestBrowserNotificationPermission()
     if (!result.ok) throw new Error('Allow system notifications before enabling task notifications')
@@ -457,7 +457,7 @@ function saveApiProfile(args: Record<string, unknown>) {
   const existing = settings.profiles.find((profile) => profile.id === id)
   if (id && !existing) throw new Error(`API profile not found: ${id}`)
   if (!existing && isPresetConfigOnlyEnabled()) throw new Error('This app only allows preset API profiles. New profiles cannot be created')
-  // 锁定的预置配置在设置页也只能填写 API Key 和切换模型
+  // Locked presets allow only API key and selected model changes.
   if (existing && isPresetProfileLocked(existing.id) && Object.keys(fields).some((key) => key !== 'apiKey' && key !== 'selectedModel')) {
     throw new Error('This preset API profile is locked. Only apiKey and selectedModel can be changed')
   }
@@ -553,7 +553,7 @@ async function runTool(request: CliRequest): Promise<CliReply> {
   }
 }
 
-/** 接收 Rust 侧转来的命令行命令，执行后回传结果；返回注销监听的函数 */
+/** Handle CLI requests forwarded by Rust and return a teardown function. */
 export function installCliBridge() {
   const unlisten = listen<CliRequest>('cli-request', ({ payload }) => {
     runTool(payload).then(

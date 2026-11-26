@@ -85,7 +85,7 @@ describe('callAgentResponsesApi', () => {
   })
 
   it('收到响应头后流式停顿时仍按超时中止，并给出中文原因', async () => {
-    // 与浏览器一致：信号中止后，读取中的响应体以 signal.reason 报错
+    // Match browser fetch: aborting the signal rejects a pending body read with signal.reason.
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
       const signal = (init as RequestInit).signal!
       const body = new ReadableStream<Uint8Array>({

@@ -4,8 +4,8 @@ import { dataUrlToPayload, RAW_DATA_URL_MIME } from './dbTauri'
 import { dbTransaction, openDB, STORE_IMAGES, STORE_THUMBNAILS, THUMBNAIL_VERSION_INDEX } from './idb'
 
 /**
- * 网页版 IndexedDB 中的原图与缩略图记录。新版把 dataUrl 解码成 Blob 存入 blob 字段（体积约为字符串的 3/4），
- * 旧版记录和无法无损还原的 dataUrl 仍是字符串，读取时两种格式都兼容
+ * Web IndexedDB stores originals and thumbnails as Blobs, about three-quarters the size of Base64 strings.
+ * Read older strings and data URLs that cannot be round-tripped losslessly.
  */
 export type StoredImageRecord = Omit<StoredImage, 'dataUrl'> & { dataUrl?: string; blob?: Blob }
 export type StoredThumbnailRecord = Omit<StoredImageThumbnail, 'thumbnailDataUrl'> & { thumbnailDataUrl?: string; blob?: Blob }
@@ -13,12 +13,12 @@ export type StoredThumbnailRecord = Omit<StoredImageThumbnail, 'thumbnailDataUrl
 const MIGRATED_KEY = 'gpt-image-playground:image-blob-migrated'
 const DISABLED_KEY = 'gpt-image-playground:image-blob-disabled'
 
-// 存 Blob 失败（如部分旧版 Safari 或隐私模式）后改回存字符串；读回不一致说明浏览器存 Blob 不可靠，记下标记以后一直存字符串
+// Fall back to strings if writing a Blob fails. Persist the fallback flag if read-back shows Blob storage is unreliable.
 let blobStorageEnabled = true
 try {
   blobStorageEnabled = !localStorage.getItem(DISABLED_KEY)
 } catch {
-  // localStorage 不可用（测试环境等）时按支持 Blob 处理
+  // Assume Blob support when localStorage is unavailable, such as in tests.
 }
 
 export function disableBlobStorage(reason: unknown, persist = false) {
@@ -26,7 +26,7 @@ export function disableBlobStorage(reason: unknown, persist = false) {
     try {
       localStorage.setItem(DISABLED_KEY, '1')
     } catch {
-      // 标记写不进去时只在本次会话内停用
+      // If the flag cannot be saved, disable Blobs for the current session only.
     }
   }
   if (!blobStorageEnabled) return
@@ -35,8 +35,8 @@ export function disableBlobStorage(reason: unknown, persist = false) {
 }
 
 /**
- * dataUrl 转成 Blob。图片 id 是 dataUrl 原串的哈希，读回时必须得到完全相同的字符串，
- * 因此只转换规范 base64、且 mime 经 Blob 规范化（转小写等）后不变的 dataUrl，其他返回 undefined
+ * The image ID hashes the exact data URL, so a Blob conversion must produce the same string on read.
+ * Accept canonical Base64 and a MIME type unchanged by Blob normalization. Otherwise return undefined.
  */
 export function dataUrlToLosslessBlob(dataUrl: string): Blob | undefined {
   const payload = dataUrlToPayload(dataUrl)
@@ -59,7 +59,7 @@ export function toThumbnailRecord(thumbnail: StoredImageThumbnail): StoredThumbn
   return { ...rest, blob }
 }
 
-/** 浏览器原生 FileReader 编码 base64 比在 JS 中拼接快数倍；没有 FileReader（测试环境）或输出不是预期格式时退回手动编码 */
+/** Prefer FileReader for fast Base64 encoding. Use the manual fallback when it is missing or returns an unexpected form. */
 async function readBlobAsDataUrl(blob: Blob) {
   if (typeof FileReader === 'undefined') return blobToDataUrl(blob)
   const result = await new Promise<string>((resolve, reject) => {
@@ -71,7 +71,7 @@ async function readBlobAsDataUrl(blob: Blob) {
   return result.startsWith(`data:${blob.type};base64,`) ? result : blobToDataUrl(blob)
 }
 
-/** Blob 读取失败时视为图片不存在，避免一张坏图让启动恢复等流程整体失败 */
+/** Treat an unreadable Blob as missing so one corrupt image cannot block startup. */
 export async function fromImageRecord(rec: StoredImageRecord | undefined): Promise<StoredImage | undefined> {
   if (!rec?.blob) return rec as StoredImage | undefined
   const { blob, ...rest } = rec
@@ -94,7 +94,7 @@ export async function fromThumbnailRecord(rec: StoredThumbnailRecord | undefined
   }
 }
 
-/** 原始记录（Blob 不转换），供显示缩略图、导出等可以直接使用二进制的场景 */
+/** Return the raw record for consumers such as thumbnail display or export that can use binary data. */
 export function getStoredImageRecord(id: string) {
   return dbTransaction<StoredImageRecord | undefined>(STORE_IMAGES, 'readonly', (s) => s.get(id))
 }
@@ -103,13 +103,13 @@ export function getStoredThumbnailRecord(id: string) {
   return dbTransaction<StoredThumbnailRecord | undefined>(STORE_THUMBNAILS, 'readonly', (s) => s.get(id))
 }
 
-/** 已有指定版本缩略图的图片 id，只查索引，不读取缩略图和原图内容 */
+/** Query the index for IDs with the requested thumbnail version without reading image data. */
 export async function getFreshThumbnailIds(version: number): Promise<string[]> {
   const keys = await dbTransaction(STORE_THUMBNAILS, 'readonly', (s) => s.index(THUMBNAIL_VERSION_INDEX).getAllKeys(version))
   return keys.map(String)
 }
 
-/** 读取用于显示的缩略图：Blob 直接生成 Blob URL，省去 base64 编码；旧格式仍返回 dataUrl */
+/** Use an object URL for thumbnail Blobs and return the data URL for legacy strings. */
 export async function getThumbnailSource(id: string, version: number) {
   const rec = await getStoredThumbnailRecord(id)
   if (!rec || rec.thumbnailVersion !== version) return undefined
@@ -121,14 +121,14 @@ export async function getThumbnailSource(id: string, version: number) {
 type WrittenRecord = { original: string; size: number; thumbnailVersion?: unknown }
 type MigrationOutcome = { result: 'converted' | 'skipped' | 'kept'; written?: WrittenRecord }
 
-/** 记录仍是迁移写入的那条：缩略图补全等并发写入会换成新内容或新版本，此时不能再拿原串覆盖 */
+/** A concurrent thumbnail refresh can replace the record. Restore a string only if the migration's record is still current. */
 function isWrittenRecord(rec: Record<string, unknown> | undefined, written: WrittenRecord): rec is Record<string, unknown> & { blob: Blob } {
   return rec?.blob instanceof Blob && rec.blob.size === written.size && rec.thumbnailVersion === written.thumbnailVersion
 }
 
 /**
- * 在单个读写事务内读出一条记录，把字符串字段转成 Blob 并写回。转换是同步的，事务内没有异步等待，
- * 与用户同时进行的读写由 IndexedDB 按事务排队，不会互相覆盖。返回被替换的原串和写入的特征，用于写后校验
+ * Read, convert, and write one record in a single read-write transaction with no asynchronous gap during conversion.
+ * IndexedDB serializes these writes with user changes. Return the original string and a fingerprint for verification.
  */
 function convertRecord(storeName: string, field: 'dataUrl' | 'thumbnailDataUrl', id: IDBValidKey) {
   return openDB().then((db) => new Promise<MigrationOutcome>((resolve, reject) => {
@@ -156,8 +156,8 @@ function convertRecord(storeName: string, field: 'dataUrl' | 'thumbnailDataUrl',
 }
 
 /**
- * 读回刚写入的 Blob 并还原成 dataUrl 与原串比较；读不回来或不一致时，若记录仍是迁移写入的那条就写回原串。
- * 记录已被其他写入替换时视为成功
+ * Read the Blob back and compare its data URL with the original. Restore only the unchanged migration record on a mismatch or read failure.
+ * Consider it complete if another write has already replaced the migration record.
  */
 async function verifyRecord(storeName: string, field: 'dataUrl' | 'thumbnailDataUrl', id: IDBValidKey, written: WrittenRecord) {
   const rec = await dbTransaction<Record<string, unknown> | undefined>(storeName, 'readonly', (s) => s.get(id))
@@ -187,15 +187,15 @@ async function verifyRecord(storeName: string, field: 'dataUrl' | 'thumbnailData
 let migrationRunning = false
 
 /**
- * 把旧版以 dataUrl 字符串保存的原图和缩略图逐条转成 Blob。每条单独事务并在写后校验，随时可中断；
- * 下次启动重新扫描，已转换的直接跳过。全部处理完后记下标记，之后启动不再扫描
+ * Convert old image strings one record at a time with independent transactions and read-back checks so interruption is safe.
+ * Skip already converted records on restart. Save the completion flag after processing all records.
  */
 export async function migrateImagesToBlob() {
   if (migrationRunning || !blobStorageEnabled) return
   try {
     if (localStorage.getItem(MIGRATED_KEY)) return
   } catch {
-    // localStorage 不可用时每次启动都扫描一遍，已转换的记录很快跳过
+    // If localStorage is unavailable, scan on each startup and quickly skip converted records.
   }
   migrationRunning = true
   let converted = 0
@@ -219,18 +219,18 @@ export async function migrateImagesToBlob() {
             converted++
           }
         } catch (err) {
-          // 单条写入失败（如空间不足）保留原样，留待下次启动再试
+          // Leave individual write failures unchanged, such as quota errors, for another attempt on startup.
           console.warn('Could not convert the image to a Blob. Kept the original format', id, err)
           return
         }
-        // 让出主线程，避免长时间占用影响界面和其他读写
+        // Yield to the main thread so the migration does not delay rendering or other storage.
         await new Promise((resolve) => setTimeout(resolve, 0))
       }
     }
     try {
       localStorage.setItem(MIGRATED_KEY, '1')
     } catch {
-      // 标记写不进去不影响数据，下次启动再扫描一遍
+      // A missing completion flag only causes another scan on startup.
     }
   } catch (err) {
     console.warn('Image storage migration paused and will resume at startup', err)

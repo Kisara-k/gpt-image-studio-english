@@ -4,8 +4,8 @@ import { storeImage } from './db'
 import { cacheImage, ensureImageCached } from './imageCache'
 
 /**
- * 保存提交用的参考图：标注合成进图片后再保存。
- * 接口只接受第一张图的 markup，keepFirstMarkup 时第一张保留标注层随请求发送。
+ * Save references as they will be sent, usually with annotations flattened.
+ * Only the first image supports a separate markup layer. Keep that layer when keepFirstMarkup is set.
  */
 export async function persistTaskInputImages(images: InputImage[], keepFirstMarkup: boolean): Promise<InputImage[]> {
   const result: InputImage[] = []
@@ -25,7 +25,7 @@ export async function persistTaskInputImages(images: InputImage[], keepFirstMark
   return result
 }
 
-/** 已保存的图片加入参考图框：图像接口不接受 SVG 和 GIF，加入时就转成 PNG（GIF 取第一帧）另存 */
+/** Convert saved SVG and GIF outputs to PNG when adding them as reference images. Use the first GIF frame. */
 export async function toReferenceImage(id: string, dataUrl: string): Promise<InputImage> {
   const converted = await toApiInputImageDataUrl(dataUrl)
   if (converted === dataUrl) return { id, dataUrl }

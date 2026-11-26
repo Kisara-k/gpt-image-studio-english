@@ -1,6 +1,6 @@
-//! 客户端的网络代理：跟随系统、不使用代理或自定义 HTTP 代理，API 请求（http.rs）和应用内更新（update.rs）都按此连接。
-//! 设置保存在 meta 表：代理地址与本机网络环境相关，和默认保存地址一样不进备份。
-//! 启动时在创建主窗口之前读取，第一个请求发出前已生效；修改后对之后的请求立即生效，进行中的请求不受影响
+//! API requests and updates use the desktop proxy mode: system, direct, or custom HTTP.
+//! Keep proxy settings in the meta table and out of backups because they are machine-specific.
+//! Load proxy settings before the window opens. Changes apply to future requests, and in-flight requests retain their route.
 use std::sync::RwLock;
 
 use reqwest::{ClientBuilder, NoProxy, Url};
@@ -12,7 +12,7 @@ use crate::storage::{Storage, StorageState};
 const META_KEY: &str = "proxy";
 const SOCKS: &str = "Use the proxy app’s HTTP port. SOCKS is unsupported";
 const EXAMPLE: &str = "for example http://127.0.0.1:7890";
-/// 自定义代理时本机地址仍直连，代理服务器通常访问不到本机上的服务
+/// Connect directly to local addresses, which usually cannot be reached from the proxy server.
 const LOOPBACK: &str = "localhost,127.0.0.1,::1";
 
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
@@ -24,14 +24,14 @@ pub enum Mode {
     Custom,
 }
 
-/// 保存的设置；切换到其他模式时仍保留自定义地址，切回时不必重填
+/// Keep the configured address when switching away from custom mode.
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Setting {
     mode: Mode,
     url: String,
 }
 
-/// 当前生效的连接方式
+/// Effective connection mode.
 #[derive(Clone)]
 pub enum Route {
     System,
@@ -46,7 +46,7 @@ impl Route {
             Mode::None => Route::Direct,
             Mode::Custom => match parse(&setting.url) {
                 Ok((_, url)) => Route::Via(url),
-                // 只会来自手动改过的数据库，按默认的跟随系统处理
+                // Use system mode for invalid values that can only come from an edited database.
                 Err(err) => {
                     log::warn!("Invalid proxy settings. Using the system proxy: {err}");
                     Route::System
@@ -55,7 +55,7 @@ impl Route {
         }
     }
 
-    /// 按连接方式配置 reqwest 客户端。不调用 proxy 时 reqwest 会读取系统代理设置（system-proxy feature）
+    /// Configure reqwest for the route. If no proxy is specified, its system-proxy feature follows the system settings.
     pub fn apply(&self, builder: ClientBuilder) -> reqwest::Result<ClientBuilder> {
         Ok(match self {
             Route::System => builder,
@@ -65,18 +65,18 @@ impl Route {
         })
     }
 
-    /// 访问 url 时是否经过自定义代理，用于把连接失败归因到代理服务器
+    /// Identify custom-proxied requests so connection failures can point to the proxy server.
     pub fn proxies(&self, url: &Url) -> bool {
         matches!(self, Route::Via(_))
             && !matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
     }
 }
 
-/// 生效中的连接方式，托管为 State
+/// Store the effective proxy route in managed state.
 pub struct Proxy(RwLock<Route>);
 
 impl Proxy {
-    /// 启动时调用：读取保存的设置，存储不可用或没有保存过时跟随系统
+    /// Load the proxy at startup. Use the system route if storage is unavailable or has no saved setting.
     pub fn load(state: &StorageState) -> Proxy {
         let setting = state.0.as_deref().ok().map(read).unwrap_or_default();
         Proxy(RwLock::new(Route::from_setting(&setting)))
@@ -101,8 +101,8 @@ fn read(storage: &Storage) -> Setting {
     }
 }
 
-/// 校验自定义代理地址，返回规范化后保存的文本和解析结果。
-/// 只接受 HTTP 代理，可以省略 http://；必须带主机和端口，可以带用户名和密码，不能带路径
+/// Validate the custom proxy and return both the normalized string and parsed address.
+/// Accept HTTP with or without the scheme. Require a host and port, allow credentials, and reject paths.
 pub fn parse(input: &str) -> Result<(String, Url), String> {
     let text = input.trim().trim_end_matches('/');
     if text.is_empty() {
@@ -131,7 +131,7 @@ pub fn parse(input: &str) -> Result<(String, Url), String> {
     if url.path() != "/" || url.query().is_some() || url.fragment().is_some() {
         return Err(format!("Enter only a host and port, {EXAMPLE}"));
     }
-    // Url 会省略默认端口 80，从原文判断是否写了端口；IPv6 地址形如 [::1]:7890
+    // Url normalizes away the default port 80, so check the input for an explicit port. IPv6 uses bracket notation such as [::1]:7890.
     let authority = text["http://".len()..]
         .split(['/', '?', '#'])
         .next()
@@ -155,7 +155,7 @@ pub async fn proxy_get(state: State<'_, StorageState>) -> Result<Setting, String
     Ok(tokio::task::block_in_place(|| read(storage)))
 }
 
-/// 校验并保存设置，随后对之后的请求生效；地址不合法时不保存也不应用。返回保存后的设置（地址已规范化）
+/// Validate and persist before applying the route to future requests. Return normalized settings.
 #[tauri::command]
 pub async fn proxy_set(
     mode: Mode,
@@ -166,12 +166,12 @@ pub async fn proxy_set(
     let storage = state.0.as_deref().map_err(|err| err.message.clone())?;
     let url = match mode {
         Mode::Custom => parse(&url)?.0,
-        // 其他模式只记住地址文本，切回自定义时再校验
+        // Keep the address as text in other modes and validate it when switching to Custom.
         _ => url.trim().to_string(),
     };
     let setting = Setting { mode, url };
     let raw = serde_json::to_string(&setting).map_err(|err| err.to_string())?;
-    // 持写锁期间写库再替换，并发保存时数据库和内存中的设置保持一致
+    // Write persistent storage and replace the current route under one lock so concurrent saves cannot diverge.
     let mut route = proxy.0.write().unwrap_or_else(|err| err.into_inner());
     tokio::task::block_in_place(|| storage.meta_set(META_KEY, &raw))
         .map_err(|err| format!("Could not save proxy settings: {}", err.message))?;

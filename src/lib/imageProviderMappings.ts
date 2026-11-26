@@ -1,6 +1,6 @@
 import type { CustomProviderDefinition } from '../types'
 
-/** Images 兼容接口的任务 ID 与 /tasks/{task_id} 查询协议 */
+/** Images-compatible task IDs and the /tasks/{task_id} polling format. */
 export const OPENAI_IMAGE_TASK_PROVIDER: CustomProviderDefinition = {
   id: 'openai',
   name: 'OpenAI Images (async)',

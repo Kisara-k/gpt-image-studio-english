@@ -8,7 +8,7 @@ export function useAppFonts() {
   const monoFont = useStore((s) => s.settings.monoFont)
   const monoFontName = useStore((s) => s.settings.monoFontName)
 
-  // store 在 App 加载前已同步完成 hydration，用 layout effect 在首次绘制前应用字体，避免先用默认字体再切换
+  // Zustand finishes hydration before App loads. Apply the saved fonts in a layout effect to avoid a first-paint font swap.
   useLayoutEffect(() => {
     applyFont('ui', resolveSlotFont('ui', uiFont, uiFontName))
   }, [uiFont, uiFontName])

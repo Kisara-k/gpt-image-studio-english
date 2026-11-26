@@ -3,14 +3,14 @@ export const RELEASES_PAGE_URL = `https://github.com/${RELEASE_REPO}/releases`
 export const CLIENT_UPDATE_MANIFEST_URL = `${RELEASES_PAGE_URL}/latest/download/latest.json`
 export const LICENSE_URL = `https://github.com/${RELEASE_REPO}/blob/main/LICENSE`
 export const RELEASES_PER_PAGE = 10
-// GitHub API 未登录每小时限 60 次，一小时内复用本地缓存
+// GitHub limits unauthenticated API access to 60 requests per hour. Reuse local results for an hour.
 export const RELEASE_CACHE_TTL_MS = 60 * 60 * 1000
-// 手动检查更新时，一分钟内仍复用缓存，避免连续点击重复请求
+// Reuse cached results for one minute during manual checks to avoid repeat requests from consecutive clicks.
 export const MANUAL_CHECK_MIN_INTERVAL_MS = 60 * 1000
 
 export interface ReleaseInfo {
   tag: string
-  /** 去掉前缀 v 的版本号 */
+  /** Version number without the leading v. */
   version: string
   body: string
   publishedAt: string
@@ -19,7 +19,7 @@ export interface ReleaseInfo {
 
 export interface ReleaseCache {
   fetchedAt: number
-  /** 已加载的 API 页数；0 表示只有最新客户端版本，下一页为 pages + 1 */
+  /** Pages already loaded from the API. Zero means only the latest desktop version is known. The next API page is pages + 1. */
   pages: number
   hasMore: boolean
   releases: ReleaseInfo[]
@@ -29,7 +29,7 @@ export function getReleasesApiUrl(page: number) {
   return `https://api.github.com/repos/${RELEASE_REPO}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`
 }
 
-/** 按数字逐段比较版本号，忽略前缀 v 和预发布后缀 */
+/** Compare each numeric version segment in order, ignoring the leading v and any prerelease suffix. */
 export function compareVersions(a: string, b: string) {
   const toParts = (v: string) => v.trim().replace(/^v/i, '').split(/[-+]/)[0].split('.').map((part) => Number.parseInt(part, 10) || 0)
   const aParts = toParts(a)
@@ -57,18 +57,18 @@ function normalizeRelease(raw: unknown): ReleaseInfo | null {
   }
 }
 
-/** 去掉正文开头与版本号对应的标题（如“## v0.7.17（2026-10-08）”），版本卡顶部已显示版本号与日期 */
+/** Remove a matching version heading such as "## v0.7.17 (2026-10-08)" because the card already shows the version and date. */
 export function stripReleaseHeading(body: string, version: string) {
   const lines = body.split(/\r?\n/)
   const idx = lines.findIndex((line) => line.trim())
   const heading = lines[idx]?.match(/^\s*#{1,6}\s+(.*)$/)
   if (!heading) return body
-  // 按完整的数字段比较，避免 0.7.1 误匹配 0.7.17
+  // Match entire numeric segments so 0.7.1 does not match 0.7.17.
   if (!heading[1].match(/\d+(?:\.\d+)*/g)?.includes(version)) return body
   return lines.slice(idx + 1).join('\n').replace(/^(\s*\n)+/, '')
 }
 
-/** 解析 Releases API 的一页；rawCount 用于判断是否还有下一页（草稿和预发布会被过滤掉） */
+/** Parse one Releases API page. Use rawCount for pagination because the output omits drafts and prereleases. */
 export function parseReleasePage(data: unknown) {
   if (!Array.isArray(data)) throw new Error('Invalid release data')
   return {
@@ -77,7 +77,7 @@ export function parseReleasePage(data: unknown) {
   }
 }
 
-/** 从客户端更新清单读取版本和发布说明，安装包及签名由 updater 插件验证 */
+/** Read the version and release notes from the desktop update manifest. The updater verifies the installer and signature. */
 export function parseUpdateManifest(data: unknown): ReleaseInfo {
   if (!data || typeof data !== 'object') throw new Error('Invalid desktop update data')
   const record = data as Record<string, unknown>
@@ -93,7 +93,7 @@ export function parseUpdateManifest(data: unknown): ReleaseInfo {
   }
 }
 
-/** 把新加载的一页合并进缓存；page 为 1 时视为重新获取，丢弃旧列表 */
+/** Merge the new page into the cache. Page 1 starts a fresh list. */
 export function mergeReleasePage(cache: ReleaseCache | null, page: number, result: ReturnType<typeof parseReleasePage>, now: number): ReleaseCache {
   const base = page === 1 || !cache ? [] : cache.releases
   const seen = new Set(base.map((item) => item.tag))
@@ -105,7 +105,7 @@ export function mergeReleasePage(cache: ReleaseCache | null, page: number, resul
   }
 }
 
-/** 从本地存储恢复缓存，格式不对时视为没有缓存 */
+/** Restore the local cache. Treat invalid data as a cache miss. */
 export function parseReleaseCache(raw: string | null): ReleaseCache | null {
   if (!raw) return null
   try {
@@ -124,11 +124,11 @@ export function parseReleaseCache(raw: string | null): ReleaseCache | null {
 }
 
 export function isReleaseCacheFresh(cache: ReleaseCache | null, now: number, ttl = RELEASE_CACHE_TTL_MS): cache is ReleaseCache {
-  // 时间戳在未来（系统时间被调回）时同样视为过期
+  // Treat a future timestamp as expired, since the clock may have moved backward.
   return Boolean(cache && (cache.pages > 0 || (cache.pages === 0 && cache.releases.length > 0)) && now >= cache.fetchedAt && now - cache.fetchedAt < ttl)
 }
 
-/** 最新版本高于当前版本，且高于已忽略的版本时才提示 */
+/** Notify only if the latest version is newer than both the current version and any skipped version. */
 export function shouldShowUpdate(latest: ReleaseInfo | undefined, currentVersion: string, ignoredVersion: string) {
   if (!latest || compareVersions(latest.version, currentVersion) <= 0) return false
   return !ignoredVersion || compareVersions(latest.version, ignoredVersion) > 0

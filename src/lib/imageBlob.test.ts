@@ -19,7 +19,7 @@ describe('imageBlob', () => {
     expect(blob?.size).toBe(atob(PNG.split(',')[1]).length)
 
     expect(dataUrlToLosslessBlob('data:image/svg+xml;base64,PHN2Zy8+')?.type).toBe('image/svg+xml')
-    // 非规范 base64、非 base64、mime 会被 Blob 改写（大写）时保留字符串
+    // Keep the string for noncanonical or non-Base64 data and MIME types that Blob normalization would change.
     expect(dataUrlToLosslessBlob('data:image/png;base64,AAE')).toBeUndefined()
     expect(dataUrlToLosslessBlob('data:image/png;base64,AB==')).toBeUndefined()
     expect(dataUrlToLosslessBlob('data:text/plain,hello')).toBeUndefined()
@@ -74,7 +74,7 @@ describe('imageBlob', () => {
     warn.mockRestore()
   })
 
-  // 修改模块状态，放在最后
+  // Run the test that changes module state last.
   it('浏览器无法保存 Blob 后改回存字符串，已有 Blob 记录仍可读取', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const blobRecord = toImageRecord({ id: 'before', dataUrl: PNG })

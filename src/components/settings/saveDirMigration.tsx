@@ -6,7 +6,7 @@ import { changeDefaultSaveDir, migrateDefaultSaveDir, type MoveIssue, type MoveR
 import { useStore } from '../../store'
 import { CopyIcon } from '../icons'
 
-// 与首次保存询问弹窗中的地址框一致；更改数据目录的确认框也使用
+// Reuse the path box from the first-save prompt and the data folder confirmation.
 export function PathBox({ rows }: { rows: Array<[string, string]> }) {
   return (
     <div data-selectable-text className="space-y-1.5 rounded-xl bg-black/[0.03] px-3 py-2.5 text-xs leading-relaxed dark:bg-white/[0.04]">
@@ -20,7 +20,7 @@ export function PathBox({ rows }: { rows: Array<[string, string]> }) {
   )
 }
 
-// 条目多时限高滚动；右上角按钮复制全部路径，每行一条
+// Limit long lists to a scrolling area. Copy all paths as one line per item.
 function IssueList({ title, items }: { title: string, items: MoveIssue[] }) {
   const copy = async () => {
     try {
@@ -78,7 +78,7 @@ function showResult(report: MoveReport) {
   })
 }
 
-/** 仅客户端：弹出目录选择框更改默认保存地址；原地址中有文件时询问是否迁移。返回新地址，取消时返回 null */
+/** On desktop, pick a new default save folder and offer to move existing files. Return the chosen path or null on cancellation. */
 export async function changeSaveDirWithMigration() {
   const change = await changeDefaultSaveDir()
   if (!change?.previous) return change?.path ?? null
@@ -114,7 +114,7 @@ export async function changeSaveDirWithMigration() {
       try {
         const report = await trackDataTransfer(() => migrateDefaultSaveDir())
         showResult(report)
-        // 已换成结果对话框时不再关闭
+        // Leave the dialog open if it already shows the result.
         return !report.failed.length && !report.notRemoved.length
       } catch (err) {
         console.error('Could not move existing files:', err)

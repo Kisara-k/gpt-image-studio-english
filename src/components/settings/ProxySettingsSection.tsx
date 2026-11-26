@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react'
 import { getCachedProxySetting, getProxySetting, setProxySetting, type ProxyMode, type ProxySetting } from '../../lib/networkProxy'
 import Select from '../Select'
 
-/** 仅客户端：API 请求和应用内更新使用的网络代理 */
+/** Desktop proxy for API requests and in-app updates. */
 export default function ProxySettingsSection() {
-  // 启动时已预先读取，通常首次渲染就有值
+  // Startup prefetch usually supplies the value before this renders.
   const [saved, setSaved] = useState(getCachedProxySetting)
-  // 选择“自定义”后先显示地址输入框，填写有效地址后才保存并生效
+  // Show the address field on selecting Custom. Save and apply it only after validation.
   const [mode, setMode] = useState<ProxyMode>(() => saved?.mode ?? 'system')
   const [url, setUrl] = useState(() => saved?.url ?? '')
   const [error, setError] = useState('')
   const [showUrl, setShowUrl] = useState(false)
-  // 自定义地址保存失败时下拉框回到生效中的模式，地址输入框仍保留以便修改
+  // If saving a custom address fails, show the active mode and keep the address field for corrections.
   const [editing, setEditing] = useState(false)
   const showInput = mode === 'custom' || editing
-  // 地址中带用户名和密码时默认隐藏
+  // Hide addresses containing credentials by default.
   const hasAuth = url.includes('@')
 
   useEffect(() => {

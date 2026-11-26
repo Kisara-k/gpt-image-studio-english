@@ -9,7 +9,7 @@ import { apiFetch } from './platform'
 
 export async function callGoogleImageApi(opts: CallApiOptions, profile: ApiProfile): Promise<CallApiResult> {
   assertInputImageLimit(profile, opts.inputImageDataUrls.length)
-  // generateContent 没有 n 参数，多张使用独立请求，不传多轮历史。
+  // generateContent has no n field. Generate multiple images with separate requests and omit multi-turn history.
   return getImageRequestExecution(profile, opts.params, opts.inputImageDataUrls.length > 0).concurrent
     ? callConcurrentImageRequests(opts, (options) => callGoogleImageApiSingle(options, profile))
     : callGoogleImageApiSingle(opts, profile)
@@ -55,7 +55,7 @@ async function callGoogleImageApiSingle(opts: CallApiOptions, profile: ApiProfil
     const actualParamsList: NonNullable<CallApiResult['actualParamsList']> = []
     const searchGrounding: NonNullable<CallApiResult['searchGrounding']> = []
     for (const candidate of Array.isArray(payload?.candidates) ? payload.candidates : []) {
-      // 启用 Image Search 后仍可能只返回 web 来源或缺少 groundingMetadata，按实际响应展示，不能据此判定未执行图片搜索
+      // Image Search may return only web sources or no groundingMetadata. Display the actual response without inferring tool execution.
       const grounding = parseImageSearchGrounding(candidate?.groundingMetadata)
       if (grounding) searchGrounding.push(grounding)
       for (const part of Array.isArray(candidate?.content?.parts) ? candidate.content.parts : []) {

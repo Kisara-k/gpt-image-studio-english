@@ -3,41 +3,41 @@ import { compareVersions } from './releaseUpdates'
 export interface Announcement {
   id: string
   title: string
-  /** Markdown 正文 */
+  /** Markdown body. */
   content: string
-  /** 正文下方的次要说明，纯文本，以较小的灰色文字显示，换行符会保留 */
+  /** Secondary plain-text note below the body. Preserve line breaks. */
   note?: string
-  /** 显示条件，缺省时总是显示；求值规则见 matchesWhen */
+  /** Display condition, evaluated by matchesWhen. Omit it to show every time. */
   when?: unknown
   action?: { label: string; url: string }
-  /** 卡片顶部的动画或示意图，随应用打包；src 已解析为绝对地址 */
+  /** Bundled animation or illustration. src is an absolute URL after parsing. */
   media?: AnnouncementMedia
 }
 
 export interface AnnouncementMedia {
-  /** html 用沙箱 iframe 嵌入独立页面，image 为图片（含 gif、webp、svg） */
+  /** html embeds a standalone page in a sandboxed iframe. image covers formats including GIF, WebP, and SVG. */
   type: 'html' | 'image'
   src: string
-  /** CSS aspect-ratio，如 16 / 9 */
+  /** CSS aspect-ratio, such as 16 / 9. */
   aspectRatio: string
 }
 
 export type AnnouncementOs = 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'other'
 
-/** 条件中可用的变量；新增变量时同时登记到 VARIABLE_KINDS */
+/** Available condition variables. Register new ones in VARIABLE_KINDS too. */
 export interface AnnouncementContext {
   platform: 'web' | 'client'
   os: AnnouncementOs
-  /** 浏览器语言，如 zh-CN */
+  /** Browser language, such as zh-CN. */
   language: string
   version: string
-  /** 画廊中成功生成的图片数（不含 Agent 对话） */
+  /** Successful Gallery image count, excluding Agent conversations. */
   imageCount: number
-  /** 画廊任务数（含失败） */
+  /** Gallery task count, including failures. */
   taskCount: number
-  /** 网页版是否以 PWA 安装后运行；客户端为 false */
+  /** Whether the web app is installed as a PWA. False on desktop. */
   standalone: boolean
-  /** 当前时间，ISO 字符串 */
+  /** Current time as an ISO string. */
   now: string
 }
 
@@ -60,7 +60,7 @@ const readString = (value: unknown) => typeof value === 'string' ? value.trim() 
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
-/** 从 userAgentData.platform 或 UA 判断系统；iPadOS 的桌面 UA 靠触点数区分 */
+/** Detect the operating system from userAgentData.platform or the user agent. Touch points distinguish desktop-mode iPadOS. */
 export function detectOs(ua: string, uaPlatform = '', maxTouchPoints = 0): AnnouncementOs {
   const text = `${uaPlatform} ${ua}`
   if (/android/i.test(text)) return 'android'
@@ -86,7 +86,7 @@ function equals(kind: VariableKind, actual: unknown, expected: unknown) {
 function order(kind: VariableKind, actual: unknown, expected: unknown) {
   if (kind === 'version' && typeof expected === 'string' && /^v?\d+(\.\d+)*$/.test(expected)) return compareVersions(String(actual), expected)
   if (kind === 'number' && typeof expected === 'number' && Number.isFinite(expected)) return (actual as number) - expected
-  // 只接受带时间的 ISO 字符串：仅有日期时浏览器按 UTC 解析，容易与本地日期差一天
+  // Require an ISO timestamp with a time. Date-only strings parse as UTC and can shift the local date.
   if (kind === 'date' && typeof expected === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(expected)) {
     const time = Date.parse(expected)
     if (!Number.isNaN(time)) return Date.parse(String(actual)) - time
@@ -113,7 +113,7 @@ function matchValue(kind: VariableKind, actual: unknown, spec: unknown): boolean
   }).every(Boolean)
 }
 
-// 不短路：每一项都要求值，保证任何位置的非法写法都能被发现，不会被 any 或 not 掩盖
+// Evaluate every term so any or not cannot hide an invalid expression.
 const evaluateList = (value: unknown, ctx: AnnouncementContext) => (Array.isArray(value) ? value : [value]).map((item) => evaluate(item, ctx))
 
 function evaluate(cond: unknown, ctx: AnnouncementContext): boolean {
@@ -131,10 +131,10 @@ function evaluate(cond: unknown, ctx: AnnouncementContext): boolean {
 const warned = new Set<string>()
 
 /**
- * 声明式条件求值，不执行任何代码：
- * - 对象中每个键都要满足（且）；键为变量名，值为字面量（相等）、数组（属于其一）或运算对象 { eq, ne, gt, gte, lt, lte, in }
- * - all / any / not 的值为条件或条件数组，not 表示“不全部满足”
- * - version 按版本号比较，now 按日期比较；未知变量或写法非法时整条不满足，并提示一次
+ * Evaluate declarative conditions without executing code.
+ * - Object keys are variables and all must match. A value can be a literal, a list, or an operator object using eq, ne, gt, gte, lt, lte, or in.
+ * - all, any, and not accept conditions or condition lists. not means the conditions are not all met.
+ * - Compare version semantically and now as a date. An invalid condition never matches and logs once.
  */
 export function matchesWhen(when: unknown, ctx: AnnouncementContext, id = '') {
   if (when === undefined) return true
@@ -156,7 +156,7 @@ function normalizeMedia(raw: unknown, baseUrl: string): AnnouncementMedia | unde
   const type = raw.type
   const src = readString(raw.src)
   if ((type !== 'html' && type !== 'image') || !src || src.startsWith('/')) return undefined
-  // 媒体随应用打包，解析后必须与应用同源；反斜杠、控制字符等变形写法解析出的其他来源一律丢弃
+  // Resolve bundled media on the app origin. Reject links that resolve elsewhere after normalization.
   let url: URL
   try {
     url = new URL(src, baseUrl)
@@ -178,7 +178,7 @@ function normalizeAnnouncement(raw: unknown, baseUrl: string): Announcement | nu
   const item: Announcement = { id, title, content: raw.content }
   const note = readString(raw.note)
   if (note) item.note = note
-  // 条件原样保留，写法非法时在求值阶段判为不满足
+  // Preserve the raw condition and let evaluation reject invalid forms.
   if (raw.when !== undefined) item.when = raw.when
   const action = isPlainObject(raw.action) ? raw.action : null
   const label = readString(action?.label)
@@ -189,7 +189,7 @@ function normalizeAnnouncement(raw: unknown, baseUrl: string): Announcement | nu
   return item
 }
 
-/** 清洗 announcements.json：非法条目丢弃，重复 id 只保留第一条；媒体路径相对于应用自身的地址 baseUrl 解析 */
+/** Drop invalid feed entries and keep the first occurrence of each ID. Resolve media relative to baseUrl. */
 export function parseAnnouncements(data: unknown, baseUrl: string) {
   if (!Array.isArray(data)) return []
   const seen = new Set<string>()
@@ -203,12 +203,12 @@ export function parseAnnouncements(data: unknown, baseUrl: string) {
   return list
 }
 
-/** 返回满足条件且未读的公告，按文件中的顺序 */
+/** Return matching unread announcements in feed order. */
 export function filterAnnouncements(list: Announcement[], ctx: AnnouncementContext, dismissed: string[]) {
   return list.filter((item) => !dismissed.includes(item.id) && matchesWhen(item.when, ctx, item.id))
 }
 
-/** 本地保存的已关闭公告 id 列表；内容损坏时视为空 */
+/** IDs of dismissed announcements stored locally. Treat corrupt storage as empty. */
 export function parseDismissedAnnouncements(raw: string | null) {
   if (!raw) return []
   try {

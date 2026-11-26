@@ -27,7 +27,7 @@ import {
   isPresetProviderDeletionPrevented,
 } from './presetConfig'
 
-// 设置页与命令行共用的设置修改，结果都交给 store 的 setSettings 保存
+// Settings and the CLI share these edits. The store's setSettings persists the result.
 
 export function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -47,7 +47,7 @@ export function getDefaultModelForMode(apiMode: AppSettings['apiMode']) {
   return apiMode === 'responses' ? DEFAULT_RESPONSES_MODEL : DEFAULT_IMAGES_MODEL
 }
 
-/** 保存前整理各 API 配置：补齐空的名称、地址、模型和超时，按服务商清理不适用的选项 */
+/** Fill in missing API profile names, URLs, models, and timeouts. Remove options that do not apply to the provider. */
 export function prepareSettingsForCommit(draft: AppSettings): AppSettings {
   const proxyConfig = readClientDevProxyConfig()
   const apiProxyAvailable = isApiProxyAvailable(proxyConfig)
@@ -86,7 +86,7 @@ export function prepareSettingsForCommit(draft: AppSettings): AppSettings {
   })
 }
 
-/** 不能删除这个 API 配置的原因；可以删除时为 null */
+/** Return the reason this API profile cannot be deleted, or null if deletion is allowed. */
 export function getApiProfileDeleteBlock(settings: AppSettings, id: string) {
   const preset = getPresetProfileIds().has(id)
   const defaultProfileId = getDefaultPresetProfileId() ?? getDefaultApiProfileId(settings)
@@ -98,7 +98,7 @@ export function getApiProfileDeleteBlock(settings: AppSettings, id: string) {
   return null
 }
 
-/** 删除 API 配置；删除的是启用中的配置时改为启用第一个。调用方先用 getApiProfileDeleteBlock 检查 */
+/** Call getApiProfileDeleteBlock before deleting a profile. If it was active, activate the first remaining profile. */
 export function removeApiProfile(settings: AppSettings, id: string) {
   const profiles = settings.profiles.filter((item) => item.id !== id)
   return normalizeSettings({
@@ -108,14 +108,14 @@ export function removeApiProfile(settings: AppSettings, id: string) {
   })
 }
 
-/** 不能删除这个自定义服务商的原因；可以删除时为 null */
+/** Return the reason this custom provider cannot be deleted, or null if deletion is allowed. */
 export function getCustomProviderDeleteBlock(settings: AppSettings, id: string) {
   if (!settings.customProviders.some((item) => item.id === id)) return 'Custom provider not found'
   if (isPresetConfigOnlyEnabled() || isPresetProviderDeletionPrevented(id, settings.profiles)) return 'Preset providers cannot be deleted'
   return null
 }
 
-/** 删除自定义服务商，使用它的配置切回 OpenAI 兼容接口 */
+/** When deleting a custom provider, switch its profiles to the OpenAI-compatible API. */
 export function removeCustomProvider(settings: AppSettings, id: string) {
   return normalizeSettings({
     ...settings,
@@ -126,7 +126,7 @@ export function removeCustomProvider(settings: AppSettings, id: string) {
   })
 }
 
-/** 由服务商 JSON 生成自定义服务商；editingId 为要替换的服务商，新建时 id 不与已有的重复。无效时抛出错误 */
+/** Parse custom provider JSON or throw on invalid input. Replace editingId when editing and allocate a unique ID when adding. */
 export function buildCustomProvider(input: unknown, existing: CustomProviderDefinition[], editingId: string | null) {
   const usedIds = new Set(existing.filter((item) => item.id !== editingId).map((item) => item.id))
   const provider = normalizeCustomProviderDefinition(

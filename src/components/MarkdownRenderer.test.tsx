@@ -37,7 +37,7 @@ const RAW_TAGS = ['script', 'iframe', 'form', 'style', 'object', 'embed', 'svg f
 
 let root: ReturnType<typeof createRoot> | null = null
 
-// 让 React 知道当前在测试环境中使用 act
+// Tell React this test uses act.
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 afterEach(() => {
@@ -51,7 +51,7 @@ async function render(content: string, Renderer = MarkdownRenderer, readySelecto
   document.body.append(container)
   root = createRoot(container)
   await act(async () => root!.render(<Renderer content={content} />))
-  // 渲染器按需异步加载，等到输出 Markdown 内容
+  // The renderer loads lazily. Wait for rendered Markdown.
   for (let i = 0; i < 100 && !container.querySelector(readySelector); i++) {
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
   }
@@ -123,7 +123,7 @@ describe('MarkdownRenderer 安全性', () => {
     const img = el.querySelector('img[src="https://example.com/a.png"]')
     expect(img).not.toBeNull()
     expect(img?.getAttribute('alt')).toBe('远程')
-    // 原组件会包一层 image-wrapper 并在其中放下载按钮（jsdom 不加载图片，按钮本身不会出现，因此检查包裹层）
+    // The image wrapper hosts the download control. jsdom does not load images, so assert the wrapper instead.
     expect(el.querySelector('[data-streamdown="image-wrapper"]')).toBeNull()
     expectNoExecutableContent(el)
   })
@@ -140,7 +140,7 @@ describe('MarkdownRenderer 安全性', () => {
 
 describe('MarkdownRenderer 回退到 react-markdown', () => {
   it('不渲染原始 HTML，危险链接被替换', async () => {
-    // 让 streamdown 加载失败，走旧浏览器使用的 react-markdown 路径
+    // Fail the streamdown import to exercise the react-markdown fallback for older browsers.
     vi.resetModules()
     vi.doMock('streamdown', () => {
       throw new Error('streamdown 不可用')

@@ -106,8 +106,8 @@ type FavoriteViewState = {
 }
 
 /**
- * 在收藏夹页新建任务时应加入的收藏夹：当前收藏夹，加上重试时原任务所在的收藏夹。
- * 总览和“全部收藏”没有对应收藏夹，两者都没有时加入默认收藏夹。
+ * Add new tasks to the current collection. Retried tasks also inherit the original task's collections.
+ * The overview and All view do not name a collection. Use the default when no collection applies.
  */
 export function getNewTaskFavoritePatch(view: FavoriteViewState, sourceCollectionIds: string[] = []): Pick<TaskRecord, 'favoriteCollectionIds' | 'isFavorite'> | null {
   if (!view.filterFavorite) return null
@@ -132,7 +132,7 @@ export function normalizeLoadedFavoriteState(tasks: TaskRecord[], collections: u
   const fallbackId = needsLegacyFallback ? getDefaultNamedFavoriteCollectionId(normalizedCollections) : null
   const normalizedTasks = tasks.map((task) => {
     const normalizedIds = normalizeFavoriteCollectionIds(task.favoriteCollectionIds).filter((id) => collectionIds.has(id))
-    // 旧版本只有 isFavorite，孤立收藏统一迁移到名为“默认”的收藏夹。
+    // Migrate legacy isFavorite records without a collection to the default collection.
     const ids = normalizedIds.length > 0 ? normalizedIds : task.isFavorite && fallbackId ? [fallbackId] : []
     const isFavorite = ids.length > 0 || Boolean(task.isFavorite)
     const currentIds = Array.isArray(task.favoriteCollectionIds) ? task.favoriteCollectionIds : []

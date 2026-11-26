@@ -2,7 +2,7 @@ import { useStore } from '../store'
 import { renderMessage } from './ConfirmDialog'
 import { PathBox } from './settings/saveDirMigration'
 
-/** 一项提示：标题、一句话结论，以及可选的路径和补充说明（原因等，每项一段） */
+/** Each notice has a title, a short summary, and optional paths and detail paragraphs. */
 export interface NoticeSection {
   title: string
   message: string
@@ -10,7 +10,7 @@ export interface NoticeSection {
   details?: string[]
 }
 
-// 排版与默认保存地址迁移的弹窗一致：路径放在浅底小框里，补充说明另起一段用小字
+// Match the save folder migration dialog. Put paths in their own boxes and details in smaller paragraphs.
 function SectionBody({ paths = [], details = [] }: Pick<NoticeSection, 'paths' | 'details'>) {
   return (
     <>
@@ -24,7 +24,7 @@ function SectionBody({ paths = [], details = [] }: Pick<NoticeSection, 'paths' |
   )
 }
 
-/** 仅客户端：启动时的提示合并到一个弹窗，第一项作为弹窗的标题和正文，其余各项用分隔线和小标题分开 */
+/** Combine desktop startup notices into one dialog. The first provides the title and lead, and later notices use dividers and subheadings. */
 export function showStartupNotices(sections: NoticeSection[]) {
   if (!sections.length) return
   const [first, ...rest] = sections

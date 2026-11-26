@@ -25,12 +25,12 @@ const CLIENT_UPDATE_LABELS = {
   installing: 'Installing…',
 }
 
-// 下载进度更新频繁，按钮单独订阅 store，避免整个弹窗随之重渲染
+// Subscribe to progress in the button so frequent updates do not rerender the whole dialog.
 function ClientUpdateButton({ version }: { version: string }) {
   const status = useClientUpdate((s) => s.status)
   const progress = useClientUpdate((s) => s.progress)
 
-  // 最新版本变化时重新检查本地安装包
+  // Check for a local installer again when the latest version changes.
   useEffect(() => {
     void refreshClientUpdate()
   }, [version])
@@ -60,7 +60,7 @@ function UpdateModalContent() {
   const checkError = useReleaseUpdates((s) => s.checkError)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  // 加载新一页后要滚动到的条目序号，-1 表示不滚动
+  // First index to scroll to after appending a page. Use -1 to stay put.
   const scrollToRef = useRef(-1)
   const close = () => setUpdateModalOpen(false)
   useCloseOnEscape(true, close)
@@ -89,12 +89,12 @@ function UpdateModalContent() {
   const { pull, dragging, armed } = usePullUpToLoad(updateModalScrollRef, loadMore)
 
   useEffect(() => {
-    // 直接打开弹窗但还没有数据时（例如启动检查失败），补一次请求
+    // Load versions when opening the dialog before data is available, such as after a failed startup check.
     if (!useReleaseUpdates.getState().releases.length) void run(() => checkForUpdates())
   }, [])
 
   useEffect(() => {
-    // 新一页显示后滚到它的第一条，让用户看到加载结果
+    // Scroll to the first new result so the loaded page is visible.
     const idx = scrollToRef.current
     if (idx < 0 || idx >= releases.length) return
     scrollToRef.current = -1
@@ -105,7 +105,7 @@ function UpdateModalContent() {
 
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
   const showClientUpdate = isTauri && hasUpdate
-  // 没有版本列表时正文已显示加载中或失败详情，标题下只给简短状态，不重复
+  // The body already shows loading or failure details when empty. Keep the header status brief.
   const status = !releases.length
     ? !loading && (error || checkError)
       ? { label: 'Update check failed', text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 ring-red-500/20' }
@@ -150,7 +150,7 @@ function UpdateModalContent() {
                 </button>
               )}
             </div>
-            {/* 检查失败时列表可能来自过期缓存，不能断言已是最新；有新版本时仍以新版本信息优先 */}
+            {/* Cached results may be stale after a failed check. Show a known update first and avoid claiming the app is current. */}
             <div className={`mt-1.5 flex min-w-0 items-center gap-2 text-xs ${status.text}`}>
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ring-[3px] ${status.dot}`} />
               <span title={status.label} className="min-w-0 truncate">{status.label}</span>
@@ -206,7 +206,7 @@ function UpdateModalContent() {
                     </section>
                   )
                 })}
-                {/* 随列表一起被拉起，松手后一起落回 */}
+                {/* Move the footer with the pulled list and return both together on release. */}
                 <div className={`flex items-center justify-center gap-2 pb-2 text-xs transition-colors ${armed && hasMore && !loading ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'}`}>
                   {error && !loading ? (
                     <>

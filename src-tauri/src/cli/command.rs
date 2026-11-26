@@ -1,10 +1,10 @@
-//! 命令行程序 `gpt-image-studio-cli`（安装为 `bin\gpt-image-studio.exe`，见 `src/bin/cli.rs`）：解析参数，
-//! 连接正在运行的应用（见 `pipe`），发出与界面相同的操作，再输出给人看的文本或 `--json`。应用没有运行时直接失败。
-//! - 每条命令一个管道连接，用完即退出；生图提交后先在 stderr 输出任务 ID，等到全部任务结束才返回，中途被中断时任务照常在应用中完成。
-//! - 本机文件在这里处理：`--image` 的路径（相对路径按当前目录）读成 data URL 再交给应用；
-//!   结果图片本来就是应用数据目录中的文件，应用返回其路径，`--output` 再复制一份到指定目录。
-//! - `--json` 输出一行 JSON，非 ASCII 字符转义为 \uXXXX，在任何代码页的终端中读取都不会乱码；出错时原因一律写在 stderr。
-//! - 退出码：0 成功，1 应用返回错误或连不上应用，2 用法错误。
+//! The CLI parses arguments and connects to the running app through the named pipe.
+//! It runs the same operations as the interface and prints text or JSON. See pipe.
+//! - Each command uses one connection. Print task IDs to stderr after submission. Started tasks continue if the command is interrupted.
+//! - Resolve relative --image paths against the working directory and send files to the app as data URLs.
+//!   Returned image paths point into the app data folder. --output copies the images to a separate folder.
+//! - --json emits one line and escapes non-ASCII as \uXXXX. Errors always go to stderr.
+//! - Exit codes: 0 success, 1 app unavailable or command failed, 2 invalid usage.
 use std::ffi::OsString;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -53,14 +53,14 @@ const USAGE: &str = "Usage:
 
 #[derive(Debug, PartialEq)]
 pub struct Command {
-    /// 应用一侧的操作名，见 `src/lib/cliBridge.ts`
+    /// Operation name used by the frontend CLI bridge in src/lib/cliBridge.ts.
     pub tool: &'static str,
     pub arguments: Map<String, Value>,
     pub json: bool,
     pub output: Option<PathBuf>,
 }
 
-/// 历史记录里的图片 id 是 64 位十六进制的 SHA-256
+/// History image IDs are 64-character SHA-256 hex strings.
 fn is_image_id(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit())
 }
@@ -70,7 +70,7 @@ fn text(v: OsString, what: &str) -> Result<String, String> {
         .map_err(|_| format!("{what} contains invalid characters"))
 }
 
-/// `-` 从标准输入读取，其余按 JSON 解析为对象
+/// Read "-" from stdin. Parse any other argument as a JSON object.
 fn read_object(
     arg: String,
     read_stdin: impl FnOnce() -> io::Result<String>,
@@ -87,7 +87,7 @@ fn read_object(
     }
 }
 
-/// 参考图：本机路径（相对路径按当前目录）读成 data URL，图片 ID 原样交给应用
+/// Encode local reference images as data URLs. Resolve relative paths from the working directory and forward image IDs as given.
 fn reference_image(item: &str, cwd: &Path) -> Result<Value, String> {
     if is_image_id(item) || item.starts_with("data:") {
         return Ok(Value::String(item.into()));
@@ -121,7 +121,7 @@ fn need(words: &mut impl Iterator<Item = String>, what: &str) -> Result<String, 
     words.next().ok_or_else(|| format!("Missing {what}"))
 }
 
-/// 解析参数；`args` 不含程序名
+/// Parse args after the executable name.
 pub fn parse(
     args: impl IntoIterator<Item = OsString>,
     cwd: &Path,
@@ -370,7 +370,7 @@ pub fn parse(
     })
 }
 
-/// 把 `\u{80}` 以上的字符写成 `\uXXXX`（超出基本平面的写成代理对）
+/// Escape non-ASCII as \uXXXX. Use surrogate pairs outside the Basic Multilingual Plane.
 fn ascii_json(value: &Value) -> String {
     let mut out = String::new();
     for c in value.to_string().chars() {
@@ -386,7 +386,7 @@ fn ascii_json(value: &Value) -> String {
     out
 }
 
-/// 输出到 stdout；读取方先关闭管道时按正常结束处理
+/// Write to stdout. A reader closing the pipe early is a normal exit.
 fn emit(text: &str) {
     let mut out = io::stdout().lock();
     let _ = writeln!(out, "{text}").and_then(|()| out.flush());
@@ -424,7 +424,7 @@ async fn forward(tool: &str, args: &Map<String, Value>) -> Result<Value, String>
         }
         let reply: Value = serde_json::from_slice(&line)
             .map_err(|err| format!("Invalid reply from the app: {err}"))?;
-        // 进度写到 stderr，stdout 只留最终结果（--json 时为一行 JSON）
+        // Write progress to stderr and reserve stdout for the final result, as a single JSON line with --json.
         if let Some(text) = reply["progress"].as_str() {
             eprintln!("{text}");
             continue;
@@ -441,7 +441,7 @@ async fn forward(_tool: &str, _args: &Map<String, Value>) -> Result<Value, Strin
     Err("The CLI is available in the Windows desktop app".into())
 }
 
-/// 把应用数据目录中的图片复制到 `dir`，按应用给出的文件名（`task-<任务 ID>-01.png` 等）命名，返回复制后的路径
+/// Copy app images to dir using the supplied names, such as task-<task-id>-01.png, and return the copied paths.
 fn copy_files(dir: &Path, files: &[Value]) -> Result<Vec<String>, String> {
     std::fs::create_dir_all(dir)
         .map_err(|err| format!("Could not create folder {}: {err}", dir.display()))?;

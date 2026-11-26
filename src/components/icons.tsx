@@ -276,7 +276,7 @@ export function SparklesIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-// AI 工具的品牌图标（单色），填充绘制；取自 Lobe Icons（@lobehub/icons 6.0.0，MIT）
+// Monochrome AI brand marks from Lobe Icons (@lobehub/icons 6.0.0, MIT).
 function BrandIcon({ d, viewBox = '0 0 24 24', ...props }: SVGProps<SVGSVGElement> & { d: string }) {
   return (
     <svg fill="currentColor" fillRule="evenodd" viewBox={viewBox} aria-hidden="true" {...props}>

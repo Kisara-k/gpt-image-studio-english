@@ -3,7 +3,7 @@ import type { ColorMode } from '../types'
 import { COLOR_MODE_KEY, resolveDarkMode } from './colorMode'
 import SCRIPT from '../../public/color-mode.js?raw'
 
-// 在模拟的浏览器环境中运行 public/color-mode.js，返回它是否加上了 dark 类
+// Run public/color-mode.js in a simulated browser and inspect the dark class.
 function runEarlyScript(stored: string | null, systemDark: boolean) {
   const classes = new Set<string>()
   const localStorage = { getItem: (key: string) => (key === COLOR_MODE_KEY ? stored : null) }

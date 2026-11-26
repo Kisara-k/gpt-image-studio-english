@@ -11,19 +11,19 @@ mod update;
 
 use tauri::Manager;
 
-/// 命令行程序的入口（`src/bin/cli.rs`），见 `cli::command`
+/// CLI entry point used by src/bin/cli.rs. See cli::command.
 pub fn run_cli() -> std::process::ExitCode {
     cli::command::run()
 }
 
 pub fn run() {
-    // 日志、存储和 WebView2 都使用数据目录，需最先确定；有待迁移的更改时在此完成迁移
+    // Resolve the data folder and complete migration before initializing logging, storage, or WebView2.
     data_dir::prepare();
-    // API 请求和更新插件的 reqwest 都不带加密实现，使用进程默认的 ring（更新插件检查时也会按需安装同一个）
+    // reqwest is built without a bundled crypto backend for API requests and updates. Install the shared ring provider.
     let _ = rustls::crypto::ring::default_provider().install_default();
     tauri::Builder::default()
-        // single-instance 需最先注册，第二个实例启动时把已有主窗口带到前台后退出。
-        // 开启 deep-link feature 后，第二个实例收到的 deep link 会先转交 deep-link 插件，由前端监听导入
+        // Register single-instance first so a second instance focuses the existing main window and exits.
+        // With the deep-link feature, the second instance forwards its link to the plugin for frontend import.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             let Some(win) = app.get_webview_window("main") else {
                 return;
@@ -32,13 +32,13 @@ pub fn run() {
             let _ = win.show();
             let _ = win.set_focus();
         }))
-        // 紧随 single-instance 注册：第二个实例在此之前已退出，不会与已有实例同时写日志文件
+        // Register logging after single-instance so two processes cannot write the same log.
         .plugin(diagnostics::plugin())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_clipboard_manager::init())
-        // 只供 Rust 侧的保存命令弹出对话框，不向前端开放插件命令
+        // Rust save commands use the dialog plugin. The frontend has no plugin permissions.
         .plugin(tauri_plugin_dialog::init())
-        // 边框由 tauri.conf.json 决定（不用系统边框，见 src/components/TitleBar.tsx），不跟随保存的旧值
+        // Use the decorations set by tauri.conf.json so saved window state cannot restore system chrome over TitleBar.tsx.
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
@@ -48,9 +48,9 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
-        // 插件的初始化脚本会替换 window.Notification，前端沿用 Web Notification 的调用即可发出系统通知
+        // The plugin replaces window.Notification, so the frontend can use the standard Web Notification API.
         .plugin(tauri_plugin_notification::init())
-        // 只供 Rust 侧的更新命令使用，不向前端开放插件命令
+        // Rust update commands use the plugin. The frontend has no plugin permissions.
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             storage::commands::tasks_get_all,
@@ -122,8 +122,8 @@ pub fn run() {
         .manage(data_dir::PickedDir::default())
         .manage(http::Requests::default())
         .manage(cli::Cli::default())
-        // 页面重载（含开发时的热重载）后旧页面的请求已无人读取，立即断开；未提交的保存也无人继续，删除临时文件；
-        // 等待旧页面回复的命令行命令也中断
+        // Reload closes pending requests and removes unfinished saves because the previous page cannot finish them.
+        // It also interrupts CLI commands waiting for that frontend to reply.
         .on_page_load(|webview, payload| {
             if payload.event() == tauri::webview::PageLoadEvent::Started {
                 webview.state::<http::Requests>().clear();
@@ -133,9 +133,9 @@ pub fn run() {
         })
         .setup(|app| {
             data_dir::log_notice();
-            // 安装版由 NSIS 注册协议。开发版只在设置了 GPT_IMAGE_STUDIO_REGISTER_DEEP_LINK 时才注册，
-            // 注册会把 HKCU 下的协议改为指向当前开发版程序，覆盖安装版的注册；
-            // 之后需重装正式版，或删除 HKCU\Software\Classes\gpt-image-studio，才能恢复
+            // NSIS registers the protocol for installed builds. Development builds register only when GPT_IMAGE_STUDIO_REGISTER_DEEP_LINK is set.
+            // Development registration points the HKCU protocol entry at the current dev executable.
+            // Reinstall the release or remove HKCU\Software\Classes\gpt-image-studio to undo the development registration.
             #[cfg(all(debug_assertions, windows))]
             if std::env::var_os("GPT_IMAGE_STUDIO_REGISTER_DEEP_LINK").is_some() {
                 use tauri_plugin_deep_link::DeepLinkExt;
@@ -143,9 +143,9 @@ pub fn run() {
                     log::error!("Could not register the deep link protocol: {err}");
                 }
             }
-            // 存储需在主窗口创建前就绪，前端加载后立即会读取任务和图片
+            // Initialize storage before creating the main window because the frontend immediately reads tasks and images.
             let state = storage::init();
-            // WebView2 数据放在数据目录的 webview/ 下，随数据目录走；数据目录不可用时用默认位置，不影响窗口创建
+            // Put WebView2 under the data folder's webview/ subdirectory. Fall back to its normal location if the data folder is unavailable.
             let webview_dir = state
                 .0
                 .as_ref()
@@ -158,7 +158,7 @@ pub fn run() {
                         false
                     }
                 });
-            // 代理设置需在主窗口创建前生效，前端加载后立即可能发出请求
+            // Apply proxy settings before creating the window so the first frontend request uses them.
             app.manage(proxy::Proxy::load(&state));
             app.manage(state);
             cli::start(app.handle());
@@ -166,9 +166,9 @@ pub fn run() {
             tauri::async_runtime::spawn_blocking(move || {
                 update::cleanup(&info.name, &info.version)
             });
-            // WebView2 在页面加载出来之前是白色背景，深色模式下启动会白闪。页面只跟随系统主题，
-            // 创建窗口时就按系统主题设为 body 的背景色（bg-gray-50 / dark:bg-gray-950）；窗口建好后再设置为时已晚。
-            // 读取失败时按浅色处理
+            // WebView2 starts with a white background, which can flash on a dark desktop.
+            // Set the initial window background to the body's light or dark color before the WebView appears.
+            // Fall back to the light color if the theme query fails.
             #[cfg(windows)]
             let dark = windows_registry::CURRENT_USER
                 .open(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
@@ -181,8 +181,8 @@ pub fn run() {
             } else {
                 tauri::window::Color(249, 250, 251, 255)
             };
-            // 主窗口在 tauri.conf.json 中设为 create: false，改由代码创建以便拦截新窗口。
-            // 外部链接由前端转给系统浏览器，其余 target="_blank" 和 window.open 一律拒绝，避免出现不受管理的 WebView2 弹窗
+            // Create the main window in code so new window requests can be intercepted.
+            // Open external links in the system browser and deny other target="_blank" and window.open requests to avoid unmanaged WebView2 windows.
             let builder = tauri::WebviewWindowBuilder::from_config(
                 app.handle(),
                 &app.config().app.windows[0],
@@ -197,7 +197,7 @@ pub fn run() {
         })
         .build(tauri::generate_context!())
         .expect("Could not start the app")
-        // 退出时不会析构托管状态，保存中途关闭窗口需在此删除临时文件
+        // Clean up temporary saves in the exit handler because managed state is not dropped at normal app exit.
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 app.state::<files::Writes>().clear();

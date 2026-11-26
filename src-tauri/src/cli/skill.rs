@@ -1,7 +1,7 @@
-//! 设置“Skill”页的命令：把随安装包附带的 Skill 安装到 AI 工具读取 Skill 的目录。
-//! - 复制到 `~\.claude\skills\gpt-image-studio`（Claude Code）或 `~\.agents\skills\gpt-image-studio`
-//!   （Codex 等；Cursor、VS Code、OpenCode 两处都读）。目标文件夹的 SKILL.md 不是本应用的时不覆盖、不删除。
-//! - 安装包中的 Skill 在资源目录下的 `skills\gpt-image-studio`；开发版没有打包资源，直接用仓库中的。
+//! Settings → Skill installs the bundled Skill in a directory the target tool can read.
+//! - Copy to ~\.claude\skills\gpt-image-studio for Claude Code or ~\.agents\skills\gpt-image-studio for Codex and other tools.
+//!   Cursor, VS Code, and OpenCode can read either location. Only replace or remove directories owned by this app.
+//! - The installer bundles skills\gpt-image-studio under resources. Development builds use the folder in the repository.
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -11,10 +11,10 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
-/// Skill 的文件夹名
+/// Name of the Skill directory.
 const NAME: &str = "gpt-image-studio";
 
-/// 启动时的自动更新与设置页的操作可能同时进行，安装和移除依次执行，避免争用同名的临时文件夹
+/// Serialize boot-time updates and Settings changes so they cannot use the same temporary folders concurrently.
 static EDIT_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -22,22 +22,22 @@ static EDIT_LOCK: Mutex<()> = Mutex::new(());
 pub enum SkillTarget {
     /// `~\.claude\skills`，Claude Code
     Claude,
-    /// `~\.agents\skills`，Codex 等
+    /// ~\.agents\skills, used by Codex and other tools.
     Agents,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum State {
-    /// 找不到用户文件夹
+    /// User directory unavailable.
     NotFound,
-    /// 还没有安装
+    /// Skill absent.
     Absent,
-    /// 已安装，与当前版本一致
+    /// Installed Skill matches the current version.
     Added,
-    /// 已安装，但内容与当前版本不同
+    /// Installed Skill is outdated.
     Outdated,
-    /// 同名文件夹不是本应用的 Skill
+    /// The folder belongs to a different Skill.
     Invalid,
 }
 
@@ -85,13 +85,13 @@ fn skill_path(target: SkillTarget) -> Option<PathBuf> {
     Some(home()?.join(parent).join("skills").join(NAME))
 }
 
-/// 文件夹中的 SKILL.md 是本应用的，才能覆盖或删除
+/// Require the app's SKILL.md before replacing or removing a directory.
 fn is_ours(dir: &Path) -> bool {
     fs::read_to_string(dir.join("SKILL.md"))
         .is_ok_and(|s| s.lines().any(|l| l.trim() == format!("name: {NAME}")))
 }
 
-/// 安装包中的每个文件都在目标中且内容相同
+/// All bundled files exist in the destination with identical contents.
 fn same_files(src: &Path, dst: &Path) -> io::Result<bool> {
     for entry in fs::read_dir(src)? {
         let entry = entry?;
@@ -122,8 +122,8 @@ fn copy_dir(src: &Path, dst: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// 杀毒软件、索引服务等会短暂占用文件，Windows 上改名和删除遇到拒绝访问（5）、共享冲突（32）、锁定冲突（33）时
-/// 从 10 ms 起加倍等待重试，总计约 1.3 秒；持续占用时仍返回错误
+/// Antivirus and indexing can hold files briefly. Retry Windows access denied (5), sharing violation (32), and lock violation (33).
+/// Double the delay starting at 10 ms for about 1.3 seconds total. Return the error if the file stays locked.
 fn retry<T>(mut op: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     let mut wait = Duration::from_millis(10);
     loop {
@@ -141,8 +141,8 @@ fn retry<T>(mut op: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     }
 }
 
-/// 替换时用的临时文件夹和旧版备份。放在 skills 的上一级，避免 AI 工具把它们当成另一个同名 Skill 读取；
-/// skills 可能是指向其他磁盘的链接，按真实位置取上一级，保证与 Skill 在同一磁盘、可以直接改名
+/// Put replacement and backup folders above skills so tools cannot discover duplicate Skill names.
+/// Resolve symlinks before choosing the parent so the temporary directory stays on the same volume for renames.
 fn swap_dirs(dst: &Path) -> io::Result<(PathBuf, PathBuf)> {
     let skills = fs::canonicalize(
         dst.parent()
@@ -157,10 +157,10 @@ fn swap_dirs(dst: &Path) -> io::Result<(PathBuf, PathBuf)> {
     ))
 }
 
-/// 先完整复制到临时文件夹再替换，任何一步失败都保留原有的 Skill
+/// Stage a full copy before replacing the installed Skill. Preserve the installed version if any step fails.
 fn replace_dir(src: &Path, dst: &Path) -> io::Result<()> {
     let (new, old) = swap_dirs(dst)?;
-    // 上次替换中断、只剩旧版备份时先改回原名，再清理其余临时文件夹
+    // Restore a lone backup left by an interrupted replacement before removing other temporary directories.
     if !dst.exists() && old.exists() {
         retry(|| fs::rename(&old, dst))?;
     }
@@ -211,7 +211,7 @@ fn skill_status(target: SkillTarget, src: &Path) -> SkillStatus {
 
 fn dir_state(src: &Path, dst: &Path) -> State {
     if !dst.exists() {
-        // 上次替换中断、只剩旧版备份时按需要更新处理，启动时的自动更新会恢复并更新它
+        // Report an interrupted replacement with only its backup remaining as outdated, so startup can restore and update it.
         let interrupted = swap_dirs(dst).is_ok_and(|(_, old)| old.exists());
         return if interrupted {
             State::Outdated
@@ -244,7 +244,7 @@ fn edit_skill(target: SkillTarget, src: &Path, install: bool) -> Result<(), Stri
         fs::create_dir_all(dst.parent().expect("skill_path has a parent"))
             .and_then(|_| replace_dir(src, &dst))
     } else {
-        // 替换中断留下的备份也一并删除，否则状态仍会显示需要更新；skills 文件夹不存在时没有备份
+        // Remove backups left by interrupted replacements too. Otherwise the Skill would still appear outdated.
         let mut dirs = vec![dst.clone()];
         if let Ok((new, old)) = swap_dirs(&dst) {
             dirs.extend([new, old]);
@@ -268,7 +268,7 @@ fn edit_skill(target: SkillTarget, src: &Path, install: bool) -> Result<(), Stri
     })
 }
 
-/// 在阻塞线程中执行修改（可为空），再读出最新状态
+/// Apply any change on a blocking thread, then read the current status.
 async fn run(
     app: AppHandle,
     edit: impl FnOnce(&Path) -> Result<(), String> + Send + 'static,

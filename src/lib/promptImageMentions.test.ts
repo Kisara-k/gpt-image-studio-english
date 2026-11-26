@@ -137,7 +137,7 @@ describe('prompt image mentions', () => {
       expect(getImageComments(prompt, 1)).toEqual(comments)
       expect(getImageComments(prompt, 0)).toEqual([])
       expect(stripImageMentionMarkers(prompt)).toBe('参考@Image2 Comments调整')
-      // 可见偏移 18 位于胶囊之后，应跳过隐藏的数据段
+      // The visible offset of 18 is after the chip, so skip its hidden data.
       expect(prompt.slice(getPromptIndexFromVisibleIndex(prompt, 18))).toBe('调整')
       expect(getPromptMentionParts(prompt, images)[1]).toEqual({ type: 'mention', text: '@Image2 Comments', imageIndex: 1, mentionText: getImageCommentMention(1, comments) })
     })
@@ -194,7 +194,7 @@ describe('prompt image mentions', () => {
     it('shows the exact request text for task records', () => {
       const prompt = `参考 ${getSelectedImageMentionLabel(0)} ${getImageCommentMention(0, [comments[1]])}`
       expect(getTaskPromptText(prompt, 1)).toBe('参考 [image 1]\n\n[image 1] notes:\n1. (X=10%, Y=80%) 删除')
-      // 原本就空了一行时不再重复补空行
+      // Keep the single existing blank line.
       expect(getTaskPromptText(`前\n\n${getImageCommentMention(0, [comments[1]])}\n\n后`, 1)).toBe('前\n\n[image 1] notes:\n1. (X=10%, Y=80%) 删除\n\n后')
     })
   })

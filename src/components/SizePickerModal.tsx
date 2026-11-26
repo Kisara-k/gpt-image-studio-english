@@ -9,7 +9,7 @@ interface Props {
   currentSize: string
   onSelect: (size: string) => void
   onClose: () => void
-  /** 不能使用自动尺寸的原因；设置后“自动”置灰 */
+  /** Reason auto size is unavailable. Disable Auto when set. */
   autoDisabledReason?: string
   codexCli?: boolean
   seedream?: boolean
@@ -84,7 +84,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
 
   const [hintVisible, setHintVisible] = useState(false)
   const hintTimerRef = useRef<number | null>(null)
-  // 当前显示原因的置灰按钮
+  // Disabled control showing its reason.
   const [disabledHint, setDisabledHint] = useState<string | null>(null)
 
   useEffect(() => () => {
@@ -155,7 +155,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
     }, 450)
   }
 
-  // 置灰按钮不响应鼠标和点击事件，由外层容器在悬停或轻点时显示原因，移开或点别处时关闭
+  // Let the wrapper show the reason on hover or tap because a disabled button cannot receive pointer events.
   const disabledHintHandlers = (key: string, disabled: boolean) => ({
     onMouseEnter: () => {
       if (disabled) setDisabledHint(key)

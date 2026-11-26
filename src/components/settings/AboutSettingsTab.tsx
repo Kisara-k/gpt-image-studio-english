@@ -15,7 +15,7 @@ interface AboutRowProps {
   highlight?: boolean
 }
 
-/** 列表中的一行：有 href 时为外链，否则为按钮 */
+/** A row links outside the app when href is present and acts as a button otherwise. */
 function AboutRow({ icon, title, subtitle, right, href, onClick, disabled, highlight }: AboutRowProps) {
   const className = `flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors disabled:cursor-default ${highlight ? 'bg-blue-500/[0.08] hover:bg-blue-500/[0.12] focus-visible:bg-blue-500/[0.12] dark:bg-blue-500/[0.12] dark:hover:bg-blue-500/[0.16] dark:focus-visible:bg-blue-500/[0.16]' : 'hover:bg-black/[0.03] focus-visible:bg-black/[0.03] dark:hover:bg-white/[0.04] dark:focus-visible:bg-white/[0.04]'}`
   const content = (
@@ -44,7 +44,7 @@ function AboutRow({ icon, title, subtitle, right, href, onClick, disabled, highl
   )
 }
 
-/** 设置页样式的卡片：标题行下是以细线分隔的若干行 */
+/** Settings card with a header and separated rows. */
 function AboutCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06]">
@@ -69,7 +69,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
   const handleCheck = async () => {
     setChecking(true)
     try {
-      // 手动检查只复用一分钟内的缓存；有新版本时直接打开更新弹窗（即使该版本已被忽略）
+      // A manual update check can reuse results less than a minute old. Open Updates for a newer version even if the user skipped it.
       const next = await checkForUpdates(MANUAL_CHECK_MIN_INTERVAL_MS)
       if (next && compareVersions(next.version, __APP_VERSION__) > 0) setUpdateModalOpen(true)
       else showToast('You’re up to date', 'success')

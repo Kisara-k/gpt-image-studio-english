@@ -4,10 +4,10 @@ import ViewportTooltip from './ViewportTooltip'
 
 const KEY_REUSE_HINT = 'This profile will send its saved API key to the new API address. Confirm that you trust this address.'
 
-// 字面值用等宽字体；程序生成的固定标签用常规字体；说明性占位值再加斜体弱化
+// Use monospace for literal values, regular text for app labels, and italics for explanatory placeholders.
 const valueClass = (value: ImportLinkDiffValue) => `min-w-0 break-all ${value.hint ? 'font-sans italic opacity-80' : value.fixed ? 'font-sans' : ''}`
 
-/** 地址变了而继续使用已保存的 Key 时，标题旁的提示图标；气泡通过 portal 显示，不会被滚动区域裁切 */
+/** Flag a changed URL that reuses the saved key. Render the tooltip in a portal so the scrolling pane does not clip it. */
 function KeyReuseHint() {
   const tooltip = useTooltip()
   return (
@@ -33,7 +33,7 @@ function KeyReuseHint() {
   )
 }
 
-/** 导入确认框中的配置变化，按上下 diff 展示；文本均已在 describeImportLink 中做过安全处理，这里只按原样显示 */
+/** Show before and after values from describeImportLink, which already prepares them for display. */
 export default function ImportLinkDiff({ desc }: { desc: ReturnType<typeof describeImportLink> }) {
   return (
     <div className="space-y-3 text-sm">

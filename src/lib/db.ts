@@ -13,7 +13,7 @@ export const CURRENT_THUMBNAIL_VERSION = THUMBNAIL_VERSION
 
 const imageDimensionsPending = new Map<string, Promise<{ width: number; height: number } | undefined>>()
 
-// 底层存取按平台转发：网页版用 IndexedDB，客户端用 Rust 侧的 SQLite 与图片文件；标注类型以约束两套实现接口一致
+// IndexedDB backs the web interface, and SQLite and image files back the desktop app. The types enforce the same storage contract.
 const backend: typeof indexedDbBackend = isTauri ? tauriBackend : indexedDbBackend
 
 export const {
@@ -40,7 +40,7 @@ export function putTask(task: TaskRecord): Promise<IDBValidKey> {
   return backend.putTask(normalizeTaskImageMetadata(task))
 }
 
-/** 旧任务记录没有 GPT Image 2.6 参数，帧参数也可能为 null，读出时补全，之后使用的任务参数都是完整的 */
+/** Fill missing GPT Image 2.6 settings and null frame parameters when loading legacy tasks. */
 export async function getAllTasks(): Promise<TaskRecord[]> {
   return (await backend.getAllTasks()).map((task) => ({
     ...task,
@@ -64,7 +64,7 @@ async function saveImageDimensions(id: string, size: { width: number; height: nu
   }
 }
 
-/** 优先复用原图元数据；旧记录缺失时按需补全，同一张图片的并发读取共用一次解析。 */
+/** Reuse stored dimensions first. Share the decode for concurrent requests when older records lack them. */
 export async function getImageDimensions(id: string): Promise<{ width: number; height: number } | undefined> {
   const pending = imageDimensionsPending.get(id)
   if (pending) return pending
@@ -177,8 +177,8 @@ export interface StoreImageResult {
 }
 
 /**
- * 存储图片，若已存在（按 hash 去重）则跳过。
- * 返回 image id 及图片真实宽高。
+ * Store images by hash and skip duplicates.
+ * Return the image ID and measured dimensions.
  */
 export async function storeImage(dataUrl: string, source: NonNullable<StoredImage['source']> = 'upload'): Promise<string> {
   return (await storeImageWithSize(dataUrl, source)).id

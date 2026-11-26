@@ -1,6 +1,6 @@
-//! 应用内更新：用 updater 插件检查并下载更新包（下载时插件会校验签名），
-//! 通过校验的安装包保存到 <数据目录>/updates/，并记录版本号和 sha256。
-//! 之后无论远端是否已有更新的版本，都直接安装这个已下载的版本，重启应用后仍可安装
+//! The updater plugin verifies update signatures when it downloads packages.
+//! Keep the verified installer in <data-dir>/updates/ with its version and SHA-256.
+//! Install the downloaded version after restart or even if a newer version has been published in the meantime.
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ use crate::{files, storage};
 const META_FILE: &str = "update.json";
 const PACKAGE_FILE: &str = "update.bin";
 
-/// 下载或安装进行中；重复调用直接报错，校验命令也不触碰正在写入的文件
+/// Allow one download or install at a time. Validation skips files that are still being written.
 static BUSY: AtomicBool = AtomicBool::new(false);
 
 struct BusyGuard;
@@ -39,7 +39,7 @@ fn acquire() -> Result<BusyGuard, String> {
     Ok(BusyGuard)
 }
 
-/// 本次运行中下载完成的更新信息，安装时直接使用，不必再联网检查
+/// Keep the completed Update handle in memory to install without another network check.
 static DOWNLOADED: Mutex<Option<Update>> = Mutex::new(None);
 
 #[derive(Serialize, Deserialize)]
@@ -68,8 +68,8 @@ fn read_meta(dir: &Path) -> Option<Meta> {
     serde_json::from_slice(&fs::read(dir.join(META_FILE)).ok()?).ok()
 }
 
-/// 读取版本高于当前运行版本且通过 sha256 校验的安装包；版本不高于当前版本时只返回 None（交给启动清理），
-/// sha256 校验失败时删除
+/// Read a verified installer only if it is newer than the running version. Startup handles older files.
+/// Remove a package if its SHA-256 does not match.
 fn read_saved(dir: &Path, current: &Version) -> Option<(Meta, Vec<u8>)> {
     let meta =
         read_meta(dir).filter(|meta| parse_version(&meta.version).is_some_and(|v| v > *current))?;
@@ -91,7 +91,7 @@ fn save(dir: &Path, update: &Update, bytes: &[u8]) -> std::io::Result<()> {
     }
     fs::create_dir_all(dir)?;
     fs::write(dir.join(PACKAGE_FILE), bytes)?;
-    // 元数据最后写入，中途失败时不会留下看似完整的记录
+    // Write metadata last so interrupted downloads cannot look complete.
     let meta = Meta {
         version: update.version.clone(),
         sha256: format!("{:x}", Sha256::digest(bytes)),
@@ -99,12 +99,12 @@ fn save(dir: &Path, update: &Update, bytes: &[u8]) -> std::io::Result<()> {
     fs::write(dir.join(META_FILE), serde_json::to_vec(&meta)?)
 }
 
-/// Windows 上文件被其他进程占用（ERROR_SHARING_VIOLATION / ERROR_LOCK_VIOLATION）
+/// Another Windows process holds the file (ERROR_SHARING_VIOLATION or ERROR_LOCK_VIOLATION).
 fn is_locked(err: &io::Error) -> bool {
     cfg!(windows) && matches!(err.raw_os_error(), Some(32 | 33))
 }
 
-/// 保存失败中用户能自行处理的原因给出不带冒号的整句，前端提示会把“标题：详情”截成只剩标题
+/// Put actionable save failures in complete messages so the frontend does not remove the guidance as colon-delimited detail.
 fn save_error(err: io::Error) -> String {
     if is_locked(&err) {
         return "The update file is in use. Try again shortly".into();
@@ -116,7 +116,7 @@ fn save_error(err: io::Error) -> String {
     }
 }
 
-/// 安装失败的常见原因：写入临时安装程序失败，或 ShellExecute 启动安装程序失败
+/// Common installation failures occur while copying to a temporary folder or starting the installer with ShellExecute.
 fn install_error(err: Error) -> String {
     let Error::Io(err) = err else {
         return match err {
@@ -137,9 +137,9 @@ fn install_error(err: Error) -> String {
     }
 }
 
-/// 启动时清理：删除已安装（版本不高于当前版本）或无法识别的更新包；
-/// 以及插件安装时写到系统临时目录的安装程序。插件运行安装程序后直接 process::exit，来不及删除，
-/// 目录名为 “<应用名>-<版本>-updater-<6 位随机字符>”，只删除名称完全符合且版本不高于当前版本的目录
+/// At startup, remove obsolete or unrecognizable update packages.
+/// Also clean the updater's temporary installer folders because the plugin calls process::exit before it can remove them.
+/// Only remove folders named <app>-<version>-updater-<six random characters> whose version is at most the current version.
 pub fn cleanup(app_name: &str, current: &Version) {
     if let Ok(dir) = updates_dir() {
         let stale = dir.exists()
@@ -170,17 +170,17 @@ pub fn cleanup(app_name: &str, current: &Version) {
         if !installed || !random || !entry.file_type().is_ok_and(|t| t.is_dir()) {
             continue;
         }
-        // 安装程序可能仍在收尾而占用文件，失败时留到下次启动再删
+        // If the installer still holds a file, retry cleanup at the next startup.
         if let Err(err) = fs::remove_dir_all(entry.path()) {
             log::warn!("Could not remove the temporary installer: {err}");
         }
     }
 }
 
-/// any 为 true 时不比较版本，只为取得安装所需的 Update 句柄
+/// When any is true, get an Update handle without comparing versions.
 async fn check<R: Runtime>(app: &AppHandle<R>, any: bool) -> Result<Update, String> {
     let builder = app.updater_builder().timeout(Duration::from_secs(30));
-    // 与 API 请求使用同一代理设置；检查得到的 Update 会带上这里的代理设置，下载时沿用
+    // Reuse the API proxy. Update retains the proxy settings from its check for the subsequent download.
     let builder = match app.state::<Proxy>().route() {
         Route::System => builder,
         Route::Direct => builder.no_proxy(),
@@ -191,7 +191,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>, any: bool) -> Result<Update, Stri
     } else {
         builder
     };
-    // 仅开发版允许用环境变量指向本地模拟更新源（插件在 debug 构建下放行 http），发布版始终使用配置中的地址
+    // Debug builds can use a local mock update source from the environment. Release builds always use the configured source.
     #[cfg(debug_assertions)]
     let builder = match std::env::var("GIP_UPDATER_ENDPOINT") {
         Ok(url) => {
@@ -222,7 +222,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>, any: bool) -> Result<Update, Stri
     }
 }
 
-/// 本地有效安装包的版本（高于当前运行版本且通过 sha256 校验），没有时返回 None
+/// Return the version of a verified local installer newer than the running app, or None.
 #[tauri::command]
 pub async fn update_ready<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, String> {
     if BUSY.load(Ordering::Acquire) {
@@ -237,8 +237,8 @@ pub async fn update_ready<R: Runtime>(app: AppHandle<R>) -> Result<Option<String
     .map_err(|err| format!("Update verification ended unexpectedly: {err}"))
 }
 
-/// 下载 version 对应的更新包并保存（覆盖旧包），下载进度经 on_progress 传给前端。
-/// version 为 Release 列表中的最新版本，latest.json 尚未同步到该版本时不下载
+/// Replace any older package with the requested version. Send download progress through on_progress.
+/// version comes from the newest release. Wait if latest.json has not been published for that version yet.
 #[tauri::command]
 pub async fn update_download<R: Runtime>(
     app: AppHandle<R>,
@@ -250,7 +250,7 @@ pub async fn update_download<R: Runtime>(
     if parse_version(&update.version) != parse_version(&version) {
         return Err("The latest installer is still being published. Try again shortly".into());
     }
-    // 插件下载默认不设超时，网络卡住时按钮会一直停在下载中
+    // The plugin has no default download timeout, so a stalled connection would leave the UI waiting indefinitely.
     update.timeout = Some(Duration::from_secs(600));
     let mut downloaded = 0u64;
     let mut last = Instant::now();
@@ -258,7 +258,7 @@ pub async fn update_download<R: Runtime>(
         .download(
             |len, total| {
                 downloaded += len as u64;
-                // 数据块很小，限制通知频率，避免大量 IPC 消息
+                // Throttle progress callbacks because small download chunks would generate too many IPC messages.
                 if last.elapsed() < Duration::from_millis(100) && total != Some(downloaded) {
                     return;
                 }
@@ -300,9 +300,9 @@ pub async fn update_download<R: Runtime>(
     Ok(())
 }
 
-/// 校验本地安装包后安装并重启，安装的始终是已下载的版本；Windows 上插件启动安装程序后直接退出应用，由安装程序重新打开。
-/// 插件的 install 只能通过 Update 调用（Windows 上按安装包内容判断类型，版本只用于临时文件名）：
-/// 安装时不读取下载地址和签名。本次运行中下载的直接使用；重启后没有时联网检查取得句柄，只需把版本改为已下载的版本
+/// Verify and install the downloaded package. The Windows installer restarts the app after the plugin exits.
+/// Install requires an Update handle. On Windows the package determines the installer type and the version only names the temporary file.
+/// Reuse this session's download handle. After restart, check for an Update handle and set its version to the local package version.
 #[tauri::command]
 pub async fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     let _busy = acquire()?;
@@ -325,7 +325,7 @@ pub async fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String>
             update
         }
     };
-    // Windows 上插件启动安装程序后直接 process::exit，不会触发 RunEvent::Exit，需先删除未提交保存的临时文件
+    // Drop unfinished saves before installation because the Windows updater exits without emitting RunEvent::Exit.
     app.state::<files::Writes>().clear();
     update.install(bytes).map_err(|err| {
         log::warn!("Could not install the update: {err}");
@@ -366,7 +366,7 @@ mod tests {
             install_error(Error::Io(io::Error::from_raw_os_error(32))),
             "The installer is in use. Try again shortly"
         );
-        // ERROR_ACCESS_DENIED / ERROR_FILE_NOT_FOUND 经 ErrorKind 映射
+        // ERROR_ACCESS_DENIED and ERROR_FILE_NOT_FOUND map through ErrorKind.
         assert_eq!(
             install_error(Error::Io(io::Error::from_raw_os_error(5))),
             "The installer could not be written or started. Security software may be blocking it"

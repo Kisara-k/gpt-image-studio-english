@@ -20,7 +20,7 @@ export async function callImageApi(opts: CallApiOptions): Promise<CallApiResult>
   const inputImageDataUrls = await Promise.all(opts.inputImageDataUrls.map(toApiInputImageDataUrl))
   const inputImageUrls = opts.inputImageUrls ? [...opts.inputImageUrls] : undefined
   let markupDataUrl = opts.markupDataUrl
-  // 接口不支持 markup，或已有遮罩（两者不能同时使用）时，把标注直接画进第一张图
+  // Composite annotations onto the first image if the API lacks a markup field or the request includes a mask.
   if (markupDataUrl && inputImageDataUrls.length && (opts.maskDataUrl || !supportsImageMarkup(profile))) {
     inputImageDataUrls[0] = await composeMarkupDataUrl(inputImageDataUrls[0], markupDataUrl)
     if (inputImageUrls) inputImageUrls[0] = null

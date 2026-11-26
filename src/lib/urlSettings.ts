@@ -22,7 +22,7 @@ function getProfileDedupKey(profile: ApiProfile) {
     profile.provider,
     profile.baseUrl.trim().toLowerCase(),
     profile.apiKey.trim(),
-    // URL 新建的配置尚未规整，按规整后的模型列表比较才能命中已保存的配置
+    // Normalize model lists from new URL profiles before looking for a match among saved profiles.
     normalizeModelList(profile.model),
     profile.imageGenerationModel?.trim(),
     profile.apiMode,
@@ -160,8 +160,8 @@ export function activateFirstImportedProfile(settings: AppSettings, importedSett
 }
 
 /**
- * 仅展示预置配置模式：从 URL 参数中提取可覆盖的字段，patch 到当前活跃配置上。
- * 不新建配置、不导入自定义服务商、不切换 provider。
+ * In preset-only mode, patch permitted URL fields into the active profile.
+ * Keep the current provider and leave the saved profile and provider lists unchanged.
  */
 function buildPresetConfigOnlySettingsFromUrlParams(currentSettings: Partial<AppSettings> | unknown, searchParams: URLSearchParams, apiKeyOnly = false): Partial<AppSettings> {
   const settings = normalizeSettings(currentSettings)
@@ -176,7 +176,7 @@ function buildPresetConfigOnlySettingsFromUrlParams(currentSettings: Partial<App
   const isOpenAI = targetProfile.provider === 'openai'
   const patch: Partial<typeof targetProfile> = {}
 
-  // 从 ?settings= JSON 中提取同 provider 的 profile 字段
+  // Read profile fields for the matching provider from the ?settings= JSON.
   const importedSettings = ensureUrlSettingsProfileIds(getUrlSettingsPayload(searchParams), currentSettings)
   if (importedSettings && typeof importedSettings === 'object' && !Array.isArray(importedSettings)) {
     const profiles = (importedSettings as Record<string, unknown>).profiles
@@ -217,7 +217,7 @@ function buildPresetConfigOnlySettingsFromUrlParams(currentSettings: Partial<App
     }
   }
 
-  // 查询参数覆盖（优先级高于 settings JSON）
+  // Individual query parameters take precedence over the settings JSON.
   const apiUrlParam = searchParams.get('apiUrl')
   const apiKeyParam = searchParams.get('apiKey')
   const modelParam = searchParams.get('model')
@@ -294,7 +294,7 @@ function buildRegularSettingsFromUrlParams(currentSettings: Partial<AppSettings>
   const hasLegacyOpenAIParams = hasOptionalParams || apiUrlParam !== null || apiKeyParam !== null || codexCliParam !== null || apiMode !== undefined || modelParam !== null || imageGenerationModelParam !== null || profileNameParam !== null || reasoningEffortParam !== null || streamImagesParam !== null || streamPartialImagesParam !== null
   const current = normalizeSettings(currentSettings)
   const merged = importedSettings == null ? undefined : mergeImportedSettings(current, importedSettings)
-  // URL 仅导入 API 配置，其他设置沿用本地值；复用相同配置时保留本地的默认标记，分享链接不携带该标记
+  // A shared link imports API profiles only. Reused profiles keep their local default flag, which the link does not carry.
   const settings = merged
     ? activateFirstImportedProfile(normalizeSettings({
         ...current,
