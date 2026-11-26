@@ -42,6 +42,12 @@ For metadata updates, export only `id`, `title`, `description`, `tags`, `tips`, 
 
 The metadata pass used only the exported metadata, so body translation is deferred. Keep the original Chinese prompt alongside an English variant keyed by the same template ID. When English variants are available, add a persisted Prompt Library preference for Chinese or English. Default existing installations to Chinese to preserve the payload they already receive. Resolve the selection in one place for preview, Use prompt, Append prompt, and Copy template. If English is unavailable for a template, use the Chinese payload and show that language in the preview. Preserve placeholders and any literal text the generated image should contain. A bilingual interface and a prompt language preference can be shipped independently.
 
+### English prompt bodies and editable fields
+
+1. Add the persisted language choice to the existing Prompt Library and keep the original available for every entry. For each English body with clear substitutions, store stable field names, visible English labels, and example defaults beside its text, keyed by the catalog ID. Keep source data and attribution intact.
+2. Show those fields directly above the live prompt preview on desktop and mobile. Use the same rendered text for Preview, Use, Append, and Copy. Use defaults for empty inputs and reset field edits when switching templates. A translation with no fields still uses the same preview and actions.
+3. Verify an initial batch with short creative prompts, rendered text, and structured input. Then translate and review the rest of the catalog in source batches. Validate English coverage against the normalized catalog IDs, preserve explicit image text and structured syntax, and review the fields against the default output. Check persistence, language fallback, all three actions, and field editing at wide and narrow widths.
+
 The figures below describe the original localization workload. Refer to the checklist above for current status.
 
 ## Content and token budget
