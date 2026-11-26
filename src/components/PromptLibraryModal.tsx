@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BUILT_IN_PROMPT_TEMPLATES,
+  getPromptTemplateEnglishMetadata,
+  getPromptTemplateExampleAlt,
   PROMPT_TEMPLATE_CATEGORIES,
   PROMPT_TEMPLATE_LABELS,
   getPromptTemplateSubcategories,
@@ -132,6 +134,7 @@ function TemplateDetailPanel({
 }) {
   const showSubcategoryBadge = template.subcategory !== template.category
   const hasChinesePrompt = /\p{Script=Han}/u.test(template.prompt)
+  const metadata = getPromptTemplateEnglishMetadata(template)
 
   return (
     <div className={`flex min-h-full flex-col ${compact ? 'relative px-4 pb-4 pt-3' : 'p-4 sm:p-5'}`}>
@@ -152,8 +155,8 @@ function TemplateDetailPanel({
           {showSubcategoryBadge && <TemplateBadge tone="ink">{PROMPT_TEMPLATE_LABELS[template.subcategory]}</TemplateBadge>}
           <TemplateBadge tone="warm">{template.recommendedSize}</TemplateBadge>
         </div>
-        <h3 className={`${compact ? 'text-lg' : 'text-xl'} font-bold leading-tight text-zinc-950 dark:text-zinc-50`}>{template.title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{template.description}</p>
+        <h3 className={`${compact ? 'text-lg' : 'text-xl'} font-bold leading-tight text-zinc-950 dark:text-zinc-50`}>{metadata.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{metadata.description}</p>
       </div>
 
       {template.imageUrl ? (
@@ -166,7 +169,7 @@ function TemplateDetailPanel({
         >
           <TemplatePreviewImage
             src={template.imageUrl}
-            alt={template.imageAlt ?? template.title}
+            alt={getPromptTemplateExampleAlt(template)}
             className={`bg-zinc-100 transition duration-200 group-hover:scale-[1.015] dark:bg-zinc-950 ${
               compact ? 'max-h-[38vh]' : 'max-h-[62vh] sm:max-h-[520px] lg:max-h-[54vh]'
             }`}
@@ -181,7 +184,7 @@ function TemplateDetailPanel({
         <div className="overflow-hidden rounded-3xl border border-zinc-200/70 bg-zinc-50 shadow-sm dark:border-white/[0.08] dark:bg-white/[0.03]">
           <TemplatePreviewImage
             src={template.imageUrl}
-            alt={template.imageAlt ?? template.title}
+            alt={getPromptTemplateExampleAlt(template)}
             className={compact ? 'max-h-[38vh]' : 'max-h-[62vh] sm:max-h-[520px] lg:max-h-[54vh]'}
             fit="contain"
             sizing="intrinsic"
@@ -222,9 +225,10 @@ function TemplateDetailPanel({
           href={template.sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-2 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+          className="mt-2 flex flex-col items-center gap-0.5 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-center text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
         >
           View original post
+          <span className="max-w-full break-words text-xs">{metadata.source}</span>
         </a>
       )}
 
@@ -247,7 +251,7 @@ function TemplateDetailPanel({
       <div className="mt-5">
         <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Tips</div>
         <div className="space-y-2">
-          {template.tips.map((tip) => (
+          {metadata.tips.map((tip) => (
             <div
               key={tip}
               className="rounded-2xl border border-emerald-200/60 bg-emerald-50/70 px-3 py-2.5 text-[13px] leading-relaxed text-emerald-900 dark:border-emerald-400/10 dark:bg-emerald-400/[0.08] dark:text-emerald-100"
@@ -618,6 +622,7 @@ export default function PromptLibraryModal() {
                   {filteredTemplates.map((template, index) => {
                     const selected = selectedTemplate?.id === template.id
                     const showSubcategoryBadge = template.subcategory !== template.category
+                    const metadata = getPromptTemplateEnglishMetadata(template)
 
                     return (
                       <button
@@ -636,7 +641,7 @@ export default function PromptLibraryModal() {
                         <div className="mb-3 grid grid-cols-[118px_minmax(0,1fr)] gap-3">
                           <TemplatePreviewImage
                             src={template.imageUrl}
-                            alt={template.imageAlt ?? template.title}
+                            alt={getPromptTemplateExampleAlt(template)}
                             className="h-[118px] rounded-2xl"
                           />
                           <div className="min-w-0">
@@ -646,7 +651,7 @@ export default function PromptLibraryModal() {
                               <TemplateBadge tone="warm">{template.recommendedSize}</TemplateBadge>
                             </div>
                             <h3 className="text-[15px] font-bold leading-snug text-zinc-950 dark:text-zinc-50">
-                              {template.title}
+                              {metadata.title}
                             </h3>
                             <div className="mt-2 flex items-center gap-2">
                               <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${selected ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-400 dark:bg-white/[0.06] dark:text-zinc-500'}`}>
@@ -657,11 +662,11 @@ export default function PromptLibraryModal() {
                         </div>
 
                         <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300">
-                          {template.description}
+                          {metadata.description}
                         </p>
 
                         <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
-                          {template.tags.map((tag) => (
+                          {metadata.tags.map((tag) => (
                             <span
                               key={tag}
                               className="rounded-lg bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-500 dark:bg-white/[0.06] dark:text-zinc-400"
@@ -685,7 +690,7 @@ export default function PromptLibraryModal() {
                 onApply={applyTemplate}
                 onAppend={appendTemplate}
                 onCopy={copyTemplatePrompt}
-                onZoom={(template) => setZoomImage({ src: template.imageUrl!, alt: template.imageAlt ?? template.title })}
+                onZoom={(template) => setZoomImage({ src: template.imageUrl!, alt: getPromptTemplateExampleAlt(template) })}
               />
             ) : (
               <div className="flex min-h-full items-center justify-center p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
@@ -712,7 +717,7 @@ export default function PromptLibraryModal() {
                   onApply={applyTemplate}
                   onAppend={appendTemplate}
                   onCopy={copyTemplatePrompt}
-                  onZoom={(template) => setZoomImage({ src: template.imageUrl!, alt: template.imageAlt ?? template.title })}
+                  onZoom={(template) => setZoomImage({ src: template.imageUrl!, alt: getPromptTemplateExampleAlt(template) })}
                   onClose={closeMobileDetail}
                 />
               </div>

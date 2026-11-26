@@ -16,7 +16,17 @@ The next pass translated source comments, maintainer instructions, the bundled S
 - A dedicated translator agent would repeat the same glossary and consume additional context. For the first pass, the skill and a single integration pass keep terminology and shared behavior consistent. Parallel agents become useful for large, independent catalog batches or a read-only compatibility review. Give each batch disjoint stable IDs and a common glossary. Have the main agent merge results and verify coverage. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 - Inventory text by feature, including errors, ARIA names, empty states, and native boundaries. Classify each item as interface copy, preserved data, external content, or a runtime contract. Validate template placeholders and search keys before checking the UI at wide and narrow widths. Exercise old backups and mixed English and Chinese image references. [Codex best practices](https://learn.chatgpt.com/guides/best-practices)
 
-The inventory and workstreams below also describe a possible bilingual rollout. A selectable locale, locale catalogs, and translated prompt variants can be evaluated as a separate milestone.
+## Prompt library browsing
+
+The library uses English titles, descriptions, tags, tips, source labels, and example image descriptions for all 947 shipped templates. The English metadata file uses the stable IDs from the normalized and deduplicated catalog. The English descriptions reuse translations of repeated source phrases for use cases and visual features. Standard image descriptions use the English title. Images with distinct source descriptions have explicit English alt text. Search matches English metadata and taxonomy along with the original Chinese fields and prompt text. The original catalog still supplies template IDs, asset and source URLs, sizes, ordering, and prompt text. [English metadata](../src/lib/promptTemplateEnglishMetadata.json) · [Catalog tests](../src/lib/promptTemplates.test.ts)
+
+For metadata updates, export only `id`, `title`, `description`, `tags`, `tips`, `source`, and `imageAlt` from `BUILT_IN_PROMPT_TEMPLATES`. Leave `prompt` out of the translation input. Check for unmatched IDs, accidental duplicates, missing fields, and labels that diverge from their examples. Run the build and tests, then check English and Chinese search and a template's detail view on desktop and mobile.
+
+### Future prompt language setting
+
+The metadata pass used only the exported metadata, so body translation is deferred. Keep the original Chinese prompt alongside an English variant keyed by the same template ID. When English variants are available, add a persisted Prompt Library preference for Chinese or English. Default existing installations to Chinese to preserve the payload they already receive. Resolve the selection in one place for preview, Use prompt, Append prompt, and Copy template. If English is unavailable for a template, use the Chinese payload and show that language in the preview. Preserve placeholders and any literal text the generated image should contain. A bilingual interface and a prompt language preference can be shipped independently.
+
+The workstreams below document the original inventory and the remaining options for a bilingual rollout.
 
 ## Content and token budget
 

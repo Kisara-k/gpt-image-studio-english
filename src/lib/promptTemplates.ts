@@ -1,4 +1,5 @@
 import { EXPANDED_PROMPT_TEMPLATES } from './promptTemplateData'
+import englishMetadata from './promptTemplateEnglishMetadata.json'
 
 export const PROMPT_TEMPLATE_CATEGORIES = [
   '运营',
@@ -1075,6 +1076,18 @@ function dedupeTemplates(templates: PromptTemplateInput[]) {
 
 export const BUILT_IN_PROMPT_TEMPLATES: PromptTemplate[] = dedupeTemplates(EXPANDED_PROMPT_TEMPLATES)
 
+type PromptTemplateMetadata = Pick<PromptTemplate, 'title' | 'description' | 'tags' | 'source' | 'tips' | 'imageAlt'>
+const ENGLISH_METADATA: Partial<Record<string, PromptTemplateMetadata>> = englishMetadata
+
+export function getPromptTemplateEnglishMetadata(template: PromptTemplate): PromptTemplateMetadata {
+  return ENGLISH_METADATA[template.id] ?? template
+}
+
+export function getPromptTemplateExampleAlt(template: PromptTemplate) {
+  const metadata = getPromptTemplateEnglishMetadata(template)
+  return metadata.imageAlt ?? `Example: ${metadata.title}`
+}
+
 function normalizeQuery(query: string) {
   return query.trim().toLowerCase()
 }
@@ -1109,6 +1122,7 @@ export function searchPromptTemplates(query: string, templates = BUILT_IN_PROMPT
   if (!normalizedQuery) return templates
 
   return templates.filter((template) => {
+    const metadata = getPromptTemplateEnglishMetadata(template)
     const haystack = [
       template.title,
       template.category,
@@ -1116,8 +1130,14 @@ export function searchPromptTemplates(query: string, templates = BUILT_IN_PROMPT
       template.description,
       template.tags.join(' '),
       template.prompt,
+      metadata.title,
+      metadata.description,
+      metadata.tags.join(' '),
+      metadata.source,
+      ...metadata.tips,
+      PROMPT_TEMPLATE_LABELS[template.category],
+      PROMPT_TEMPLATE_LABELS[template.subcategory],
     ].join('\n').toLowerCase()
-    const labels = `${PROMPT_TEMPLATE_LABELS[template.category]}\n${PROMPT_TEMPLATE_LABELS[template.subcategory]}`.toLowerCase()
-    return haystack.includes(normalizedQuery) || labels.includes(normalizedQuery)
+    return haystack.includes(normalizedQuery)
   })
 }
