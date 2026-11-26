@@ -57,14 +57,14 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
   // 对话框只有一个，多个链接同时到达时依次提示，也不覆盖其他正在显示的对话框
   promptQueue = promptQueue.then(async () => {
     // 用户刚打开的链接暂缓时告知原因；剪贴板触发的不提示，避免打扰
-    if (opened && useStore.getState().showSettings) useStore.getState().showToast('关闭设置后将处理导入配置', 'info')
+    if (opened && useStore.getState().showSettings) useStore.getState().showToast('The import link will be processed after Settings closes', 'info')
     await waitIdle()
     const desc = describeImportLink(params, useStore.getState().settings)
     const dialog: NonNullable<ReturnType<typeof useStore.getState>['confirmDialog']> = {
-      title: '导入配置',
+      title: 'Import profile',
       message: desc.summary,
       content: desc.notes.length || desc.groups.length ? createElement(ImportLinkDiff, { desc }) : undefined,
-      confirmText: '导入',
+      confirmText: 'Import',
       icon: 'info',
       awaitAction: true,
       action: async () => {
@@ -78,10 +78,10 @@ export function promptImportLink(input: string | URLSearchParams, opened = false
           // 恢复原活动配置时同步还原地址、模型等派生字段，只剩切换时配置内容应一致
           const switched = after.activeProfileId !== before.activeProfileId
             && JSON.stringify(normalizeSettings({ ...after, activeProfileId: before.activeProfileId })) === JSON.stringify(before)
-          state.showToast(switched ? `已切换到「${after.profiles.find((profile) => profile.id === after.activeProfileId)?.name}」` : '配置已导入', 'success')
+          state.showToast(switched ? `Switched to “${after.profiles.find((profile) => profile.id === after.activeProfileId)?.name}”` : 'Profile imported', 'success')
         } catch (err) {
-          console.error('导入链接中的配置失败：', err)
-          useStore.getState().showToast('导入配置失败', 'error')
+          console.error('Could not import the linked profile:', err)
+          useStore.getState().showToast('Could not import the profile', 'error')
         }
       },
     }
@@ -120,7 +120,7 @@ export function useImportLinks(ready: boolean) {
       launchLinkChecked = true
       getCurrent()
         .then((urls) => urls?.forEach((url) => promptImportLink(url, true)))
-        .catch((err) => console.warn('读取启动链接失败：', err))
+        .catch((err) => console.warn('Could not read the startup link:', err))
     }
     checkClipboard()
 

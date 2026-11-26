@@ -17,7 +17,7 @@ export default function StorageInfoSection() {
     getStorageInfo()
       .then(setInfo)
       .catch((err) => {
-        console.error('读取存储信息失败：', err)
+        console.error('Could not read storage information:', err)
         setError(err instanceof Error ? err.message : String(err))
       })
   }, [])
@@ -26,18 +26,18 @@ export default function StorageInfoSection() {
     try {
       await openStorageDir()
     } catch (err) {
-      console.error('打开数据目录失败：', err)
-      showToast(err instanceof Error ? err.message : '打开数据目录失败', 'error')
+      console.error('Could not open the data folder:', err)
+      showToast(err instanceof Error ? err.message : 'Could not open the data folder', 'error')
     }
   }
 
   const handleChange = async () => {
     const change = await pickDataDir().catch((err) => {
-      console.error('选择数据目录失败：', err)
+      console.error('Could not select the data folder:', err)
       setConfirmDialog({
-        title: '无法使用该目录',
+        title: 'This folder cannot be used',
         message: err instanceof Error ? err.message : String(err),
-        confirmText: '我知道了',
+        confirmText: 'Got it',
         showCancel: false,
       })
       return null
@@ -45,27 +45,27 @@ export default function StorageInfoSection() {
     if (!change) return
     if (change.blocked) {
       setConfirmDialog({
-        title: '无法使用该目录',
+        title: 'This folder cannot be used',
         message: change.blocked,
-        content: <PathBox rows={[['当前目录', change.from], ['所选目录', change.to]]} />,
-        confirmText: '我知道了',
+        content: <PathBox rows={[['Current folder', change.from], ['Selected folder', change.to]]} />,
+        confirmText: 'Got it',
         showCancel: false,
       })
       return
     }
     setConfirmDialog({
-      title: '更改数据目录',
-      message: `将 **${change.files}** 个文件（${formatBytes(change.bytes)}）复制到新目录，然后重启客户端。`,
+      title: 'Change data folder',
+      message: `Copy **${change.files}** files (${formatBytes(change.bytes)}) to the new folder and restart the app.`,
       content: (
         <div className="space-y-3">
-          <PathBox rows={[['原目录', change.from], ['新目录', change.to]]} />
+          <PathBox rows={[['Previous folder', change.from], ['New folder', change.to]]} />
           <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-            完成后会删除原目录。正在生成的任务会中断。
+            The old folder will be removed after the move. Active tasks will be interrupted.
           </p>
         </div>
       ),
-      confirmText: '重启并更改',
-      busyText: '正在重启…',
+      confirmText: 'Change and restart',
+      busyText: 'Restarting…',
       awaitAction: true,
       action: async () => {
         try {
@@ -74,8 +74,8 @@ export default function StorageInfoSection() {
           await changeDataDir()
           return false
         } catch (err) {
-          console.error('更改数据目录失败：', err)
-          showToast(err instanceof Error ? err.message : '更改数据目录失败', 'error')
+          console.error('Could not change the data folder:', err)
+          showToast(err instanceof Error ? err.message : 'Could not change the data folder', 'error')
           return true
         }
       },
@@ -84,9 +84,9 @@ export default function StorageInfoSection() {
 
   const rows = info
     ? [
-        ['数据库', formatBytes(info.dbBytes)],
-        ['原图', `${formatBytes(info.imageBytes)}（${info.imageCount} 张）`],
-        ['缩略图', formatBytes(info.thumbnailBytes)],
+        ['Database', formatBytes(info.dbBytes)],
+        ['Originals', `${formatBytes(info.imageBytes)} (${info.imageCount} images)`],
+        ['Thumbnails', formatBytes(info.thumbnailBytes)],
       ]
     : []
 
@@ -96,22 +96,22 @@ export default function StorageInfoSection() {
         <svg className="w-4 h-4 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
         </svg>
-        <h4 className="text-sm font-bold text-gray-800 dark:text-gray-100">本地存储</h4>
+        <h4 className="text-sm font-bold text-gray-800 dark:text-gray-100">Local storage</h4>
       </div>
       {error ? (
         <p className="text-xs text-red-500 dark:text-red-400 break-all">{error}</p>
       ) : (
         <div className="space-y-2 text-xs text-gray-500 dark:text-gray-400">
           <div className="break-all">
-            <span className="text-gray-600 dark:text-gray-300">数据目录：</span>
-            <span className="select-text">{info?.dataDir ?? '读取中…'}</span>
+            <span className="text-gray-600 dark:text-gray-300">Data folder:</span>
+            <span className="select-text">{info?.dataDir ?? 'Reading…'}</span>
             {info && (
               // 紧跟在路径末尾，与文字同高同色，悬停时才加深
               <button
                 type="button"
                 onClick={handleOpen}
-                title="打开数据目录"
-                aria-label="打开数据目录"
+                title="Open data folder"
+                aria-label="Open data folder"
                 className="ml-1 inline-flex align-[-2px] text-gray-400 transition hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400"
               >
                 <ExternalLinkIcon className="h-3.5 w-3.5" />
@@ -123,13 +123,13 @@ export default function StorageInfoSection() {
             <div className="flex flex-wrap gap-x-6 gap-y-1">
               {rows.map(([label, value]) => (
                 <span key={label}>
-                  <span className="text-gray-600 dark:text-gray-300">{label}：</span>
+                  <span className="text-gray-600 dark:text-gray-300">{label}:</span>
                   {value}
                 </span>
               ))}
             </div>
           ) : (
-            <div>正在统计占用空间…</div>
+            <div>Calculating storage use…</div>
           )}
         </div>
       )}
@@ -137,7 +137,7 @@ export default function StorageInfoSection() {
         onClick={handleChange}
         className="w-full rounded-xl bg-gray-100/80 px-4 py-2.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200 hover:text-gray-900 dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-white/[0.1] dark:hover:text-white flex items-center justify-center gap-2"
       >
-        更改数据目录
+        Change data folder
       </button>
     </div>
   )

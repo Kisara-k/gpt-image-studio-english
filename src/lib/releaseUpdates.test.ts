@@ -86,7 +86,7 @@ describe('parseUpdateManifest', () => {
 
   it('拒绝缺少版本号或版本号无效的更新清单', () => {
     for (const data of [null, [], '0.9.6', {}, { version: 0.9 }, { version: '' }, { version: 'latest' }, { version: '0.9' }]) {
-      expect(() => parseUpdateManifest(data)).toThrow('客户端更新数据格式不正确')
+      expect(() => parseUpdateManifest(data)).toThrow('Invalid desktop update data')
     }
   })
 })

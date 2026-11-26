@@ -52,17 +52,17 @@ export function installTauriLog() {
     rawError(...args)
     write(LogLevel.Error, args, callerLocation())
   }
-  window.addEventListener('error', (e) => write(LogLevel.Error, ['未捕获的异常：', e.error ?? e.message]))
-  window.addEventListener('unhandledrejection', (e) => write(LogLevel.Error, ['未处理的 Promise 拒绝：', e.reason]))
+  window.addEventListener('error', (e) => write(LogLevel.Error, ['Uncaught exception:', e.error ?? e.message]))
+  window.addEventListener('unhandledrejection', (e) => write(LogLevel.Error, ['Unhandled Promise rejection:', e.reason]))
 
   // Rust 侧日志转发到控制台时用原始 console 打印，不经过上面的包装，避免再写回插件形成回环
   void attachLogger(({ level, message }) => (level === LogLevel.Error ? rawError : rawWarn)(message))
-    .catch((err) => rawError('监听 Rust 日志失败：', err))
+    .catch((err) => rawError('Could not listen for Rust logs:', err))
 }
 
 /** 开关由 Rust 侧的文件 target 统一拦截，前端日志照常发送，关闭后只是不写入文件 */
 export function setTauriLogEnabled(value: boolean) {
-  void invoke('log_set_enabled', { enabled: value }).catch((err) => console.warn('切换日志记录失败：', err))
+  void invoke('log_set_enabled', { enabled: value }).catch((err) => console.warn('Could not change logging settings:', err))
 }
 
 export async function openTauriLogDir() {

@@ -104,7 +104,7 @@ describe('Release 更新检查', () => {
     const cache = records.get('release-cache-v1')
     platform.apiFetch.mockResolvedValueOnce(response({ message: 'API rate limit exceeded' }, { status: 403, headers: { 'x-ratelimit-remaining': '0' } }))
 
-    await expect(loadOlderReleases()).rejects.toThrow('GitHub 请求过于频繁')
+    await expect(loadOlderReleases()).rejects.toThrow('GitHub API rate limit reached')
     expect(useReleaseUpdates.getState()).toMatchObject({ releases: [latest], pages: 0, hasMore: true, checkError: '' })
     expect(records.get('release-cache-v1')).toBe(cache)
     expect(await checkForUpdates(MANUAL_CHECK_MIN_INTERVAL_MS)).toEqual(latest)
@@ -149,7 +149,7 @@ describe('Release 更新检查', () => {
   ])('API 限流响应显示稍后重试提示：$status $message', async ({ status, headers, message }) => {
     platform.isTauri = false
     platform.apiFetch.mockResolvedValueOnce(response({ message }, { status, headers }))
-    await expect(checkForUpdates()).rejects.toThrow('GitHub 请求过于频繁')
+    await expect(checkForUpdates()).rejects.toThrow('GitHub API rate limit reached')
   })
 
   it('没有限流证据的 API 403 显示 HTTP 状态，不误报请求频繁', async () => {

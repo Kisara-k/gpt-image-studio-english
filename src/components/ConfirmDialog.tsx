@@ -102,11 +102,9 @@ export default function ConfirmDialog() {
   usePreventBackgroundScroll(Boolean(confirmDialog), panelRef)
 
   if (!confirmDialog) return null
-  const isDestructive = confirmDialog.title.includes('删除') || confirmDialog.title.includes('清空')
-  const confirmTone = confirmDialog.tone ?? (isDestructive ? 'danger' : undefined)
-  const confirmClassName = getActionButtonClass(confirmTone === 'danger' || confirmTone === 'warning' ? confirmTone : 'primary')
-  const confirmText = confirmDialog.confirmText ?? (isDestructive ? '确认删除' : '确认')
-  const cancelText = confirmDialog.cancelText ?? '取消'
+  const confirmClassName = getActionButtonClass(confirmDialog.tone)
+  const confirmText = confirmDialog.confirmText ?? (confirmDialog.tone === 'danger' ? 'Confirm deletion' : 'Confirm')
+  const cancelText = confirmDialog.cancelText ?? 'Cancel'
   const customButtons = confirmDialog.buttons?.filter((button) => button.label.trim()) ?? []
 
   return (

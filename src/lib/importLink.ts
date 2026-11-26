@@ -109,8 +109,8 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
     const v = text(value)
     return v.length > max ? `${v.slice(0, max)}…` : v
   }
-  const empty = { text: '（空）', hint: true }
-  const name = (value: string) => clip(value) || '（空）'
+  const empty = { text: '(empty)', hint: true }
+  const name = (value: string) => clip(value) || '(empty)'
   const literal = (value: string) => value ? { text: value } : empty
   const formatUrl = (profile: ApiProfile) => {
     try {
@@ -125,24 +125,24 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
 
   // 名称、地址、模型、Key 之外的配置字段，标签与设置界面一致；取值都转为可读文本并经过 clip
   const fixed = (value: string) => ({ text: value, fixed: true })
-  const onOff = (value?: boolean) => fixed(value ? '开启' : '关闭')
+  const onOff = (value?: boolean) => fixed(value ? 'On' : 'Off')
   const fields: Array<[string, (profile: ApiProfile) => ImportLinkDiffValue]> = [
     // 自定义服务商的名称来自用户，按字面值显示
-    ['服务商类型', (p) => getCustomProviderDefinition(next, p.provider) ? literal(clip(getApiProviderLabel(next, p.provider))) : fixed(getApiProviderLabel(next, p.provider))],
-    ['API 代理', (p) => onOff(p.apiProxy)],
-    ['API 接口', (p) => p.apiMode === 'responses' ? fixed('Responses API') : p.apiMode === 'images' ? fixed('Images API') : literal(clip(String(p.apiMode)))],
-    ['首页选中的模型', (p) => literal(clip(p.selectedModel ?? ''))],
-    ['推理强度', (p) => p.reasoningEffort ? literal(clip(p.reasoningEffort)) : fixed('默认')],
-    ['图像模型 ID', (p) => literal(clip(p.imageGenerationModel ?? ''))],
-    ['SVG 编写模型 ID', (p) => literal(clip(p.svgModel ?? ''))],
-    ['SVG 推理强度', (p) => p.svgReasoningEffort ? literal(clip(p.svgReasoningEffort)) : fixed('默认')],
-    ['流式传输', (p) => onOff(p.streamImages)],
-    ['请求中间步骤图像数', (p) => literal(String(p.streamPartialImages ?? DEFAULT_STREAM_PARTIAL_IMAGES))],
-    ['透明背景实现方式', (p) => p.transparentBackgroundMethod === 'local' ? fixed('本地后处理') : p.transparentBackgroundMethod === 'api' ? fixed('API 原生') : literal(clip(String(p.transparentBackgroundMethod)))],
-    ['返回 Base64 图片数据', (p) => onOff(shouldReturnBase64(p))],
-    ['Codex CLI 兼容模式', (p) => onOff(p.codexCli)],
-    ['请求超时 (秒)', (p) => literal(clip(String(p.timeout)))],
-    ['配置说明', (p) => literal(clip(p.description ?? ''))],
+    ['Provider Type', (p) => getCustomProviderDefinition(next, p.provider) ? literal(clip(getApiProviderLabel(next, p.provider))) : fixed(getApiProviderLabel(next, p.provider))],
+    ['API proxy', (p) => onOff(p.apiProxy)],
+    ['API type', (p) => p.apiMode === 'responses' ? fixed('Responses API') : p.apiMode === 'images' ? fixed('Images API') : literal(clip(String(p.apiMode)))],
+    ['Selected model', (p) => literal(clip(p.selectedModel ?? ''))],
+    ['Reasoning effort', (p) => p.reasoningEffort ? literal(clip(p.reasoningEffort)) : fixed('Default')],
+    ['Image model ID', (p) => literal(clip(p.imageGenerationModel ?? ''))],
+    ['SVG authoring model ID', (p) => literal(clip(p.svgModel ?? ''))],
+    ['SVG reasoning effort', (p) => p.svgReasoningEffort ? literal(clip(p.svgReasoningEffort)) : fixed('Default')],
+    ['Streaming', (p) => onOff(p.streamImages)],
+    ['Preview images per request', (p) => literal(String(p.streamPartialImages ?? DEFAULT_STREAM_PARTIAL_IMAGES))],
+    ['Transparency method', (p) => p.transparentBackgroundMethod === 'local' ? fixed('Local post-processing') : p.transparentBackgroundMethod === 'api' ? fixed('Native API') : literal(clip(String(p.transparentBackgroundMethod)))],
+    ['Return Base64 image data', (p) => onOff(shouldReturnBase64(p))],
+    ['Codex CLI compatibility mode', (p) => onOff(p.codexCli)],
+    ['Request timeout (seconds)', (p) => literal(clip(String(p.timeout)))],
+    ['Profile description', (p) => literal(clip(p.description ?? ''))],
   ]
   // 上面已逐项展示的字段；其余字段（如其他服务商的草稿，可能含地址）有变化时统一提示
   const shownKeys = new Set(['name', 'baseUrl', 'model', 'apiKey', 'provider', 'apiProxy', 'apiMode', 'selectedModel', 'imageGenerationModel', 'svgModel', 'svgReasoningEffort', 'reasoningEffort', 'streamImages', 'streamPartialImages', 'transparentBackgroundMethod', 'responseFormatB64Json', 'codexCli', 'timeout', 'description'])
@@ -166,8 +166,8 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
     return old && JSON.stringify(old) !== JSON.stringify(provider)
   }).map((provider) => name(oldProviderById.get(provider.id)!.name))
   const providerCounts = [
-    ...(modifiedProviderNames.length ? [`修改 ${modifiedProviderNames.length} 个`] : []),
-    ...(providerNames.length ? [`新增 ${providerNames.length} 个`] : []),
+    ...(modifiedProviderNames.length ? [`update ${modifiedProviderNames.length}`] : []),
+    ...(providerNames.length ? [`add ${providerNames.length}`] : []),
   ]
 
   // 改了地址的修改项排在最前；所有项全部列出，过多时由确认框内容区滚动
@@ -178,16 +178,16 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
       const urlChanged = old.baseUrl !== profile.baseUrl
       const keyKept = old.apiKey === profile.apiKey && Boolean(profile.apiKey)
       const rows: ImportLinkDiffRow[] = []
-      if (old.name !== profile.name) rows.push({ label: '名称', before: literal(clip(old.name)), after: literal(clip(profile.name)) })
-      if (urlChanged) rows.push({ label: 'API 地址', before: literal(formatUrl(old)), after: literal(formatUrl(profile)) })
-      if (old.model !== profile.model) rows.push({ label: '模型', before: literal(clip(old.model)), after: literal(clip(profile.model)) })
+      if (old.name !== profile.name) rows.push({ label: 'Name', before: literal(clip(old.name)), after: literal(clip(profile.name)) })
+      if (urlChanged) rows.push({ label: 'API address', before: literal(formatUrl(old)), after: literal(formatUrl(profile)) })
+      if (old.model !== profile.model) rows.push({ label: 'Model', before: literal(clip(old.model)), after: literal(clip(profile.model)) })
       rows.push(...fieldRows(old, profile, true))
       // 只描述 Key 的来源，不显示原文
-      if (old.apiKey !== profile.apiKey) rows.push({ label: 'API Key', before: old.apiKey ? { text: '已保存的 Key', hint: true } : empty, after: profile.apiKey ? { text: '链接中的 Key', hint: true } : empty })
-      else if (keyKept) rows.push({ label: 'API Key', note: urlChanged ? '将继续使用该配置已保存的 API Key，并发送到新的 API 地址' : '将继续使用该配置已保存的 API Key' })
-      if (hidden(old) !== hidden(profile)) rows.push({ label: '其他设置', note: '将修改该配置的其他内部设置' })
+      if (old.apiKey !== profile.apiKey) rows.push({ label: 'API Key', before: old.apiKey ? { text: 'Saved key', hint: true } : empty, after: profile.apiKey ? { text: 'Key from link', hint: true } : empty })
+      else if (keyKept) rows.push({ label: 'API Key', note: urlChanged ? 'The saved API key will be sent to the new API address' : 'The profile will keep using its saved API key' })
+      if (hidden(old) !== hidden(profile)) rows.push({ label: 'Other settings', note: 'Other profile settings will also change' })
       return {
-        title: `修改配置「${name(old.name)}」`,
+        title: `Update profile “${name(old.name)}”`,
         // 地址变了而 Key 沿用时，已保存的 Key 会被发往新地址，标题旁显示提示
         keyReuse: urlChanged && keyKept ? true : undefined,
         rows,
@@ -200,12 +200,12 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
         profiles: [{ id: profile.id, name: profile.name, provider: profile.provider, baseUrl: profile.baseUrl, apiKey: profile.apiKey, model: profile.model, imageGenerationModel: createDefaultOpenAIProfile().imageGenerationModel }],
       }).profiles.find((item) => item.id === profile.id) ?? profile
       return {
-        title: `新增配置「${name(profile.name)}」`,
+        title: `Add profile “${name(profile.name)}”`,
         rows: [
-          { label: 'API 地址', after: literal(formatUrl(profile)) },
-          { label: '模型', after: literal(clip(profile.model)) },
+          { label: 'API address', after: literal(formatUrl(profile)) },
+          { label: 'Model', after: literal(clip(profile.model)) },
           ...fieldRows(base, profile, false),
-          profile.apiKey ? { label: 'API Key', after: { text: '链接中的 Key', hint: true } } : { label: 'API Key', note: '链接中未包含 API Key' },
+          profile.apiKey ? { label: 'API Key', after: { text: 'Key from link', hint: true } } : { label: 'API Key', note: 'The link does not contain an API key' },
         ],
       }
     }),
@@ -218,30 +218,30 @@ export function describeImportLink(params: URLSearchParams, settings: AppSetting
     : undefined
   // 只涉及一个配置时下方分组已说明一切，摘要只保留提醒；多个时数量为 0 的分类不写，两类都有时才补充总数
   const counts = [
-    ...(modified.length ? [`修改 ${modified.length} 个`] : []),
-    ...(added.length ? [`新增 ${added.length} 个`] : []),
+    ...(modified.length ? [`update ${modified.length}`] : []),
+    ...(added.length ? [`add ${added.length}`] : []),
   ]
   const summary = count === 1
-    ? '请只导入来源可信的链接。'
+    ? 'Import only links you trust.'
     : count
-      ? `链接将${counts.join('、')}配置${counts.length > 1 ? `，共 ${count} 个` : ''}。请只导入来源可信的链接。`
+      ? `This link will ${counts.join(' and ')} profiles${counts.length > 1 ? ` (${count} total)` : ''}. Import only links you trust.`
       : providerCounts.length
-        ? `链接将${providerCounts.join('、')}自定义服务商。请只导入来源可信的链接。`
+        ? `This link will ${providerCounts.join(' and ')} custom ${providerNames.length + modifiedProviderNames.length === 1 ? 'provider' : 'providers'}. Import only links you trust.`
         : switched
-          ? `已存在相同的配置，导入后将切换到「${name(switched.name)}」。`
+          ? `A matching profile exists. Importing will switch to “${name(switched.name)}”.`
           : restoredNames.length
-            ? '链接将恢复已删除的预置配置。'
-            : '链接中的配置不会改变当前设置（已存在相同配置，或受当前部署限制）。'
+            ? 'The link will restore deleted preset profiles.'
+            : 'The link will leave your settings as they are because the profiles already exist or the deployment restricts imports.'
 
   return {
     hasConfigChanges: count + providerCounts.length + restoredNames.length > 0,
     summary,
     notes: [
-      ...(restoredNames.length ? [`将恢复预置配置：${restoredNames.join('、')}`] : []),
-      ...(modifiedProviderNames.length ? [`修改自定义服务商：${modifiedProviderNames.join('、')}`] : []),
-      ...(providerNames.length ? [`新增自定义服务商：${providerNames.join('、')}`] : []),
+      ...(restoredNames.length ? [`Restore preset profile: ${restoredNames.join(', ')}`] : []),
+      ...(modifiedProviderNames.length ? [`Update custom provider: ${modifiedProviderNames.join(', ')}`] : []),
+      ...(providerNames.length ? [`Add custom provider: ${providerNames.join(', ')}`] : []),
       // 只涉及服务商时摘要描述服务商，切换信息放在附注中
-      ...(!count && providerCounts.length && switched ? [`导入后将切换到「${name(switched.name)}」`] : []),
+      ...(!count && providerCounts.length && switched ? [`Switch to “${name(switched.name)}” after importing`] : []),
     ],
     groups,
   }

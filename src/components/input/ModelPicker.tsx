@@ -116,7 +116,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
             setOpen((current) => !current)
           }}
           aria-expanded={open}
-          aria-label={`模型 ${value}`}
+          aria-label={`Model ${value}`}
           className={`flex w-full items-center gap-1 min-w-0 ${CHIP_BASE_CLASS} ${CHIP_IDLE_CLASS} ${open ? '!bg-black/[0.07] dark:!bg-white/[0.1]' : ''}`}
         >
           <span className="min-w-0 truncate">{value}</span>
@@ -144,14 +144,14 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                   ref={inputRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="搜索模型"
+                  placeholder="Search models"
                   className="min-w-0 flex-1 bg-transparent text-xs text-gray-700 outline-none placeholder:text-gray-400 dark:text-gray-200 dark:placeholder:text-gray-500"
                 />
               </div>
             </div>
             <div className={`${DROPDOWN_SCROLL_CLASS} flex-1 rounded-none`}>
               {visibleGroups.length === 0 && (
-                <div className="px-3 py-6 text-center text-xs text-gray-400 dark:text-gray-500">没有匹配的模型</div>
+                <div className="px-3 py-6 text-center text-xs text-gray-400 dark:text-gray-500">No matching models</div>
               )}
               {visibleGroups.map((group) => (
                 <div key={group.profileId}>
@@ -229,7 +229,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                 className="flex w-full items-center gap-1.5 border-t border-black/5 px-3 py-2 text-left text-[11px] text-gray-500 transition-colors hover:bg-gray-50 dark:border-white/[0.06] dark:text-gray-400 dark:hover:bg-white/[0.06]"
               >
                 <SettingsIcon className="h-3.5 w-3.5 flex-shrink-0" />
-                在设置中把其他配置加入此列表
+                Add more profiles to this list in Settings
               </button>
             )}
           </div>

@@ -51,7 +51,7 @@ function SourceLink({ source }: { source: ImageSearchGrounding['sources'][number
               />
             )}
             {status !== 'loaded' && (
-              <span className="absolute text-gray-400">{status === 'error' ? '预览加载失败' : '加载中'}</span>
+              <span className="absolute text-gray-400">{status === 'error' ? 'Preview unavailable' : 'Loading'}</span>
             )}
           </div>
           <div className="mt-1.5 truncate text-gray-300">{source.domain || source.title}</div>
@@ -113,7 +113,7 @@ function SearchEntry({ content, index }: { content: string; index: number }) {
     }
   }, [content])
 
-  return <iframe ref={ref} title={`Google 搜索建议 ${index + 1}`} sandbox="allow-same-origin" referrerPolicy="no-referrer" className="mt-1 block w-full border-0 bg-transparent" />
+  return <iframe ref={ref} title={`Google search suggestion ${index + 1}`} sandbox="allow-same-origin" referrerPolicy="no-referrer" className="mt-1 block w-full border-0 bg-transparent" />
 }
 
 export default function ImageSearchSources({ grounding }: { grounding?: ImageSearchGrounding[] }) {
@@ -124,14 +124,14 @@ export default function ImageSearchSources({ grounding }: { grounding?: ImageSea
   return (
     <div className="mb-4" onClick={(e) => e.stopPropagation()}>
       <h3 className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-        搜索来源
+        Search sources
       </h3>
       <div className="space-y-2 text-xs">
         {items.map((item, index) => (
           <div key={index} className="space-y-2">
             {item.renderedContent && (
               <div className="min-w-0 overflow-hidden rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/[0.03]">
-                <span className="text-gray-400 dark:text-gray-500">搜索建议</span>
+                <span className="text-gray-400 dark:text-gray-500">Search suggestions</span>
                 <SearchEntry content={item.renderedContent} index={index} />
               </div>
             )}

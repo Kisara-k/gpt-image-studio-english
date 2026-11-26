@@ -66,7 +66,7 @@ export function prepareSettingsForCommit(draft: AppSettings): AppSettings {
     const defaultModel = nativeProvider?.model ?? (profile.provider === 'fal' ? DEFAULT_FAL_MODEL_LIST : getDefaultModelForMode(profile.apiMode))
     return {
       ...profile,
-      name: profile.name.trim() || (profile.id === defaultProfileId ? '默认' : '新配置'),
+      name: profile.name.trim() || (profile.id === defaultProfileId ? 'Default' : 'New profile'),
       baseUrl,
       model: profile.model.trim() || defaultModel,
       timeout: Number(profile.timeout) || DEFAULT_SETTINGS.timeout,
@@ -90,11 +90,11 @@ export function prepareSettingsForCommit(draft: AppSettings): AppSettings {
 export function getApiProfileDeleteBlock(settings: AppSettings, id: string) {
   const preset = getPresetProfileIds().has(id)
   const defaultProfileId = getDefaultPresetProfileId() ?? getDefaultApiProfileId(settings)
-  if (!settings.profiles.some((item) => item.id === id)) return '找不到这个 API 配置'
-  if (isPresetConfigOnlyEnabled()) return '应用只允许使用预置的 API 配置，不能删除'
-  if (settings.profiles.length <= 1) return '至少要保留一个 API 配置'
-  if (preset && isPresetConfigDeletionPrevented()) return '预置的 API 配置不能删除'
-  if (!preset && id === defaultProfileId) return '默认 API 配置不能删除'
+  if (!settings.profiles.some((item) => item.id === id)) return 'API profile not found'
+  if (isPresetConfigOnlyEnabled()) return 'This app only allows preset API profiles. Profiles cannot be deleted'
+  if (settings.profiles.length <= 1) return 'Keep at least one API profile'
+  if (preset && isPresetConfigDeletionPrevented()) return 'Preset API profiles cannot be deleted'
+  if (!preset && id === defaultProfileId) return 'The default API profile cannot be deleted'
   return null
 }
 
@@ -110,8 +110,8 @@ export function removeApiProfile(settings: AppSettings, id: string) {
 
 /** 不能删除这个自定义服务商的原因；可以删除时为 null */
 export function getCustomProviderDeleteBlock(settings: AppSettings, id: string) {
-  if (!settings.customProviders.some((item) => item.id === id)) return '找不到这个自定义服务商'
-  if (isPresetConfigOnlyEnabled() || isPresetProviderDeletionPrevented(id, settings.profiles)) return '预置的服务商不能删除'
+  if (!settings.customProviders.some((item) => item.id === id)) return 'Custom provider not found'
+  if (isPresetConfigOnlyEnabled() || isPresetProviderDeletionPrevented(id, settings.profiles)) return 'Preset providers cannot be deleted'
   return null
 }
 
@@ -133,6 +133,6 @@ export function buildCustomProvider(input: unknown, existing: CustomProviderDefi
     editingId && input && typeof input === 'object' ? { ...input, id: editingId } : input,
     usedIds,
   )
-  if (!provider) throw new Error('自定义服务商配置无效')
+  if (!provider) throw new Error('Invalid custom provider configuration')
   return provider
 }

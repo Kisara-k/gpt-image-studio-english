@@ -157,19 +157,19 @@ export default function Header() {
       const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
       if (isIos) {
         setConfirmDialog({
-          title: '安装为应用',
-          message: '在 Safari 浏览器中，点击底部「分享」按钮，选择「添加到主屏幕」即可安装此应用。',
+          title: 'Install app',
+          message: 'In Safari, tap “Share” and choose “Add to Home Screen” to install the app.',
           showCancel: false,
-          confirmText: '我知道了',
+          confirmText: 'Got it',
           icon: 'info',
           action: () => {},
         })
       } else {
         setConfirmDialog({
-          title: '安装为应用',
-          message: '请在浏览器的菜单中选择「添加到主屏幕」或「安装应用」。\n\n（如果在微信等内置浏览器中，请先在外部浏览器打开）',
+          title: 'Install app',
+          message: 'Choose “Add to Home Screen” or “Install app” from your browser menu.\n\nIf you opened this page in an app such as WeChat, open it in your browser first.',
           showCancel: false,
-          confirmText: '我知道了',
+          confirmText: 'Got it',
           icon: 'info',
           action: () => {},
         })
@@ -214,7 +214,7 @@ export default function Header() {
                   type="button"
                   onClick={() => setUpdateModalOpen(true)}
                   className="relative mt-0.5 rounded border border-red-500/30 bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transition-colors hover:bg-red-600 animate-fade-in before:absolute before:left-0 before:-right-[9px] before:-inset-y-[9px] before:content-['']"
-                  title={`新版本 ${latestRelease.tag}`}
+                  title={`New version ${latestRelease.tag}`}
                 >
                   NEW
                 </button>
@@ -226,7 +226,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setShowHistoryModal((visible) => !visible)}
                 className="p-1.5 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.04] rounded-lg transition-colors"
-                title="历史任务"
+                title="Task history"
               >
                 <HistoryIcon className="w-5 h-5" />
               </button>
@@ -237,7 +237,7 @@ export default function Header() {
                   createConversation()
                 }}
                 className="p-1.5 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.04] rounded-lg transition-colors"
-                title="新对话"
+                title="New conversation"
               >
                 <EditIcon className="w-5 h-5" />
               </button>
@@ -276,7 +276,7 @@ export default function Header() {
               onClick={() => setAppMode('gallery')}
               className={`px-4 py-1.5 rounded-lg text-sm transition-colors ${appMode === 'gallery' ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-white shadow-sm font-medium' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'}`}
             >
-              画廊
+              Gallery
             </button>
             <button
               type="button"
@@ -299,12 +299,12 @@ export default function Header() {
                     handleInstallClick()
                   }}
                   className={iconButtonClass}
-                  aria-label="安装为应用"
+                  aria-label="Install app"
                 >
                   <InstallIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 </button>
                 <ViewportTooltip visible={installTooltip.visible} className="whitespace-nowrap">
-                  安装为应用
+                  Install app
                 </ViewportTooltip>
               </div>
             )}
@@ -320,12 +320,12 @@ export default function Header() {
                   rel="noopener noreferrer"
                   onClick={() => dismissAllTooltips()}
                   className="block p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors"
-                  aria-label="下载客户端"
+                  aria-label="Download for Windows"
                 >
                   <DesktopDownloadIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 </a>
                 <ViewportTooltip visible={clientTooltip.visible} className="whitespace-nowrap">
-                  下载客户端
+                  Download for Windows
                 </ViewportTooltip>
               </div>
             )}
@@ -339,12 +339,12 @@ export default function Header() {
                   setShowHelp(true)
                 }}
                 className={iconButtonClass}
-                aria-label="操作指南"
+                aria-label="Help"
               >
                 <HelpCircleIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               </button>
               <ViewportTooltip visible={helpTooltip.visible} className="whitespace-nowrap">
-                操作指南
+                Help
               </ViewportTooltip>
             </div>
             <div
@@ -357,7 +357,7 @@ export default function Header() {
                   setShowPromptLibrary(true)
                 }}
                 className="flex items-center gap-2 rounded-xl border border-emerald-700/15 bg-emerald-700/[0.07] px-2.5 py-2 text-emerald-900 transition-colors hover:bg-emerald-700/[0.11] dark:border-emerald-300/15 dark:bg-emerald-300/[0.08] dark:text-emerald-100 dark:hover:bg-emerald-300/[0.12]"
-                aria-label="提示词模板库"
+                aria-label="Prompt library"
               >
                 <svg
                   className="w-5 h-5 text-gray-600 dark:text-gray-400"
@@ -373,10 +373,10 @@ export default function Header() {
                   <path d="M8 7h8" />
                   <path d="M8 11h6" />
                 </svg>
-                <span className="hidden text-xs font-medium sm:inline">模板库</span>
+                <span className="hidden text-xs font-medium sm:inline">Templates</span>
               </button>
               <ViewportTooltip visible={promptLibraryTooltip.visible} className="whitespace-nowrap">
-                提示词模板库
+                Prompt library
               </ViewportTooltip>
             </div>
             <div
@@ -386,12 +386,12 @@ export default function Header() {
               <button
                 onClick={() => setShowSettings(true)}
                 className={iconButtonClass}
-                aria-label="设置"
+                aria-label="Settings"
               >
                 <SettingsIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               </button>
               <ViewportTooltip visible={settingsTooltip.visible} className="whitespace-nowrap">
-                设置
+                Settings
               </ViewportTooltip>
             </div>
           </div>
@@ -404,7 +404,7 @@ export default function Header() {
               onClick={() => setAppMode('gallery')}
               className={`px-4 py-1.5 rounded-lg text-sm transition-colors ${appMode === 'gallery' ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-white shadow-sm font-medium' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'}`}
             >
-              画廊
+              Gallery
             </button>
             <button
               type="button"
@@ -419,7 +419,7 @@ export default function Header() {
       {/* Agent 模式下顶栏上推隐藏时的提示；停在 --safe-area-top 下方，客户端不被标题栏挡住 */}
       <div className={`fixed top-0 left-0 right-0 pr-[var(--page-scrollbar-width)] z-30 flex justify-center pointer-events-none transition-all duration-300 ease-in-out sm:hidden ${appMode === 'agent' && hintVisible && !agentMobileHeaderVisible ? 'translate-y-[var(--safe-area-top)] opacity-100' : '-translate-y-full opacity-0'}`}>
         <div className="bg-black/60 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-b-xl shadow-lg">
-          下拉展示顶栏
+          Pull down to show the toolbar
         </div>
       </div>
 
@@ -427,7 +427,7 @@ export default function Header() {
         <div className="safe-header-inner" />
         <div className={`safe-area-x sm:hidden overflow-hidden transition-all duration-300 ease-in-out ${appMode === 'gallery' && scrollDirection === 'down' ? 'max-h-0 pb-0' : 'max-h-20 pb-2'}`}>
           <div className="p-1">
-            <div className="py-1.5 text-sm">占位</div>
+            <div className="py-1.5 text-sm">Spacer</div>
           </div>
         </div>
       </div>

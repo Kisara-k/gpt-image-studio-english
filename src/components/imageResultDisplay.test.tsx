@@ -66,22 +66,22 @@ describe('图片结果参数', () => {
     const params = { size, aspect_ratio: '16:9', resolution: '1K' }
     const result = await renderImages({ actualParams: params, actualParamsByImage: { 'image-a': params } })
     expect(result.card.textContent).toContain('2496×1664')
-    expect(result.card.textContent).toContain('比例3:2')
-    expect(result.card.textContent).toContain('分辨率2K')
-    expect(result.detail.textContent).toContain('比例16:9|3:2')
-    expect(result.detail.textContent).toContain('分辨率1K|2K')
+    expect(result.card.textContent).toContain('Aspect ratio3:2')
+    expect(result.card.textContent).toContain('Resolution2K')
+    expect(result.detail.textContent).toContain('Aspect ratio16:9|3:2')
+    expect(result.detail.textContent).toContain('Resolution1K|2K')
     expect(result.task.params).toMatchObject({ aspect_ratio: '16:9', resolution: '1K' })
     const badge = Array.from(result.card.querySelectorAll('[role="button"]')).find((item) => item.textContent === '2K')!
     expect(badge.className).toContain('bg-yellow-100')
     await act(async () => badge.dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    expect(result.card.querySelector('[role="tooltip"]')?.textContent).toBe('图片实际值')
+    expect(result.card.querySelector('[role="tooltip"]')?.textContent).toBe('Actual image value')
   })
 
   it('自动比例保留卡片省略和详情灰色对比', async () => {
     const result = await renderImages({ params: { ...DEFAULT_PARAMS, aspect_ratio: 'auto', resolution: '2K' } })
-    expect(result.card.textContent).not.toContain('比例')
-    expect(result.detail.textContent).toContain('比例auto|3:2')
-    expect(result.detail.textContent).toContain('分辨率2K')
+    expect(result.card.textContent).not.toContain('Aspect ratio')
+    expect(result.detail.textContent).toContain('Aspect ratioauto|3:2')
+    expect(result.detail.textContent).toContain('Resolution2K')
     expect(result.detail.textContent).not.toContain('2K|2K')
     const badge = Array.from(result.detail.querySelectorAll('[role="button"]')).find((item) => item.textContent === '3:2')!
     expect(badge.className).not.toContain('bg-yellow-100')
@@ -94,10 +94,10 @@ describe('图片结果参数', () => {
     { apiProvider: 'fal', apiModel: 'fal-ai/nano-banana-2' },
   ])('不同模型和接口都按图片像素推算：$apiProvider / $apiModel', async (source) => {
     const result = await renderImages({ ...source, actualParams: { size: '4k', aspect_ratio: '1:1', resolution: '4K' } })
-    expect(result.card.textContent).toContain('比例3:2')
-    expect(result.card.textContent).toContain('分辨率2K')
-    expect(result.detail.textContent).toContain('比例16:9|3:2')
-    expect(result.detail.textContent).toContain('分辨率1K|2K')
+    expect(result.card.textContent).toContain('Aspect ratio3:2')
+    expect(result.card.textContent).toContain('Resolution2K')
+    expect(result.detail.textContent).toContain('Aspect ratio16:9|3:2')
+    expect(result.detail.textContent).toContain('Resolution1K|2K')
   })
 
   it('OpenAI 的尺寸按实测像素对比，其他参数继续使用接口响应', async () => {
@@ -106,12 +106,12 @@ describe('图片结果参数', () => {
       params: { ...DEFAULT_PARAMS, size: '1024x1024', quality: 'low' },
       actualParams: { size: '1024x1024', quality: 'high' },
     })
-    expect(result.card.textContent).toContain('尺寸2496x1664')
-    expect(result.detail.textContent).toContain('尺寸1024x1024|2496x1664')
-    expect(result.detail.textContent).toContain('质量low|high')
+    expect(result.card.textContent).toContain('Size2496x1664')
+    expect(result.detail.textContent).toContain('Size1024x1024|2496x1664')
+    expect(result.detail.textContent).toContain('Qualitylow|high')
     const badge = Array.from(result.detail.querySelectorAll('[role="button"]')).find((item) => item.textContent === 'high')!
     await act(async () => badge.dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    expect(result.detail.querySelector('[role="tooltip"]')?.textContent).toBe('API 实际响应值')
+    expect(result.detail.querySelector('[role="tooltip"]')?.textContent).toBe('Actual API response value')
   })
 
   it('切换结果图时详情按当前图片计算，卡片仍对应封面图', async () => {
@@ -121,10 +121,10 @@ describe('图片结果参数', () => {
     const img = el.querySelector<HTMLImageElement>('[data-testid="detail"] img[data-image-id="image-b"]')!
     Object.defineProperties(img, { naturalWidth: { value: 1024 }, naturalHeight: { value: 1024 } })
     await act(async () => img.dispatchEvent(new Event('load')))
-    expect(result.detail.textContent).toContain('比例16:9|1:1')
-    expect(result.detail.textContent).toContain('分辨率1K')
+    expect(result.detail.textContent).toContain('Aspect ratio16:9|1:1')
+    expect(result.detail.textContent).toContain('Resolution1K')
     expect(result.detail.textContent).not.toContain('1K|2K')
-    expect(result.card.textContent).toContain('分辨率2K')
+    expect(result.card.textContent).toContain('Resolution2K')
   })
 
   it.each(['1K', '2K'])('Seedream 档位请求只比较分辨率，不将像素尺寸误标黄：%s', async (resolution) => {
@@ -133,11 +133,11 @@ describe('图片结果参数', () => {
     const params = normalizeParamsForSettings({ ...DEFAULT_PARAMS, aspect_ratio: 'auto', resolution }, settings)
     expect(params.size).toBe(resolution)
     const result = await renderImages({ params, apiModel: profile.model, actualParams: { size: resolution } })
-    expect(result.card.textContent).toContain('尺寸2496x1664')
-    expect(result.card.textContent).toContain('分辨率2K')
+    expect(result.card.textContent).toContain('Size2496x1664')
+    expect(result.card.textContent).toContain('Resolution2K')
     const highlighted = Array.from(result.card.querySelectorAll('.bg-yellow-100')).map((item) => item.textContent)
     expect(highlighted).toEqual(resolution === '1K' ? ['2K'] : [])
-    expect(result.detail.textContent).toContain(resolution === '1K' ? '分辨率1K|2K' : '分辨率2K')
+    expect(result.detail.textContent).toContain(resolution === '1K' ? 'Resolution1K|2K' : 'Resolution2K')
   })
 
   it('Seedream 自定义像素尺寸不一致时仍标黄', async () => {
@@ -146,7 +146,7 @@ describe('图片结果参数', () => {
     const params = normalizeParamsForSettings({ ...DEFAULT_PARAMS, aspect_ratio: 'custom', size: '1024x1024' }, settings)
     const result = await renderImages({ params, apiModel: profile.model })
     expect(result.card.querySelector('.bg-yellow-100')?.textContent).toBe('2496x1664')
-    expect(result.detail.textContent).toContain('尺寸1024x1024|2496x1664')
-    expect(result.detail.textContent).not.toContain('分辨率')
+    expect(result.detail.textContent).toContain('Size1024x1024|2496x1664')
+    expect(result.detail.textContent).not.toContain('Resolution')
   })
 })

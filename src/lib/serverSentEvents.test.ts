@@ -101,7 +101,7 @@ describe('serverSentEvents', () => {
   it('rejects streams without data blocks', async () => {
     const response = new Response('event: ping\r\n\r\n')
 
-    await expect(readJsonServerSentEvents(response, vi.fn())).rejects.toThrow('未从流式响应中解析到有效的 data 事件')
+    await expect(readJsonServerSentEvents(response, vi.fn())).rejects.toThrow('The stream contained no valid data events')
   })
 
   it('cancels the reader when any signal aborts', async () => {

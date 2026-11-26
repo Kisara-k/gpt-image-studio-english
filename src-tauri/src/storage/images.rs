@@ -102,7 +102,7 @@ pub fn encode_file(found: Option<(FileMeta, Vec<u8>)>) -> Vec<u8> {
     let Some((meta, bytes)) = found else {
         return Vec::new();
     };
-    let json = serde_json::to_vec(&meta).expect("元数据序列化不会失败");
+    let json = serde_json::to_vec(&meta).expect("metadata serialization succeeds");
     let mut out = Vec::with_capacity(4 + json.len() + bytes.len());
     out.extend_from_slice(&(json.len() as u32).to_le_bytes());
     out.extend_from_slice(&json);
@@ -114,7 +114,7 @@ fn remove_files(storage: &Storage, files: &[String]) {
     for file in files {
         match fs::remove_file(storage.root.join(file)) {
             Err(err) if err.kind() != ErrorKind::NotFound => {
-                log::warn!("删除文件失败 {file}：{err}")
+                log::warn!("Could not delete file {file}: {err}")
             }
             _ => {}
         }
@@ -225,7 +225,7 @@ impl Storage {
         let placed = query_file(&conn, kind, &meta.id)
             .map_err(StorageError::from)
             .and_then(|old| {
-                fs::create_dir_all(path.parent().expect("路径必有上级目录"))?;
+                fs::create_dir_all(path.parent().expect("path has a parent"))?;
                 fs::rename(&tmp, &path)?;
                 Ok(old)
             });
@@ -280,7 +280,7 @@ impl Storage {
         match fs::read(self.root.join(&file)) {
             Ok(bytes) => Ok(Some((meta, bytes))),
             Err(err) if err.kind() == ErrorKind::NotFound => {
-                log::warn!("记录存在但文件缺失：{file}");
+                log::warn!("A database record refers to a missing file: {file}");
                 Ok(None)
             }
             Err(err) => Err(err.into()),
@@ -311,7 +311,7 @@ impl Storage {
     /// 只更新仍存在的图片，避免异步解析完成后恢复已删除的记录。
     pub fn update_image_dimensions(&self, id: &str, width: i64, height: i64) -> Result<bool> {
         if width <= 0 || height <= 0 {
-            return Err(StorageError::new("invalid", "图片尺寸无效"));
+            return Err(StorageError::new("invalid", "Invalid image dimensions"));
         }
         let mut conn = self.lock();
         let tx = conn.transaction()?;
@@ -465,7 +465,7 @@ impl Storage {
                     };
                     match removed_ok {
                         Ok(()) => removed += 1,
-                        Err(err) => log::warn!("删除孤儿文件失败 {rel}：{err}"),
+                        Err(err) => log::warn!("Could not delete orphaned file {rel}: {err}"),
                     }
                 }
                 // 空的分桶目录顺手删掉；非空时删除失败，忽略即可

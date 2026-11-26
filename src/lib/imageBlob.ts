@@ -31,7 +31,7 @@ export function disableBlobStorage(reason: unknown, persist = false) {
   }
   if (!blobStorageEnabled) return
   blobStorageEnabled = false
-  console.warn('当前浏览器无法在 IndexedDB 中可靠地保存 Blob，改为保存 dataUrl 字符串', reason)
+  console.warn('This browser cannot reliably save Blobs in IndexedDB. Saving data URLs instead', reason)
 }
 
 /**
@@ -78,7 +78,7 @@ export async function fromImageRecord(rec: StoredImageRecord | undefined): Promi
   try {
     return { ...rest, dataUrl: await readBlobAsDataUrl(blob) }
   } catch (err) {
-    console.warn('读取图片失败', rec.id, err)
+    console.warn('Could not read image', rec.id, err)
     return undefined
   }
 }
@@ -89,7 +89,7 @@ export async function fromThumbnailRecord(rec: StoredThumbnailRecord | undefined
   try {
     return { ...rest, thumbnailDataUrl: await readBlobAsDataUrl(blob) }
   } catch (err) {
-    console.warn('读取缩略图失败', rec.id, err)
+    console.warn('Could not read thumbnail', rec.id, err)
     return undefined
   }
 }
@@ -165,7 +165,7 @@ async function verifyRecord(storeName: string, field: 'dataUrl' | 'thumbnailData
   try {
     if (await readBlobAsDataUrl(rec.blob) === written.original) return true
   } catch (err) {
-    console.warn('读回转换后的图片失败', id, err)
+    console.warn('Could not read the converted image', id, err)
   }
   await openDB().then((db) => new Promise<void>((resolve, reject) => {
     const tx = db.transaction(storeName, 'readwrite')
@@ -209,18 +209,18 @@ export async function migrateImagesToBlob() {
           const outcome = await convertRecord(storeName, field, id)
           if (outcome.result === 'kept') {
             kept++
-            console.warn('图片无法无损转换为 Blob，保留原格式', id)
+            console.warn('Image could not be converted to a Blob losslessly. Kept the original format', id)
           }
           if (outcome.result === 'converted') {
             if (!await verifyRecord(storeName, field, id, outcome.written!)) {
-              disableBlobStorage(`读回的 Blob 与原图不一致：${String(id)}`, true)
+              disableBlobStorage(`Saved Blob differs from the original image: ${String(id)}`, true)
               return
             }
             converted++
           }
         } catch (err) {
           // 单条写入失败（如空间不足）保留原样，留待下次启动再试
-          console.warn('图片转换为 Blob 失败，保留原格式', id, err)
+          console.warn('Could not convert the image to a Blob. Kept the original format', id, err)
           return
         }
         // 让出主线程，避免长时间占用影响界面和其他读写
@@ -233,9 +233,9 @@ export async function migrateImagesToBlob() {
       // 标记写不进去不影响数据，下次启动再扫描一遍
     }
   } catch (err) {
-    console.warn('图片存储格式迁移中断，下次启动继续', err)
+    console.warn('Image storage migration paused and will resume at startup', err)
   } finally {
     migrationRunning = false
-    if (converted || kept) console.info(`图片存储格式迁移：转换 ${converted} 条，保留原格式 ${kept} 条`)
+    if (converted || kept) console.info(`Image storage migration: converted ${converted}, kept ${kept}`)
   }
 }

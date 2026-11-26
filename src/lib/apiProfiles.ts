@@ -50,7 +50,7 @@ export const DEFAULT_FAL_MODEL_LIST = [
 ].join(', ')
 export const NATIVE_IMAGE_PROVIDERS = {
   google: { name: 'Google', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-nano-banana-2.1' },
-  bytedance: { name: '字节跳动', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3/', model: 'doubao-seedream-5-5-261028' },
+  bytedance: { name: 'ByteDance', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3/', model: 'doubao-seedream-5-5-261028' },
   xai: { name: 'xAI', baseUrl: 'https://api.x.ai/v1', model: 'grok-imagine-image-2.0' },
 }
 export const DEFAULT_OPENAI_PROFILE_ID = 'default-openai'
@@ -93,7 +93,7 @@ const SUB2API_BODY = {
 
 const SUB2API_PROVIDER: CustomProviderDefinition = {
   id: 'sb2api-async',
-  name: 'sub2api（异步）',
+  name: 'sub2api (async)',
   template: 'http-image',
   submit: {
     path: 'images/generations/async',
@@ -361,7 +361,7 @@ export function normalizeCustomProviderDefinition(input: unknown, usedIds = new 
   const template = record.template == null ? 'http-image' : isCustomProviderTemplate(record.template) ? record.template : null
   if (!template || !isRecord(record.submit)) return null
 
-  const rawName = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : '自定义服务商'
+  const rawName = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : 'Custom provider'
   const id = typeof record.id === 'string' && record.id.trim() && !BUILT_IN_PROVIDER_IDS.has(record.id.trim()) && !usedIds.has(record.id.trim())
     ? record.id.trim()
     : createCustomProviderId(rawName, usedIds)
@@ -419,7 +419,7 @@ export function createDefaultOpenAIProfile(overrides: Partial<ApiProfile> = {}):
 
   return {
     id: DEFAULT_OPENAI_PROFILE_ID,
-    name: DEFAULT_API_URL_PATCH?.name ?? '默认',
+    name: DEFAULT_API_URL_PATCH?.name ?? 'Default',
     provider: 'openai',
     baseUrl: DEFAULT_BASE_URL,
     apiKey: DEFAULT_API_URL_PATCH?.apiKey ?? '',
@@ -443,7 +443,7 @@ export function createDefaultOpenAIProfile(overrides: Partial<ApiProfile> = {}):
 export function createDefaultFalProfile(overrides: Partial<ApiProfile> = {}): ApiProfile {
   return {
     id: `fal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-    name: '新配置',
+    name: 'New profile',
     provider: 'fal',
     baseUrl: DEFAULT_FAL_BASE_URL,
     apiKey: '',
@@ -694,11 +694,11 @@ function validateImportedProfileRecord(input: unknown) {
 
   const baseUrl = typeof input.baseUrl === 'string' ? input.baseUrl.trim() : ''
   if (baseUrl && (baseUrl.startsWith('[') || baseUrl.includes(']('))) {
-    throw new Error('JSON 包含 Markdown 链接，请粘贴纯文本')
+    throw new Error('The JSON contains Markdown links. Paste as plain text')
   }
 
   if (typeof input.apiMode === 'string' && input.apiMode !== 'images' && input.apiMode !== 'responses') {
-    throw new Error('apiMode 格式无效，应为 images 或 responses')
+    throw new Error('Invalid apiMode. Use images or responses')
   }
 }
 
@@ -707,14 +707,14 @@ function validateDeploymentProviderIds(input: unknown) {
   const usedIds = new Set<string>()
 
   for (const item of input) {
-    if (!isRecord(item)) throw new Error('部署文件中的服务商配置必须是对象')
+    if (!isRecord(item)) throw new Error('A provider definition in the deployment file must be an object')
     const name = typeof item.name === 'string' ? item.name.trim() : ''
-    const label = name ? `「${name}」` : ''
+    const label = name ? ` “${name}”` : ''
     const id = typeof item.id === 'string' ? item.id.trim() : ''
-    if (!id) throw new Error(`部署服务商${label}缺少 id`)
-    if (BUILT_IN_PROVIDER_IDS.has(id)) throw new Error(`部署服务商${label}的 id「${id}」与内置服务商冲突`)
-    if (usedIds.has(id)) throw new Error(`部署服务商${label}的 id「${id}」重复`)
-    if (!normalizeCustomProviderDefinition(item)) throw new Error(`部署服务商${label}的 Manifest 无效`)
+    if (!id) throw new Error(`Deployment provider${label} has no id`)
+    if (BUILT_IN_PROVIDER_IDS.has(id)) throw new Error(`Deployment provider${label} has an id that conflicts with a built-in provider: ${id}`)
+    if (usedIds.has(id)) throw new Error(`Duplicate id for deployment provider${label}: ${id}`)
+    if (!normalizeCustomProviderDefinition(item)) throw new Error(`Invalid manifest for deployment provider${label}`)
     usedIds.add(id)
   }
 }
@@ -723,13 +723,13 @@ function normalizeDeploymentProfileEntries(input: unknown, customProviderIds: Se
   const records = Array.isArray(input)
     ? input.flatMap((item) => {
         validateImportedProfileRecord(item)
-        if (!isRecord(item)) throw new Error('API 配置必须是对象')
+        if (!isRecord(item)) throw new Error('An API profile must be an object')
         const record = migrateLegacyGrokProfile(item, customProviderIds)
         if (typeof record.provider !== 'string' || (!BUILT_IN_PROVIDER_IDS.has(record.provider) && !customProviderIds.has(record.provider))) {
           const name = typeof item.name === 'string' ? item.name.trim() : ''
           const id = typeof item.id === 'string' ? item.id.trim() : ''
-          const label = name || id ? `「${name || id}」` : ''
-          throw new Error(`API 配置${label}引用了不存在的自定义服务商`)
+          const label = name || id ? ` “${name || id}”` : ''
+          throw new Error(`API profile${label} references an unknown custom provider`)
         }
         return [record]
       })
@@ -737,7 +737,7 @@ function normalizeDeploymentProfileEntries(input: unknown, customProviderIds: Se
   const usedIds = new Set<string>()
   if (deploymentConfig && records.length > 1) {
     const defaultCount = records.filter((record) => record.isDefault === true).length
-    if (defaultCount !== 1) throw new Error('部署文件包含多个 API 配置时，必须且只能有一项设置 isDefault: true')
+    if (defaultCount !== 1) throw new Error('If the deployment file defines multiple profiles, exactly one must set isDefault: true')
   }
 
   for (const record of records) {
@@ -745,8 +745,8 @@ function normalizeDeploymentProfileEntries(input: unknown, customProviderIds: Se
     if (id) {
       if (usedIds.has(id)) {
         const name = typeof record.name === 'string' ? record.name.trim() : ''
-        const label = name ? `「${name}」` : ''
-        throw new Error(`API 配置${label}的 id「${id}」重复`)
+        const label = name ? ` “${name}”` : ''
+        throw new Error(`Duplicate id for API profile${label}: ${id}`)
       }
       usedIds.add(id)
       continue
@@ -903,7 +903,7 @@ export function normalizePresetAgent(value: unknown, profiles: ApiProfile[]): Pr
     || (value.apiConfigMode !== undefined && value.apiConfigMode !== 'off' && value.apiConfigMode !== 'native' && value.apiConfigMode !== 'hybrid')
     || (value.textProfileId !== undefined && !profiles.some((profile) => profile.id === value.textProfileId && isAgentTextApiProfile(profile)))
     || (value.imageProfileId !== undefined && !profiles.some((profile) => profile.id === value.imageProfileId))) {
-    console.warn('忽略无效的 Agent 预置配置：请检查模式及引用的配置 ID（文本配置必须使用 Responses API）')
+    console.warn('Ignoring invalid Agent preset. Check the mode and profile IDs. The text profile must use Responses API')
     return undefined
   }
   return {
@@ -926,7 +926,7 @@ function validateCustomProviderTaskMappings(providers: CustomProviderDefinition[
     ((provider.submit.taskIdPath || provider.editSubmit?.taskIdPath) && !provider.poll)
     || provider.modelOverrides?.some((item) => (item.submit.taskIdPath || item.editSubmit?.taskIdPath) && !item.poll && !provider.poll),
   )
-  if (invalid) throw new Error(`自定义服务商「${invalid.name}」配置了 taskIdPath，但缺少 poll`)
+  if (invalid) throw new Error(`Custom provider “${invalid.name}” defines taskIdPath but is missing poll`)
 }
 
 function stripMarkdownCodeFence(text: string): string {
@@ -944,11 +944,11 @@ export function importCustomProviderSettingsFromJson(
   try {
     parsed = JSON.parse(stripMarkdownCodeFence(jsonText))
   } catch {
-    throw new Error('JSON 格式无效')
+    throw new Error('Invalid JSON')
   }
 
   if (!parsed || typeof parsed !== 'object') {
-    throw new Error('JSON 根节点必须是对象')
+    throw new Error('The JSON root must be an object')
   }
 
   const record = parsed as Record<string, unknown>
@@ -958,7 +958,7 @@ export function importCustomProviderSettingsFromJson(
     if (options.deploymentConfig) validateDeploymentProviderIds(record.customProviders)
     const customProviders = normalizeCustomProviderDefinitions(record.customProviders)
     if (!options.deploymentConfig && Array.isArray(record.customProviders) && record.customProviders.length > 0 && !customProviders.length) {
-      throw new Error('customProviders 数组中没有有效的服务商配置')
+      throw new Error('The customProviders array has no valid provider definitions')
     }
     validateCustomProviderTaskMappings(customProviders)
     const customProviderIds = new Set(customProviders.map((provider) => provider.id))
@@ -987,7 +987,7 @@ export function importCustomProviderSettingsFromJson(
     return { customProviders: [direct], profiles: [] }
   }
 
-  throw new Error('无法识别该 JSON。请粘贴自定义服务商配置。')
+  throw new Error('Unrecognized JSON. Paste a custom provider configuration.')
 }
 
 export function importCustomProviderDefinitionFromJson(jsonText: string, existingProviders: CustomProviderDefinition[] = []): CustomProviderDefinition {
@@ -1091,16 +1091,16 @@ export function getApiProfileModelGroups(
 }
 
 export function validateApiProfile(profile: ApiProfile): string | null {
-  if (!profile.name.trim()) return '缺少名称'
-  if (profile.provider !== 'fal' && !profile.baseUrl.trim() && !shouldUseApiProxy(profile.apiProxy)) return '缺少 API URL'
-  if (!profile.apiKey.trim()) return '缺少 API Key'
-  if (!profile.model.trim()) return '缺少模型 ID'
+  if (!profile.name.trim()) return 'Name is required'
+  if (profile.provider !== 'fal' && !profile.baseUrl.trim() && !shouldUseApiProxy(profile.apiProxy)) return 'API URL is required'
+  if (!profile.apiKey.trim()) return 'API key is required'
+  if (!profile.model.trim()) return 'Model ID is required'
   return null
 }
 
 function isDefaultOpenAIProfile(profile: ApiProfile): boolean {
   return profile.id === DEFAULT_OPENAI_PROFILE_ID &&
-    profile.name === '默认' &&
+    (profile.name === 'Default' || profile.name === '默认') &&
     profile.provider === 'openai' &&
     profile.baseUrl === DEFAULT_BASE_URL &&
     profile.apiKey === '' &&

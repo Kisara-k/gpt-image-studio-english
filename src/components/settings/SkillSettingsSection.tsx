@@ -9,7 +9,7 @@ import ViewportTooltip from '../ViewportTooltip'
 
 export const SKILL_LABEL: Record<SkillTarget, string> = {
   claude: 'Claude Code',
-  agents: 'Codex 等',
+  agents: 'Codex and others',
 }
 
 const SECTION_TITLE = 'text-sm font-bold text-gray-800 dark:text-gray-100'
@@ -58,8 +58,8 @@ export default function SkillSettingsSection() {
         setError('')
       },
       (err) => {
-        console.warn('无法读取 Skill 的安装状态：', err)
-        setError(typeof err === 'string' ? err : '无法读取 Skill 的安装状态')
+        console.warn('Could not check Skill installation status:', err)
+        setError(typeof err === 'string' ? err : 'Could not check Skill installation status')
       },
     )
   }, [])
@@ -74,16 +74,16 @@ export default function SkillSettingsSection() {
         showToast(done, 'success')
       })
       .catch((err) => {
-        console.warn(`${cmd} 失败：`, err)
-        showToast(typeof err === 'string' ? err : '操作失败，请重试', 'error')
+        console.warn(`${cmd} failed:`, err)
+        showToast(typeof err === 'string' ? err : 'Action failed. Try again', 'error')
       })
       .finally(() => setBusy(''))
   }
 
   const openDir = () => {
     invoke('skill_open_dir').catch((err) => {
-      console.warn('打开 Skill 文件夹失败：', err)
-      showToast(typeof err === 'string' ? err : '无法打开 Skill 所在的文件夹', 'error')
+      console.warn('Could not open Skill folder:', err)
+      showToast(typeof err === 'string' ? err : 'Could not open Skill folder', 'error')
     })
   }
 
@@ -92,7 +92,7 @@ export default function SkillSettingsSection() {
       <div className="space-y-1">
         <h4 className={SECTION_TITLE}>Skill</h4>
         <p data-selectable-text className={ROW_DESC}>
-          Skill 为 AI 工具提供 GPT Image Studio CLI 的使用说明，包括何时调用、如何生图与修改设置。Claude Code 读取「~\.claude\skills」，Codex 读取「~\.agents\skills」，Cursor、VS Code 与 OpenCode 两处都会读取，安装其中一处即可。已安装的 Skill 会在客户端启动时自动更新到当前版本。
+          The Skill tells AI tools when to use the GPT Image Studio CLI and how to generate images or change settings. Claude Code reads <code>~\.claude\skills</code> and Codex reads <code>~\.agents\skills</code>. Cursor, VS Code, and OpenCode read either location. Installed copies update when the desktop app starts.
         </p>
         {error && <p data-selectable-text className="text-xs text-red-500 dark:text-red-400">{error}</p>}
       </div>
@@ -100,31 +100,31 @@ export default function SkillSettingsSection() {
         <div className={CARD}>
           {info.skills.map((s) => {
             const key = `skill-${s.id}`
-            const note = s.state === 'outdated' ? '与当前版本不一致，需要更新' : s.state === 'invalid' ? '此目录已有另一个名为 gpt-image-studio 的 Skill' : undefined
+            const note = s.state === 'outdated' ? 'Update needed' : s.state === 'invalid' ? 'This folder already contains a different Skill named gpt-image-studio' : undefined
             return (
               <Row key={s.id} icon={s.id === 'claude' ? <ClaudeCodeIcon className="h-4 w-4" /> : <CodexIcon className="h-4 w-4" />} title={SKILL_LABEL[s.id]} path={note ? undefined : s.path} note={note} warn>
                 {s.state === 'added' && (
                   <span className="mr-1 inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 [&_svg]:h-3.5 [&_svg]:w-3.5">
                     <CheckIcon />
-                    已安装
+                    Installed
                   </span>
                 )}
                 {(s.state === 'absent' || s.state === 'outdated') && (
-                  <button type="button" className={SMALL_BUTTON} disabled={busy === key} onClick={() => act(key, 'skill_install', { target: s.id }, s.state === 'absent' ? '已安装' : '已更新')}>
-                    {s.state === 'absent' ? '安装' : '更新'}
+                  <button type="button" className={SMALL_BUTTON} disabled={busy === key} onClick={() => act(key, 'skill_install', { target: s.id }, s.state === 'absent' ? 'Installed' : 'Updated')}>
+                    {s.state === 'absent' ? 'Install' : 'Update'}
                   </button>
                 )}
                 {(s.state === 'added' || s.state === 'outdated') && (
-                  <button type="button" className={SMALL_BUTTON} disabled={busy === key} onClick={() => act(key, 'skill_remove', { target: s.id }, '已移除')}>
-                    移除
+                  <button type="button" className={SMALL_BUTTON} disabled={busy === key} onClick={() => act(key, 'skill_remove', { target: s.id }, 'Removed')}>
+                    Remove
                   </button>
                 )}
               </Row>
             )
           })}
-          <Row icon={<FolderIcon className="h-4 w-4" />} title="Skill 文件夹" path={info.skillDir}>
+          <Row icon={<FolderIcon className="h-4 w-4" />} title="Skill folder" path={info.skillDir}>
             <button type="button" className={SMALL_BUTTON} onClick={openDir}>
-              打开
+              Open
             </button>
           </Row>
         </div>

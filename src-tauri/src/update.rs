@@ -34,7 +34,7 @@ impl Drop for BusyGuard {
 
 fn acquire() -> Result<BusyGuard, String> {
     if BUSY.swap(true, Ordering::AcqRel) {
-        return Err("已有更新任务在进行中".into());
+        return Err("An update is already in progress".into());
     }
     Ok(BusyGuard)
 }
@@ -57,7 +57,7 @@ pub struct Progress {
 fn updates_dir() -> Result<PathBuf, String> {
     storage::data_dir()
         .map(|dir| dir.join("updates"))
-        .map_err(|err| format!("无法定位数据目录：{err}"))
+        .map_err(|err| format!("Could not locate the data folder: {err}"))
 }
 
 fn parse_version(raw: &str) -> Option<Version> {
@@ -78,7 +78,7 @@ fn read_saved(dir: &Path, current: &Version) -> Option<(Meta, Vec<u8>)> {
         .filter(|bytes| format!("{:x}", Sha256::digest(bytes)) == meta.sha256);
     let Some(bytes) = bytes else {
         if let Err(err) = fs::remove_dir_all(dir) {
-            log::warn!("删除校验失败的更新包失败：{err}");
+            log::warn!("Could not delete the update after verification failed: {err}");
         }
         return None;
     };
@@ -107,12 +107,12 @@ fn is_locked(err: &io::Error) -> bool {
 /// 保存失败中用户能自行处理的原因给出不带冒号的整句，前端提示会把“标题：详情”截成只剩标题
 fn save_error(err: io::Error) -> String {
     if is_locked(&err) {
-        return "更新包文件被占用，请稍后重试".into();
+        return "The update file is in use. Try again shortly".into();
     }
     match err.kind() {
-        ErrorKind::StorageFull => "磁盘空间不足，无法保存更新包".into(),
-        ErrorKind::PermissionDenied => "没有写入权限，无法保存更新包".into(),
-        _ => format!("保存更新包失败：{err}"),
+        ErrorKind::StorageFull => "Not enough disk space to save the update".into(),
+        ErrorKind::PermissionDenied => "Cannot save the update without write access".into(),
+        _ => format!("Could not save the update: {err}"),
     }
 }
 
@@ -121,19 +121,19 @@ fn install_error(err: Error) -> String {
     let Error::Io(err) = err else {
         return match err {
             Error::InvalidUpdaterFormat | Error::BinaryNotFoundInArchive => {
-                "安装包格式无效，请重新下载".into()
+                "Invalid installer format. Download the update again".into()
             }
-            err => format!("安装更新失败：{err}"),
+            err => format!("Could not install the update: {err}"),
         };
     };
     if is_locked(&err) {
-        return "安装程序文件被占用，请稍后重试".into();
+        return "The installer is in use. Try again shortly".into();
     }
     match err.kind() {
-        ErrorKind::StorageFull => "磁盘空间不足，无法写入安装程序".into(),
-        ErrorKind::PermissionDenied => "没有权限写入或启动安装程序，可能被安全软件拦截".into(),
-        ErrorKind::NotFound => "找不到安装程序，可能被安全软件删除，请重新下载".into(),
-        _ => format!("安装更新失败：{err}"),
+        ErrorKind::StorageFull => "Not enough disk space to write the installer".into(),
+        ErrorKind::PermissionDenied => "The installer could not be written or started. Security software may be blocking it".into(),
+        ErrorKind::NotFound => "The installer is missing. Security software may have removed it. Download the update again".into(),
+        _ => format!("Could not install the update: {err}"),
     }
 }
 
@@ -148,7 +148,7 @@ pub fn cleanup(app_name: &str, current: &Version) {
                 .is_none_or(|v| v <= *current);
         if stale {
             if let Err(err) = fs::remove_dir_all(&dir) {
-                log::warn!("清理旧的更新包失败：{err}");
+                log::warn!("Could not remove the old update file: {err}");
             }
         }
     }
@@ -172,7 +172,7 @@ pub fn cleanup(app_name: &str, current: &Version) {
         }
         // 安装程序可能仍在收尾而占用文件，失败时留到下次启动再删
         if let Err(err) = fs::remove_dir_all(entry.path()) {
-            log::warn!("清理临时安装程序失败：{err}");
+            log::warn!("Could not remove the temporary installer: {err}");
         }
     }
 }
@@ -197,28 +197,28 @@ async fn check<R: Runtime>(app: &AppHandle<R>, any: bool) -> Result<Update, Stri
         Ok(url) => {
             let url = url
                 .parse()
-                .map_err(|err| format!("更新源地址无效：{err}"))?;
+                .map_err(|err| format!("Invalid update source URL: {err}"))?;
             builder
                 .endpoints(vec![url])
-                .map_err(|err| format!("更新源地址无效：{err}"))?
+                .map_err(|err| format!("Invalid update source URL: {err}"))?
         }
         Err(_) => builder,
     };
     let updater = builder
         .build()
-        .map_err(|err| format!("初始化更新失败：{err}"))?;
+        .map_err(|err| format!("Could not initialize the update: {err}"))?;
     match updater.check().await {
         Ok(Some(update)) => Ok(update),
-        Ok(None) => Err("更新源中暂无新的客户端版本".into()),
-        Err(Error::ReleaseNotFound) => Err("未找到客户端更新包信息".into()),
+        Ok(None) => Err("The update source has no newer desktop version".into()),
+        Err(Error::ReleaseNotFound) => Err("The update source has no installer information".into()),
         Err(Error::TargetNotFound(_) | Error::TargetsNotFound(_)) => {
-            Err("更新包信息中没有适用于当前系统的安装包".into())
+            Err("The update has no installer for this system".into())
         }
         Err(err @ (Error::Reqwest(_) | Error::Network(_))) => {
-            log::warn!("检查客户端更新失败：{err}");
-            Err("网络连接失败，请检查网络和代理设置后重试".into())
+            log::warn!("Could not check for desktop updates: {err}");
+            Err("Could not connect. Check the network and proxy settings and try again".into())
         }
-        Err(err) => Err(format!("检查客户端更新失败：{err}")),
+        Err(err) => Err(format!("Could not check for desktop updates: {err}")),
     }
 }
 
@@ -234,7 +234,7 @@ pub async fn update_ready<R: Runtime>(app: AppHandle<R>) -> Result<Option<String
         read_saved(&dir, &current).map(|(meta, _)| meta.version)
     })
     .await
-    .map_err(|err| format!("校验更新包异常结束：{err}"))
+    .map_err(|err| format!("Update verification ended unexpectedly: {err}"))
 }
 
 /// 下载 version 对应的更新包并保存（覆盖旧包），下载进度经 on_progress 传给前端。
@@ -248,7 +248,7 @@ pub async fn update_download<R: Runtime>(
     let _busy = acquire()?;
     let mut update = check(&app, false).await?;
     if parse_version(&update.version) != parse_version(&version) {
-        return Err("更新包信息尚未同步到最新版本，请稍后重试".into());
+        return Err("The latest installer is still being published. Try again shortly".into());
     }
     // 插件下载默认不设超时，网络卡住时按钮会一直停在下载中
     update.timeout = Some(Duration::from_secs(600));
@@ -269,27 +269,31 @@ pub async fn update_download<R: Runtime>(
         )
         .await
         .map_err(|err| {
-            log::warn!("下载更新包失败：{err}");
+            log::warn!("Could not download the update: {err}");
             match err {
-                Error::Reqwest(err) if err.is_timeout() => "下载更新包超时，请重试".into(),
+                Error::Reqwest(err) if err.is_timeout() => {
+                    "The update download timed out. Try again".into()
+                }
                 Error::Reqwest(_) | Error::Network(_) => {
-                    "网络连接失败，请检查网络和代理设置后重试".into()
+                    "Could not connect. Check the network and proxy settings and try again".into()
                 }
                 Error::Minisign(_)
                 | Error::Base64(_)
                 | Error::SignatureUtf8(_)
                 | Error::MissingSignedVersion
-                | Error::SignedVersionMismatch { .. } => "更新包签名校验失败".into(),
-                err => format!("下载更新包失败：{err}"),
+                | Error::SignedVersionMismatch { .. } => {
+                    "The update signature could not be verified".into()
+                }
+                err => format!("Could not download the update: {err}"),
             }
         })?;
     let dir = updates_dir()?;
     let saved = update.clone();
     tauri::async_runtime::spawn_blocking(move || save(&dir, &saved, &bytes))
         .await
-        .map_err(|err| format!("保存更新包异常结束：{err}"))?
+        .map_err(|err| format!("Saving the update ended unexpectedly: {err}"))?
         .map_err(|err| {
-            log::warn!("保存更新包失败：{err}");
+            log::warn!("Could not save the update: {err}");
             save_error(err)
         })?;
     *DOWNLOADED.lock().unwrap() = Some(update);
@@ -306,8 +310,8 @@ pub async fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String>
     let current = app.package_info().version.clone();
     let (meta, bytes) = tauri::async_runtime::spawn_blocking(move || read_saved(&dir, &current))
         .await
-        .map_err(|err| format!("校验更新包异常结束：{err}"))?
-        .ok_or("本地安装包已失效，请重新下载")?;
+        .map_err(|err| format!("Update verification ended unexpectedly: {err}"))?
+        .ok_or("The local installer is invalid. Download the update again")?;
     let cached = DOWNLOADED
         .lock()
         .unwrap()
@@ -324,7 +328,7 @@ pub async fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String>
     // Windows 上插件启动安装程序后直接 process::exit，不会触发 RunEvent::Exit，需先删除未提交保存的临时文件
     app.state::<files::Writes>().clear();
     update.install(bytes).map_err(|err| {
-        log::warn!("安装更新失败：{err}");
+        log::warn!("Could not install the update: {err}");
         install_error(err)
     })?;
     app.restart()
@@ -338,13 +342,13 @@ mod tests {
     fn save_errors_explain_fixable_causes() {
         assert_eq!(
             save_error(ErrorKind::StorageFull.into()),
-            "磁盘空间不足，无法保存更新包"
+            "Not enough disk space to save the update"
         );
         assert_eq!(
             save_error(ErrorKind::PermissionDenied.into()),
-            "没有写入权限，无法保存更新包"
+            "Cannot save the update without write access"
         );
-        assert!(save_error(io::Error::other("x")).starts_with("保存更新包失败："));
+        assert!(save_error(io::Error::other("x")).starts_with("Could not save the update:"));
     }
 
     #[cfg(windows)]
@@ -352,24 +356,24 @@ mod tests {
     fn save_and_install_errors_detect_locked_files() {
         assert_eq!(
             save_error(io::Error::from_raw_os_error(32)),
-            "更新包文件被占用，请稍后重试"
+            "The update file is in use. Try again shortly"
         );
         assert_eq!(
             save_error(io::Error::from_raw_os_error(33)),
-            "更新包文件被占用，请稍后重试"
+            "The update file is in use. Try again shortly"
         );
         assert_eq!(
             install_error(Error::Io(io::Error::from_raw_os_error(32))),
-            "安装程序文件被占用，请稍后重试"
+            "The installer is in use. Try again shortly"
         );
         // ERROR_ACCESS_DENIED / ERROR_FILE_NOT_FOUND 经 ErrorKind 映射
         assert_eq!(
             install_error(Error::Io(io::Error::from_raw_os_error(5))),
-            "没有权限写入或启动安装程序，可能被安全软件拦截"
+            "The installer could not be written or started. Security software may be blocking it"
         );
         assert_eq!(
             install_error(Error::Io(io::Error::from_raw_os_error(2))),
-            "找不到安装程序，可能被安全软件删除，请重新下载"
+            "The installer is missing. Security software may have removed it. Download the update again"
         );
     }
 
@@ -377,12 +381,12 @@ mod tests {
     fn install_errors_explain_fixable_causes() {
         assert_eq!(
             install_error(Error::Io(ErrorKind::StorageFull.into())),
-            "磁盘空间不足，无法写入安装程序"
+            "Not enough disk space to write the installer"
         );
         assert_eq!(
             install_error(Error::InvalidUpdaterFormat),
-            "安装包格式无效，请重新下载"
+            "Invalid installer format. Download the update again"
         );
-        assert!(install_error(Error::TempDirNotFound).starts_with("安装更新失败："));
+        assert!(install_error(Error::TempDirNotFound).starts_with("Could not install the update:"));
     }
 }

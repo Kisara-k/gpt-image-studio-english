@@ -10,8 +10,8 @@ export default function DragUploadOverlay({ visible, maxImages }: { visible: boo
           </svg>
         </div>
         <div className="text-center">
-          <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">释放以上传图片</p>
-          <p className="text-sm text-gray-400 mt-1">当前模型每次最多使用 {maxImages} 张，超限图片会保留并置灰</p>
+          <p className="text-lg font-semibold text-gray-700 dark:text-gray-200">Drop to upload images</p>
+          <p className="text-sm text-gray-400 mt-1">The current model uses up to {maxImages}  reference images. Extra images are kept and dimmed</p>
         </div>
       </div>
     </div>

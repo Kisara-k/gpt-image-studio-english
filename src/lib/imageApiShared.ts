@@ -131,12 +131,12 @@ export function getDataUrlDecodedByteSize(dataUrl: string): number {
 
 function assertMaxBytes(label: string, bytes: number, maxBytes: number) {
   if (bytes > maxBytes) {
-    throw new Error(`${label}过大：${formatMiB(bytes)}，上限为 ${formatMiB(maxBytes)}`)
+    throw new Error(`${label} is too large: ${formatMiB(bytes)}, limit ${formatMiB(maxBytes)}`)
   }
 }
 
 export function assertImageInputPayloadSize(bytes: number) {
-  assertMaxBytes('图像输入有效负载总大小', bytes, MAX_IMAGE_INPUT_PAYLOAD_BYTES)
+  assertMaxBytes('Total image input size', bytes, MAX_IMAGE_INPUT_PAYLOAD_BYTES)
 }
 
 export function assertMaskEditFileSize(label: string, bytes: number) {
@@ -144,11 +144,11 @@ export function assertMaskEditFileSize(label: string, bytes: number) {
 }
 
 const IMAGE_TOOL_DROPPED_ERROR = /Tool choice 'required' must be specified with 'tools' parameter\./i
-export const IMAGE_TOOL_DROPPED_HINT = '提示：当前使用的 API 可能未正确转发图像生成工具，请尝试更换支持该工具的接口或模型。'
-export const IMAGE_FETCH_CORS_HINT = ' 可点链接按钮复制结果链接，或尝试开启「返回 Base64 图片数据」避免此问题。'
-export const STREAMING_UNSUPPORTED_HINT = '提示：当前使用的 API 可能不支持流式传输，请尝试关闭「流式传输」功能。'
-export const STREAMING_FORMAT_HINT = '提示：API 返回了无法解析的流式数据格式，请尝试关闭「流式传输」功能。'
-export const TRANSPARENT_BACKGROUND_UNSUPPORTED_HINT = '提示：当前使用的 API 不支持为该模型使用原生透明背景，请将「透明背景实现方式」切换为「本地后处理」。'
+export const IMAGE_TOOL_DROPPED_HINT = 'Tip: This API may not forward image generation tool calls. Try an endpoint or model that supports the tool.'
+export const IMAGE_FETCH_CORS_HINT = ' Copy the result URL from the link button or enable “Return Base64 image data”.'
+export const STREAMING_UNSUPPORTED_HINT = 'Tip: This API may not support streaming. Try turning off “Streaming”.'
+export const STREAMING_FORMAT_HINT = 'Tip: The API returned unrecognized stream data. Try turning off “Streaming”.'
+export const TRANSPARENT_BACKGROUND_UNSUPPORTED_HINT = 'Tip: This API does not support native transparency for this model. Set “Transparency method” to “Local post-processing”.'
 
 export function appendStreamingUnsupportedHint(message: string): string {
   return message ? `${message}\n${STREAMING_UNSUPPORTED_HINT}` : STREAMING_UNSUPPORTED_HINT
@@ -171,7 +171,7 @@ export function maybeAppendImageToolDroppedHint(message: string): string {
 
 /** 请求超时中止时使用的原因，替代浏览器默认的英文“signal is aborted without reason”；仍为 AbortError，不改变错误分类 */
 export function createRequestTimeoutError(timeoutSeconds: number) {
-  return new DOMException(`请求超时：超过 ${timeoutSeconds} 秒仍未完成，请稍后重试或提高超时时间。`, 'AbortError')
+  return new DOMException(`Request timed out after ${timeoutSeconds} seconds. Try again or increase the request timeout.`, 'AbortError')
 }
 
 /** 排除明确与流式无关的状态码后追加提示 */
@@ -217,21 +217,21 @@ export async function fetchImageUrlAsDataUrl(url: string, fallbackMime: string, 
   } catch (err) {
     if (err instanceof TypeError) {
       // 客户端由 Rust 侧发出请求，不存在跨域问题，也不需要 no-cors 探测
-      if (isTauri) throw new Error(`图片链接下载失败（可能因链接过期或网络异常）。${IMAGE_FETCH_CORS_HINT}`)
+      if (isTauri) throw new Error(`Could not download the image. The URL may have expired or the network may be unavailable. ${IMAGE_FETCH_CORS_HINT}`)
       const probe = await probeNoCorsReachability(url)
       if (probe === 'opaque') {
-        throw new Error(`图片已生成，但因服务商未允许跨域，图片链接下载失败。${IMAGE_FETCH_CORS_HINT}`)
+        throw new Error(`The image was generated, but the provider’s CORS settings blocked its download. ${IMAGE_FETCH_CORS_HINT}`)
       }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        throw new Error(`图片链接下载失败（网络不可用）。${IMAGE_FETCH_CORS_HINT}`)
+        throw new Error(`Could not download the image because the network is unavailable. ${IMAGE_FETCH_CORS_HINT}`)
       }
-      throw new Error(`图片链接下载失败（可能因跨域限制、链接过期或网络异常）。${IMAGE_FETCH_CORS_HINT}`)
+      throw new Error(`Could not download the image. Check the URL, network, or provider CORS settings. ${IMAGE_FETCH_CORS_HINT}`)
     }
     throw err
   }
 
   if (!response.ok) {
-    throw new Error(`图片 URL 下载失败：HTTP ${response.status}`)
+    throw new Error(`Image download failed: HTTP ${response.status}`)
   }
 
   const blob = await response.blob()
@@ -239,8 +239,8 @@ export async function fetchImageUrlAsDataUrl(url: string, fallbackMime: string, 
 }
 
 const MODERATION_STAGE_LABELS: Record<string, string> = {
-  input: '提示词或参考图',
-  output: '生成结果',
+  input: 'Prompt or reference image',
+  output: 'Generated result',
 }
 
 /** moderation_blocked 错误可能附带拦截阶段和粗粒度类别 */
@@ -252,10 +252,10 @@ export function appendModerationDetails(message: string, details: unknown): stri
     ? record.categories.filter((item): item is string => typeof item === 'string' && Boolean(item))
     : []
   const parts = [
-    stage ? `拦截来源：${stage}` : '',
-    categories.length ? `类别：${categories.join('、')}` : '',
+    stage ? `Blocked by: ${stage}` : '',
+    categories.length ? `Category: ${categories.join(', ')}` : '',
   ].filter(Boolean)
-  return parts.length ? `${message}\n${parts.join('；')}` : message
+  return parts.length ? `${message}\n${parts.join(', ')}` : message
 }
 
 export async function getApiErrorMessage(response: Response): Promise<string> {

@@ -2,7 +2,8 @@ import type { FavoriteCollection, TaskRecord } from '../types'
 
 export const ALL_FAVORITES_COLLECTION_ID = '__all_favorites__'
 export const DEFAULT_FAVORITE_COLLECTION_ID = '__default_favorites__'
-export const DEFAULT_FAVORITE_COLLECTION_NAME = '默认'
+export const DEFAULT_FAVORITE_COLLECTION_NAME = 'Default'
+const LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME = '默认'
 
 export function normalizeFavoriteCollectionName(value: string) {
   return value.trim().replace(/\s+/g, ' ')
@@ -31,7 +32,9 @@ export function normalizeFavoriteCollections(value: unknown, now = Date.now()): 
     ids.add(collection.id)
     normalized.push({
       id: collection.id,
-      name: name.slice(0, 60),
+      name: collection.id === DEFAULT_FAVORITE_COLLECTION_ID && name === LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME
+        ? DEFAULT_FAVORITE_COLLECTION_NAME
+        : name.slice(0, 60),
       createdAt: typeof collection.createdAt === 'number' ? collection.createdAt : now,
       updatedAt: typeof collection.updatedAt === 'number' ? collection.updatedAt : now,
     })
@@ -46,6 +49,7 @@ export function ensureDefaultFavoriteCollection(collections: FavoriteCollection[
 
 function getDefaultNamedFavoriteCollectionId(collections: FavoriteCollection[]) {
   return collections.find((collection) => collection.id === DEFAULT_FAVORITE_COLLECTION_ID)?.id
+    ?? collections.find((collection) => collection.name === LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME)?.id
     ?? collections.find((collection) => collection.name === DEFAULT_FAVORITE_COLLECTION_NAME)?.id
     ?? null
 }

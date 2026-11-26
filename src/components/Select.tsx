@@ -420,7 +420,7 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
                       data-drag-handle
                       className="flex cursor-grab active:cursor-grabbing items-center justify-center text-gray-400 opacity-60 transition-opacity hover:opacity-100 dark:text-gray-500"
                       style={{ touchAction: 'none' }}
-                      title="拖拽排序"
+                      title="Drag to reorder"
                     >
                       <DragHandleIcon className="h-3.5 w-3.5" />
                     </div>
@@ -447,9 +447,9 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
                           ? 'text-red-600 hover:bg-red-500/[0.1] dark:text-red-400/90 dark:hover:bg-red-500/[0.16]'
                           : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.08] dark:hover:text-gray-200'}`}
                       >
-                        {action.label === '编辑' ? (
+                        {action.label === 'Edit' ? (
                           <EditIcon className="w-3.5 h-3.5" />
-                        ) : action.label === '删除' ? (
+                        ) : action.label === 'Delete' ? (
                           <TrashIcon className="w-3.5 h-3.5" />
                         ) : (
                           action.label

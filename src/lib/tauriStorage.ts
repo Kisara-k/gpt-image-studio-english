@@ -22,7 +22,7 @@ export async function loadTauriStorage() {
   } catch (err) {
     // 没读到已有设置时不能回写，否则默认值会覆盖库中的设置
     loadError = err as Error & { code?: string }
-    console.error('读取本地设置失败：', err)
+    console.error('Could not read local settings:', err)
   }
 }
 
@@ -47,7 +47,7 @@ export function flushTauriStorage() {
         if (value === undefined) await call('kv_remove', { key })
         else await call('kv_set', { key, value })
       } catch (err) {
-        console.error(`保存本地设置失败（${key}）：`, err)
+        console.error(`Could not save local settings (${key}):`, err)
         // 留到下一次写入（包括关闭窗口时）重试；这里不启动计时器，避免持续失败时反复重试
         dirty.add(key)
       }
@@ -61,7 +61,7 @@ export function flushTauriStorageBeforeExit() {
   let limit: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<void>((resolve) => {
     limit = setTimeout(() => {
-      console.warn('保存本地设置超时，继续退出')
+      console.warn('Saving local settings timed out. Continuing shutdown')
       resolve()
     }, EXIT_FLUSH_TIMEOUT_MS)
   })
@@ -106,7 +106,7 @@ export async function installTauriStorageFlush() {
   // 先确认（等待用户选择期间窗口保持打开），取消则阻止关闭；确认或无需确认时写完设置再关。
   // 开始处理时先回执，Rust 侧在约 8 秒内收不到回执会认为页面卡死并强制关闭窗口
   await getCurrentWindow().onCloseRequested(async (event) => {
-    invoke('close_ack').catch((err) => console.warn('关闭请求回执失败：', err))
+    invoke('close_ack').catch((err) => console.warn('Could not acknowledge the close request:', err))
     if (closeGuard && !(await closeGuard())) return event.preventDefault()
     await flushTauriStorageBeforeExit()
   })

@@ -5,6 +5,6 @@ export function useFavoriteCollectionTitle() {
   const activeFavoriteCollectionId = useStore((s) => s.activeFavoriteCollectionId)
   const collections = useStore((s) => s.favoriteCollections)
   if (!activeFavoriteCollectionId) return ''
-  if (activeFavoriteCollectionId === ALL_FAVORITES_COLLECTION_ID) return '全部'
+  if (activeFavoriteCollectionId === ALL_FAVORITES_COLLECTION_ID) return 'All'
   return collections.find((collection) => collection.id === activeFavoriteCollectionId)?.name ?? DEFAULT_FAVORITE_COLLECTION_NAME
 }

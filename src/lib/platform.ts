@@ -16,9 +16,9 @@ interface HttpHead {
 /** 客户端连接阶段（收到响应头之前）的错误，消息是 Rust 侧给出的中文原因；与浏览器 fetch 一样是 TypeError，但不带“Failed to fetch”前缀，网络错误判断需另外识别它 */
 export class FetchConnectError extends TypeError {}
 
-const abortReason = (signal: AbortSignal) => signal.reason ?? new DOMException('请求已停止', 'AbortError')
+const abortReason = (signal: AbortSignal) => signal.reason ?? new DOMException('Request stopped', 'AbortError')
 
-const cancelRequest = (id: string) => void invoke('http_cancel', { id }).catch((err) => console.warn('取消请求失败：', err))
+const cancelRequest = (id: string) => void invoke('http_cancel', { id }).catch((err) => console.warn('Could not cancel the request:', err))
 
 // 响应体既没读完也没取消就被丢弃时（如只看状态码就返回），回收时通知 Rust 断开连接。网页版不需要，也避免旧浏览器缺少该 API 时加载即报错
 const abandonedBodies = isTauri ? new FinalizationRegistry<string>(cancelRequest) : null
@@ -127,7 +127,7 @@ export async function openExternal(url: string) {
   try {
     await openUrl(url)
   } catch (err) {
-    console.error('打开外部链接失败：', err)
+    console.error('Could not open the external link:', err)
   }
 }
 

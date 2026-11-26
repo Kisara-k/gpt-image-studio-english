@@ -40,7 +40,7 @@ pub(crate) fn header<'a>(request: &'a Request<'_>, name: &str) -> &'a str {
 fn body<'a>(request: &'a Request<'_>) -> Result<&'a [u8], String> {
     match request.body() {
         InvokeBody::Raw(bytes) => Ok(bytes),
-        _ => Err("请求体必须是二进制".into()),
+        _ => Err("The request body must be binary".into()),
     }
 }
 
@@ -63,12 +63,12 @@ fn is_plain_file_name(name: &str) -> bool {
 
 fn check_name(name: &str) -> Result<(), String> {
     if !is_plain_file_name(name) {
-        return Err(format!("文件名不合法：{name}"));
+        return Err(format!("Invalid filename: {name}"));
     }
     Ok(())
 }
 
-const IN_DATA_DIR: &str = "不能选择应用数据目录。";
+const IN_DATA_DIR: &str = "Choose a location outside the app’s data folder.";
 
 /// 目录可能尚不存在：规范化最近的已存在上级，再接上其余部分
 pub(crate) fn normalize(path: &Path) -> PathBuf {
@@ -114,7 +114,7 @@ fn into_path(picked: Option<FilePath>) -> Result<Option<PathBuf>, String> {
     picked
         .map(|p| {
             p.into_path()
-                .map_err(|err| format!("无法识别所选路径：{err}"))
+                .map_err(|err| format!("Invalid selected path: {err}"))
         })
         .transpose()
 }
@@ -161,7 +161,7 @@ impl Writes {
         let pending = guard.1.get_mut(&id).ok_or(WRITE_GONE)?;
         if let Err(err) = pending.tmp.write_all(bytes) {
             guard.1.remove(&id);
-            return Err(format!("写入失败：{err}"));
+            return Err(format!("Write failed: {err}"));
         }
         Ok(())
     }
@@ -172,10 +172,10 @@ impl Writes {
         match pending.target {
             Target::Replace(path) => match pending.tmp.persist(&path) {
                 Ok(_) => Ok(path),
-                Err(err) => Err(format!("写入 {} 失败：{}", path.display(), err.error)),
+                Err(err) => Err(format!("Could not write {}: {}", path.display(), err.error)),
             },
             Target::Unique(dir, name) => persist_unique(pending.tmp, &dir, &name)
-                .map_err(|err| format!("写入 {name} 失败：{err}")),
+                .map_err(|err| format!("Could not write {name}: {err}")),
         }
     }
 
@@ -189,7 +189,7 @@ impl Writes {
     }
 }
 
-const WRITE_GONE: &str = "保存已中断，请重试";
+const WRITE_GONE: &str = "Saving was interrupted. Try again";
 
 /// 目录中已有同名文件时依次改用“名称 (2).扩展名”“名称 (3).扩展名”……，不覆盖用户已有的文件。
 /// 改名本身拒绝覆盖，挑选名称与写入之间不会被其他程序抢先
@@ -210,7 +210,10 @@ fn persist_unique(mut tmp: NamedTempFile, dir: &Path, name: &str) -> io::Result<
             Err(err) => return Err(err.error),
         }
     }
-    Err(io::Error::new(ErrorKind::AlreadyExists, "同名文件过多"))
+    Err(io::Error::new(
+        ErrorKind::AlreadyExists,
+        "Too many files share the same name",
+    ))
 }
 
 /// 弹出保存对话框，在所选位置开始一次分块写入，返回写入序号；用户取消时返回 None。对话框自带覆盖确认
@@ -233,13 +236,13 @@ pub async fn save_file(
             .set_parent(&window)
             .set_file_name(&name);
         match ext {
-            Some(ext) => dialog.add_filter(format!("{} 文件", ext.to_uppercase()), &[&ext]),
+            Some(ext) => dialog.add_filter(format!("{} file", ext.to_uppercase()), &[&ext]),
             None => dialog,
         }
         .blocking_save_file()
     })
     .await
-    .map_err(|err| format!("保存对话框异常结束：{err}"))?;
+    .map_err(|err| format!("The save dialog closed unexpectedly: {err}"))?;
     let Some(path) = into_path(picked)? else {
         return Ok(None);
     };
@@ -247,9 +250,12 @@ pub async fn save_file(
     let dir = path.parent().unwrap_or(Path::new(".")).to_path_buf();
     tokio::task::block_in_place(|| {
         check_outside(&dir, data_dir.as_deref())?;
-        writes
-            .begin(&dir, Target::Replace(path))
-            .map_err(|err| format!("无法在 {} 中创建临时文件：{err}", dir.display()))
+        writes.begin(&dir, Target::Replace(path)).map_err(|err| {
+            format!(
+                "Could not create a temporary file in {}: {err}",
+                dir.display()
+            )
+        })
     })
     .map(Some)
 }
@@ -272,7 +278,7 @@ fn register_dir(dirs: &SaveDirs, path: PathBuf) -> Result<SaveDir, String> {
     let mut list = dirs
         .0
         .lock()
-        .map_err(|_| "保存目录列表不可用".to_string())?;
+        .map_err(|_| "The save folder list is unavailable".to_string())?;
     let token = match list.iter().position(|p| *p == path) {
         Some(idx) => idx,
         None => {
@@ -295,7 +301,7 @@ pub async fn save_dir_pick(
 ) -> Result<Option<SaveDir>, String> {
     let picked = tauri::async_runtime::spawn_blocking(move || pick_folder(window, None))
         .await
-        .map_err(|err| format!("目录选择框异常结束：{err}"))??;
+        .map_err(|err| format!("The folder picker closed unexpectedly: {err}"))??;
     let Some(path) = picked else {
         return Ok(None);
     };
@@ -319,11 +325,11 @@ pub async fn save_dir_begin(
         .lock()
         .ok()
         .and_then(|list| list.get(token).cloned())
-        .ok_or_else(|| "保存目录无效".to_string())?;
+        .ok_or_else(|| "Invalid save folder".to_string())?;
     tokio::task::block_in_place(|| {
         writes
             .begin(&dir, Target::Unique(dir.clone(), name.clone()))
-            .map_err(|err| format!("创建 {name} 失败：{err}"))
+            .map_err(|err| format!("Could not create {name}: {err}"))
     })
 }
 
@@ -388,7 +394,8 @@ fn download_dir(storage: &Storage) -> Result<PathBuf, String> {
     if let Some(dir) = saved {
         return Ok(PathBuf::from(dir));
     }
-    let base = data_dir::base_dir().map_err(|err| format!("无法定位安装目录：{err}"))?;
+    let base = data_dir::base_dir()
+        .map_err(|err| format!("Could not locate the installation folder: {err}"))?;
     Ok(initial_download_dir(storage.root(), &base))
 }
 
@@ -410,9 +417,9 @@ pub async fn download_dir_get(state: State<'_, StorageState>) -> Result<String, 
 #[derive(Default)]
 pub struct MigrateSource(Mutex<Option<PathBuf>>);
 
-const NESTED: &str = "新旧地址不能互相包含。";
-const CONTAINS_DATA: &str = "原地址里有应用数据或程序文件。";
-const SYSTEM_DIR: &str = "原地址是磁盘根目录、用户文件夹或系统文件夹。";
+const NESTED: &str = "The old and new folders cannot contain one another.";
+const CONTAINS_DATA: &str = "The previous folder contains app data or program files.";
+const SYSTEM_DIR: &str = "The previous folder is a drive root, user folder, or system folder.";
 
 /// 已规范化的系统目录：protected（用户主目录、AppData 下的 Roaming 和 Local）及其上级不能迁移；
 /// 已知文件夹（下载、图片等）可以迁移内容，但保留文件夹本身，包含已知文件夹的上级目录不能迁移；
@@ -582,7 +589,7 @@ pub async fn download_dir_pick(
     let start = Some(old.clone()).filter(|d| d.is_dir());
     let picked = tauri::async_runtime::spawn_blocking(move || pick_folder(window, start))
         .await
-        .map_err(|err| format!("目录选择框异常结束：{err}"))??;
+        .map_err(|err| format!("The folder picker closed unexpectedly: {err}"))??;
     let Some(path) = picked else {
         return Ok(None);
     };
@@ -590,7 +597,12 @@ pub async fn download_dir_pick(
         check_outside(&path, Some(storage.root()))?;
         storage
             .meta_set(DOWNLOAD_DIR_KEY, &path.display().to_string())
-            .map_err(|err| format!("保存默认保存地址失败：{}", err.message))?;
+            .map_err(|err| {
+                format!(
+                    "Could not save the default save folder setting: {}",
+                    err.message
+                )
+            })?;
         Ok::<_, String>(previous_dir(&old, &path, storage.root(), &dirs))
     })?;
     *source.0.lock().unwrap_or_else(|err| err.into_inner()) = previous
@@ -616,7 +628,9 @@ pub async fn download_dir_migrate(
         .lock()
         .unwrap_or_else(|err| err.into_inner())
         .take()
-        .ok_or("没有待迁移的原地址，请重新更改默认保存地址")?;
+        .ok_or(
+            "There is no previous save folder to move. Select a new default save folder again",
+        )?;
     let dirs = system_dirs(&app);
     let (to, keep_source) = tokio::task::block_in_place(|| {
         let to = download_dir(storage)?;
@@ -625,8 +639,8 @@ pub async fn download_dir_migrate(
     })?;
     tauri::async_runtime::spawn_blocking(move || migrate::move_contents(&from, &to, keep_source))
         .await
-        .map_err(|err| format!("迁移异常结束：{err}"))?
-        .map_err(|err| format!("迁移失败：{err}"))
+        .map_err(|err| format!("The move operation ended unexpectedly: {err}"))?
+        .map_err(|err| format!("Move failed: {err}"))
 }
 
 /// “默认地址”模式下保存前调用：确认默认保存地址可写，并像 save_dir_pick 一样登记，之后用 save_dir_begin 写入
@@ -641,9 +655,9 @@ pub async fn download_dir_use(
         // 纵深防御：meta 中的值只能经 download_dir_pick 写入，写入前仍再确认不在数据目录内
         check_outside(&dir, Some(storage.root()))?;
         ensure_writable(&dir).map_err(|err| {
-            log::warn!("默认保存地址不可用（{}）：{err}", dir.display());
+            log::warn!("Default save folder unavailable ({}): {err}", dir.display());
             format!(
-                "默认保存地址不可用：{}。请在「设置 → 习惯配置」中重新选择，或改为“每次询问”。",
+                "Default save folder unavailable: {}. Choose another folder or select Ask each time under Settings → General.",
                 dir.display()
             )
         })?;
@@ -658,11 +672,12 @@ pub async fn download_dir_open(state: State<'_, StorageState>) -> Result<(), Str
     let storage = storage(&state)?;
     let dir = tokio::task::block_in_place(|| {
         let dir = download_dir(storage)?;
-        fs::create_dir_all(&dir).map_err(|err| format!("无法创建 {}：{err}", dir.display()))?;
+        fs::create_dir_all(&dir)
+            .map_err(|err| format!("Could not create {}: {err}", dir.display()))?;
         Ok::<_, String>(dir)
     })?;
     tauri_plugin_opener::open_path(&dir, None::<&str>)
-        .map_err(|err| format!("打开默认保存地址失败：{err}"))
+        .map_err(|err| format!("Could not open the default save folder: {err}"))
 }
 
 #[cfg(test)]

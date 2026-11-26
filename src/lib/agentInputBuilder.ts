@@ -144,7 +144,7 @@ export async function buildAgentApiInput(options: BuildAgentApiInputOptions): Pr
         const assistantMessage = round.assistantMessageId
           ? options.conversation.messages.find((message) => message.id === round.assistantMessageId)
           : null
-        input.push(createAssistantFallbackItem(assistantMessage?.content || '图像已生成。'))
+        input.push(createAssistantFallbackItem(assistantMessage?.content || 'Image generated.'))
       }
     } else {
       const assistantMessage = round.assistantMessageId

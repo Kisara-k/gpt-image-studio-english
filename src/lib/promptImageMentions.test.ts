@@ -27,14 +27,14 @@ describe('prompt image mentions', () => {
   it('replaces middle-text @ query with selected current reference image mention', () => {
     expect(insertImageMention('参考@生成', 2, 3, 1)).toEqual({
       prompt: `参考${getSelectedImageMentionLabel(1)}生成`,
-      cursor: 5,
+      cursor: 9,
     })
   })
 
   it('does not add extra spaces around line breaks when inserting mentions', () => {
     expect(insertImageMention('参考\n@\n生成', 3, 4, 0)).toEqual({
       prompt: `参考\n${getSelectedImageMentionLabel(0)}\n生成`,
-      cursor: 6,
+      cursor: 10,
     })
   })
 
@@ -50,7 +50,7 @@ describe('prompt image mentions', () => {
   it('splits valid image mentions for tag rendering', () => {
     expect(getPromptMentionParts(`用${getSelectedImageMentionLabel(1)}的方式生成@图9`, images)).toEqual([
       { type: 'text', text: '用' },
-      { type: 'mention', text: '@图2', imageIndex: 1 },
+      { type: 'mention', text: '@Image2', imageIndex: 1 },
       { type: 'text', text: '的方式生成@图9' },
     ])
   })
@@ -72,9 +72,9 @@ describe('prompt image mentions', () => {
   it('detects cursor inside selected image mentions', () => {
     const prompt = `参考 ${getSelectedImageMentionLabel(1)} 生成`
 
-    expect(isCursorInSelectedImageMention(prompt, 6)).toBe(true)
+    expect(isCursorInSelectedImageMention(prompt, 10)).toBe(true)
     expect(isCursorInSelectedImageMention(prompt, 3)).toBe(false)
-    expect(isCursorInSelectedImageMention(prompt, 7)).toBe(false)
+    expect(isCursorInSelectedImageMention(prompt, 11)).toBe(false)
     expect(isCursorInSelectedImageMention('参考 @图2 生成', 6)).toBe(false)
   })
 
@@ -92,7 +92,7 @@ describe('prompt image mentions', () => {
     })
 
     it('marks removed image mentions as unavailable', () => {
-      expect(remapImageMentionsForOrder(`用 ${getSelectedImageMentionLabel(1)}`, images, [images[0]])).toBe('用 @已移除图片')
+      expect(remapImageMentionsForOrder(`用 ${getSelectedImageMentionLabel(1)}`, images, [images[0]])).toBe('用 @RemovedImage')
     })
 
     it('keeps mentions attached when an image id is replaced with an equivalent id', () => {
@@ -112,8 +112,8 @@ describe('prompt image mentions', () => {
       expect(replaceImageMentionsForApi(`把 ${getSelectedImageMentionLabel(0)} 变蓝`)).toBe('把 [image 1] 变蓝')
     })
 
-    it('replaces multiple mentions', () => {
-      expect(replaceImageMentionsForApi(`把 ${getSelectedImageMentionLabel(1)} 的背景换到 ${getSelectedImageMentionLabel(0)} 上`)).toBe('把 [image 2] 的背景换到 [image 1] 上')
+    it('replaces English and legacy selected mentions in the same prompt', () => {
+      expect(replaceImageMentionsForApi(`把 ${getSelectedTextMentionLabel('@图2')} 的背景换到 ${getSelectedImageMentionLabel(0)} 上`)).toBe('把 [image 2] 的背景换到 [image 1] 上')
     })
 
     it('does not replace manually typed mentions', () => {
@@ -125,7 +125,7 @@ describe('prompt image mentions', () => {
     })
 
     it('does not replace mentions outside the current image range', () => {
-      expect(replaceImageMentionsForApi(`把 ${getSelectedImageMentionLabel(2)} 变蓝`, 2)).toBe('把 @图3 变蓝')
+      expect(replaceImageMentionsForApi(`把 ${getSelectedImageMentionLabel(2)} 变蓝`, 2)).toBe('把 @Image3 变蓝')
     })
   })
 
@@ -136,10 +136,10 @@ describe('prompt image mentions', () => {
       const prompt = `参考${getImageCommentMention(1, comments)}调整`
       expect(getImageComments(prompt, 1)).toEqual(comments)
       expect(getImageComments(prompt, 0)).toEqual([])
-      expect(stripImageMentionMarkers(prompt)).toBe('参考@图2 评论调整')
-      // 可见偏移 8 位于胶囊之后，应跳过隐藏的数据段
-      expect(prompt.slice(getPromptIndexFromVisibleIndex(prompt, 8))).toBe('调整')
-      expect(getPromptMentionParts(prompt, images)[1]).toEqual({ type: 'mention', text: '@图2 评论', imageIndex: 1, mentionText: getImageCommentMention(1, comments) })
+      expect(stripImageMentionMarkers(prompt)).toBe('参考@Image2 Comments调整')
+      // 可见偏移 18 位于胶囊之后，应跳过隐藏的数据段
+      expect(prompt.slice(getPromptIndexFromVisibleIndex(prompt, 18))).toBe('调整')
+      expect(getPromptMentionParts(prompt, images)[1]).toEqual({ type: 'mention', text: '@Image2 Comments', imageIndex: 1, mentionText: getImageCommentMention(1, comments) })
     })
 
     it('inserts a comment mention right before an existing mention without breaking it', () => {
@@ -152,20 +152,20 @@ describe('prompt image mentions', () => {
 
     it('replaces the selected mention and returns the cursor after the new comment mention', () => {
       const prompt = `前${getSelectedImageMentionLabel(0)}后`
-      const result = upsertImageCommentMention(prompt, 1, comments, 1, 4)
+      const result = upsertImageCommentMention(prompt, 1, comments, 1, 8)
       expect(result.prompt).toBe(`前${getImageCommentMention(1, comments)}后`)
-      expect(result.cursor).toBe(7)
+      expect(result.cursor).toBe(17)
       expect(upsertImageCommentMention(result.prompt, 1, comments.slice(1), 0, 8).cursor).toBeNull()
     })
 
     it('inserts, replaces and removes the comment mention of an image', () => {
       const inserted = upsertImageCommentMention('前后', 0, comments, 1).prompt
-      expect(stripImageMentionMarkers(inserted)).toBe('前@图1 评论后')
+      expect(stripImageMentionMarkers(inserted)).toBe('前@Image1 Comments后')
       const replaced = upsertImageCommentMention(inserted, 0, comments.slice(1), 0).prompt
       expect(getImageComments(replaced, 0)).toEqual(comments.slice(1))
-      expect(stripImageMentionMarkers(replaced)).toBe('前@图1 评论后')
+      expect(stripImageMentionMarkers(replaced)).toBe('前@Image1 Comments后')
       expect(upsertImageCommentMention(replaced, 0, [], 0)).toEqual({ prompt: '前后', cursor: null })
-      expect(stripImageMentionMarkers(upsertImageCommentMention('文本', 1, comments, Infinity).prompt)).toBe('文本@图2 评论')
+      expect(stripImageMentionMarkers(upsertImageCommentMention('文本', 1, comments, Infinity).prompt)).toBe('文本@Image2 Comments')
     })
 
     it('follows image reordering and disappears with the removed image', () => {
@@ -179,11 +179,11 @@ describe('prompt image mentions', () => {
       expect(stripImageMentionMarkers(expandImageCommentMentions(prompt))).toBe([
         '把背景换掉',
         '',
-        '@图1 notes:',
+        '@Image1 notes:',
         '1. (X=52%, Y=41%) 改成红色 "引号"',
         '2. (X=10%, Y=80%) 删除',
         '',
-        '@图2 notes:',
+        '@Image2 notes:',
         '1. (X=10%, Y=80%) 删除',
         '',
         '整体偏暖色调',

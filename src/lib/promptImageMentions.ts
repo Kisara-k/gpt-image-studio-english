@@ -4,9 +4,9 @@ const MENTION_START = '\u2063'
 const MENTION_END = '\u2064'
 // 评论胶囊在显示文本后附带编码过的评论数据，数据段以该字符开头、不参与显示和光标计算
 const MENTION_DATA_START = '\u2065'
-const SELECTED_IMAGE_MENTION_RE = /\u2063@图(\d+)\u2064/g
-const IMAGE_COMMENT_MENTION_RE = /\u2063@图(\d+) 评论\u2065([^\u2064]*)\u2064/g
-const SELECTED_MENTION_RE = /\u2063(@图(\d+)(?: 评论)?|@(?:第)?\d+轮图\d+)(?:\u2065[^\u2064]*)?\u2064/g
+const SELECTED_IMAGE_MENTION_RE = /\u2063@(?:Image|图)(\d+)\u2064/g
+const IMAGE_COMMENT_MENTION_RE = /\u2063@(?:Image|图)(\d+) (?:Comments|评论)\u2065([^\u2064]*)\u2064/g
+const SELECTED_MENTION_RE = /\u2063(@(?:Image|图)(\d+)(?: Comments| 评论)?|@(?:Round\d+Image\d+|第?\d+轮图\d+))(?:\u2065[^\u2064]*)?\u2064/g
 
 export interface AtImageQuery {
   start: number
@@ -14,7 +14,7 @@ export interface AtImageQuery {
 }
 
 export function getImageMentionLabel(index: number) {
-  return `@图${index + 1}`
+  return `@Image${index + 1}`
 }
 
 export function getSelectedImageMentionLabel(index: number) {
@@ -72,8 +72,8 @@ export function imageMentionMatches(query: string, index: number) {
   if (!normalized) return true
 
   const oneBasedIndex = String(index + 1)
-  const label = `图${oneBasedIndex}`
-  return oneBasedIndex.includes(normalized) || label.toLowerCase().includes(normalized)
+  const label = `image${oneBasedIndex}`
+  return oneBasedIndex.includes(normalized) || label.includes(normalized) || `图${oneBasedIndex}`.includes(normalized)
 }
 
 export function insertImageMention(prompt: string, start: number, cursor: number, imageIndex: number) {
@@ -117,12 +117,13 @@ export function remapImageMentionsForOrder(
       const nextIndex = getNextIndex(n)
       if (nextIndex == null) return text
       // 图片被移除时评论随之失效
-      return nextIndex >= 0 ? `${MENTION_START}@图${nextIndex + 1} 评论${MENTION_DATA_START}${data}${MENTION_END}` : ''
+      return nextIndex >= 0 ? `${MENTION_START}${text.includes('@图') ? `@图${nextIndex + 1} 评论` : `@Image${nextIndex + 1} Comments`}${MENTION_DATA_START}${data}${MENTION_END}` : ''
     })
     .replace(SELECTED_IMAGE_MENTION_RE, (text, n) => {
       const nextIndex = getNextIndex(n)
       if (nextIndex == null) return text
-      return nextIndex >= 0 ? getSelectedImageMentionLabel(nextIndex) : '@已移除图片'
+      if (!text.includes('@图')) return nextIndex >= 0 ? getSelectedImageMentionLabel(nextIndex) : '@RemovedImage'
+      return nextIndex >= 0 ? getSelectedTextMentionLabel(`@图${nextIndex + 1}`) : '@已移除图片'
     })
 }
 
@@ -188,7 +189,7 @@ export function getImageCommentMention(index: number, comments: ImageComment[]) 
     y: Math.round(comment.y * 10000) / 10000,
     text: comment.text.replace(/[\u2063-\u2065]/g, ''),
   }))
-  return `${MENTION_START}@图${index + 1} 评论${MENTION_DATA_START}${encodeURIComponent(JSON.stringify(data))}${MENTION_END}`
+  return `${MENTION_START}${getImageMentionLabel(index)} Comments${MENTION_DATA_START}${encodeURIComponent(JSON.stringify(data))}${MENTION_END}`
 }
 
 export function getImageComments(prompt: string, index: number): ImageComment[] {

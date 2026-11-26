@@ -56,16 +56,16 @@ export default function ShortcutRecorder({ value, defaultValue, onChange }: Shor
             : 'border-transparent bg-black/[0.04] text-gray-700 hover:bg-black/[0.07] dark:bg-white/[0.06] dark:text-gray-200 dark:hover:bg-white/[0.1]'
         }`}
       >
-        {recording ? '请按下快捷键' : value ? formatShortcut(value, IS_MAC) : '未设置'}
+        {recording ? 'Press a shortcut' : value ? formatShortcut(value, IS_MAC) : 'Unset'}
       </button>
       {value !== defaultValue && (
         <button type="button" onClick={() => onChange(defaultValue)} className={ACTION_BUTTON_CLASS}>
-          默认
+          Default
         </button>
       )}
       {value && (
         <button type="button" onClick={() => onChange('')} className={ACTION_BUTTON_CLASS}>
-          清除
+          Clear
         </button>
       )}
     </div>

@@ -277,8 +277,8 @@ describe('agent assistant blocks', () => {
     const runningBlocks = getAgentAssistantBlocks(round({ status: 'running', finishedAt: null, responseOutput: output }), [], [], false)
     const stoppedBlocks = getAgentAssistantBlocks(round({ status: 'error', error: '已停止生成。', responseOutput: output }), [], [], false)
 
-    expect(runningBlocks[0]).toMatchObject({ type: 'web-search', status: { text: '正在搜索网页', completed: false } })
-    expect(stoppedBlocks[0]).toMatchObject({ type: 'web-search', status: { text: '已停止搜索网页', completed: true } })
+    expect(runningBlocks[0]).toMatchObject({ type: 'web-search', status: { text: 'Searching the web', completed: false } })
+    expect(stoppedBlocks[0]).toMatchObject({ type: 'web-search', status: { text: 'Web search stopped', completed: true } })
   })
 
   it('shows interrupted batch parameter collection as stopped', () => {
@@ -290,7 +290,7 @@ describe('agent assistant blocks', () => {
 
     expect(getAgentAssistantBlocks(currentRound, [], [], false)[0]).toMatchObject({
       type: 'batch-params',
-      status: { text: '已停止填写并发图像生成参数', completed: true },
+      status: { text: 'Image generation setup stopped', completed: true },
     })
   })
 

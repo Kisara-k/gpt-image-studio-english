@@ -36,12 +36,12 @@ export { formatExportFileTime } from './exportFileName'
 
 /** 客户端的下载成功提示附上保存位置，便于找到文件 */
 export function withSaveLocation(msg: string, location?: string) {
-  return location ? `${msg}，已保存到 ${location}` : msg
+  return location ? `${msg}. Saved to ${location}` : msg
 }
 
 /** Rust 命令的错误是字符串（例如默认保存地址不可用），附上原因；其他错误只提示下载失败 */
 export function getDownloadErrorMessage(err: unknown) {
-  return typeof err === 'string' ? `下载失败，${err}` : '下载失败'
+  return typeof err === 'string' ? `Download failed: ${err}` : 'Download failed'
 }
 
 /** dir 为客户端中已选好的保存目录；未传入时，客户端下载多张会先弹出一次目录选择框，单张弹出保存对话框（“默认地址”模式下都直接写入默认保存地址） */
@@ -156,7 +156,7 @@ async function getImageBlob(imageIdOrUrl: string): Promise<Blob> {
   }
 
   const res = await apiFetch(src)
-  if (!res.ok && !src.startsWith('data:')) throw new Error(`读取图片失败：${imageIdOrUrl}`)
+  if (!res.ok && !src.startsWith('data:')) throw new Error(`Could not read image: ${imageIdOrUrl}`)
   return await res.blob()
 }
 

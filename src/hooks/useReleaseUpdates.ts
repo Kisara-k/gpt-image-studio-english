@@ -36,7 +36,7 @@ async function fetchReleasePage(page: number) {
   const data: unknown = res.status === 403 ? await res.json().catch(() => null) : null
   const message = data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' ? data.message : ''
   if (res.status === 429 || (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after') || /rate limit/i.test(message)))) {
-    throw new Error('GitHub 请求过于频繁，请稍后再试')
+    throw new Error('GitHub API rate limit reached. Try again later')
   }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return parseReleasePage(await res.json())
@@ -59,7 +59,7 @@ export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
     try {
       // 客户端沿用安装包的更新源，避免消耗 Releases API 的匿名请求额度；历史版本按需加载
       const res = isTauri ? await apiFetch(CLIENT_UPDATE_MANIFEST_URL, { headers: { Accept: 'application/json' } }) : null
-      if (res && !res.ok) throw new Error(`获取客户端更新信息失败（HTTP ${res.status}）`)
+      if (res && !res.ok) throw new Error(`Could not load desktop update information (HTTP ${res.status})`)
       const latest = res ? parseUpdateManifest(await res.json()) : null
       const next: ReleaseCache = latest
         ? { fetchedAt: Date.now(), pages: 0, hasMore: true, releases: [latest] }
@@ -117,6 +117,6 @@ export function useAutoUpdateCheck(enabled: boolean) {
   useEffect(() => {
     if (!enabled || autoChecked) return
     autoChecked = true
-    checkForUpdates().catch((err) => console.warn('检查更新失败：', err))
+    checkForUpdates().catch((err) => console.warn('Could not check for updates:', err))
   }, [enabled])
 }

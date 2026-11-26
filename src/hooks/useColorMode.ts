@@ -9,7 +9,7 @@ export function useColorMode() {
     try {
       if (localStorage.getItem(COLOR_MODE_KEY) !== colorMode) localStorage.setItem(COLOR_MODE_KEY, colorMode)
     } catch (err) {
-      console.warn('缓存颜色模式失败：', err)
+      console.warn('Could not cache the color mode:', err)
     }
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {

@@ -86,16 +86,16 @@ export default function App() {
           try {
             await invoke('skill_install', { target: s.id })
           } catch (err) {
-            console.warn(`自动更新 ${SKILL_LABEL[s.id]} 的 Skill 失败：`, err)
+            console.warn(`Could not update the ${SKILL_LABEL[s.id]} Skill automatically:`, err)
             failed.push(SKILL_LABEL[s.id])
           }
         }
         useStore.getState().showToast(
-          failed.length ? `Skill 自动更新失败（${failed.join('、')}），可在「设置 → Skill」中手动更新` : 'Skill 已更新到当前版本',
+          failed.length ? `Automatic Skill update failed (${failed.join(', ')}). Update it from “Settings → Skill”` : 'Skill updated to the current version',
           failed.length ? 'error' : 'success',
         )
       })
-      .catch((err) => console.warn('读取 Skill 的安装状态失败：', err))
+      .catch((err) => console.warn('Could not check Skill installation status:', err))
   }, [])
 
   useEffect(() => {
@@ -112,7 +112,7 @@ export default function App() {
     // 启动时的提示合并到一个弹窗中，避免后到的覆盖先到的：存储无法使用的原因，以及更改数据目录的结果
     void takeDataDirNotice()
       .catch((err) => {
-        console.error('读取数据目录提示失败：', err)
+        console.error('Could not read the data folder notice:', err)
         return { notices: [], custom: false }
       })
       .then(({ notices, custom }) => {
@@ -125,20 +125,20 @@ export default function App() {
           // unavailable 涵盖目录不可写、数据库版本过高、版本信息损坏、无法打开数据库等，按 Rust 侧的说明区分建议
           const unavailable = err.code === 'unavailable'
           const advice = !unavailable
-            ? '读取设置时数据库出错，可能已损坏。可以先在「设置 → 数据管理」中尝试导出备份，再反馈问题。'
-            : err.message.includes('不可写')
+            ? 'The database could not be read and may be damaged. Try exporting a backup from “Settings → Data Management” before reporting the issue.'
+            : /is not writable|不可写/i.test(err.message)
               ? custom
-                ? '请在「设置 → 数据管理」中把数据目录改到有写权限的位置。'
-                : '可能装在了需要管理员权限的位置，比如 C:\\Program Files。可以重新安装到其他位置，或在「设置 → 数据管理」中更改数据目录。'
-              : err.message.includes('高于当前客户端')
-                ? '数据目录由更新版本的客户端创建，请升级到最新版本的客户端后再打开。'
-                : '数据库可能被其他程序占用或已损坏，关闭相关程序后重启再尝试。'
+                ? 'Choose a writable folder in “Settings → Data Management”.'
+                : 'The app may be installed in a folder that requires administrator access, such as C:\\Program Files. Reinstall it elsewhere or change the data folder in “Settings → Data Management”.'
+              : /newer than this app|高于当前客户端/i.test(err.message)
+                ? 'A newer version of the app created this data folder. Update the app before opening it.'
+                : 'The database may be in use or damaged. Close any programs using it and restart the app.'
           sections.push({
-            title: '无法保存数据',
+            title: 'Data could not be saved',
             message: unavailable
-              ? '数据目录无法使用，这次的改动不会被保存。'
-              : '读取设置失败，当前是默认设置，这次的改动不会被保存。',
-            details: [`原因：${err.message}`, advice],
+              ? 'The data folder is unavailable. Changes made in this session will be lost.'
+              : 'Settings could not be loaded. The app is using defaults, and changes made in this session will be lost.',
+            details: [`Reason: ${err.message}`, advice],
           })
         }
         sections.push(...notices.filter((notice) => notice.kind === 'warning'))

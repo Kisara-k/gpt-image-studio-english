@@ -175,7 +175,7 @@ describe('CLI 比例与档位', () => {
     expect(mocks.submitTask).toHaveBeenCalledOnce()
     expect(normalizeParamsForSettings(state.params, state.settings)).toMatchObject({ size: 'auto', aspect_ratio: '3:1', resolution: '8K' })
     const reply = await send('update_settings', { params: { resolution: '2K' } })
-    expect(reply.error).toContain('4K、8K')
+    expect(reply.error).toContain('4K, 8K')
   })
 
   it.each([{ aspect_ratio: '不合法' }, { resolution: '4K' }, { size: '1024x1024', resolution: '2K' }])('无效尺寸设置不修改参数：%s', async (params) => {
@@ -187,7 +187,7 @@ describe('CLI 比例与档位', () => {
 
   it('具体宽高模式拒绝比例设置', async () => {
     const reply = await send('update_settings', { active_profile_id: 'gpt', params: { aspect_ratio: '16:9' } })
-    expect(reply.error).toContain('具体宽高')
+    expect(reply.error).toContain('pixel dimensions')
     expect(state.settings.activeProfileId).toBe('seedream')
   })
 })
@@ -195,7 +195,7 @@ describe('CLI 比例与档位', () => {
 describe('CLI 透明背景', () => {
   it.each([{ transparent_output: true }, { background: 'transparent' }])('拒绝同时指定 JPEG 和透明背景：%o', async (args) => {
     const reply = await send('generate_image', { prompt: '测试', output_format: 'jpeg', ...args })
-    expect(reply.error).toContain('JPEG 不支持透明背景')
+    expect(reply.error).toContain('JPEG does not support transparent backgrounds')
     expect(mocks.submitTask).not.toHaveBeenCalled()
   })
 
@@ -212,7 +212,7 @@ describe('CLI 透明背景', () => {
     })
     const reply = await send('generate_image', { prompt: '测试', output_format, n: 3, output_compression: 75, ...args })
     if (blocked) {
-      expect(reply.error).toContain('未映射 $params.background')
+      expect(reply.error).toContain('no $params.background mapping')
       expect(mocks.submitTask).not.toHaveBeenCalled()
     } else {
       expect(mocks.submitTask).toHaveBeenCalledOnce()
@@ -271,7 +271,7 @@ describe('CLI 参数查询', () => {
     const params = edited.result.data.profiles[0].models[0].parameters
     expect(params.output_format.value).toBe('png')
     expect(params.n.max).toBe(4)
-    expect(params.output_format.options.find((option: { value: string }) => option.value === 'svg')).toMatchObject({ enabled: false, disabled_reason: 'fal.ai 的参考图编辑不支持 SVG' })
+    expect(params.output_format.options.find((option: { value: string }) => option.value === 'svg')).toMatchObject({ enabled: false, disabled_reason: 'fal.ai does not support SVG output when editing reference images' })
     expect(params.quality.options.find((option: { value: string }) => option.value === 'max').enabled).toBe(false)
     expect(state.params.output_format).toBe(DEFAULT_PARAMS.output_format)
   })
@@ -280,7 +280,7 @@ describe('CLI 参数查询', () => {
     const reply = await send('get_parameters', { profile_id: 'gpt', output_format: 'jpeg' })
     const params = reply.result.data.profiles[0].models[0].parameters
     expect(params.output_compression).toMatchObject({ enabled: true, min: 0, max: 100, nullable: true })
-    expect(params.transparent_output).toMatchObject({ enabled: false, disabled_reason: 'JPEG 不支持透明背景' })
+    expect(params.transparent_output).toMatchObject({ enabled: false, disabled_reason: 'JPEG does not support transparent backgrounds' })
     expect(state.settings.activeProfileId).toBe('seedream')
   })
 
@@ -297,7 +297,7 @@ describe('CLI 参数查询', () => {
     expect(saved.error).toBeUndefined()
     expect(state.params).toMatchObject({ google_search: true, image_search: true, thinking_level: 'high' })
     const invalid = await send('update_settings', { params: { thinking_level: 'medium' } })
-    expect(invalid.error).toContain('不支持此思考等级')
+    expect(invalid.error).toContain('does not support that thinking level')
     expect(state.params.thinking_level).toBe('high')
   })
 })
@@ -348,15 +348,15 @@ describe('CLI 任务结果', () => {
   it('不删除最后一个结果或未完成任务', async () => {
     state.tasks[0].outputImages = ['image-1']
     state.tasks[0].outputErrors = []
-    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('最后一项')
+    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('last result')
     state.tasks[0].status = 'running'
-    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('已完成')
+    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('completed tasks')
     expect(mocks.removeTaskOutput).not.toHaveBeenCalled()
   })
 
   it('持久化失败时向 CLI 返回错误', async () => {
     mocks.removeTaskOutput.mockResolvedValue(false)
-    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('删除失败')
+    expect((await send('delete_task_result', { task_id: 'task-1', index: 1 })).error).toContain('Could not delete the result')
   })
 })
 
@@ -371,7 +371,7 @@ describe('CLI 参考图数量校验', () => {
     const profile = createDefaultOpenAIProfile({ id: 'test', provider, model, apiKey: 'test-key' })
     state.settings = normalizeSettings({ profiles: [profile], activeProfileId: profile.id })
     const reply = await send('generate_image', { prompt: '测试', reference_images: Array(limit + 1).fill('missing-image-id') })
-    expect(reply.error).toContain(`最多支持 ${limit} 张参考图`)
+    expect(reply.error).toContain(`up to ${limit} reference images`)
     expect(mocks.submitTask).not.toHaveBeenCalled()
     expect(mocks.invoke.mock.calls.some(([cmd]) => cmd === 'cli_progress')).toBe(false)
   })

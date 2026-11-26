@@ -78,8 +78,8 @@ describe('画板参考图保存', () => {
   it.each([false, true])('合成保留原图尺寸和透明区域，深色主题：%s', async (dark) => {
     document.documentElement.classList.toggle('dark', dark)
     await act(async () => root.render(<SketchBoardModal />))
-    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="清空画布"]')!.click())
-    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === '完成')!
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Clear canvas"]')!.click())
+    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Done')!
     await act(async () => save.click())
     const canvas = vi.mocked(canvasToBlob).mock.calls[0][0]
     expect([canvas.width, canvas.height]).toEqual([4096, 2048])
@@ -94,7 +94,7 @@ describe('画板参考图保存', () => {
     useStore.setState({ appMode, maskDraft })
     const images = useStore.getState().inputImages
     await act(async () => root.render(<SketchBoardModal />))
-    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === '完成')!
+    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Done')!
     await act(async () => save.click())
     expect(mocks.saveComments).toHaveBeenCalledWith(0)
     expect(canvasToBlob).not.toHaveBeenCalled()
@@ -106,8 +106,8 @@ describe('画板参考图保存', () => {
   it('清空标注后的合成图与原图相同时移除旧标注层', async () => {
     vi.mocked(storeImage).mockResolvedValueOnce('original')
     await act(async () => root.render(<SketchBoardModal />))
-    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="清空画布"]')!.click())
-    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === '完成')!
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Clear canvas"]')!.click())
+    const save = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Done')!
     await act(async () => save.click())
     expect(useStore.getState().inputImages).toEqual([{ id: 'original', dataUrl: 'original' }])
   })

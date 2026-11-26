@@ -79,7 +79,7 @@ const invalid = (msg: string): never => {
 
 function equals(kind: VariableKind, actual: unknown, expected: unknown) {
   if (kind === 'version' || kind === 'date') return order(kind, actual, expected) === 0
-  if (typeof expected !== typeof actual) invalid(`类型不符：${JSON.stringify(expected)}`)
+  if (typeof expected !== typeof actual) invalid(`Type mismatch: ${JSON.stringify(expected)}`)
   return actual === expected
 }
 
@@ -91,24 +91,24 @@ function order(kind: VariableKind, actual: unknown, expected: unknown) {
     const time = Date.parse(expected)
     if (!Number.isNaN(time)) return Date.parse(String(actual)) - time
   }
-  return invalid(`无法比较：${JSON.stringify(expected)}`)
+  return invalid(`Cannot compare: ${JSON.stringify(expected)}`)
 }
 
 function matchValue(kind: VariableKind, actual: unknown, spec: unknown): boolean {
   if (Array.isArray(spec)) return spec.map((item) => equals(kind, actual, item)).some(Boolean)
   if (!isPlainObject(spec)) return equals(kind, actual, spec)
   const ops = Object.entries(spec)
-  if (!ops.length) invalid('比较对象为空')
+  if (!ops.length) invalid('Empty comparison object')
   return ops.map(([op, expected]) => {
     switch (op) {
       case 'eq': return equals(kind, actual, expected)
       case 'ne': return !equals(kind, actual, expected)
-      case 'in': return Array.isArray(expected) ? expected.map((item) => equals(kind, actual, item)).some(Boolean) : invalid('in 需要数组')
+      case 'in': return Array.isArray(expected) ? expected.map((item) => equals(kind, actual, item)).some(Boolean) : invalid('The in operator requires an array')
       case 'gt': return order(kind, actual, expected) > 0
       case 'gte': return order(kind, actual, expected) >= 0
       case 'lt': return order(kind, actual, expected) < 0
       case 'lte': return order(kind, actual, expected) <= 0
-      default: return invalid(`未知运算符：${op}`)
+      default: return invalid(`Unknown operator: ${op}`)
     }
   }).every(Boolean)
 }
@@ -117,12 +117,12 @@ function matchValue(kind: VariableKind, actual: unknown, spec: unknown): boolean
 const evaluateList = (value: unknown, ctx: AnnouncementContext) => (Array.isArray(value) ? value : [value]).map((item) => evaluate(item, ctx))
 
 function evaluate(cond: unknown, ctx: AnnouncementContext): boolean {
-  if (!isPlainObject(cond)) return invalid(`条件需为对象：${JSON.stringify(cond)}`)
+  if (!isPlainObject(cond)) return invalid(`Expected a condition object: ${JSON.stringify(cond)}`)
   return Object.entries(cond).map(([key, value]) => {
     if (key === 'all') return evaluateList(value, ctx).every(Boolean)
     if (key === 'any') return evaluateList(value, ctx).some(Boolean)
     if (key === 'not') return !evaluateList(value, ctx).every(Boolean)
-    if (!Object.prototype.hasOwnProperty.call(VARIABLE_KINDS, key)) return invalid(`未知变量：${key}`)
+    if (!Object.prototype.hasOwnProperty.call(VARIABLE_KINDS, key)) return invalid(`Unknown variable: ${key}`)
     const name = key as keyof AnnouncementContext
     return matchValue(VARIABLE_KINDS[name], ctx[name], value)
   }).every(Boolean)
@@ -142,7 +142,7 @@ export function matchesWhen(when: unknown, ctx: AnnouncementContext, id = '') {
     return evaluate(when, ctx)
   } catch (err) {
     if (!(err instanceof InvalidCondition)) throw err
-    const msg = `公告 ${id} 的显示条件无效：${err.message}`
+    const msg = `Invalid display condition for announcement ${id}: ${err.message}`
     if (!warned.has(msg)) {
       warned.add(msg)
       console.warn(msg)

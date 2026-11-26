@@ -1,5 +1,5 @@
 export const DEFAULT_CUSTOM_PROVIDER_JSON = JSON.stringify({
-  name: '自定义服务商',
+  name: 'Custom provider',
   submit: {
     path: 'images/generations',
     method: 'POST',
@@ -47,127 +47,130 @@ export const DEFAULT_CUSTOM_PROVIDER_JSON = JSON.stringify({
 }, null, 2)
 
 /** 自定义服务商 Manifest 的格式说明，“复制给 LLM”的提示词与随附 Skill 的 references/custom-provider.md 共用 */
-export const CUSTOM_PROVIDER_MANIFEST_SPEC = `每个元素的顶层字段：id、name、imageSize、submit、editSubmit、poll、modelOverrides。
-id 是服务商的唯一标识，用于 profiles 中的 provider 字段引用，建议使用 custom-{英文短名} 格式。
-submit 是文生图提交配置，必填。
-editSubmit 是带参考图或遮罩时使用的提交配置。省略时仍使用 submit，因此共用一个接口时，应在 submit 中同时映射参考图或遮罩参数。
-poll 是异步任务查询配置，可选；同步接口不要写 poll。
-modelOverrides 为不同模型设置接口和尺寸选项。每项包含 models（模型 ID 数组，支持 * 通配符）、submit，以及可选的 editSubmit、poll、imageSize。
-- 按顺序使用首个匹配项；没有匹配项时使用顶层配置。
-- 匹配项的 submit 和 editSubmit 替换顶层提交配置。该项省略 editSubmit 时，参考图编辑也使用该项的 submit。
-- 匹配项省略 poll 或 imageSize 时，沿用顶层对应字段。
+export const CUSTOM_PROVIDER_MANIFEST_SPEC = `Fields for each element: id, name, imageSize, submit, editSubmit, poll, modelOverrides.
+id is the provider's unique identifier. Reference it from profiles[].provider. Use a stable ID such as custom-example.
+submit is required and describes text-to-image submission.
+editSubmit describes requests with a reference image or mask. When omitted, submit is also used. If the same endpoint serves both, map reference image and mask parameters in submit.
+poll is optional and queries asynchronous tasks. Omit it for synchronous endpoints.
+modelOverrides sets endpoints and dimensions per model. Each entry has models (an array of model IDs, with * wildcards), submit, and optional editSubmit, poll, and imageSize.
+- The first match wins. If none match, use the top-level configuration.
+- A matching submit and editSubmit replace the top-level submit and editSubmit. If the override omits editSubmit, edits use that override's submit.
+- When an override omits poll or imageSize, inherit that field from the top level.
 
-imageSize 设置用户在生图参数栏中如何选择图片尺寸，可写在供应商顶层，也可在 modelOverrides 中为不同模型分别设置。不写时保留该模型原有的尺寸选择方式。比例和档位选项按接口文档填写。
-- {"mode":"pixels"}：让用户选择或输入具体宽高，例如 1536x1024。
-- {"mode":"aspect-ratio","ratios":["auto","1:1","16:9"],"resolutions":["1K","2K","4K"]}：显示“比例”和“分辨率”两个下拉框。此例允许选择自动、1:1 或 16:9，以及 1K、2K 或 4K；两个数组均须非空，第一项为默认选项。
-- 用户选择 16:9 和 2K 后，$params.aspect_ratio 为 "16:9"，$params.resolution 为 "2K"；在 body 中将它们映射到接口要求的字段，例如 {"aspect_ratio":"$params.aspect_ratio","resolution":"$resolution.lower"} 会发送 {"aspect_ratio":"16:9","resolution":"2k"}。
-- 档位名称统一保存为大写；切换配置后，原值不在新选项中时使用第一项。imageSize 只决定尺寸选项，质量等参数仍按模型原有规则处理。
+imageSize determines how the user picks image dimensions. Define it at the top level or in a per-model override. When omitted, the existing model control is used. Pick aspect ratios and resolution tiers from the API documentation.
+- {"mode":"pixels"} lets users choose or enter a width and height such as 1536x1024.
+- {"mode":"aspect-ratio","ratios":["auto","1:1","16:9"],"resolutions":["1K","2K","4K"]} shows Aspect ratio and Resolution pickers. Both arrays must be nonempty. Their first items are the defaults.
+- Selecting 16:9 and 2K sets $params.aspect_ratio to "16:9" and $params.resolution to "2K". Map these to the required request fields. For example, {"aspect_ratio":"$params.aspect_ratio","resolution":"$resolution.lower"} sends {"aspect_ratio":"16:9","resolution":"2k"}.
+- Resolution tiers are stored in uppercase. After switching profiles, a value unavailable in the new profile resets to the first option. imageSize only controls size, so quality and other settings follow the model's usual rules.
 
-submit/editSubmit 字段：
-- path：接口路径，不带开头斜杠，不带 /v1/ 前缀，支持 {model} 占位符，例如 images/generations 或 generateTask/{model}。任务查询路径如 tasks/{task_id} 配置在 poll.path。
-- method：GET 或 POST，默认 POST。
-- contentType：json 或 multipart。
-- query：提交 query 参数对象，可选，例如 {"async":"true"}。
-- body：请求体模板对象。
-- omitValues：键是模板变量名，值是要省略的取值列表；变量命中列表时，省略引用它的字段或数组元素。例如 body 为 {"quality":"$params.quality"}，omitValues 为 {"$params.quality":["auto"]} 时，选择 auto 不发送 quality 字段，使用接口默认质量；选择 high 则发送 {"quality":"high"}。
-- 省略规则只作用于同一个 submit 或 editSubmit 的 body 和 query，支持 JSON 和 multipart。只省略与列表中值及类型均相同的变量值（例如数字 0 与字符串 "0" 不同）；直接写在模板里的固定值不受影响。不配置 omitValues 时，按模板原样发送。
-- files：multipart 文件字段数组，仅 contentType=multipart 时使用。
-- taskIdPath：提交响应里的任务 ID JSON 路径；同步接口不要写。
-- result：同步响应图片提取规则。
+submit/editSubmit fields
+- path: Endpoint path without the leading slash or /v1/ prefix. Supports the {model} placeholder, as in images/generations or generateTask/{model}. Put task status paths such as tasks/{task_id} in poll.path.
+- method: GET or POST. Defaults to POST.
+- contentType: json or multipart.
+- query: Optional object of URL parameters, such as {"async":"true"}.
+- body: Request body template object.
+- omitValues: Keys are template variables and values are arrays of values to omit. A match omits the field or array item referencing the variable. With body {"quality":"$params.quality"} and omitValues {"$params.quality":["auto"]}, choosing auto leaves quality unset and choosing high sends {"quality":"high"}.
+- The skip rule applies to body and query within the same submit or editSubmit and works with JSON and multipart. The type and value must match, so the number 0 differs from the string "0". Fixed values in the template are preserved. When omitValues is absent, send the template as written.
+- files: Array of multipart file fields. Use only when contentType=multipart.
+- taskIdPath: JSON path to the task ID in the submission response. Omit for synchronous endpoints.
+- result: Rules for extracting images from a synchronous response.
 
-poll 字段：
-- path：接口路径，不带开头斜杠，不带 /v1/ 前缀，支持 {task_id}、{taskId} 和 {model} 占位符，例如 images/tasks/{task_id}、tasks/{task_id} 或 statusTask/{model}。
-- method：GET 或 POST，默认 GET。
-- query：查询 query 参数对象，可选，值支持 {task_id}、{taskId} 和 {model} 占位符。
-- intervalSeconds：轮询间隔秒数。
-- statusPath：查询响应状态字段路径。
-- successValues：成功状态值数组。
-- failureValues：失败状态值数组。
-- errorPath：失败原因路径，可选。
-- result：成功后图片提取规则。
+poll fields
+- path: Endpoint path without the leading slash or /v1/ prefix. Supports {task_id}, {taskId}, and {model} placeholders, as in images/tasks/{task_id}, tasks/{task_id}, or statusTask/{model}.
+- method: GET or POST. Defaults to GET.
+- query: Optional polling URL parameters. Values support the {task_id}, {taskId}, and {model} placeholders.
+- intervalSeconds: Polling interval in seconds.
+- statusPath: JSON path to the status in the poll response.
+- successValues: Array of successful status values.
+- failureValues: Array of failed status values.
+- errorPath: Optional JSON path to the failure message.
+- result: Rules for extracting images after success.
 
-result 字段：
-- imageUrlPaths：图片 URL 路径数组，支持 * 通配数组。例如 data.*.url、data.result.images.*.url.*。
-- b64JsonPaths：base64 图片路径数组，支持 * 通配数组。例如 data.*.b64_json。
-- 路径经过 JSON 字符串时自动解析，例如 data.resultJson.resultUrls.*。
+result fields
+- imageUrlPaths: Array of image URL paths. Use * for array elements, as in data.*.url or data.result.images.*.url.*.
+- b64JsonPaths: Array of Base64 image paths. Use * for array elements, as in data.*.b64_json.
+- JSON strings in paths are decoded automatically, as in data.resultJson.resultUrls.*.
 
-body 与提交 query 可用的模板变量：
-- $profile.model：用户在设置里填写的模型 ID。
-- $prompt：当前提示词。
-- $mode：没有参考图时为 text-to-image，有参考图时为 image-to-image。
-- $params.aspect_ratio：用户选择的比例，例如 "16:9" 或 "auto"，用于支持比例选择的模型或自定义尺寸配置。
-- $params.resolution：用户选择的分辨率档位，例如 "2K"。
-- $params.size：模型原有的尺寸参数。普通宽高模式下为 "1536x1024" 或 "auto"；Gemini、Grok 等比例模式下可能为 "16:9"；Seedream 5.5 为 "2K" 等档位或 "2048x1152" 等具体宽高。接口只接受具体宽高时使用 $size.pixels。
-- $params.watermark：Seedream 5.5 的水印开关，布尔值，默认为 false。
-- $params.google_search、$params.image_search：Google Search、Image Search 开关（布尔值）；映射后可在 Gemini 模型的“搜索”参数中切换。
-- $params.thinking_level：Gemini 的思考等级，默认不发送；映射后可在参数栏中选择。
-- $resolution.upper、$resolution.lower：同一个分辨率档位的大小写形式。用户选择 2K 时，分别得到 "2K"、"2k"，按接口要求选用。
-- $size.pixels：请求中已确定的具体宽高，格式为“宽x高”。模板 {"size":"$size.pixels"} 在尺寸为 2048x1152 时发送 {"size":"2048x1152"}；只有档位或比例、尚无具体宽高时，不发送 size 字段。Seedream 固定比例计算出的宽高也可通过此变量发送，其他已映射的参数照常发送。
-- $params.quality：应用处理后的质量值，例如 "auto"、"high"；应用对 Grok Imagine Image 2.0 提供 auto、low 或 medium，对 Gemini、Seedream 5.5 和其余 Grok 图像模型省略此值。
-- $params.output_format、$params.output_compression、$params.moderation：用户选择的输出格式、压缩质量与审核等级。
-- $params.n：用户选择的生成数量。
-- $params.complexity、$params.frame_count、$params.frame_duration_ms、$params.svg：GPT Image 2.6 参数，只在模型 ID 为 GPT Image 2.6 及以上时可用；复杂度选 auto 时省略 complexity，帧参数只在输出 GIF 时传入，svg 只在输出 SVG 时传入，值为 {"model":"SVG 编写模型 ID"}；配置了 SVG 推理强度时另含 "reasoning":{"effort":"推理强度"}。
-- $params.background：GPT Image 和 Seedream 5.5 支持 auto、transparent 或 opaque。透明背景使用本地后处理时传 opaque。
-- $inputImages.dataUrls：参考图 data URL 数组；没有参考图时会自动省略该字段。
-- $inputImages.base64：参考图 base64 数组，不含 \`data:image/png;base64,\` 前缀；没有参考图时会自动省略该字段。
-- $inputImages.urls：参考图链接数组，只包含在输入框「+ → 添加链接」中添加的参考图；没有时会自动省略该字段。配置只用它传参考图时，如果有参考图不是通过链接添加的，提交会报错。
-- $mask.dataUrl：遮罩图 data URL；没有遮罩时会自动省略该字段。
+Template variables for body and submission query
+- $profile.model: Model ID from the API profile.
+- $prompt: Current prompt.
+- $mode: text-to-image without reference images, image-to-image with them.
+- $params.aspect_ratio: Selected aspect ratio, such as "16:9" or "auto", for models or custom size controls that support ratios.
+- $params.resolution: Selected resolution tier, such as "2K".
+- $params.size: The model's normal size parameter. Pixel modes use values such as "1536x1024" or "auto". Models such as Gemini and Grok may use a ratio such as "16:9". Seedream 5.5 uses a tier such as "2K" or dimensions such as "2048x1152". Use $size.pixels when the endpoint requires width and height.
+- $params.watermark: Seedream 5.5 watermark switch. Boolean, defaults to false.
+- $params.google_search and $params.image_search: Boolean switches for Google Search and Image Search. Mapping them exposes the switches under Search for Gemini.
+- $params.thinking_level: Gemini thinking level. Omitted by default. Mapping it exposes the control in the parameter panel.
+- $resolution.upper and $resolution.lower: Uppercase and lowercase forms of the same resolution tier, such as "2K" and "2k". Use the casing required by the API.
+- $size.pixels: Resolved request dimensions as WIDTHxHEIGHT. The template {"size":"$size.pixels"} sends {"size":"2048x1152"} for that size. If the request has only a tier or ratio, the unresolved size field is omitted. This variable also supports dimensions calculated from Seedream's fixed ratios. Other mapped parameters are still sent.
+- $params.quality: Quality after model-specific processing, such as "auto" or "high". The app allows auto, low, or medium for Grok Imagine Image 2.0. It omits quality for Gemini, Seedream 5.5, and other Grok image models.
+- $params.output_format, $params.output_compression, and $params.moderation: Selected output format, compression, and moderation level.
+- $params.n: The requested number of images.
+- $params.complexity, $params.frame_count, $params.frame_duration_ms, and $params.svg: Available with GPT Image 2.6 or later. Auto omits complexity. Frame parameters are sent only for GIF. svg is sent only for SVG as {"model":"SVG authoring model ID"}. If SVG reasoning is configured, it also includes "reasoning":{"effort":"reasoning effort"}.
+- $params.background: GPT Image and Seedream 5.5 support auto, transparent, or opaque. Local background removal sends opaque.
+- $inputImages.dataUrls: Array of reference image data URLs. Omitted when there are no references.
+- $inputImages.base64: Array of Base64 reference image data without the data:image/png;base64, prefix. Omitted when there are no references.
+- $inputImages.urls: Array of URLs for reference images added through + → Add image URLs. Omitted when there are no URLs. If this is the only reference mapping and a reference was sourced another way, submission fails.
+- $mask.dataUrl: Mask data URL. Omitted when there is no mask.
 
-multipart files 示例：
+Multipart file examples
 - {"field":"image[]","source":"inputImages","array":true}
 - {"field":"mask","source":"mask"}`
 
 /** 导入格式的示例（customProviders 与 profiles），共用方式同上 */
-export const CUSTOM_PROVIDER_EXAMPLES = `## 同步接口示例
-{"customProviders":[{"id":"custom-example-sync","name":"示例同步服务商","submit":{"path":"images/generations","method":"POST","contentType":"json","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}},"editSubmit":{"path":"images/edits","method":"POST","contentType":"multipart","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"files":[{"field":"image[]","source":"inputImages","array":true},{"field":"mask","source":"mask"}],"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}}}],"profiles":[{"id":"custom-example-sync-profile","name":"示例同步服务商","provider":"custom-example-sync","baseUrl":"https://api.example.com/v1","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}
+export const CUSTOM_PROVIDER_EXAMPLES = `## Synchronous API example
+{"customProviders":[{"id":"custom-example-sync","name":"Example synchronous provider","submit":{"path":"images/generations","method":"POST","contentType":"json","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}},"editSubmit":{"path":"images/edits","method":"POST","contentType":"multipart","body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","quality":"$params.quality","output_format":"$params.output_format","moderation":"$params.moderation","output_compression":"$params.output_compression","n":"$params.n","background":"$params.background"},"files":[{"field":"image[]","source":"inputImages","array":true},{"field":"mask","source":"mask"}],"result":{"imageUrlPaths":["data.*.url"],"b64JsonPaths":["data.*.b64_json"]}}}],"profiles":[{"id":"custom-example-sync-profile","name":"Example synchronous provider","provider":"custom-example-sync","baseUrl":"https://api.example.com/v1","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}
 
-## 异步接口示例
-{"customProviders":[{"id":"custom-example-async","name":"示例异步服务商","submit":{"path":"images/generations","method":"POST","contentType":"json","query":{"async":"true"},"body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","n":"$params.n","background":"$params.background"},"taskIdPath":"data"},"editSubmit":{"path":"images/edits","method":"POST","contentType":"multipart","query":{"async":"true"},"body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","n":"$params.n","background":"$params.background"},"files":[{"field":"image[]","source":"inputImages","array":true}],"taskIdPath":"data"},"poll":{"path":"images/tasks/{task_id}","method":"GET","intervalSeconds":5,"statusPath":"data.status","successValues":["SUCCESS"],"failureValues":["FAILURE"],"errorPath":"data.fail_reason","result":{"imageUrlPaths":["data.data.data.*.url"],"b64JsonPaths":["data.data.data.*.b64_json"]}}}],"profiles":[{"id":"custom-example-async-profile","name":"示例异步服务商","provider":"custom-example-async","baseUrl":"","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}
+## Asynchronous API example
+{"customProviders":[{"id":"custom-example-async","name":"Example asynchronous provider","submit":{"path":"images/generations","method":"POST","contentType":"json","query":{"async":"true"},"body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","n":"$params.n","background":"$params.background"},"taskIdPath":"data"},"editSubmit":{"path":"images/edits","method":"POST","contentType":"multipart","query":{"async":"true"},"body":{"model":"$profile.model","prompt":"$prompt","size":"$params.size","n":"$params.n","background":"$params.background"},"files":[{"field":"image[]","source":"inputImages","array":true}],"taskIdPath":"data"},"poll":{"path":"images/tasks/{task_id}","method":"GET","intervalSeconds":5,"statusPath":"data.status","successValues":["SUCCESS"],"failureValues":["FAILURE"],"errorPath":"data.fail_reason","result":{"imageUrlPaths":["data.data.data.*.url"],"b64JsonPaths":["data.data.data.*.b64_json"]}}}],"profiles":[{"id":"custom-example-async-profile","name":"Example asynchronous provider","provider":"custom-example-async","baseUrl":"","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}
 
-## 统一任务接口示例
-{"customProviders":[{"id":"custom-example-task","name":"示例任务服务商","submit":{"path":"images/generations","method":"POST","contentType":"json","body":{"model":"$profile.model","prompt":"$prompt","n":"$params.n","size":"$params.size","resolution":"2k","quality":"$params.quality","image_urls":"$inputImages.dataUrls"},"taskIdPath":"data.0.task_id"},"poll":{"path":"tasks/{task_id}","method":"GET","query":{"language":"zh"},"intervalSeconds":5,"statusPath":"data.status","successValues":["completed"],"failureValues":["failed","cancelled"],"errorPath":"data.error.message","result":{"imageUrlPaths":["data.result.images.*.url.*"],"b64JsonPaths":[]}}}],"profiles":[{"id":"custom-example-task-profile","name":"示例任务服务商","provider":"custom-example-task","baseUrl":"","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}`
+## Unified task endpoint example
+{"customProviders":[{"id":"custom-example-task","name":"Example task provider","submit":{"path":"images/generations","method":"POST","contentType":"json","body":{"model":"$profile.model","prompt":"$prompt","n":"$params.n","size":"$params.size","resolution":"2k","quality":"$params.quality","image_urls":"$inputImages.dataUrls"},"taskIdPath":"data.0.task_id"},"poll":{"path":"tasks/{task_id}","method":"GET","query":{"language":"zh"},"intervalSeconds":5,"statusPath":"data.status","successValues":["completed"],"failureValues":["failed","cancelled"],"errorPath":"data.error.message","result":{"imageUrlPaths":["data.result.images.*.url.*"],"b64JsonPaths":[]}}}],"profiles":[{"id":"custom-example-task-profile","name":"Example task provider","provider":"custom-example-task","baseUrl":"","model":"gpt-image-2.6-sunburst","apiMode":"images"}]}`
 
-export const CUSTOM_PROVIDER_LLM_PROMPT = `# 角色
-你是 API 文档解析助手。你的任务是根据用户提供的图像生成 API 文档，生成本应用可导入的自定义服务商配置 JSON。
+export const CUSTOM_PROVIDER_LLM_PROMPT = `# Role
+Read the user's image generation API documentation and produce a custom provider configuration that GPT Image Studio can import.
 
-# 工作流程
-1. 先向用户索要 API 文档链接或完整文档文本。
-2. 如果当前环境支持读取链接，主动读取；否则要求用户粘贴文档内容。
-3. 从文档中确定提交接口、图生图接口、异步任务查询接口、状态值、结果图片路径及参数允许值。
-4. 若文档中明确了默认模型 ID 或 API Base URL，在 profiles 中填入；若接口不在 /v1 路径下，baseUrl 必须以 / 结尾（如 https://api.example.com/ 配合 path=api/image-tasks），以直接基于该地址请求且不补齐 /v1；若未明确模型 ID，model 填 "gpt-image-2.6-sunburst"；若未明确 API Base URL，baseUrl 留空字符串 "" 由用户导入后填写。
-5. 输出最终 JSON；API Key 由用户导入后填写。
+# Workflow
+1. Ask for a link to the API documentation or its full text.
+2. Read the link when your environment supports it. Otherwise ask the user to paste the documentation.
+3. Identify the submission and image-editing endpoints, async polling endpoint, status values, image paths, and allowed parameters.
+4. Set the documented default model ID and API base URL in profiles. If the endpoint is not under /v1, end baseUrl with a slash, for example https://api.example.com/ with path=api/image-tasks. This prevents the app from appending /v1. If the documentation omits a default model, set model to "gpt-image-2.6-sunburst". If there is no documented base URL, set baseUrl to "" so the user can enter it after importing.
+5. Return the JSON. The user supplies the API key after importing.
 
-# 输出结构
-输出 JSON 包含两个顶层字段：
-- customProviders：自定义服务商 Manifest 数组，每项描述一个服务商的接口映射规则。
-- profiles：API 配置数组，每项描述一个可直接使用的连接配置，引用 customProviders 中的服务商。
+# Output structure
+The JSON object has two top-level fields
+- customProviders: Array of manifests that map providers' API endpoints and request and response fields.
+- profiles: Array of connection profiles that reference those providers.
 
-## customProviders 元素（Manifest）
+## customProviders elements (manifest)
 ${CUSTOM_PROVIDER_MANIFEST_SPEC}
 
-## profiles 元素
-每个元素的字段：
-- id：配置的唯一标识。生成 JSON 时自动创建，建议使用 {provider-id}-profile 或其他不重复的英文 ID。
-- name：配置名称，方便用户识别。
-- provider：对应 customProviders 中某个元素的 id。
-- baseUrl：API 基础地址。若文档明确给出则填入完整地址；若接口不在 /v1 路径下必须以 / 结尾（如 https://api.example.com/ 配合 path=api/image-tasks）；否则留空字符串 ""。
-- model：模型 ID。如果 API 文档明确了默认模型，填入该值；否则使用 "gpt-image-2.6-sunburst"。
-- apiMode：固定为 "images"。
-- apiProxy：可选。仅同步自定义服务商可以设为 true，用于配合部署端 API 代理隐藏真实上游地址；包含 taskIdPath 或 poll 的异步任务配置不要开启，应用不支持异步自定义服务商走代理。
-- transparentBackgroundMethod：可选，\`"api"\`（默认）或 \`"local"\`。接口不支持原生透明背景时填写 \`"local"\`。
-- isDefault：仅 profiles 包含多个配置时，为默认预置配置填写 true，其他配置省略；只能有一个配置为 true。只有一个配置时不要填写。默认项用于首次导入及重新部署后自动选择，不影响用户拖动后的列表顺序。
+## profiles elements
+Each element has the following fields
+- id: Unique profile ID. Generate one such as {provider-id}-profile.
+- name: Display name for the profile.
+- provider: The id of an element in customProviders.
+- baseUrl: Full base URL from the documentation. For endpoints not under /v1, include a trailing slash, for example https://api.example.com/ with path=api/image-tasks. If no base URL is given, use "".
+- model: The documented default model ID, or "gpt-image-2.6-sunburst" if no default is given.
+- apiMode: Always "images".
+- apiProxy: Optional. Set to true only for synchronous providers that use the deployment proxy to conceal its upstream address. Custom providers with taskIdPath or poll cannot use the proxy.
+- transparentBackgroundMethod: Optional. Use "api" (default) for native API support or "local" for local background removal.
+- isDefault: Use only when there are multiple profiles. Set it to true on exactly one default preset and omit it on all others. The app selects this profile on first import and redeploy without changing the user's ordering.
 
-部署开关边界：LOCK_PRESET_CONFIG_PARAMS 锁定预置 profile 除 API Key 外的参数，禁止编辑预置 provider Manifest；provider 被当前锁定预置 profile 引用时不可删除，解除引用后可删除。PREVENT_PRESET_CONFIG_DELETION 禁止删除预置 profile 和 provider；SHOW_PRESET_CONFIG_ONLY 只允许使用当前部署的预置 profile，并禁止创建、复制、删除、拖动、切换 provider 和管理自定义 provider。API Key 始终可编辑。
+Deployment options
+- LOCK_PRESET_CONFIG_PARAMS locks preset profile parameters except the API key and prevents editing a preset provider manifest. A locked preset profile prevents deletion of the provider it references. The provider can be removed once no locked preset references it.
+- PREVENT_PRESET_CONFIG_DELETION prevents deleting preset profiles and providers.
+- SHOW_PRESET_CONFIG_ONLY restricts the app to the deployment's preset profiles. It disables creating, duplicating, deleting, and reordering profiles, changing providers, and managing custom providers.
+- The API key remains editable.
 
-profiles 中不要包含 apiKey（用户导入后自行填写）。
+Omit apiKey from profiles. The user enters it after importing.
 
-# 输出要求
-- 最终回复只包含一个 \`\`\`json 代码块，代码块内是 JSON 对象。
-- JSON 对象必须包含 customProviders 和 profiles 两个顶层字段。
-- 代码块外不要附加解释文字。
-- 不要输出 API Key、Authorization header。
-- 如果文档返回 task_id，就必须配置 taskIdPath 和 poll。
-- 如果结果 URL 是数组，路径必须写到数组元素，例如 data.result.images.*.url.*。
-- profiles 包含多个配置时，只为默认预置配置输出 isDefault: true，其他普通预置配置省略该字段；只有一个配置时不要输出 isDefault。
+# Output requirements
+- Return a single fenced json code block containing a JSON object and omit prose outside it.
+- Include both top-level fields, customProviders and profiles.
+- Omit API keys and Authorization headers.
+- If the documentation shows a task_id response, configure both taskIdPath and poll.
+- If result URLs are an array, include the element wildcard, for example data.result.images.*.url.*.
+- If there are multiple profiles, set isDefault: true only on the default preset. Omit isDefault for a single profile.
 
 ${CUSTOM_PROVIDER_EXAMPLES}`

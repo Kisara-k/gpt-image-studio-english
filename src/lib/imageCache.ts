@@ -179,7 +179,7 @@ export async function ensureImageDimensionsCached(id: string): Promise<ImageDime
       scheduleThumbnailBackfill([id], 'visible')
     })
   } catch (err) {
-    console.warn('读取图片尺寸失败', id, err)
+    console.warn('Could not read image dimensions', id, err)
     return undefined
   }
 }
@@ -246,7 +246,7 @@ export async function scheduleMissingThumbnailBackfill(ids: string[]) {
       : await getFreshThumbnailIds(CURRENT_THUMBNAIL_VERSION))
     scheduleThumbnailBackfill(ids.filter((id) => !fresh.has(id)))
   } catch (err) {
-    console.warn('查询图片信息失败，改为全部补全缩略图', err)
+    console.warn('Image metadata query failed. Filling in thumbnails for all images', err)
     scheduleThumbnailBackfill(ids)
   }
 }
@@ -343,7 +343,7 @@ async function startThumbnailBackfill(id: string) {
     cacheThumbnail(id, thumbnail)
     thumbnailSubscribers.get(id)?.forEach((callback) => callback(thumbnail))
   } catch (err) {
-    console.warn('补全图片信息失败', id, err)
+    console.warn('Could not update image metadata', id, err)
   } finally {
     const thumbnail = getCachedThumbnail(id)
     const size = hasImageDimensions(thumbnail) ? { width: thumbnail.width, height: thumbnail.height } : undefined

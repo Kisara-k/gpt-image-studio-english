@@ -31,7 +31,7 @@ async function readReady() {
   try {
     return await getReadyUpdate()
   } catch (err) {
-    console.warn('检查本地更新包失败：', err)
+    console.warn('Could not check the local update package:', err)
     return null
   }
 }
@@ -51,7 +51,7 @@ export async function startClientUpdateDownload(version: string) {
     await downloadUpdate(version, (progress) => useClientUpdate.setState({ progress }))
     useClientUpdate.setState({ status: 'ready', readyVersion: version })
   } catch (err) {
-    console.warn('下载客户端更新失败：', err)
+    console.warn('Could not download the update:', err)
     // 保存失败时原有安装包可能已被删除，也可能仍在，按磁盘上的实际情况显示“安装”或“下载”
     const ready = await readReady()
     useClientUpdate.setState({ status: ready ? 'ready' : 'idle', readyVersion: ready ?? '' })
@@ -67,7 +67,7 @@ export async function startClientUpdateInstall() {
     // 成功时应用会退出并由安装程序重新打开，不会返回
     await installUpdate()
   } catch (err) {
-    console.warn('安装客户端更新失败：', err)
+    console.warn('Could not install the update:', err)
     // 安装包可能已在 Rust 侧校验失败并被删除，重新确认后决定显示“安装”还是“下载”
     const version = await readReady()
     useClientUpdate.setState({ status: version ? 'ready' : 'idle', readyVersion: version ?? '' })
@@ -85,24 +85,24 @@ export function requestClientUpdateInstall(latestVersion: string) {
   const busy = hasInterruptibleOperations(state.tasks, state.agentConversations, state.batchProgress)
   const outdated = compareVersions(readyVersion, latestVersion) < 0
   if (!busy && !outdated) return void startClientUpdateInstall()
-  const warning = '当前有任务或数据操作正在进行。\n\n安装更新会关闭客户端，并中断这些操作。'
+  const warning = 'Tasks or data operations are in progress.\n\nInstalling the update will close the app and interrupt these operations.'
   if (!outdated) {
     state.setConfirmDialog({
-      title: '安装更新',
+      title: 'Install update',
       message: warning,
-      confirmText: '安装',
+      confirmText: 'Install',
       tone: 'warning',
       action: () => void startClientUpdateInstall(),
     })
     return
   }
   state.setConfirmDialog({
-    title: '发现更新的版本',
-    message: `最新版本为 v${latestVersion}，已下载的是 v${readyVersion}。${busy ? `\n\n${warning}` : ''}`,
+    title: 'A newer version is available',
+    message: `The latest version is v${latestVersion}. The downloaded update is v${readyVersion}.${busy ? `\n\n${warning}` : ''}`,
     buttons: [
-      { label: '取消', tone: 'secondary', action: () => {} },
-      { label: '下载新版本', tone: 'secondary', action: () => void startClientUpdateDownload(latestVersion) },
-      { label: '继续安装', tone: busy ? 'warning' : 'primary', action: () => void startClientUpdateInstall() },
+      { label: 'Cancel', tone: 'secondary', action: () => {} },
+      { label: 'Download newer version', tone: 'secondary', action: () => void startClientUpdateDownload(latestVersion) },
+      { label: 'Install downloaded version', tone: busy ? 'warning' : 'primary', action: () => void startClientUpdateInstall() },
     ],
   })
 }

@@ -141,7 +141,7 @@ export function EditorSizeSlider({
 export function EditorResetViewButton({ onClick }: { onClick: () => void }) {
   return (
     <TooltipButton
-      tooltip="重置视图"
+      tooltip="Reset view"
       wrapperClassName="absolute bottom-3 right-3 z-10 inline-flex"
       className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-white/95 text-gray-600 shadow-sm transition hover:text-gray-900 dark:border-white/[0.08] dark:bg-gray-800/95 dark:text-gray-300 dark:hover:text-white"
       onClick={onClick}

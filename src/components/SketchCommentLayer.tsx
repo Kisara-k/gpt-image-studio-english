@@ -144,7 +144,7 @@ export default function SketchCommentLayer({
           }}
         >
           <TooltipButton
-            tooltip="删除评论"
+            tooltip="Delete comment"
             wrapperClassName="relative inline-flex flex-none"
             className="flex h-8 w-8 items-center justify-center rounded-xl text-gray-400 transition hover:bg-red-500/[0.1] hover:text-red-600 dark:hover:bg-red-500/[0.16]"
             onClick={() => onDelete(active.id)}
@@ -154,8 +154,8 @@ export default function SketchCommentLayer({
           <input
             autoFocus
             value={active.text}
-            placeholder="添加评论…"
-            aria-label={`评论 ${activeIndex + 1}`}
+            placeholder="Add a comment…"
+            aria-label={`Comment ${activeIndex + 1}`}
             onChange={(event) => onChangeText(active.id, event.target.value)}
             onBlur={onFinish}
             onKeyDown={(event) => {
@@ -164,7 +164,7 @@ export default function SketchCommentLayer({
             className="min-w-0 flex-1 bg-transparent px-1.5 text-sm text-gray-800 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
           />
           <TooltipButton
-            tooltip="完成"
+            tooltip="Done"
             wrapperClassName="relative inline-flex flex-none"
             className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500 text-white shadow-sm transition hover:bg-blue-600"
             onClick={onFinish}

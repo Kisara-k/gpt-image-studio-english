@@ -31,9 +31,9 @@ pub fn on_close_requested<R: Runtime>(window: &Window<R>) {
         {
             return;
         }
-        log::warn!("页面未响应关闭请求，强制关闭窗口");
+        log::warn!("The page did not respond to the close request. Closing the window");
         if let Err(err) = window.destroy() {
-            log::warn!("强制关闭窗口失败：{err}");
+            log::warn!("Could not force the window to close: {err}");
         }
     });
 }

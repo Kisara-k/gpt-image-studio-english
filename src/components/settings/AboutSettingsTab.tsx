@@ -72,9 +72,9 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
       // 手动检查只复用一分钟内的缓存；有新版本时直接打开更新弹窗（即使该版本已被忽略）
       const next = await checkForUpdates(MANUAL_CHECK_MIN_INTERVAL_MS)
       if (next && compareVersions(next.version, __APP_VERSION__) > 0) setUpdateModalOpen(true)
-      else showToast('已是最新版本', 'success')
+      else showToast('You’re up to date', 'success')
     } catch (err) {
-      showToast(`检查更新失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+      showToast(`Update check failed: ${err instanceof Error ? err.message : String(err)}`, 'error')
     } finally {
       setChecking(false)
     }
@@ -82,11 +82,11 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
 
   const hasUpdate = Boolean(latest && compareVersions(latest.version, __APP_VERSION__) > 0)
   const checkStatus = checking ? (
-    <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">正在检查…</span>
+    <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">Checking…</span>
   ) : checkError ? (
-    <span className="shrink-0 text-xs text-red-500 dark:text-red-400">检查失败</span>
+    <span className="shrink-0 text-xs text-red-500 dark:text-red-400">Update check failed</span>
   ) : latest ? (
-    <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">已是最新版本</span>
+    <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">You’re up to date</span>
   ) : null
 
   return (
@@ -104,7 +104,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             </a>
           </h4>
           <p className="mt-0.5 text-[13px] text-gray-500 dark:text-gray-400">
-            基于{' '}
+            Based on {' '}
             <a
               href="https://github.com/CookSleep/gpt_image_playground"
               target="_blank"
@@ -113,31 +113,31 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             >
               GPT Image Playground · @CookSleep
             </a>{' '}
-            二次开发（MIT）
+             (MIT)
           </p>
           <p data-selectable-text className="mt-3 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-            支持 GPT Image 2、Gemini（Nano Banana）、Grok 和 Seedream 5.5 的 AI 生图、图片编辑与提示词工作台，提供参考图编辑、遮罩编辑和 Agent 多轮创作。
+            Generate and edit images with GPT Image 2, Gemini (Nano Banana), Grok, and Seedream 5.5. Includes reference images, masks, and multi-turn Agent conversations.
           </p>
         </div>
         <a
           href="https://github.com/88lin/gpt-image-studio"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="GitHub 仓库"
-          title="GitHub 仓库"
+          aria-label="GitHub repository"
+          title="GitHub repository"
           className="shrink-0 rounded-lg p-1 text-gray-400 outline-none transition-colors hover:text-gray-700 focus-visible:text-gray-700 focus-visible:ring-2 focus-visible:ring-blue-500/40 dark:text-gray-500 dark:hover:text-gray-200 dark:focus-visible:text-gray-200"
         >
           <GithubIcon className="h-6 w-6" />
         </a>
       </div>
 
-      <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="版本与更新">
+      <AboutCard icon={<RefreshIcon className="h-4 w-4" />} title="Version and updates">
         {hasUpdate && !checking ? (
           <AboutRow
             highlight
             icon={<RefreshIcon className="h-4 w-4" />}
-            title="发现新版本"
-            subtitle={`当前版本 v${__APP_VERSION__}`}
+            title="Update available"
+            subtitle={`Current version v${__APP_VERSION__}`}
             onClick={() => setUpdateModalOpen(true)}
             right={(
               <span className="flex shrink-0 items-center gap-1">
@@ -149,8 +149,8 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         ) : (
           <AboutRow
             icon={<RefreshIcon className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} />}
-            title="检查更新"
-            subtitle={checkError && !checking ? checkError : `当前版本 v${__APP_VERSION__}`}
+            title="Check for updates"
+            subtitle={checkError && !checking ? checkError : `Current version v${__APP_VERSION__}`}
             onClick={() => void handleCheck()}
             disabled={checking}
             right={checkStatus}
@@ -158,7 +158,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         )}
         <AboutRow
           icon={<HistoryIcon className="h-4 w-4" />}
-          title="更新日志"
+          title="Release notes"
           onClick={() => setUpdateModalOpen(true)}
           right={CHEVRON}
         />
@@ -170,7 +170,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
           </svg>
         )}
-        title="支持与反馈"
+        title="Support and feedback"
       >
         <AboutRow
           icon={(
@@ -178,13 +178,13 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
             </svg>
           )}
-          title="反馈问题"
+          title="Report an issue"
           href="https://github.com/88lin/gpt-image-studio/issues"
           right={EXTERNAL}
         />
         <AboutRow
           icon={<ExternalLinkIcon className="h-4 w-4" />}
-          title="交流群"
+          title="Community chat"
           href="https://qm.qq.com/q/ln5SLYxBjW"
           right={EXTERNAL}
         />
@@ -194,7 +194,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           )}
-          title="赞助作者"
+          title="Sponsor the author"
           href="https://blog.88lin.eu.org/coffee"
           right={EXTERNAL}
         />
@@ -207,8 +207,8 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
             </svg>
           )}
-          title="开源协议"
-          subtitle="本软件以 MIT 协议开源"
+          title="License"
+          subtitle="Released under the MIT License"
           href={LICENSE_URL}
           right={EXTERNAL}
         />
@@ -218,8 +218,8 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           )}
-          title="第三方许可"
-          subtitle="本软件使用的字体与依赖库的许可"
+          title="Third-party licenses"
+          subtitle="Licenses for bundled fonts and dependencies"
           onClick={onOpenFontLicenses}
           right={CHEVRON}
         />

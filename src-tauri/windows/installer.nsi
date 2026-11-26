@@ -86,7 +86,7 @@ Var AddToPathCheckbox
 ; 这时还在运行的只有正在启动或读取输入的进程
 !macro KillCliProcesses
   !insertmacro RestartManager_ShutdownFile "$INSTDIR\bin\gpt-image-studio.exe" $0
-  ${IfThen} $0 <> 0 ${|} DetailPrint "无法结束 ${PRODUCTNAME} CLI（错误码 $0）。" ${|}
+  ${IfThen} $0 <> 0 ${|} DetailPrint "Could not stop the ${PRODUCTNAME} CLI (error code $0)." ${|}
 !macroend
 
 Name "${PRODUCTNAME}"
@@ -424,7 +424,7 @@ Function InstallDirPageShow
   ; 说明文字（1006）的区域原本一直延伸到分组框，收短到复选框上方，避免重叠时互相覆盖
   GetDlgItem $0 $1 1006
   System::Call "user32::SetWindowPos(p r0, p 0, i 0, i 0, i r6, i r5, i 0x16)"
-  System::Call 'user32::CreateWindowEx(i ${__NSD_CheckBox_EXSTYLE}, w "${__NSD_CheckBox_CLASS}", w "添加到 PATH（可在命令行中直接运行 gpt-image-studio）", i ${__NSD_CheckBox_STYLE}, i 0, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
+  System::Call 'user32::CreateWindowEx(i ${__NSD_CheckBox_EXSTYLE}, w "${__NSD_CheckBox_CLASS}", w "Add gpt-image-studio to PATH", i ${__NSD_CheckBox_STYLE}, i 0, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
   Pop $AddToPathCheckbox
   SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $0
   SendMessage $AddToPathCheckbox ${WM_SETFONT} $0 1
@@ -446,7 +446,7 @@ Function InstallDirPageLeave
     ${If} $1 != "."
     ${AndIf} $1 != ".."
       FindClose $0
-      MessageBox MB_ICONEXCLAMATION "所选文件夹中已有一个不属于 ${PRODUCTNAME} 的 data 文件夹，请改选其他文件夹。"
+      MessageBox MB_ICONEXCLAMATION "The selected folder contains a data folder that does not belong to ${PRODUCTNAME}. Choose a different folder."
       Abort
     ${EndIf}
     FindNext $0 $1
@@ -467,11 +467,11 @@ Function ${un}UpdateUserPath
     ; 没有 Path 时新建，类型与系统默认一致
     StrCpy $R0 2
   ${ElseIf} $R2 <> 0
-    DetailPrint "无法读取 PATH（错误码 $R2），未修改。"
+    DetailPrint "Could not read PATH (error code $R2). Keeping the current value."
     Return
   ${ElseIf} $R0 <> 1
   ${AndIf} $R0 <> 2
-    DetailPrint "PATH 不是字符串类型，未修改。"
+    DetailPrint "PATH is not a string. Keeping the current value."
     Return
   ${Else}
     StrLen $R4 "$INSTDIR\bin"
@@ -479,7 +479,7 @@ Function ${un}UpdateUserPath
     IntOp $R5 $R5 + $R4
     IntOp $R5 $R5 + 2
     ${If} $R5 > ${NSIS_MAX_STRLEN}
-      DetailPrint "PATH 过长，未修改。"
+      DetailPrint "PATH is too long. Keeping the current value."
       Return
     ${EndIf}
     ReadRegStr $R3 HKCU "Environment" "Path"
@@ -568,22 +568,22 @@ Function DownloadDirPageShow
   ${EndIf}
   StrCpy $DownloadDirDefault "$INSTDIR\downloads"
 
-  !insertmacro MUI_HEADER_TEXT "选择默认保存地址" "选择图片和备份默认保存到的文件夹。"
+  !insertmacro MUI_HEADER_TEXT "Choose default save folder" "Choose where the app saves images and backups by default."
   nsDialogs::Create 1018
   Pop $0
   ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
-  ${NSD_CreateLabel} 0 0 100% 40u "客户端的“文件保存位置”为“默认地址”时，下载的图片和导出的备份会直接保存到下面的文件夹。安装后也可以在客户端的设置中修改。$\r$\n$\r$\n卸载时不会删除该文件夹。"
+  ${NSD_CreateLabel} 0 0 100% 40u "When File save location is set to Default folder, the app saves downloaded images and exported backups here. You can change this in Settings after installing.$\r$\n$\r$\nThe folder will be kept if you uninstall."
   Pop $0
   ${NSD_CreateDirRequest} 0 48u -62u 13u $DownloadDir
   Pop $DownloadDirInput
-  ${NSD_CreateBrowseButton} -57u 47u 57u 15u "浏览(&R)..."
+  ${NSD_CreateBrowseButton} -57u 47u 57u 15u "B&rowse..."
   Pop $0
   ${NSD_OnClick} $0 DownloadDirPageBrowse
   nsDialogs::Show
 FunctionEnd
 Function DownloadDirPageBrowse
   ${NSD_GetText} $DownloadDirInput $0
-  nsDialogs::SelectFolderDialog "选择默认保存地址" $0
+  nsDialogs::SelectFolderDialog "Choose default save folder" $0
   Pop $0
   ${If} $0 != error
     ${NSD_SetText} $DownloadDirInput $0
@@ -598,13 +598,13 @@ Function DownloadDirPageLeave
   ${IfThen} $2 == "/" ${|} StrCpy $2 "\" ${|}
   ${If} "$1$2" != ":\"
   ${AndIf} $3 != "\\"
-    MessageBox MB_ICONEXCLAMATION "请填写完整的文件夹路径，例如 D:\Pictures。"
+    MessageBox MB_ICONEXCLAMATION "Enter a full folder path, for example D:\Pictures."
     Abort
   ${EndIf}
   ; 规范化 /、. 和 ..，并去掉末尾的反斜杠后再比较
   System::Call 'kernel32::GetFullPathNameW(w r0, i ${NSIS_MAX_STRLEN}, w .r1, p 0) i .r2'
   ${If} $2 = 0
-    MessageBox MB_ICONEXCLAMATION "文件夹路径无效，请重新选择。"
+    MessageBox MB_ICONEXCLAMATION "Invalid folder path. Select a different folder."
     Abort
   ${EndIf}
   StrCpy $3 $1 1 -1
@@ -616,7 +616,7 @@ Function DownloadDirPageLeave
   ${EndIf}
   ${If} ${FileExists} $1
   ${AndIfNot} ${FileExists} "$1\*.*"
-    MessageBox MB_ICONEXCLAMATION "所选路径是一个文件，请选择文件夹。"
+    MessageBox MB_ICONEXCLAMATION "This path points to a file. Select a folder."
     Abort
   ${EndIf}
   ; 不能落在应用数据目录及其子目录中（客户端同样会忽略），比较不区分大小写
@@ -628,7 +628,7 @@ Function DownloadDirPageLeave
   ${If} $6 == $5
     ${If} $7 == ""
     ${OrIf} $7 == "\"
-      MessageBox MB_ICONEXCLAMATION "不能选择 ${PRODUCTNAME} 的 data 文件夹或其中的文件夹，请改选其他文件夹。"
+      MessageBox MB_ICONEXCLAMATION "Choose a location outside the ${PRODUCTNAME} data folder."
       Abort
     ${EndIf}
   ${EndIf}
@@ -697,7 +697,7 @@ Function un.ConfirmShow ; Add add a `Delete app data` check box
   IntOp $5 $5 / 96
   IntOp $6 $6 / 96
   IntOp $7 $7 / 96
-  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "删除应用数据（不会删除已保存的图片和备份）", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
+  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "Delete app data (keep saved images and backups)", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
   Pop $DeleteAppDataCheckbox
   SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
   SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $1 1
@@ -1020,7 +1020,7 @@ Section Install
     ClearErrors
     FileOpen $0 "$INSTDIR\data\download-dir.txt" w
     ${If} ${Errors}
-      DetailPrint "无法写入默认保存地址：$INSTDIR\data\download-dir.txt"
+      DetailPrint "Could not save the default folder setting: $INSTDIR\data\download-dir.txt"
     ${Else}
       StrCpy $4 $DownloadDir
       System::Call 'kernel32::WideCharToMultiByte(i 65001, i 0, w r4, i -1, p 0, i 0, p 0, p 0) i .r1'
@@ -1337,7 +1337,7 @@ Section Uninstall
           !insertmacro RmDirSafe "$3\updates"
           RMDir "$3"
         ${Else}
-          DetailPrint "数据目录 $3 中没有本应用的数据（data.db 和 webview 文件夹），未删除。"
+          DetailPrint "Kept $3 because it has no app data (data.db and the webview folder)."
         ${EndIf}
       ${EndIf}
       Delete "$INSTDIR\data-dir"

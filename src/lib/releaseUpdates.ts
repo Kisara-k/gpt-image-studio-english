@@ -70,7 +70,7 @@ export function stripReleaseHeading(body: string, version: string) {
 
 /** 解析 Releases API 的一页；rawCount 用于判断是否还有下一页（草稿和预发布会被过滤掉） */
 export function parseReleasePage(data: unknown) {
-  if (!Array.isArray(data)) throw new Error('Release 数据格式不正确')
+  if (!Array.isArray(data)) throw new Error('Invalid release data')
   return {
     rawCount: data.length,
     releases: data.map(normalizeRelease).filter((item): item is ReleaseInfo => item !== null),
@@ -79,10 +79,10 @@ export function parseReleasePage(data: unknown) {
 
 /** 从客户端更新清单读取版本和发布说明，安装包及签名由 updater 插件验证 */
 export function parseUpdateManifest(data: unknown): ReleaseInfo {
-  if (!data || typeof data !== 'object') throw new Error('客户端更新数据格式不正确')
+  if (!data || typeof data !== 'object') throw new Error('Invalid desktop update data')
   const record = data as Record<string, unknown>
   const version = typeof record.version === 'string' ? record.version.trim().replace(/^v/i, '') : ''
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('客户端更新数据格式不正确')
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid desktop update data')
   const tag = `v${version}`
   return {
     tag,

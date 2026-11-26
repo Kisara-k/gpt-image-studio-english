@@ -30,7 +30,7 @@ let lastEmitAt = 0
 export function startDataProgress(mode: DataProgress['mode'], cancelable: boolean) {
   controller = new AbortController()
   lastEmitAt = Date.now()
-  useDataProgress.setState({ progress: { mode, stage: '准备中', done: 0, total: 0, cancelable } })
+  useDataProgress.setState({ progress: { mode, stage: 'Preparing', done: 0, total: 0, cancelable } })
   return controller.signal
 }
 

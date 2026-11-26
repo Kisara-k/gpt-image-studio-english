@@ -91,10 +91,10 @@ export default function ImageContextMenu() {
     setMenuInfo(null)
     try {
       await copyImageSourceToClipboard(getOriginalImageSrc())
-      showToast('图片已复制', 'success')
+      showToast('Image copied', 'success')
     } catch (err) {
       console.error(err)
-      showToast(getClipboardFailureMessage('复制失败', err), 'error')
+      showToast(getClipboardFailureMessage('Could not copy', err), 'error')
     }
   }
 
@@ -124,7 +124,7 @@ export default function ImageContextMenu() {
       if (result.successCount === 0) {
         showToast(getDownloadErrorMessage(result.error), 'error')
       } else {
-        showToast(withSaveLocation('下载成功', result.location), 'success')
+        showToast(withSaveLocation('Download complete', result.location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -160,9 +160,9 @@ export default function ImageContextMenu() {
       if (result.successCount === 0) {
         showToast(getDownloadErrorMessage(result.error), 'error')
       } else if (result.failCount > 0) {
-        showToast(`部分下载失败：成功 ${result.successCount}，失败 ${result.failCount}`, 'error')
+        showToast(`Downloaded: ${result.successCount}. Failed: ${result.failCount}.`, 'error')
       } else {
-        showToast(withSaveLocation(result.successCount > 1 ? `下载成功：${result.successCount} 张图片` : '下载成功', result.location), 'success')
+        showToast(withSaveLocation(result.successCount > 1 ? `Images downloaded: ${result.successCount}` : 'Download complete', result.location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -180,10 +180,10 @@ export default function ImageContextMenu() {
       setDetailTaskId(null)
       setLightboxImageId(null)
       setMaskEditorImageId(null)
-      showToast('已加入参考图', 'success')
+      showToast('Reference image added', 'success')
     } catch (err) {
       console.error(err)
-      showToast(`加入参考图失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+      showToast(`Could not add reference image: ${err instanceof Error ? err.message : String(err)}`, 'error')
     }
   }
 
@@ -215,7 +215,7 @@ export default function ImageContextMenu() {
           className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
         >
           <CopyIcon className="w-4 h-4 flex-shrink-0" />
-          复制
+          Copy
         </button>
       )}
       <button
@@ -223,7 +223,7 @@ export default function ImageContextMenu() {
         className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
       >
         <DownloadIcon className="w-4 h-4 flex-shrink-0" />
-        下载
+        Download
       </button>
       {showDownloadAll && (
         <button
@@ -231,7 +231,7 @@ export default function ImageContextMenu() {
           className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
         >
           <DownloadIcon className="w-4 h-4 flex-shrink-0" />
-          下载全部
+          Download all
         </button>
       )}
       <button
@@ -239,7 +239,7 @@ export default function ImageContextMenu() {
         className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
       >
         <EditIcon className="w-4 h-4 flex-shrink-0" />
-        编辑
+        Edit
       </button>
     </div>
   )

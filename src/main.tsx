@@ -29,7 +29,7 @@ if (isTauri) {
   installBrowserBehaviorGuards()
   document.documentElement.style.setProperty('--safe-area-top', `${TITLEBAR_HEIGHT}px`)
   // 预先读取代理设置，打开设置时不必等待；失败时由设置页重新读取并显示原因
-  void getProxySetting().catch((err) => console.warn('预读代理设置失败：', err))
+  void getProxySetting().catch((err) => console.warn('Could not prefetch proxy settings:', err))
 }
 
 // 客户端不注册 Service Worker，避免缓存与客户端版本更新冲突
@@ -51,7 +51,7 @@ if (!isTauri && 'serviceWorker' in navigator) {
 async function start() {
   if (isTauri) {
     await loadTauriStorage()
-    void installTauriStorageFlush().catch((err) => console.error('注册关闭前保存失败：', err))
+    void installTauriStorageFlush().catch((err) => console.error('Could not register the save-on-close handler:', err))
   }
   const { default: App } = await import('./App')
   createRoot(document.getElementById('root')!).render(

@@ -1,7 +1,7 @@
 import type { AgentRound, TaskRecord } from '../types'
 import { replaceImageMentionsForApi, stripImageMentionMarkers } from './promptImageMentions'
 
-const AGENT_ROUND_IMAGE_REFERENCE_RE = /@(?:第)?(\d+)轮图(\d+)/g
+export const AGENT_ROUND_IMAGE_REFERENCE_RE = /@(?:Round(\d+)Image(\d+)|第?(\d+)轮图(\d+))/g
 const AGENT_REF_TAG_RE = /<ref\b[^>]*\bid=(["'])(round-(\d+)-(?:image|reference)-(\d+))\1[^>]*\/?>/g
 
 export function getAgentCurrentReferenceId(round: AgentRound, index: number) {
@@ -40,8 +40,8 @@ export function extractAgentReferenceIds(text: string) {
 export function resolveAgentPromptImageReferences(prompt: string, rounds: AgentRound[], tasks: TaskRecord[]) {
   const refs: string[] = []
   for (const match of prompt.matchAll(AGENT_ROUND_IMAGE_REFERENCE_RE)) {
-    const roundIndex = Number(match[1]) - 1
-    const imageIndex = Number(match[2]) - 1
+    const roundIndex = Number(match[1] ?? match[3]) - 1
+    const imageIndex = Number(match[2] ?? match[4]) - 1
     const round = rounds[roundIndex]
     if (!round || imageIndex < 0) continue
 
@@ -63,9 +63,9 @@ export function replaceAgentPromptImageReferencesForApi(
     (index) => getAgentReferenceTag(getAgentCurrentReferenceId(currentRound, index)),
   )
 
-  const replaceGeneratedReference = (text: string, roundNumber: string, imageNumber: string) => {
-    const roundIndex = Number(roundNumber) - 1
-    const imageIndex = Number(imageNumber) - 1
+  const replaceGeneratedReference = (text: string, roundNumber: string, imageNumber: string, legacyRound: string, legacyImage: string) => {
+    const roundIndex = Number(roundNumber ?? legacyRound) - 1
+    const imageIndex = Number(imageNumber ?? legacyImage) - 1
     const sourceRound = rounds[roundIndex]
     if (!sourceRound || imageIndex < 0) return text
 

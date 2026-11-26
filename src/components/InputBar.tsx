@@ -191,7 +191,7 @@ export default function InputBar() {
     return [
       {
         id: ALL_FAVORITES_COLLECTION_ID,
-        name: '全部',
+        name: 'All',
         tasks: getFavoriteCollectionTasksForBatch(ALL_FAVORITES_COLLECTION_ID, tasks, defaultFavoriteCollectionId),
       },
       ...favoriteCollections.map((collection) => ({
@@ -247,8 +247,9 @@ export default function InputBar() {
 
   const handleDeleteSelected = useCallback(() => {
     setConfirmDialog({
-      title: '批量删除',
-      message: `确定要删除选中的 ${selectedTaskIds.length} 个任务吗？`,
+      title: 'Delete selected tasks',
+      tone: 'danger',
+      message: `Delete the selected tasks (${selectedTaskIds.length})?`,
       action: () => {
         removeMultipleTasks(selectedTaskIds)
       },
@@ -259,7 +260,7 @@ export default function InputBar() {
     const selectedTasks = tasks.filter((t) => selectedTaskIds.includes(t.id))
     const imageIds = selectedTasks.flatMap(t => t.outputImages || [])
     if (imageIds.length === 0) {
-      showToast('选中的任务没有图片', 'info')
+      showToast('The selected tasks have no images', 'info')
       return
     }
 
@@ -274,9 +275,9 @@ export default function InputBar() {
       if (result.successCount === 0) {
         showToast(getDownloadErrorMessage(result.error), 'error')
       } else if (result.failCount > 0) {
-        showToast(`部分下载失败：成功 ${result.successCount}，失败 ${result.failCount}`, 'error')
+        showToast(`Downloaded: ${result.successCount}. Failed: ${result.failCount}.`, 'error')
       } else {
-        showToast(withSaveLocation(result.successCount > 1 ? `下载成功：${result.successCount} 张图片` : '下载成功', result.location), 'success')
+        showToast(withSaveLocation(result.successCount > 1 ? `Images downloaded: ${result.successCount}` : 'Download complete', result.location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -323,11 +324,11 @@ export default function InputBar() {
       if (successCount === 0 && failCount > 0) {
         showToast(getDownloadErrorMessage(error), 'error')
       } else if (successCount === 0) {
-        showToast('选中的收藏夹没有图片', 'info')
+        showToast('The selected collections have no images', 'info')
       } else if (failCount > 0) {
-        showToast(`部分下载失败：成功 ${successCount}，失败 ${failCount}`, 'error')
+        showToast(`Downloaded: ${successCount}. Failed: ${failCount}.`, 'error')
       } else {
-        showToast(withSaveLocation(useZipDownload && downloadedCollectionCount > 1 ? `下载成功：${downloadedCollectionCount} 个压缩包，${successCount} 张图片` : `下载成功：${successCount} 张图片`, location), 'success')
+        showToast(withSaveLocation(useZipDownload && downloadedCollectionCount > 1 ? `Downloaded ${downloadedCollectionCount} ZIP archives with ${successCount} images` : `Images downloaded: ${successCount}`, location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -340,11 +341,11 @@ export default function InputBar() {
     const selectedIdSet = new Set(selectedFavoriteCollectionIds)
     const selectedCollections = favoriteCollections.filter((collection) => selectedIdSet.has(collection.id))
     if (selectedCollections.length === 0) {
-      showToast('没有可删除的收藏夹', 'info')
+      showToast('No collections available to delete', 'info')
       return
     }
     if (favoriteCollections.length - selectedCollections.length < 1) {
-      showToast('至少保留一个收藏夹', 'error')
+      showToast('Keep at least one collection', 'error')
       return
     }
 
@@ -355,11 +356,12 @@ export default function InputBar() {
         .flatMap((task) => task.outputImages || []),
     ).size
     setConfirmDialog({
-      title: '批量删除收藏夹',
-      message: `确定要删除选中的 ${selectedCollections.length} 个收藏夹吗？`,
+      title: 'Delete selected collections',
+      tone: 'danger',
+      message: `Delete the selected collections (${selectedCollections.length})?`,
       checkbox: imageCount > 0
         ? {
-            label: `同时删除收藏夹中的图片（${imageCount} 张）`,
+            label: `Also delete images in this collection (${imageCount})`,
             tone: 'danger',
           }
         : undefined,
@@ -532,24 +534,24 @@ export default function InputBar() {
   const showBatch = appMode === 'gallery' && (settings.showBatchPrompt || batchRunning)
   const batchPromptCount = useMemo(() => batchEnabled ? splitBatchPrompts(prompt).length : 0, [batchEnabled, prompt])
   const submitButtonAriaLabel = activeAgentIsRunning
-    ? '停止生成'
+    ? 'Stop generation'
     : hasSubmitApiConfig
-    ? maskDraft ? '遮罩编辑' : batchEnabled ? `批量生成 ${batchPromptCount} 条` : '生成图像'
-    : '请先配置 API'
+    ? maskDraft ? 'Mask editing' : batchEnabled ? `Generate batch (${batchPromptCount} prompts)` : 'Generate image'
+    : 'Set up an API profile first'
   const submitTooltipText = activeAgentIsRunning
-    ? '停止生成'
+    ? 'Stop generation'
     : maskDisabledReason
-    ? `${maskDisabledReason}，请移除遮罩或切换模型／格式`
+    ? `${maskDisabledReason}. Remove the mask or switch models or formats`
     : !hasSubmitApiConfig
-    ? '尚未完成 API 配置，请在右上角设置中进行'
+    ? 'Configure an API profile in Settings'
     : appMode === 'agent'
-    ? '画廊批量任务进行中，请等待完成或回到画廊停止后再提交'
-    : '批量任务进行中，请等待完成或停止后再提交'
+    ? 'Wait for the Gallery batch to finish or stop it in Gallery before submitting'
+    : 'Wait for the batch to finish or stop it before submitting'
   const promptPlaceholder = batchEnabled
-    ? '每条提示词之间空两行分隔，可输入 @ 来指定参考图...'
+    ? 'Separate prompts with two blank lines. Type @ to reference an image…'
     : isMobile
-    ? '描述你想生成的图片，@ 引用参考图'
-    : '描述你想生成的图片，可输入 @ 来指定参考图...'
+    ? 'Describe your image. Type @ to reference an image'
+    : 'Describe your image. Type @ to reference an image…'
   const submitCurrentMode = useCallback(() => {
     if (appMode === 'agent') {
       void submitAgentMessage()
@@ -583,10 +585,10 @@ export default function InputBar() {
   const effectiveNValue = Number.isNaN(nDraftValue) ? params.n : nDraftValue
   const streamConcurrentByN = activeProfile.provider === 'openai' && !getImageModelFamily(activeProfile) && activeProfile.streamImages === true && !agentAutoImageCount && effectiveNValue > 1
   const nLimitHintText = agentAutoImageCount
-    ? 'Agent 模式下数量由模型根据提示词自动决定'
+    ? 'In Agent mode, the model decides how many images to generate'
     : isFalProvider && parameterControls.output.format === 'svg'
-      ? 'SVG 格式最多生成 1 张图片'
-      : `最大请求数量为 ${outputImageLimit}`
+      ? 'SVG output is limited to one image per request'
+      : `Maximum images per request: ${outputImageLimit}`
   const imageSize = parameterControls.imageSize
   const sizeFamily = imageSize ? imageSize.mode === 'pixels' ? null : 'custom' : getImageModelFamily(activeProfile)
   const displaySize = sizeFamily === 'seedream'
@@ -598,7 +600,7 @@ export default function InputBar() {
 
   const qualityOptions = parameterControls.parameters.quality.options ?? []
   const inputImageLimit = getInputImageLimit(activeProfile)
-  const uploadImageTooltipText = '添加图片'
+  const uploadImageTooltipText = 'Add images'
   const transparentOutputHint = useHintTooltip()
   const handleTransparentOutputMenuOpenChange = useCallback((open: boolean) => {
     if (open) transparentOutputHint.hide()
@@ -623,7 +625,7 @@ export default function InputBar() {
     return getActiveAgentRounds(activeAgentConversation).flatMap((round) =>
       collectAgentRoundOutputImageSlots(round, tasks).flatMap((imageId, imageIndex) => {
         if (!imageId) return []
-        const label = `@第${round.index}轮图${imageIndex + 1}`
+        const label = `@Round${round.index}Image${imageIndex + 1}`
         return {
           type: 'agent-output' as const,
           key: `agent-output:${round.id}:${imageIndex}:${imageId}`,
@@ -912,7 +914,7 @@ export default function InputBar() {
       }
     } catch (err) {
       useStore.getState().showToast(
-        `图片添加失败：${err instanceof Error ? err.message : String(err)}`,
+        `Could not add images: ${err instanceof Error ? err.message : String(err)}`,
         'error',
       )
     }
@@ -999,7 +1001,7 @@ export default function InputBar() {
     const promptStart = getPromptIndexFromVisibleIndex(prompt, selection.start)
     const promptEnd = getPromptIndexFromVisibleIndex(prompt, selection.end)
     const text = stripImageMentionMarkers(prompt.slice(promptStart, promptEnd))
-    const copyText = /^\s*@图\d+\s*$/.test(text) ? text.trim() : text
+    const copyText = /^\s*@(?:Image|图)\d+\s*$/.test(text) ? text.trim() : text
 
     e.preventDefault()
     e.clipboardData.setData('text/plain', copyText)
@@ -1096,13 +1098,13 @@ export default function InputBar() {
         Promise.all(imageIds.map(async (imageId) => {
           const dataUrl = await ensureImageCached(imageId)
           if (!dataUrl) {
-            showToast('部分图片已不存在', 'error')
+            showToast('Some images no longer exist', 'error')
             return
           }
           addInputImage(await toReferenceImage(imageId, dataUrl))
         })).then(() => {
-          showToast('已上传图片', 'success')
-        }).catch((err) => showToast(`上传图片失败：${err instanceof Error ? err.message : String(err)}`, 'error'))
+          showToast('Images uploaded', 'success')
+        }).catch((err) => showToast(`Could not upload images: ${err instanceof Error ? err.message : String(err)}`, 'error'))
       }
     }
 
@@ -1390,10 +1392,10 @@ export default function InputBar() {
     const overLimit = idx >= inputImageLimit
     const maskUnavailable = isMaskTarget && Boolean(maskDisabledReason)
     const imageHintText = maskUnavailable
-      ? `${maskDisabledReason}，可点击图片，在预览中移除遮罩`
+      ? `${maskDisabledReason}. Open the image preview to remove the mask`
       : overLimit
-      ? `超出当前模型的 ${inputImageLimit} 张参考图上限，请移除超限图片或切换模型后提交`
-      : isMaskTarget ? '遮罩图必须为第 1 张图' : ''
+      ? `This model allows up to ${inputImageLimit} reference images. Remove the extras or switch models`
+      : isMaskTarget ? 'Place the masked image first' : ''
     const displaySrc = isMaskTarget && maskPreviewUrl ? maskPreviewUrl : img.dataUrl
     const isImageDragging = imageDragIndex === idx
     const isLast = idx === inputImages.length - 1
@@ -1601,8 +1603,8 @@ export default function InputBar() {
               if (suppressImageClickRef.current) return
               setLightboxImageId(img.id, inputImages.map((i) => i.id), prompt, Object.fromEntries(inputImages.map((i) => [i.id, i.markupImageId])), { type: 'input' })
             }}
-            title="查看"
-            aria-label="查看参考图"
+            title="View"
+            aria-label="View reference image"
           >
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6S2.25 12 2.25 12z" />
@@ -1669,7 +1671,7 @@ export default function InputBar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              拍照
+              Take photo
             </button>
           )}
           <button
@@ -1682,7 +1684,7 @@ export default function InputBar() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            上传图片
+            Upload images
           </button>
           <button
             className="w-full px-4 py-3 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
@@ -1692,7 +1694,7 @@ export default function InputBar() {
             }}
           >
             <LinkIcon className="w-4 h-4" />
-            添加链接
+            Add image URLs
           </button>
           <button
             className="w-full px-4 py-3 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
@@ -1702,7 +1704,7 @@ export default function InputBar() {
             }}
           >
             <SketchIcon className="w-4 h-4" />
-            画板
+            Sketch board
           </button>
         </div>
       )}
@@ -1713,20 +1715,21 @@ export default function InputBar() {
     <button
       onClick={() =>
         setConfirmDialog({
-          title: maskTargetImage ? '清空全部输入图' : '清空参考图',
+          title: maskTargetImage ? 'Clear all input images' : 'Clear reference images',
+          tone: 'danger',
           message: maskTargetImage
-            ? `确定要清空遮罩主图、${referenceImages.length} 张参考图和当前遮罩吗？`
-            : `确定要清空全部 ${inputImages.length} 张参考图吗？`,
+            ? `Clear the masked image, its mask, and reference images (${referenceImages.length})?`
+            : `Clear all reference images (${inputImages.length})?`,
           action: () => clearInputImages(),
         })
       }
       className="w-[52px] h-[52px] rounded-xl border border-dashed border-gray-300 dark:border-white/[0.08] flex flex-col items-center justify-center gap-0.5 text-gray-400 dark:text-gray-500 hover:text-red-600 hover:border-red-300 hover:bg-red-500/[0.1] dark:hover:bg-red-500/[0.16] transition-all cursor-pointer flex-shrink-0"
-      title={maskTargetImage ? '清空遮罩主图、参考图和遮罩' : '清空全部参考图'}
+      title={maskTargetImage ? 'Clear masked image and references' : 'Clear all reference images'}
     >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
       </svg>
-      <span className="text-[8px] leading-none">{maskTargetImage ? '清空全部' : '清空'}</span>
+      <span className="text-[8px] leading-none">{maskTargetImage ? 'Clear all' : 'Clear'}</span>
     </button>
   )
 
@@ -1737,7 +1740,7 @@ export default function InputBar() {
           className="max-h-[min(140px,25dvh)] sm:max-h-[min(204px,30dvh)] overflow-y-auto overflow-x-hidden overscroll-y-contain custom-scrollbar [scrollbar-gutter:stable]"
           onScroll={hideImageHint}
           role="region"
-          aria-label="参考图"
+          aria-label="Reference images"
           tabIndex={0}
         >
           <div className="grid grid-cols-[repeat(auto-fill,52px)] justify-between gap-x-2 gap-y-3 p-2.5">
@@ -1892,7 +1895,7 @@ export default function InputBar() {
                 </div>
                 {mobileCollapsed && (
                   <div className="text-xs text-gray-400 dark:text-gray-500 mb-2 ml-1">
-                    {maskDraft ? `1 张遮罩主图 · ${referenceImages.length} 张参考图` : `${inputImages.length} 张参考图`}
+                    {maskDraft ? `1 masked image · ${referenceImages.length} reference images` : `Reference images: ${inputImages.length}`}
                   </div>
                 )}
               </>
@@ -1905,7 +1908,7 @@ export default function InputBar() {
           <div className={`relative grid sm:[contain:inline-size]${promptExpanded ? ' min-h-0 flex-1' : ''}`}>
             {showAtImageMenu && (
               <div style={{ left: `${menuLeft}px` }} className="absolute bottom-full z-50 mb-2 w-64 overflow-hidden rounded-2xl border border-transparent bg-white/95 p-1.5 shadow-xl ring-1 ring-black/5 backdrop-blur-xl dark:bg-gray-800/95 dark:ring-white/[0.06]">
-                <div className="px-2 pb-1 pt-0.5 text-[11px] text-gray-400 dark:text-gray-500">选择图片引用</div>
+                <div className="px-2 pb-1 pt-0.5 text-[11px] text-gray-400 dark:text-gray-500">Select an image reference</div>
                 <div className="max-h-56 overflow-y-auto custom-scrollbar">
                   {atImageOptions.map((option, optionIndex) => (
                     <button
@@ -1924,7 +1927,7 @@ export default function InputBar() {
                     >
                       <AtImageOptionThumb option={option} />
                       <span className="min-w-0 flex-1 truncate font-medium">{option.label}</span>
-                      {option.type === 'agent-output' && <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500 dark:bg-white/[0.06] dark:text-gray-400">历史</span>}
+                      {option.type === 'agent-output' && <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500 dark:bg-white/[0.06] dark:text-gray-400">History</span>}
                     </button>
                   ))}
                 </div>
@@ -2002,7 +2005,7 @@ export default function InputBar() {
                 onMouseEnter={() => setClearPromptHover(true)}
                 onMouseLeave={() => setClearPromptHover(false)}
               >
-                <ButtonTooltip visible={clearPromptHover} text="清空文本" />
+                <ButtonTooltip visible={clearPromptHover} text="Clear text" />
                 <button
                   type="button"
                   onClick={() => {
@@ -2010,7 +2013,7 @@ export default function InputBar() {
                     handleClearPrompt()
                   }}
                   className="flex items-center justify-center rounded-full p-1 text-gray-400 transition-all duration-200 hover:bg-gray-100 hover:text-gray-600 focus:outline-none dark:hover:bg-white/[0.08] dark:hover:text-gray-200"
-                  aria-label="清空文本"
+                  aria-label="Clear text"
                 >
                   <CloseIcon className="w-3.5 h-3.5" />
                 </button>
@@ -2022,7 +2025,7 @@ export default function InputBar() {
                 onMouseEnter={() => setExpandPromptHover(true)}
                 onMouseLeave={() => setExpandPromptHover(false)}
               >
-                <ButtonTooltip visible={expandPromptHover} text={promptExpanded ? '恢复输入框' : '展开输入框'} />
+                <ButtonTooltip visible={expandPromptHover} text={promptExpanded ? 'Restore input box' : 'Expand input box'} />
                 <button
                   type="button"
                   onClick={() => {
@@ -2031,7 +2034,7 @@ export default function InputBar() {
                     setMobileCollapsed(false)
                   }}
                   className="flex items-center justify-center rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none dark:hover:bg-white/[0.08] dark:hover:text-gray-200"
-                  aria-label={promptExpanded ? '恢复输入框' : '展开输入框'}
+                  aria-label={promptExpanded ? 'Restore input box' : 'Expand input box'}
                   aria-pressed={promptExpanded}
                 >
                   {promptExpanded ? <CollapseIcon className="h-4 w-4" /> : <ExpandIcon className="h-4 w-4" />}
@@ -2118,7 +2121,7 @@ export default function InputBar() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                       </svg>
                     )}
-                    {activeAgentIsRunning ? '停止生成' : maskDraft ? '遮罩编辑' : batchEnabled ? `批量生成 ${batchPromptCount} 条` : '生成图像'}
+                    {activeAgentIsRunning ? 'Stop generation' : maskDraft ? 'Mask editing' : batchEnabled ? `Generate batch (${batchPromptCount} prompts)` : 'Generate image'}
                   </button>
                 </div>
               </div>

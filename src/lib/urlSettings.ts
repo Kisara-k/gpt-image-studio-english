@@ -360,7 +360,7 @@ function buildRegularSettingsFromUrlParams(currentSettings: Partial<AppSettings>
     const profileApiMode = apiMode ?? 'images'
     const profile = createDefaultOpenAIProfile({
       id: requestedProfileId || createUrlProfileId(new Set(settings.profiles.map((item) => item.id))),
-      name: 'URL 参数配置',
+      name: 'Settings from URL parameters',
       ...optionalParams,
       apiMode: profileApiMode,
       model: modelParam?.trim() || (profileApiMode === 'responses' ? DEFAULT_RESPONSES_MODEL : DEFAULT_IMAGES_MODEL),

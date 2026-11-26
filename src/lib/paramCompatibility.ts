@@ -12,9 +12,9 @@ export const MAX_FAL_OUTPUT_IMAGES = 4
 export const MAX_OPENAI_OUTPUT_IMAGES = 10
 
 export function getMaskDisabledReason(profile: ApiProfile, format?: TaskParams['output_format']) {
-  if (getImageModelFamily(profile)) return '当前模型不支持遮罩编辑'
-  if (profile.codexCli && profile.provider !== 'fal') return 'Codex CLI 不支持遮罩编辑'
-  if (format === 'gif') return 'GIF 不支持遮罩编辑'
+  if (getImageModelFamily(profile)) return 'This model does not support mask editing'
+  if (profile.codexCli && profile.provider !== 'fal') return 'Codex CLI does not support mask editing'
+  if (format === 'gif') return 'GIF does not support mask editing'
   return undefined
 }
 
@@ -38,13 +38,13 @@ export function getImageOutputOptions(settings: AppSettings, profile: ApiProfile
   const formatDisabled = disabled.outputFormat || ((requested === 'svg' || requested === 'gif') && disabled[requested])
   const format = family === 'seedream' && requested === 'jpeg' && !transparent ? 'jpeg'
     : family || formatDisabled ? 'png' : requested
-  const transparentReason = context.agent ? 'Agent 模式不提供透明背景选项'
-    : format === 'jpeg' ? 'JPEG 不支持透明背景'
-    : !supportsTransparentOutput(settings, profile, format) ? '当前自定义服务商未映射 $params.background，SVG 和 GIF 无法使用透明背景，请关闭透明背景或换用 PNG、WebP' : undefined
-  const compressionReason = family ? '当前模型不使用压缩率参数'
-    : profile.provider === 'fal' ? 'fal.ai 不支持压缩率参数'
-    : disabled.outputFormat ? 'Codex CLI 不支持压缩率参数'
-    : format !== 'jpeg' && format !== 'webp' ? '仅 JPEG 和 WebP 支持压缩率' : undefined
+  const transparentReason = context.agent ? 'Transparent backgrounds are unavailable in Agent mode'
+    : format === 'jpeg' ? 'JPEG does not support transparent backgrounds'
+    : !supportsTransparentOutput(settings, profile, format) ? 'This provider has no $params.background mapping. For SVG or GIF, turn off transparency or switch to PNG or WebP' : undefined
+  const compressionReason = family ? 'This model does not use the compression setting'
+    : profile.provider === 'fal' ? 'fal.ai does not support the compression setting'
+    : disabled.outputFormat ? 'Codex CLI does not support the compression setting'
+    : format !== 'jpeg' && format !== 'webp' ? 'Compression is available for JPEG and WebP' : undefined
   const limit = profile.provider !== 'fal' ? MAX_OPENAI_OUTPUT_IMAGES : format === 'svg' ? 1 : MAX_FAL_OUTPUT_IMAGES
   return { format, background, transparent, transparentReason, compressionReason, limit, disabled }
 }
@@ -128,23 +128,23 @@ export function getParamDisabledReasons(profile: ApiProfile, options: { hasInput
   // Responses API 的能力取决于 image_generation 工具的图像模型，而不是首页选择的文本模型
   const isResponses = profile.provider === 'openai' && profile.apiMode === 'responses'
   const gptImage26 = supportsGptImage26Params(profile)
-  const outputFormat = codexCli ? 'Codex CLI 的输出格式固定为 PNG' : undefined
+  const outputFormat = codexCli ? 'Codex CLI outputs PNG only' : undefined
   // Agent 的图片会进入对话上下文继续编辑，只用位图格式
-  const gif = outputFormat ?? (options.agent ? 'Agent 模式只能输出位图格式'
+  const gif = outputFormat ?? (options.agent ? 'Agent mode outputs raster images only'
     : gptImage26 ? undefined
-    : isResponses ? '当前图像模型不支持此格式' : '当前模型不支持此格式')
+    : isResponses ? 'This image model does not support this format' : 'This model does not support this format')
   return {
     outputFormat,
-    moderation: codexCli ? 'Codex CLI 不支持审核参数' : undefined,
-    complexity: codexCli ? 'Codex CLI 不支持复杂度参数' : gptImage26 ? undefined
-      : isResponses ? '当前图像模型不支持复杂度参数' : '当前模型不支持复杂度参数',
+    moderation: codexCli ? 'Codex CLI does not support the moderation setting' : undefined,
+    complexity: codexCli ? 'Codex CLI does not support the complexity setting' : gptImage26 ? undefined
+      : isResponses ? 'This image model does not support the complexity setting' : 'This model does not support the complexity setting',
     gif,
-    svg: gif ?? (isFal && options.hasInputImages ? 'fal.ai 的参考图编辑不支持 SVG' : undefined),
-    autoQuality: isFal ? 'fal.ai 不支持 auto 质量参数' : undefined,
+    svg: gif ?? (isFal && options.hasInputImages ? 'fal.ai does not support SVG output when editing reference images' : undefined),
+    autoQuality: isFal ? 'fal.ai does not support auto quality' : undefined,
     extendedQuality: supportsExtendedQuality(profile) ? undefined
-      : isFal && isGptImage26PlusModel(profile.model) ? 'fal.ai 的 GPT Image 2.6 最高只支持 high'
-      : isResponses ? '当前图像模型不支持此质量' : '当前模型不支持此质量',
-    autoSize: isFal && !getImageModelFamily(profile) && !options.hasInputImages ? '当前模型的文生图模式不支持自动尺寸' : undefined,
+      : isFal && isGptImage26PlusModel(profile.model) ? 'For fal.ai’s GPT Image 2.6, high is the highest supported quality'
+      : isResponses ? 'This image model does not support this quality level' : 'This model does not support this quality level',
+    autoSize: isFal && !getImageModelFamily(profile) && !options.hasInputImages ? 'This model does not support automatic sizing for text-to-image requests' : undefined,
   }
 }
 

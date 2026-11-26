@@ -45,7 +45,7 @@ export function useAnnouncements(ready: boolean) {
         // 条件只在启动时求值一次，之后生成图片等变化不会让公告突然出现或消失
         setList(filterAnnouncements(parseAnnouncements(await res.json(), APP_BASE), getContext(), dismissed))
       } catch (err) {
-        console.warn('读取公告失败：', err)
+        console.warn('Could not load announcements:', err)
       }
     })()
   }, [ready])

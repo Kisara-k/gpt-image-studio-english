@@ -2,7 +2,7 @@ import type { describeImportLink, ImportLinkDiffValue } from '../lib/importLink'
 import { useTooltip } from '../hooks/useTooltip'
 import ViewportTooltip from './ViewportTooltip'
 
-const KEY_REUSE_HINT = '将继续使用该配置已保存的 API Key，并发送到新的 API 地址，请确认该地址可信。'
+const KEY_REUSE_HINT = 'This profile will send its saved API key to the new API address. Confirm that you trust this address.'
 
 // 字面值用等宽字体；程序生成的固定标签用常规字体；说明性占位值再加斜体弱化
 const valueClass = (value: ImportLinkDiffValue) => `min-w-0 break-all ${value.hint ? 'font-sans italic opacity-80' : value.fixed ? 'font-sans' : ''}`

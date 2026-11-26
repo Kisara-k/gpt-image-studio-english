@@ -53,7 +53,7 @@ export async function removeKeyedBackgroundFromDataUrl(
   canvas.width = image.naturalWidth
   canvas.height = image.naturalHeight
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas，无法执行透明背景后处理')
+  if (!ctx) throw new Error('Canvas is unavailable, so this browser cannot apply transparency in post-processing')
 
   ctx.drawImage(image, 0, 0)
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
@@ -105,7 +105,7 @@ export function removeKeyedBackgroundFromPixels(
   height: number,
   keyColor: string,
 ) {
-  if (data.length < width * height * 4) throw new Error('透明背景像素数据尺寸不匹配')
+  if (data.length < width * height * 4) throw new Error('Transparent pixel dimensions do not match')
   const keyRgb = getKeyColorRgb(keyColor)
   const mask = buildBackgroundMask(data, width, height, keyRgb)
   writeTransparentPixels(data, mask, width, height, keyRgb)
@@ -390,7 +390,7 @@ function removeColorSpill(
 
 function getKeyColorRgb(keyColor: string): Rgb {
   const rgb = KEY_COLOR_RGB[keyColor.toUpperCase() as keyof typeof KEY_COLOR_RGB]
-  if (!rgb) throw new Error('透明背景键色不支持')
+  if (!rgb) throw new Error('Unsupported key color for transparency')
   return rgb
 }
 

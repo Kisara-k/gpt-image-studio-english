@@ -13,7 +13,7 @@ export { normalizeBaseUrl } from './devProxy'
 
 export async function callImageApi(opts: CallApiOptions): Promise<CallApiResult> {
   if (opts.params.output_format === 'gif' && opts.maskDataUrl) {
-    throw new Error('GIF 不支持遮罩，请移除遮罩或切换输出格式')
+    throw new Error('GIF does not support masking. Remove the mask or switch output formats')
   }
   const profile = getActiveApiProfile(opts.settings)
   assertInputImageLimit(profile, opts.inputImageDataUrls.length)

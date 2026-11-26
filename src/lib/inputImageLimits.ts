@@ -16,7 +16,7 @@ export function getInputImageLimit(profile: ApiProfile) {
 
 export function getInputImageLimitError(profile: ApiProfile, count: number) {
   const limit = getInputImageLimit(profile)
-  return count > limit ? `当前模型最多支持 ${limit} 张参考图，请移除超限图片或切换模型` : null
+  return count > limit ? `This model allows up to ${limit} reference images. Remove the extras or switch models` : null
 }
 
 export function assertInputImageLimit(profile: ApiProfile, count: number) {

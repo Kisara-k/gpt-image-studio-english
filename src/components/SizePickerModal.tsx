@@ -3,7 +3,7 @@ import { SIZE_TIERS as TIERS, SIZE_RATIOS as RATIOS, SIZE_LIMIT_TEXT, CODEX_CLI_
 import { usePreventBackgroundScroll } from '../hooks/usePreventBackgroundScroll'
 import ViewportTooltip from './ViewportTooltip'
 
-const CLAMPED_SIZE_TEXT = '由于模型限制，原始分辨率已被自动规整'
+const CLAMPED_SIZE_TEXT = 'The resolution was adjusted to fit the model’s limits'
 
 interface Props {
   currentSize: string
@@ -193,13 +193,13 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">设置图像尺寸</h3>
-            <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">当前：{currentSize || 'auto'}</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">Set image size</h3>
+            <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">Current: {currentSize || 'auto'}</p>
           </div>
           <button
             onClick={onClose}
             className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
-            aria-label="关闭"
+            aria-label="Close"
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -215,7 +215,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                 disabled={Boolean(autoDisabledReason)}
                 className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${mode === 'auto' ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-gray-100' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
               >
-                {seedream ? '自动比例' : '自动'}
+                {seedream ? 'Auto aspect ratio' : 'Auto'}
               </button>
               <ViewportTooltip visible={disabledHint === 'auto'} className="w-52 text-center">
                 {autoDisabledReason}
@@ -225,13 +225,13 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
               onClick={() => setMode('ratio')}
               className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition ${mode === 'ratio' ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-gray-100' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
             >
-              按比例
+              Use aspect ratio
             </button>
             <button
               onClick={() => setMode('resolution')}
               className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition ${mode === 'resolution' ? 'bg-white text-gray-800 shadow-sm dark:bg-gray-700 dark:text-gray-100' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
             >
-              自定义宽高
+              Custom dimensions
             </button>
           </div>
 
@@ -244,7 +244,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                   </div>
-                  <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200">{seedream ? '自动比例' : '自动尺寸'}</h4>
+                  <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200">{seedream ? 'Auto aspect ratio' : 'Auto size'}</h4>
                   {seedream && (
                     <div className="mt-4 grid grid-cols-3 gap-2">
                       {SEEDREAM_RESOLUTIONS.map((item) => (
@@ -253,11 +253,11 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                     </div>
                   )}
                   <p className="mt-2 text-xs text-gray-400 leading-relaxed dark:text-gray-500">
-                    {seedream ? '只指定分辨率档位，比例由模型根据提示词决定' : '不向模型传递具体的分辨率参数'}
+                    {seedream ? 'Sends the resolution tier and lets the model choose the aspect ratio' : 'Lets the model choose the resolution'}
                     {!seedream && (
                       <>
                         <br />
-                        由模型自己决定生成尺寸
+                        Lets the model choose the image size
                       </>
                     )}
                   </p>
@@ -268,7 +268,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
             {mode === 'ratio' && (
               <div className="space-y-5 animate-fade-in">
                 <section>
-                  <div className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">基准分辨率</div>
+                  <div className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">Base resolution</div>
                   <div className="grid grid-cols-3 gap-2">
                     {(seedream ? SEEDREAM_RESOLUTIONS : TIERS).map((item) => {
                       const disabled = codexCli && item !== '1K'
@@ -282,7 +282,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                             {item}
                           </button>
                           <ViewportTooltip visible={disabledHint === item} className="w-52 text-center">
-                            Codex CLI 不支持 1K 以上的分辨率
+                            Codex CLI supports resolutions up to 1K
                           </ViewportTooltip>
                         </div>
                       )
@@ -291,7 +291,7 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                 </section>
 
                 <section>
-                  <div className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">图像比例</div>
+                  <div className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500">Aspect ratio</div>
                   <div className="grid grid-cols-4 gap-2">
                     {RATIOS.map((item) => {
                       const [w, h] = item.value.split(':').map(Number)
@@ -317,18 +317,18 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                       )
                     })}
                     <button className={`${buttonClass(ratio === 'custom')} col-span-4`} onClick={() => setRatio('custom')}>
-                      自定义比例
+                      Custom aspect ratio
                     </button>
                   </div>
                 </section>
 
                 {ratio === 'custom' && (
                   <label className="block animate-fade-in">
-                    <span className="mb-2 block text-xs font-medium text-gray-400 dark:text-gray-500">输入自定义比例</span>
+                    <span className="mb-2 block text-xs font-medium text-gray-400 dark:text-gray-500">Enter a custom aspect ratio</span>
                     <input
                       value={customRatio}
                       onChange={(e) => setCustomRatio(e.target.value)}
-                      placeholder="例如 5:4 / 2.39:1"
+                      placeholder="e.g. 5:4 or 2.39:1"
                       className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${
                         customRatioValid
                           ? 'border-transparent bg-black/[0.04] text-gray-700 focus:border-blue-300 dark:bg-white/[0.06] dark:text-gray-200 dark:focus:border-blue-500/50'
@@ -343,16 +343,16 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
             {mode === 'resolution' && (
               <div className="space-y-5 animate-fade-in">
                 <section>
-                  <div className="mb-4 text-xs font-medium text-gray-400 dark:text-gray-500">输入具体像素值</div>
+                  <div className="mb-4 text-xs font-medium text-gray-400 dark:text-gray-500">Enter exact pixel dimensions</div>
                   <div className="flex items-center gap-4">
                     <label className="flex-1">
-                      <span className="mb-1.5 block text-xs text-gray-500 dark:text-gray-400">宽度 (Width)</span>
+                      <span className="mb-1.5 block text-xs text-gray-500 dark:text-gray-400">Width</span>
                       <input
                         type="number"
                         value={customW}
                         onChange={(e) => setCustomW(e.target.value)}
                         className="w-full rounded-xl border border-transparent bg-black/[0.04] px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-300 dark:bg-white/[0.06] dark:text-gray-200 dark:focus:border-blue-500/50"
-                        placeholder="例如 1024"
+                        placeholder="e.g. 1024"
                       />
                     </label>
                     <div className="mt-5 text-gray-300 dark:text-gray-600">
@@ -361,13 +361,13 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
                       </svg>
                     </div>
                     <label className="flex-1">
-                      <span className="mb-1.5 block text-xs text-gray-500 dark:text-gray-400">高度 (Height)</span>
+                      <span className="mb-1.5 block text-xs text-gray-500 dark:text-gray-400">Height</span>
                       <input
                         type="number"
                         value={customH}
                         onChange={(e) => setCustomH(e.target.value)}
                         className="w-full rounded-xl border border-transparent bg-black/[0.04] px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-300 dark:bg-white/[0.06] dark:text-gray-200 dark:focus:border-blue-500/50"
-                        placeholder="例如 1024"
+                        placeholder="e.g. 1024"
                       />
                     </label>
                   </div>
@@ -385,10 +385,10 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
           </div>
 
           <div className="rounded-2xl bg-gray-50 px-4 py-3 dark:bg-white/[0.03]">
-            <div className="text-xs text-gray-400 dark:text-gray-500">将使用</div>
+            <div className="text-xs text-gray-400 dark:text-gray-500">Output size: </div>
             <div className="mt-1 flex items-center gap-2">
               <span className="font-mono text-lg font-semibold text-gray-800 dark:text-gray-100">
-                {previewSize || '尺寸无效'}
+                {previewSize || 'Invalid size'}
               </span>
               {isClamped && (
                 <div
@@ -417,14 +417,14 @@ export default function SizePickerModal({ currentSize, onSelect, onClose, autoDi
             onClick={onClose}
             className="flex-1 rounded-xl bg-gray-100 px-4 py-2.5 text-sm text-gray-600 transition hover:bg-gray-200 dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-white/[0.1]"
           >
-            取消
+            Cancel
           </button>
           <button
             onClick={applySize}
             disabled={!previewSize}
             className="flex-1 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            确定
+            OK
           </button>
         </div>
       </div>

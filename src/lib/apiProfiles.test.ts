@@ -54,7 +54,7 @@ describe('validateApiProfile', () => {
       baseUrl: '',
       apiKey: 'test-key',
       apiProxy: true,
-    }))).toBe('缺少 API URL')
+    }))).toBe('API URL is required')
   })
 })
 
@@ -982,14 +982,14 @@ describe('mergePresetImportedSettings', () => {
         { id: 'profile-a', provider: 'provider-a', model: 'model-a' },
         { id: 'profile-a', provider: 'provider-a', model: 'model-b' },
       ],
-    }))).toThrow('API 配置的 id「profile-a」重复')
+    }))).toThrow('Duplicate id for API profile: profile-a')
   })
 
   it('rejects profiles that reference an unknown provider', () => {
     expect(() => importCustomProviderSettingsFromJson(JSON.stringify({
       customProviders: [{ id: 'provider-a', name: 'Provider A', submit: { path: 'a' } }],
       profiles: [{ id: 'profile-a', provider: 'provider-missing', model: 'model-a' }],
-    }))).toThrow('API 配置「profile-a」引用了不存在的自定义服务商')
+    }))).toThrow('API profile “profile-a” references an unknown custom provider')
   })
 
   it('rejects duplicate provider IDs before normalization', () => {
@@ -999,7 +999,7 @@ describe('mergePresetImportedSettings', () => {
         { id: 'provider-a', name: 'Provider B', submit: { path: 'b' } },
       ],
       profiles: [],
-    }), [], { deploymentConfig: true })).toThrow('部署服务商「Provider B」的 id「provider-a」重复')
+    }), [], { deploymentConfig: true })).toThrow('Duplicate id for deployment provider “Provider B”: provider-a')
   })
 
   it('keeps the active user profile when updating the deployed config', () => {
@@ -1227,7 +1227,7 @@ describe('mergePresetImportedSettings', () => {
         { id: 'profile-a', provider: 'provider-a', isDefault: false },
         { id: 'profile-b', provider: 'provider-b', isDefault: false },
       ],
-    })).toThrow('部署文件包含多个 API 配置时，必须且只能有一项设置 isDefault: true')
+    })).toThrow('If the deployment file defines multiple profiles, exactly one must set isDefault: true')
 
     expect(() => mergeDefaultImportedSettings(DEFAULT_SETTINGS, {
       customProviders: providers,
@@ -1235,7 +1235,7 @@ describe('mergePresetImportedSettings', () => {
         { id: 'profile-a', provider: 'provider-a', isDefault: true },
         { id: 'profile-b', provider: 'provider-b', isDefault: true },
       ],
-    })).toThrow('部署文件包含多个 API 配置时，必须且只能有一项设置 isDefault: true')
+    })).toThrow('If the deployment file defines multiple profiles, exactly one must set isDefault: true')
   })
 
   it('uses isDefault instead of array position for multiple deployed profiles', () => {
@@ -1380,7 +1380,7 @@ describe('custom providers', () => {
     })
     expect(provider).toMatchObject({
       id: 'sb2api-async',
-      name: 'sub2api（异步）',
+      name: 'sub2api (async)',
       submit: {
         path: 'images/generations/async',
         body: { background: '$params.background' },
@@ -1401,7 +1401,7 @@ describe('custom providers', () => {
         result: { imageUrlPaths: ['result.data.*.url'] },
       },
     })
-    expect(getApiProviderLabel(settings, 'sb2api-async')).toBe('sub2api（异步）')
+    expect(getApiProviderLabel(settings, 'sb2api-async')).toBe('sub2api (async)')
   })
 
   it('includes native transparent backgrounds in the default custom provider templates', () => {
@@ -1600,7 +1600,7 @@ describe('custom providers', () => {
         model: 'gpt-image-2-official',
         apiMode: 'images](https://api.apimart.ai/v1%22,%22model%22:%22gpt-image-2-official%22,%22apiMode%22:%22images)',
       }],
-    }))).toThrow('JSON 包含 Markdown 链接')
+    }))).toThrow('JSON contains Markdown links')
   })
 
   it('does not inherit fal URL and model when switching to a custom provider', () => {
@@ -1624,7 +1624,7 @@ describe('custom providers', () => {
         path: 'images/generations',
         taskIdPath: 'task_id',
       },
-    }))).toThrow('配置了 taskIdPath，但缺少 poll')
+    }))).toThrow('defines taskIdPath but is missing poll')
   })
 
   it('restores custom provider draft settings', () => {

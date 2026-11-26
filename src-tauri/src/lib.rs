@@ -1,9 +1,9 @@
+mod cli;
 mod close_watch;
 mod data_dir;
 mod diagnostics;
 mod files;
 mod http;
-mod cli;
 mod migrate;
 mod proxy;
 mod storage;
@@ -140,7 +140,7 @@ pub fn run() {
             if std::env::var_os("GPT_IMAGE_STUDIO_REGISTER_DEEP_LINK").is_some() {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 if let Err(err) = app.deep_link().register_all() {
-                    log::error!("注册 deep link 协议失败：{err}");
+                    log::error!("Could not register the deep link protocol: {err}");
                 }
             }
             // 存储需在主窗口创建前就绪，前端加载后立即会读取任务和图片
@@ -154,7 +154,7 @@ pub fn run() {
                 .filter(|dir| match std::fs::create_dir_all(dir) {
                     Ok(()) => true,
                     Err(err) => {
-                        log::warn!("无法创建 WebView 数据目录，改用默认位置：{err}");
+                        log::warn!("Could not create the WebView data folder. Using the default location: {err}");
                         false
                     }
                 });
@@ -196,7 +196,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("启动应用失败")
+        .expect("Could not start the app")
         // 退出时不会析构托管状态，保存中途关闭窗口需在此删除临时文件
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {

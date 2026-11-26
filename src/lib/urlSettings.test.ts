@@ -88,7 +88,7 @@ describe('URL settings params', () => {
     expect(next.profiles).toHaveLength(2)
     expect(next.activeProfileId).not.toBe(current.activeProfileId)
     expect(next.profiles.find((profile) => profile.id === next.activeProfileId)).toMatchObject({
-      name: 'URL 参数配置',
+      name: 'Settings from URL parameters',
       provider: 'openai',
       baseUrl: 'https://api.example.com/v1',
       apiKey: 'test-key',

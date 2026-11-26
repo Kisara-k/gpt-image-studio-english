@@ -16,7 +16,7 @@ export async function persistTaskInputImages(images: InputImage[], keepFirstMark
       continue
     }
     const markupDataUrl = await ensureImageCached(img.markupImageId)
-    if (!markupDataUrl) throw new Error(`图${idx + 1}的标注已不存在，请重新绘制`)
+    if (!markupDataUrl) throw new Error(`Annotations for image ${idx + 1} are missing. Draw them again`)
     const dataUrl = await composeMarkupDataUrl(img.dataUrl, markupDataUrl)
     const id = await storeImage(dataUrl)
     cacheImage(id, dataUrl)

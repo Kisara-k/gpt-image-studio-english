@@ -30,7 +30,7 @@ export function FavoriteCollectionsView() {
   const cards = useMemo<CollectionCard[]>(() => {
     const allTasks = getCollectionTasks(ALL_FAVORITES_COLLECTION_ID, tasks, defaultFavoriteCollectionId)
     return [
-      { id: ALL_FAVORITES_COLLECTION_ID, name: '全部', tasks: allTasks },
+      { id: ALL_FAVORITES_COLLECTION_ID, name: 'All', tasks: allTasks },
       ...collections.map((collection) => ({
         id: collection.id,
         name: collection.name,
@@ -89,11 +89,12 @@ export function FavoriteCollectionsView() {
     if (collections.length <= 1) return
     const imageCount = new Set(collectionTasks.flatMap((task) => task.outputImages || [])).size
     setConfirmDialog({
-      title: '删除收藏夹',
-      message: `确定要删除收藏夹「${collection.name}」吗？`,
+      title: 'Delete collection',
+      tone: 'danger',
+      message: `Delete the collection “${collection.name}”?`,
       checkbox: imageCount > 0
         ? {
-            label: `同时删除收藏夹中的图片（${imageCount} 张）`,
+            label: `Also delete images in this collection (${imageCount})`,
             tone: 'danger',
           }
         : undefined,
@@ -114,8 +115,8 @@ export function FavoriteCollectionsView() {
       return
     }
     setConfirmDialog({
-      title: '修改默认收藏夹',
-      message: `确定要将默认收藏夹从「${current.name}」改为「${collection.name}」吗？`,
+      title: 'Change default collection',
+      message: `Change the default collection from “${current.name}” to “${collection.name}”?`,
       action: () => setDefaultFavoriteCollectionId(collection.id),
     })
   }
@@ -125,7 +126,7 @@ export function FavoriteCollectionsView() {
       {filteredCards.length === 0 ? (
         <div className="py-32 text-center text-gray-400 dark:text-gray-500">
           <FavoriteIcon className="mx-auto mb-4 h-12 w-12 text-gray-300 dark:text-gray-600" />
-          <p className="text-sm">{cards.length === 0 ? '还没有收藏的图片' : '没有找到匹配的收藏夹'}</p>
+          <p className="text-sm">{cards.length === 0 ? 'No saved images yet' : 'No matching collections'}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 pb-10">

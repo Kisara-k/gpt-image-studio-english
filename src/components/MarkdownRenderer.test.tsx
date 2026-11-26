@@ -134,7 +134,7 @@ describe('MarkdownRenderer 安全性', () => {
     await act(async () => el.querySelector('img')!.dispatchEvent(new Event('error')))
 
     expect(el.querySelector('img')).toBeNull()
-    expect(el.textContent).toContain('图片不可用')
+    expect(el.textContent).toContain('Image unavailable')
   })
 })
 

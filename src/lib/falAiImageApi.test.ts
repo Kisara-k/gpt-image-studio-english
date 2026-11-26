@@ -29,7 +29,7 @@ describe('callFalAiImageApi', () => {
     await callFalAiImageApi(opts, profile)
     expect(falMock.subscribe.mock.calls[0][1].input.image_urls).toHaveLength(5)
     falMock.subscribe.mockClear()
-    await expect(callFalAiImageApi({ ...opts, inputImageDataUrls: [...opts.inputImageDataUrls, opts.inputImageDataUrls[0]] }, profile)).rejects.toThrow('最多支持 5 张')
+    await expect(callFalAiImageApi({ ...opts, inputImageDataUrls: [...opts.inputImageDataUrls, opts.inputImageDataUrls[0]] }, profile)).rejects.toThrow('up to 5 reference images')
     expect(falMock.subscribe).not.toHaveBeenCalled()
   })
 
@@ -110,17 +110,17 @@ describe('callFalAiImageApi', () => {
   })
 
   it('rejects too many Grok references before submitting', async () => {
-    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: Array(4).fill('data:image/png;base64,aW1hZ2U=') }, createDefaultFalProfile({ model: 'xai/grok-imagine-image' }))).rejects.toThrow('最多支持 3 张参考图')
+    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: Array(4).fill('data:image/png;base64,aW1hZ2U=') }, createDefaultFalProfile({ model: 'xai/grok-imagine-image' }))).rejects.toThrow('up to 3 reference images')
     expect(falMock.subscribe).not.toHaveBeenCalled()
   })
 
   it('rejects too many Seedream references before submitting', async () => {
-    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: Array(11).fill('data:image/png;base64,aW1hZ2U=') }, createDefaultFalProfile({ model: 'bytedance/seedream/v5.5/edit' }))).rejects.toThrow('最多支持 10 张参考图')
+    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: Array(11).fill('data:image/png;base64,aW1hZ2U=') }, createDefaultFalProfile({ model: 'bytedance/seedream/v5.5/edit' }))).rejects.toThrow('up to 10 reference images')
     expect(falMock.subscribe).not.toHaveBeenCalled()
   })
 
   it.each(['google/nano-banana-2.1', 'xai/grok-imagine-image', 'bytedance/seedream/v5.5/edit'])('rejects unsupported masks for %s', async (model) => {
-    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: ['data:image/png;base64,aW1hZ2U='], maskDataUrl: 'data:image/png;base64,aW1hZ2U=' }, createDefaultFalProfile({ model }))).rejects.toThrow('不支持遮罩编辑')
+    await expect(callFalAiImageApi({ settings: DEFAULT_SETTINGS, prompt: 'prompt', params: DEFAULT_PARAMS, inputImageDataUrls: ['data:image/png;base64,aW1hZ2U='], maskDataUrl: 'data:image/png;base64,aW1hZ2U=' }, createDefaultFalProfile({ model }))).rejects.toThrow('does not support masks')
     expect(falMock.subscribe).not.toHaveBeenCalled()
   })
 

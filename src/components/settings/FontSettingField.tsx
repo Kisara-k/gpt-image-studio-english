@@ -15,8 +15,8 @@ interface FontSettingFieldProps {
 type LocalFontWindow = Window & { queryLocalFonts?: () => Promise<Array<{ family: string }>> }
 
 const PREVIEW_TEXT = {
-  ui: '永和九年，岁在癸丑 The quick brown fox 0123456789',
-  mono: 'const value = fn(42) => "你好" // 0O 1lI',
+  ui: 'The quick brown fox jumps over the lazy dog. 0123456789',
+  mono: 'const value = fn(42) => "Hello" // 0O 1lI',
 }
 
 // 本机字体列表在模块级缓存，两个字段共用，只请求一次，避免反复弹出权限提示
@@ -31,7 +31,7 @@ function loadLocalFamilies() {
       return Array.from(new Set(fonts.map((font) => font.family))).sort((a, b) => a.localeCompare(b))
     } catch (err) {
       // 不支持、被拒绝或失败时静默退回手动输入
-      console.warn('读取本机字体失败：', err)
+      console.warn('Could not load system fonts:', err)
       return []
     }
   })()
@@ -88,7 +88,7 @@ export default function FontSettingField({ slot, label, description, mode, name,
             options={[
               { label: getFontLabel(deployFont), value: 'default', style: optionStyle(deployFont) },
               ...otherModes.map((m) => m === 'custom'
-                ? { label: '自定义', value: m }
+                ? { label: 'Custom', value: m }
                 : { label: getFontLabel({ source: m }), value: m, style: optionStyle({ source: m }) }),
             ]}
             className="w-full px-3 py-1.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] text-xs transition-all duration-200 text-gray-700 dark:text-gray-200 outline-none"
@@ -134,8 +134,8 @@ export default function FontSettingField({ slot, label, description, mode, name,
                 setActiveIdx(-1)
               }
             }}
-            placeholder="本机已安装的字体名称"
-            aria-label={`${label}名称`}
+            placeholder="Name of an installed font"
+            aria-label={`${label} name`}
             role="combobox"
             aria-expanded={showList}
             aria-autocomplete="list"

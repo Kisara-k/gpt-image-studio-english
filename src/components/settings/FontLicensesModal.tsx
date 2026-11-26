@@ -16,7 +16,7 @@ export default function FontLicensesModal({ scrollBoundaryRef, onClose }: FontLi
     import('../../assets/third-party-notices.txt?raw')
       .then((mod) => setText(mod.default))
       .catch((err) => {
-        console.error('加载第三方许可清单失败', err)
+        console.error('Could not load third-party licenses', err)
         setFailed(true)
       })
   }, [])
@@ -34,12 +34,12 @@ export default function FontLicensesModal({ scrollBoundaryRef, onClose }: FontLi
       >
         <div className="shrink-0 p-6 pb-2">
           <div className="flex items-center justify-between gap-4">
-            <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">第三方许可</h3>
+            <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">Third-party licenses</h3>
             <button
               type="button"
               onClick={onClose}
               className="shrink-0 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
-              aria-label="关闭"
+              aria-label="Close"
             >
               <CloseIcon className="h-5 w-5" />
             </button>
@@ -48,7 +48,7 @@ export default function FontLicensesModal({ scrollBoundaryRef, onClose }: FontLi
 
         <div ref={scrollBoundaryRef} className="flex-1 overflow-y-auto px-6 pb-6 pt-2 custom-scrollbar min-h-0">
           {text === null ? (
-            <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">{failed ? '许可清单加载失败，请刷新页面后重试' : '正在加载…'}</div>
+            <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">{failed ? 'Could not load licenses. Refresh the page to try again' : 'Loading…'}</div>
           ) : (
             <pre
               data-selectable-text

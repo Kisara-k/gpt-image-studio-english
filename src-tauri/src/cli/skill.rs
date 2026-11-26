@@ -57,17 +57,22 @@ pub struct Info {
 }
 
 fn home() -> Option<PathBuf> {
-    std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).filter(|v| !v.is_empty()).map(PathBuf::from)
+    std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
 }
 
 fn bundled_skill(app: &AppHandle) -> Result<PathBuf, String> {
     if cfg!(debug_assertions) {
-        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("src-tauri 在仓库根目录下");
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("src-tauri is in the repository root");
         return Ok(repo.join("skills").join(NAME));
     }
     let res = app.path().resource_dir().map_err(|err| {
-        log::warn!("无法取得资源目录：{err}");
-        "找不到 Skill 所在的目录，请重新安装 GPT Image Studio".to_string()
+        log::warn!("Could not get the resource folder: {err}");
+        "Skill folder not found. Reinstall GPT Image Studio".to_string()
     })?;
     Ok(res.join("skills").join(NAME))
 }
@@ -82,7 +87,8 @@ fn skill_path(target: SkillTarget) -> Option<PathBuf> {
 
 /// 文件夹中的 SKILL.md 是本应用的，才能覆盖或删除
 fn is_ours(dir: &Path) -> bool {
-    fs::read_to_string(dir.join("SKILL.md")).is_ok_and(|s| s.lines().any(|l| l.trim() == format!("name: {NAME}")))
+    fs::read_to_string(dir.join("SKILL.md"))
+        .is_ok_and(|s| s.lines().any(|l| l.trim() == format!("name: {NAME}")))
 }
 
 /// 安装包中的每个文件都在目标中且内容相同
@@ -122,7 +128,11 @@ fn retry<T>(mut op: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     let mut wait = Duration::from_millis(10);
     loop {
         match op() {
-            Err(err) if cfg!(windows) && matches!(err.raw_os_error(), Some(5 | 32 | 33)) && wait < Duration::from_secs(1) => {
+            Err(err)
+                if cfg!(windows)
+                    && matches!(err.raw_os_error(), Some(5 | 32 | 33))
+                    && wait < Duration::from_secs(1) =>
+            {
                 std::thread::sleep(wait);
                 wait *= 2;
             }
@@ -134,9 +144,17 @@ fn retry<T>(mut op: impl FnMut() -> io::Result<T>) -> io::Result<T> {
 /// 替换时用的临时文件夹和旧版备份。放在 skills 的上一级，避免 AI 工具把它们当成另一个同名 Skill 读取；
 /// skills 可能是指向其他磁盘的链接，按真实位置取上一级，保证与 Skill 在同一磁盘、可以直接改名
 fn swap_dirs(dst: &Path) -> io::Result<(PathBuf, PathBuf)> {
-    let skills = fs::canonicalize(dst.parent().ok_or_else(|| io::Error::other("Skill 目录没有上级文件夹"))?)?;
-    let base = skills.parent().ok_or_else(|| io::Error::other("skills 目录没有上级文件夹"))?;
-    Ok((base.join(format!(".{NAME}-skill-new")), base.join(format!(".{NAME}-skill-old"))))
+    let skills = fs::canonicalize(
+        dst.parent()
+            .ok_or_else(|| io::Error::other("The Skill folder has no parent"))?,
+    )?;
+    let base = skills
+        .parent()
+        .ok_or_else(|| io::Error::other("The skills folder has no parent"))?;
+    Ok((
+        base.join(format!(".{NAME}-skill-new")),
+        base.join(format!(".{NAME}-skill-old")),
+    ))
 }
 
 /// 先完整复制到临时文件夹再替换，任何一步失败都保留原有的 Skill
@@ -170,7 +188,7 @@ fn replace_dir(src: &Path, dst: &Path) -> io::Result<()> {
     }
     if old.exists() {
         if let Err(err) = retry(|| fs::remove_dir_all(&old)) {
-            log::warn!("无法删除旧版 Skill {}：{err}", old.display());
+            log::warn!("Could not remove the old Skill {}: {err}", old.display());
         }
     }
     Ok(())
@@ -178,16 +196,28 @@ fn replace_dir(src: &Path, dst: &Path) -> io::Result<()> {
 
 fn skill_status(target: SkillTarget, src: &Path) -> SkillStatus {
     let Some(dst) = skill_path(target) else {
-        return SkillStatus { id: target, path: String::new(), state: State::NotFound };
+        return SkillStatus {
+            id: target,
+            path: String::new(),
+            state: State::NotFound,
+        };
     };
-    SkillStatus { id: target, path: crate::data_dir::shown(&dst), state: dir_state(src, &dst) }
+    SkillStatus {
+        id: target,
+        path: crate::data_dir::shown(&dst),
+        state: dir_state(src, &dst),
+    }
 }
 
 fn dir_state(src: &Path, dst: &Path) -> State {
     if !dst.exists() {
         // 上次替换中断、只剩旧版备份时按需要更新处理，启动时的自动更新会恢复并更新它
         let interrupted = swap_dirs(dst).is_ok_and(|(_, old)| old.exists());
-        return if interrupted { State::Outdated } else { State::Absent };
+        return if interrupted {
+            State::Outdated
+        } else {
+            State::Absent
+        };
     }
     if !is_ours(dst) {
         return State::Invalid;
@@ -196,7 +226,7 @@ fn dir_state(src: &Path, dst: &Path) -> State {
         Ok(true) => State::Added,
         Ok(false) => State::Outdated,
         Err(err) => {
-            log::warn!("无法比较 Skill {}：{err}", dst.display());
+            log::warn!("Could not compare Skill {}: {err}", dst.display());
             State::Outdated
         }
     }
@@ -204,42 +234,58 @@ fn dir_state(src: &Path, dst: &Path) -> State {
 
 fn edit_skill(target: SkillTarget, src: &Path, install: bool) -> Result<(), String> {
     let _guard = EDIT_LOCK.lock().unwrap_or_else(|err| err.into_inner());
-    let dst = skill_path(target).ok_or("找不到用户文件夹，请手动复制 Skill")?;
+    let dst = skill_path(target).ok_or("User folder not found. Copy the Skill manually")?;
     if dst.exists() && !is_ours(&dst) {
-        return Err(format!("这个位置已有另一个名为 {NAME} 的 Skill，请先手动处理"));
+        return Err(format!(
+            "A different Skill named {NAME} already exists here. Move it before installing"
+        ));
     }
     let result = if install {
-        fs::create_dir_all(dst.parent().expect("skill_path 带有上级目录")).and_then(|_| replace_dir(src, &dst))
+        fs::create_dir_all(dst.parent().expect("skill_path has a parent"))
+            .and_then(|_| replace_dir(src, &dst))
     } else {
         // 替换中断留下的备份也一并删除，否则状态仍会显示需要更新；skills 文件夹不存在时没有备份
         let mut dirs = vec![dst.clone()];
         if let Ok((new, old)) = swap_dirs(&dst) {
             dirs.extend([new, old]);
         }
-        dirs.iter().filter(|dir| dir.exists()).try_for_each(|dir| retry(|| fs::remove_dir_all(dir)))
+        dirs.iter()
+            .filter(|dir| dir.exists())
+            .try_for_each(|dir| retry(|| fs::remove_dir_all(dir)))
     };
     result.map_err(|err| {
-        log::warn!("无法{} Skill {}：{err}", if install { "安装" } else { "移除" }, dst.display());
+        log::warn!(
+            "Could not {} Skill {}: {err}",
+            if install { "install" } else { "remove" },
+            dst.display()
+        );
         if install {
-            "无法安装 Skill，请稍后重试，或打开 Skill 文件夹手动复制".to_string()
+            "Could not install the Skill. Try again or copy it manually from the Skill folder"
+                .to_string()
         } else {
-            "无法移除 Skill，请稍后重试".to_string()
+            "Could not remove the Skill. Try again".to_string()
         }
     })
 }
 
 /// 在阻塞线程中执行修改（可为空），再读出最新状态
-async fn run(app: AppHandle, edit: impl FnOnce(&Path) -> Result<(), String> + Send + 'static) -> Result<Info, String> {
+async fn run(
+    app: AppHandle,
+    edit: impl FnOnce(&Path) -> Result<(), String> + Send + 'static,
+) -> Result<Info, String> {
     let src = bundled_skill(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
         edit(&src)?;
         Ok(Info {
-            skills: [SkillTarget::Claude, SkillTarget::Agents].iter().map(|&t| skill_status(t, &src)).collect(),
+            skills: [SkillTarget::Claude, SkillTarget::Agents]
+                .iter()
+                .map(|&t| skill_status(t, &src))
+                .collect(),
             skill_dir: crate::data_dir::shown(&src),
         })
     })
     .await
-    .map_err(|err| format!("读取 Skill 的安装状态时出错：{err}"))?
+    .map_err(|err| format!("Could not check Skill installation status: {err}"))?
 }
 
 #[tauri::command]
@@ -262,10 +308,10 @@ pub async fn skill_open_dir(app: AppHandle) -> Result<(), String> {
     let dir = bundled_skill(&app)?;
     tauri::async_runtime::spawn_blocking(move || tauri_plugin_opener::open_path(&dir, None::<&str>))
         .await
-        .map_err(|err| format!("打开 Skill 文件夹时出错：{err}"))?
+        .map_err(|err| format!("Could not open Skill folder: {err}"))?
         .map_err(|err| {
-            log::warn!("无法打开 Skill 文件夹：{err}");
-            "无法打开 Skill 所在的文件夹，请重新安装 GPT Image Studio".to_string()
+            log::warn!("Could not open Skill folder: {err}");
+            "Cannot open the Skill folder. Reinstall GPT Image Studio".to_string()
         })
 }
 

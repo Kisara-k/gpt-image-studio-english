@@ -3,7 +3,7 @@ import type { CustomProviderDefinition } from '../types'
 /** Images 兼容接口的任务 ID 与 /tasks/{task_id} 查询协议 */
 export const OPENAI_IMAGE_TASK_PROVIDER: CustomProviderDefinition = {
   id: 'openai',
-  name: 'OpenAI Images 异步任务',
+  name: 'OpenAI Images (async)',
   submit: { path: 'images/generations', taskIdPath: 'data.0.task_id' },
   poll: {
     path: 'tasks/{task_id}',

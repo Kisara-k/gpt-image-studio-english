@@ -21,8 +21,8 @@ let pending: Promise<boolean> | null = null
 async function askSaveLocation() {
   // 先读取地址再弹窗：调用方可能在其他确认框的按钮回调中同步发起保存，确认框随后会被关闭
   const dir = await getDefaultSaveDir().catch((err) => {
-    console.warn('读取默认保存地址失败：', err)
-    return typeof err === 'string' ? err : '读取失败'
+    console.warn('Could not read the default save folder:', err)
+    return typeof err === 'string' ? err : 'Could not read'
   })
   return await new Promise<boolean>((resolve) => {
     const choose = (mode: SaveLocationMode) => {
@@ -33,16 +33,16 @@ async function askSaveLocation() {
       resolve(true)
     }
     const dialog: ConfirmDialogState = {
-      title: '选择保存方式',
-      message: '保存图片和备份时，「每次询问」会弹出窗口选择保存位置；「默认地址」直接保存到下方地址，遇到同名文件自动加序号，不会覆盖。\n选择之后可在「设置 → 习惯配置」中更改。',
+      title: 'Choose a save location',
+      message: 'Choose “Ask each time” to pick a location when saving images or backups, or select “Default folder” to save directly to the folder below. Duplicate filenames get a numbered suffix.\nChange this later under “Settings → General”.',
       content: (
         <div data-selectable-text className="break-all rounded-xl bg-black/[0.03] px-3 py-2 text-xs leading-relaxed text-gray-600 dark:bg-white/[0.04] dark:text-gray-300">
           {dir}
         </div>
       ),
       buttons: [
-        { label: '每次询问', tone: 'secondary', action: () => choose('ask') },
-        { label: '默认地址', tone: 'primary', action: () => choose('default') },
+        { label: 'Ask each time', tone: 'secondary', action: () => choose('ask') },
+        { label: 'Default folder', tone: 'primary', action: () => choose('default') },
       ],
     }
     useStore.getState().setConfirmDialog(dialog)

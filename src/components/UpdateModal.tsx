@@ -15,14 +15,14 @@ import { CloseIcon, ExternalLinkIcon } from './icons'
 function formatReleaseDate(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+  return date.toLocaleDateString('en', { year: 'numeric', month: '2-digit', day: '2-digit' })
 }
 
 const CLIENT_UPDATE_LABELS = {
-  idle: '下载',
-  downloading: '下载中…',
-  ready: '安装',
-  installing: '安装中…',
+  idle: 'Download',
+  downloading: 'Downloading…',
+  ready: 'Install',
+  installing: 'Installing…',
 }
 
 // 下载进度更新频繁，按钮单独订阅 store，避免整个弹窗随之重渲染
@@ -40,7 +40,7 @@ function ClientUpdateButton({ version }: { version: string }) {
     requestClientUpdateInstall(version)
   }
 
-  const label = status === 'downloading' && progress ? `下载中 ${formatUpdateProgress(progress)}` : CLIENT_UPDATE_LABELS[status]
+  const label = status === 'downloading' && progress ? `Downloading ${formatUpdateProgress(progress)}` : CLIENT_UPDATE_LABELS[status]
   return (
     <button
       type="button"
@@ -108,20 +108,20 @@ function UpdateModalContent() {
   // 没有版本列表时正文已显示加载中或失败详情，标题下只给简短状态，不重复
   const status = !releases.length
     ? !loading && (error || checkError)
-      ? { label: '检查失败', text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 ring-red-500/20' }
-      : { label: '当前版本', text: 'text-gray-500 dark:text-gray-400', dot: 'bg-gray-300 ring-gray-300/25 dark:bg-gray-600 dark:ring-gray-600/30' }
+      ? { label: 'Update check failed', text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 ring-red-500/20' }
+      : { label: 'Current version', text: 'text-gray-500 dark:text-gray-400', dot: 'bg-gray-300 ring-gray-300/25 dark:bg-gray-600 dark:ring-gray-600/30' }
     : hasUpdate
-      ? { label: '有新版本可用', text: 'font-medium text-blue-600 dark:text-blue-400', dot: 'bg-blue-500 ring-blue-500/20' }
+      ? { label: 'Update available', text: 'font-medium text-blue-600 dark:text-blue-400', dot: 'bg-blue-500 ring-blue-500/20' }
       : checkError
-        ? { label: `检查失败：${checkError}`, text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 ring-red-500/20' }
-        : { label: '当前已是最新版本', text: 'text-gray-500 dark:text-gray-400', dot: 'bg-emerald-500 ring-emerald-500/20' }
+        ? { label: `Check failed: ${checkError}`, text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500 ring-red-500/20' }
+        : { label: 'You’re up to date', text: 'text-gray-500 dark:text-gray-400', dot: 'bg-emerald-500 ring-emerald-500/20' }
   const pullText = loading
-    ? '正在加载…'
+    ? 'Loading…'
     : !hasMore
-      ? '没有更早的版本了'
+      ? 'No earlier versions'
       : armed
-        ? '松开加载更早的版本'
-        : '继续上滑加载更早的版本'
+        ? 'Release to load earlier versions'
+        : 'Keep scrolling to load earlier versions'
   const progress = loading ? 0 : Math.min(pull / PULL_THRESHOLD, 1)
 
   return createPortal(
@@ -138,7 +138,7 @@ function UpdateModalContent() {
         <div className="flex shrink-0 items-start gap-3 border-b border-gray-100 px-5 py-4 dark:border-white/[0.08]">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-3">
-              <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">版本更新</h3>
+              <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">Updates</h3>
               {isTauri && (
                 <button
                   type="button"
@@ -146,7 +146,7 @@ function UpdateModalContent() {
                   className="flex items-center gap-1 text-xs text-gray-400 transition-colors hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400"
                 >
                   <ExternalLinkIcon className="h-3.5 w-3.5" />
-                  在 GitHub 打开
+                  Open on GitHub
                 </button>
               )}
             </div>
@@ -163,7 +163,7 @@ function UpdateModalContent() {
             type="button"
             onClick={close}
             className="-mr-1 shrink-0 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
-            aria-label="关闭"
+            aria-label="Close"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
@@ -177,12 +177,12 @@ function UpdateModalContent() {
           >
             {releases.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                {loading ? '正在获取版本信息…' : error ? (
+                {loading ? 'Loading release information…' : error ? (
                   <>
-                    <span>获取版本信息失败：{error}</span>
-                    <button type="button" onClick={() => void run(() => checkForUpdates(MANUAL_CHECK_MIN_INTERVAL_MS))} className="text-blue-500 hover:underline">重试</button>
+                    <span>Could not load releases: {error}</span>
+                    <button type="button" onClick={() => void run(() => checkForUpdates(MANUAL_CHECK_MIN_INTERVAL_MS))} className="text-blue-500 hover:underline">Retry</button>
                   </>
-                ) : '暂无版本信息'}
+                ) : 'No release information available'}
               </div>
             ) : (
               <div className="space-y-4">
@@ -196,12 +196,12 @@ function UpdateModalContent() {
                     >
                       <div className="mb-3 flex flex-wrap items-center gap-2">
                         <h4 className="text-[15px] font-bold text-gray-800 dark:text-gray-100">{release.tag}</h4>
-                        {idx === 0 && cmp > 0 && <span className="text-xs font-medium text-blue-500 dark:text-blue-400">最新</span>}
-                        {cmp === 0 && <span className="text-xs text-gray-400 dark:text-gray-500">当前版本</span>}
+                        {idx === 0 && cmp > 0 && <span className="text-xs font-medium text-blue-500 dark:text-blue-400">Latest</span>}
+                        {cmp === 0 && <span className="text-xs text-gray-400 dark:text-gray-500">Current version</span>}
                         <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">{formatReleaseDate(release.publishedAt)}</span>
                       </div>
                       <div data-selectable-text className="text-sm leading-relaxed text-gray-700 dark:text-gray-200">
-                        <MarkdownRenderer content={stripReleaseHeading(release.body, release.version).trim() || '暂无更新说明。'} />
+                        <MarkdownRenderer content={stripReleaseHeading(release.body, release.version).trim() || 'No release notes available.'} />
                       </div>
                     </section>
                   )
@@ -210,8 +210,8 @@ function UpdateModalContent() {
                 <div className={`flex items-center justify-center gap-2 pb-2 text-xs transition-colors ${armed && hasMore && !loading ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'}`}>
                   {error && !loading ? (
                     <>
-                      <span>加载失败：{error}</span>
-                      <button type="button" onClick={loadMore} className="text-blue-500 hover:underline">重试</button>
+                      <span>Could not load: {error}</span>
+                      <button type="button" onClick={loadMore} className="text-blue-500 hover:underline">Retry</button>
                     </>
                   ) : (
                     <>
@@ -255,7 +255,7 @@ function UpdateModalContent() {
               }}
               className="whitespace-nowrap rounded-xl px-2 py-2 text-xs text-gray-500 transition sm:px-3 sm:text-sm hover:bg-black/[0.05] hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
             >
-              忽略当前最新版本
+              Skip this version
             </button>
           )}
           <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
@@ -264,7 +264,7 @@ function UpdateModalContent() {
               onClick={close}
               className="whitespace-nowrap rounded-xl border border-transparent bg-black/[0.04] px-3 py-2 text-sm text-gray-600 sm:px-4 transition hover:bg-black/[0.07] dark:bg-white/[0.06] dark:text-gray-400 dark:hover:bg-white/[0.1]"
             >
-              关闭
+              Close
             </button>
             {!isTauri && (
               <button
@@ -272,7 +272,7 @@ function UpdateModalContent() {
                 onClick={() => void openExternal(latest?.url ?? RELEASES_PAGE_URL)}
                 className="whitespace-nowrap rounded-xl bg-blue-500 px-3 py-2 text-sm font-medium text-white sm:px-4 transition hover:bg-blue-600"
               >
-                前往 GitHub 查看
+                View on GitHub
               </button>
             )}
             {showClientUpdate && latest && <ClientUpdateButton version={latest.version} />}

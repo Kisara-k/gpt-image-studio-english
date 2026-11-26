@@ -46,7 +46,7 @@ export function showStartupNotices(sections: NoticeSection[]) {
         </div>
       )
       : undefined,
-    confirmText: '我知道了',
+    confirmText: 'Got it',
     showCancel: false,
     tone: 'warning',
   })

@@ -66,7 +66,7 @@ async function createFalRequestInput(opts: CallApiOptions, profile: ApiProfile):
   const isEdit = opts.inputImageDataUrls.length > 0
   const family = getImageModelFamily(profile)
   if (family) {
-    if (opts.maskDataUrl) throw new Error('此模型不支持遮罩编辑，请使用参考图和提示词描述修改内容')
+    if (opts.maskDataUrl) throw new Error('This model does not support masks. Use a reference image and describe the changes in your prompt')
     const params = getImageModelParams(profile, opts.params)
     const input: Record<string, unknown> = {
       prompt: opts.prompt,
@@ -182,8 +182,8 @@ async function parseFalImageResults(payload: FalApiResponse, fallbackMime: strin
   if (!results.length) {
     const err = new Error(
       customBaseUrlLabel
-        ? `${customBaseUrlLabel} 没有返回可识别的图片数据，请查看原始响应内容确认实际返回的数据结构。如果当前接口与 fal.ai 格式不兼容，建议创建并使用「自定义服务商」配置。`
-        : 'fal.ai 未返回可用图片数据',
+        ? `${customBaseUrlLabel} returned no recognizable image data. Inspect the raw response for the data format. If the endpoint uses a different format from fal.ai, configure a custom provider.`
+        : 'fal.ai returned no usable image data',
     )
     if (customBaseUrlLabel) {
       ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
@@ -260,8 +260,8 @@ export async function callFalAiImageApi(opts: CallApiOptions, profile: ApiProfil
   assertInputImageLimit(profile, opts.inputImageDataUrls.length)
   try {
     if (opts.maskDataUrl) {
-      assertMaskEditFileSize('遮罩主图文件', getDataUrlDecodedByteSize(opts.inputImageDataUrls[0] ?? ''))
-      assertMaskEditFileSize('遮罩文件', getDataUrlDecodedByteSize(opts.maskDataUrl))
+      assertMaskEditFileSize('Source image file', getDataUrlDecodedByteSize(opts.inputImageDataUrls[0] ?? ''))
+      assertMaskEditFileSize('Mask file', getDataUrlDecodedByteSize(opts.maskDataUrl))
     }
     assertImageInputPayloadSize(
       opts.inputImageDataUrls.reduce((sum, dataUrl) => sum + getDataUrlEncodedByteSize(dataUrl), 0) +

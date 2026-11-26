@@ -122,7 +122,7 @@ describe('migrateImagesToBlob', () => {
     await expect(blob.fromImageRecord(legacy)).resolves.toEqual({ id: 'legacy', dataUrl: PNG, width: 1, height: 1, source: 'generated' })
 
     expect(stores.images.get('raw')).toEqual({ id: 'raw', dataUrl: 'data:image/png;base64,AAE' })
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('保留原格式'), 'raw')
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Kept the original format'), 'raw')
 
     const thumbnail = stores.thumbnails.get('legacy')!
     expect(thumbnail.thumbnailDataUrl).toBeUndefined()

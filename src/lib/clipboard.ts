@@ -26,7 +26,7 @@ export async function copyImageSourceToClipboard(src: string | Promise<string | 
     throw new Error('Clipboard image API is not available')
   }
   if (!isClipboardTypeSupported('image/png')) {
-    throw new Error('当前浏览器不支持图像剪贴板写入')
+    throw new Error('This browser does not support copying images to the clipboard')
   }
 
   // write() 之前不能有 await：Chromium 在调用 write() 时检查用户激活，取图耗时过长会弹出剪贴板权限框并挂起，
@@ -54,11 +54,11 @@ export function canCopyImageToClipboard() {
 
 export function getClipboardFailureMessage(fallback: string, err: unknown) {
   if (isEmbeddedPage() && isClipboardPermissionError(err)) {
-    return '复制失败：内嵌页面未授予剪贴板权限'
+    return 'Copy failed: Clipboard access is blocked in this embedded page'
   }
 
-  if (err instanceof Error && err.message.startsWith('当前浏览器不支持')) {
-    return `复制失败：${err.message}`
+  if (err instanceof Error && err.message.startsWith('This browser does not support')) {
+    return `Copy failed: ${err.message}`
   }
 
   return fallback
