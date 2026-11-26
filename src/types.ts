@@ -174,6 +174,7 @@ export interface AppSettings {
   providerOrder?: string[]
   clearInputAfterSubmit: boolean
   persistInputOnRestart: boolean
+  promptLibraryLanguage: 'original' | 'en'
   reuseTaskApiProfileTemporarily: boolean
   alwaysShowRetryButton: boolean
   /** Add new tasks to the active favorites collection when created on its page. */

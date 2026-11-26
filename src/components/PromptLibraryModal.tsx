@@ -14,6 +14,7 @@ import {
   type PromptTemplateSubcategory,
 } from '../lib/promptTemplates'
 import { copyTextToClipboard, getClipboardFailureMessage } from '../lib/clipboard'
+import { resolvePromptTemplate } from '../lib/promptTemplateVariants'
 import { useStore } from '../store'
 import { useCloseOnEscape } from '../hooks/useCloseOnEscape'
 import { usePreventBackgroundScroll } from '../hooks/usePreventBackgroundScroll'
@@ -117,6 +118,9 @@ function TemplatePreviewImage({
 
 function TemplateDetailPanel({
   template,
+  language,
+  fieldValues,
+  onFieldChange,
   compact = false,
   onApply,
   onAppend,
@@ -125,15 +129,19 @@ function TemplateDetailPanel({
   onClose,
 }: {
   template: PromptTemplate
+  language: Parameters<typeof resolvePromptTemplate>[1]
+  fieldValues?: Readonly<Record<string, string>>
+  onFieldChange: (id: string, value: string) => void
   compact?: boolean
-  onApply: (template: PromptTemplate) => void
-  onAppend: (template: PromptTemplate) => void
-  onCopy: (template: PromptTemplate) => void
+  onApply: (text: string) => void
+  onAppend: (text: string) => void
+  onCopy: (text: string) => void
   onZoom: (template: PromptTemplate) => void
   onClose?: () => void
 }) {
   const showSubcategoryBadge = template.subcategory !== template.category
-  const hasChinesePrompt = /\p{Script=Han}/u.test(template.prompt)
+  const { text, isEnglish, fields } = resolvePromptTemplate(template, language, fieldValues)
+  const hasChinesePrompt = !isEnglish && /\p{Script=Han}/u.test(text)
   const metadata = getPromptTemplateEnglishMetadata(template)
 
   return (
@@ -195,7 +203,7 @@ function TemplateDetailPanel({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => onApply(template)}
+          onClick={() => onApply(text)}
           className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-3 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
         >
           <ApplyIcon />
@@ -203,7 +211,7 @@ function TemplateDetailPanel({
         </button>
         <button
           type="button"
-          onClick={() => onAppend(template)}
+          onClick={() => onAppend(text)}
           className="flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
         >
           <AppendIcon />
@@ -213,7 +221,7 @@ function TemplateDetailPanel({
 
       <button
         type="button"
-        onClick={() => onCopy(template)}
+        onClick={() => onCopy(text)}
         className="mt-2 flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
       >
         <CopyIcon className="h-4 w-4" />
@@ -232,19 +240,37 @@ function TemplateDetailPanel({
         </a>
       )}
 
+      {fields.length > 0 && (
+        <fieldset className="mt-5 min-w-0 space-y-2">
+          <legend className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Customize prompt</legend>
+          {fields.map((field) => (
+            <label key={field.id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-200">
+              {field.label}
+              <input
+                type="text"
+                value={fieldValues?.[field.id] ?? field.defaultValue}
+                placeholder={field.defaultValue}
+                onChange={(event) => onFieldChange(field.id, event.target.value)}
+                className="mt-1 block min-h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base font-normal text-zinc-900 outline-none focus:border-emerald-500 dark:border-white/[0.12] dark:bg-zinc-950/70 dark:text-zinc-100 sm:text-sm"
+              />
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{hasChinesePrompt ? 'Original prompt (Chinese)' : 'Prompt'}</div>
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">{template.prompt.length} characters</span>
+          <div className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{isEnglish ? 'English prompt' : hasChinesePrompt ? 'Original prompt (Chinese)' : 'Original prompt'}</div>
+          <span className="text-xs text-zinc-400 dark:text-zinc-500">{text.length} characters</span>
         </div>
         <div
           data-selectable-text
-          lang={hasChinesePrompt ? 'zh-Hans' : undefined}
+          lang={isEnglish ? 'en' : hasChinesePrompt ? 'zh-Hans' : undefined}
           className={`overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-zinc-200/80 bg-[#fbfcfa] p-4 text-[13px] leading-relaxed text-zinc-700 shadow-inner shadow-zinc-200/30 dark:border-white/[0.08] dark:bg-zinc-950/80 dark:text-zinc-200 dark:shadow-black/20 ${
             compact ? 'max-h-[28vh] min-h-[180px]' : 'max-h-[38vh] min-h-[260px] lg:max-h-[46vh]'
           }`}
         >
-          {template.prompt}
+          {text}
         </div>
       </div>
 
@@ -272,17 +298,21 @@ export default function PromptLibraryModal() {
   const setPrompt = useStore((s) => s.setPrompt)
   const showToast = useStore((s) => s.showToast)
   const setConfirmDialog = useStore((s) => s.setConfirmDialog)
+  const language = useStore((s) => s.settings.promptLibraryLanguage)
+  const setSettings = useStore((s) => s.setSettings)
 
   const panelRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL_CATEGORY)
   const [subcategory, setSubcategory] = useState<SubcategoryFilter>(ALL_SUBCATEGORY)
   const [selectedId, setSelectedId] = useState(BUILT_IN_PROMPT_TEMPLATES[0]?.id ?? '')
+  const [fieldDraft, setFieldDraft] = useState<{ templateId: string; values: Record<string, string> } | null>(null)
   const [mobileDetailId, setMobileDetailId] = useState<string | null>(null)
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024)
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null)
 
   const close = () => {
+    setFieldDraft(null)
     setZoomImage(null)
     setMobileDetailId(null)
     setShowPromptLibrary(false)
@@ -356,9 +386,17 @@ export default function PromptLibraryModal() {
   const selectedTemplate = filteredTemplates.find((template) => template.id === selectedId) ?? filteredTemplates[0]
   const mobileDetailTemplate = filteredTemplates.find((template) => template.id === mobileDetailId) ?? null
 
-  const applyTemplate = (template: PromptTemplate) => {
+  const templateFields = (templateId: string) => ({
+    fieldValues: fieldDraft?.templateId === templateId ? fieldDraft.values : undefined,
+    onFieldChange: (id: string, value: string) => setFieldDraft((draft) => ({
+      templateId,
+      values: { ...(draft?.templateId === templateId ? draft.values : {}), [id]: value },
+    })),
+  })
+
+  const applyTemplate = (text: string) => {
     const writeTemplate = () => {
-      setPrompt(template.prompt)
+      setPrompt(text)
       close()
       showToast('Template applied', 'success')
       focusPromptInput()
@@ -378,16 +416,16 @@ export default function PromptLibraryModal() {
     writeTemplate()
   }
 
-  const appendTemplate = (template: PromptTemplate) => {
-    setPrompt(prompt.trim() ? `${prompt.trimEnd()}\n\n${template.prompt}` : template.prompt)
+  const appendTemplate = (text: string) => {
+    setPrompt(prompt.trim() ? `${prompt.trimEnd()}\n\n${text}` : text)
     close()
     showToast('Template appended', 'success')
     focusPromptInput()
   }
 
-  const copyTemplatePrompt = async (template: PromptTemplate) => {
+  const copyTemplatePrompt = async (text: string) => {
     try {
-      await copyTextToClipboard(template.prompt)
+      await copyTextToClipboard(text)
       showToast('Template prompt copied', 'success')
     } catch (err) {
       showToast(getClipboardFailureMessage('Could not copy', err), 'error')
@@ -448,7 +486,19 @@ export default function PromptLibraryModal() {
               </button>
             </div>
 
-            <label className="block pr-10 lg:pr-0">
+            <label className="mb-3 block pr-10 lg:pr-0">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Prompt language</span>
+              <select
+                value={language}
+                onChange={(event) => setSettings({ promptLibraryLanguage: event.target.value === 'en' ? 'en' : 'original' })}
+                className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-700 outline-none focus:border-emerald-500 dark:border-white/[0.08] dark:bg-zinc-900 dark:text-zinc-200 sm:text-sm"
+              >
+                <option value="original">Original</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+
+            <label className="block">
               <span className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Search</span>
               <div className="flex items-center gap-2 rounded-2xl border border-zinc-200/80 bg-white px-3 py-2.5 shadow-sm dark:border-white/[0.08] dark:bg-zinc-900">
                 <SearchIcon />
@@ -630,6 +680,7 @@ export default function PromptLibraryModal() {
                         type="button"
                         onClick={() => {
                           setSelectedId(template.id)
+                          if (template.id !== selectedId) setFieldDraft(null)
                           if (isMobile) setMobileDetailId(template.id)
                         }}
                         className={`group flex min-h-[206px] flex-col rounded-2xl border p-4 text-left transition ${
@@ -687,6 +738,8 @@ export default function PromptLibraryModal() {
             {selectedTemplate ? (
               <TemplateDetailPanel
                 template={selectedTemplate}
+                language={language}
+                {...templateFields(selectedTemplate.id)}
                 onApply={applyTemplate}
                 onAppend={appendTemplate}
                 onCopy={copyTemplatePrompt}
@@ -713,6 +766,8 @@ export default function PromptLibraryModal() {
               <div className="max-h-[88vh] overflow-y-auto">
                 <TemplateDetailPanel
                   template={mobileDetailTemplate}
+                  language={language}
+                  {...templateFields(mobileDetailTemplate.id)}
                   compact
                   onApply={applyTemplate}
                   onAppend={appendTemplate}
