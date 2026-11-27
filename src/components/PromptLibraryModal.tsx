@@ -200,11 +200,11 @@ function TemplateDetailPanel({
         </div>
       )}
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => onApply(text)}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-3 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
+          className="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-2 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 sm:px-3 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
         >
           <ApplyIcon />
           Use prompt
@@ -212,33 +212,20 @@ function TemplateDetailPanel({
         <button
           type="button"
           onClick={() => onAppend(text)}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+          className="flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-2 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 max-[359px]:[&>svg]:hidden sm:px-3 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
         >
           <AppendIcon />
-          Append prompt
+          Append
+        </button>
+        <button
+          type="button"
+          onClick={() => onCopy(text)}
+          className="flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-2 py-3 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 max-[359px]:[&>svg]:hidden sm:px-3 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+        >
+          <CopyIcon className="h-4 w-4" />
+          Copy
         </button>
       </div>
-
-      <button
-        type="button"
-        onClick={() => onCopy(text)}
-        className="mt-2 flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-      >
-        <CopyIcon className="h-4 w-4" />
-        Copy template
-      </button>
-
-      {template.sourceUrl && (
-        <a
-          href={template.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 flex flex-col items-center gap-0.5 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-center text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
-        >
-          View original post
-          <span className="max-w-full break-words text-xs">{metadata.source}</span>
-        </a>
-      )}
 
       {fields.length > 0 && (
         <fieldset className="mt-5 min-w-0 space-y-2">
@@ -277,6 +264,17 @@ function TemplateDetailPanel({
         >
           {text}
         </div>
+        {template.sourceUrl && (
+          <a
+            href={template.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 flex flex-col items-center gap-0.5 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 text-center text-sm font-medium text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+          >
+            View original post
+            <span className="max-w-full break-words text-xs">{metadata.source}</span>
+          </a>
+        )}
       </div>
 
       <div className="mt-5">

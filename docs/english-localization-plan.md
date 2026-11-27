@@ -45,7 +45,7 @@ For metadata updates, export only `id`, `title`, `description`, `tags`, `tips`, 
 
 ### Prompt language setting
 
-The Prompt Library offers English and Chinese. English is the default when there is no saved preference. Existing choices are preserved. Each English variant is keyed by the same stable ID as its source. If English is unavailable for an entry, the preview identifies and uses the source prompt. Use prompt, Append prompt, and Copy template each use the preview's exact text. [English body catalog](../src/lib/promptTemplateEnglishBodies.json) · [Variant resolver](../src/lib/promptTemplateVariants.ts)
+The Prompt Library offers English and Chinese. English is the default when there is no saved preference. Existing choices are preserved. Each English variant is keyed by the same stable ID as its source. If English is unavailable for an entry, the preview identifies and uses the source prompt. Use prompt, Append, and Copy each use the preview's exact text. [English body catalog](../src/lib/promptTemplateEnglishBodies.json) · [Variant resolver](../src/lib/promptTemplateVariants.ts)
 
 ### English prompt bodies and editable fields
 
@@ -103,7 +103,7 @@ The table covers the text fed to and produced by one translation pass. Budget se
 The catalog assembles **954 source entries**. Runtime normalization and deduplication expose **947 entries**, with 13 categories and 47 of 72 declared subcategories in use. The source catalog includes Chinese titles, descriptions, and bodies, and all 947 previews are externally hosted. Canonical normalization applies source overrides, infers categories, generates fallback text, and deduplicates entries before English metadata is looked up by ID. [Catalog assembly](../src/lib/promptTemplateData.ts) · [Normalization and search](../src/lib/promptTemplates.ts) · [Library UI](../src/components/PromptLibraryModal.tsx)
 
 1. **Translate prompt bodies as a separate payload.** Keep the original and English versions side by side. Preserve placeholders, layout and formatting instructions, literal text, dimensions, names, and references. The substring `中文` occurs in **177** bodies and gives a targeted review queue. A prompt asking for Chinese signage can still have English instructions. Check reuse terms before incorporating upstream English copy.
-2. **Wire the selected payload through the UI.** Preview, Use prompt, Append prompt, and Copy template should use the same variant. Test the choice when the UI and prompt languages differ and when an English body is missing. Keep coverage for search in both languages, category filtering, and payload integrity.
+2. **Wire the selected payload through the UI.** Preview, Use prompt, Append, and Copy should use the same variant. Test the choice when the UI and prompt languages differ and when an English body is missing. Keep coverage for search in both languages, category filtering, and payload integrity.
 3. **Pilot, measure, then batch.** Start with 20–30 templates covering long structured prompts, typography, mixed-language examples, and multiple sources. Record actual token usage and review corrections. Translate successive groups by category or source using the glossary and stable IDs. Validate uniqueness, placeholder parity, coverage, and fallback after each batch. Spot-check generated images across categories. Plan any regeneration of language-specific examples as an asset task.
 
 ### 4. Native desktop, CLI, and installable Skill
