@@ -14,25 +14,25 @@ Translate all 947 Prompt Library bodies into English and identify useful editabl
 
 ## Constraints
 
-- Author every translation directly in the primary Codex session from the normalized `BUILT_IN_PROMPT_TEMPLATES`. Keep translation engines, other models, and the archived local-model draft out of the work. Mechanical tools may inventory IDs, assemble Codex-authored entries, and validate output.
+- Author every translation directly in the primary Codex session or by same-model subagents from the normalized `BUILT_IN_PROMPT_TEMPLATES`. Keep translation engines, other models, and the archived local-model draft out of the work. Mechanical tools may inventory IDs, assemble authored entries, and validate output.
 - Match the source's exact structure and order. Translate the wording as closely as natural English permits. Preserve line and blank-line layout, headings, list nesting, structured formats, dimensions, quantities, negative instructions, emphasis, literal text intended to appear in an image, and machine placeholders. Preserve the original catalog and attribution.
 - Place a `{{field_id}}` token at the exact source position of a value or placeholder that users can meaningfully customize. Use a trailing field only when the source places the corresponding value at the end. Reuse a token for repeated references to the same value. Never add generic fields to fill a quota.
 - Each English record has a `body` string and optional `fields`. Each field has `id`, `label`, and `defaultValue`. IDs match `[a-z][a-z0-9_]*` and are unique within the record. Labels name the value in the UI. Defaults are single-line and restore the faithful English wording with the surrounding syntax supplied by the body. Preserve the source's own machine-facing placeholders when they must remain literal.
 
 ## State
 
-- [verified] The working catalog contains 659 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vite SSR confirms there are no extra IDs and validates default-rendered line layout, field-token/declaration parity, field IDs, and single-line defaults.
+- [verified] The working catalog contains 779 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vite SSR confirms there are no extra IDs and validates default-rendered line and blank-line layout, field-token/declaration parity, field IDs, and single-line defaults.
 - [verified] Desktop browser checks exercised a real translated entry (`image2hub-bichon-shop`). The editable app name updated the English preview; Use and Append inserted the rendered text; Copy displayed its success toast. The current browser bridge does not expose a viewport override, so this real-entry check was not repeated at mobile width. Earlier desktop/mobile smoke tests at 1280 × 900 and 390 × 844 used synthetic entries.
 - [verified] Vitest checks the line and blank-line pattern, stable IDs, and matching declared field tokens for every populated entry. Those data checks start with zero English records. Synthetic fixtures exercise the translated path, including repeated values and literal text.
 
 ## Done since last handoff
 
-- `ccbe95b` added the first 47 English body records. A later checkpoint added 452 more; this checkpoint adds another 160 directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
+- `ccbe95b` added the first 47 English body records. A later checkpoint added 452 more; subsequent reviewed batches raised the catalog to 659. The current reviewed working batch adds another 120 directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
 - `310c6d0` restored the long-value form control and draft resets, cleared the pilot bodies, and added the source layout and field placement checks. `8114c4f` established the language preference and shared preview and action logic.
 
 ## In progress
 
-English body authoring is in progress. 659 records are reviewed in the working tree; 288 normalized IDs remain.
+English body authoring is in progress. 779 records are reviewed in the working tree; 168 normalized IDs remain.
 
 ## Working tree
 
@@ -60,7 +60,7 @@ None.
 
 Run `npm run build` before `npm test`. Start the browser app with `npm run dev`.
 
-On 2026-11-27 at 659 entries, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. Vite SSR confirmed 659 catalog entries against 947 normalized prompts, with zero extras and no field or default-layout errors. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; a real translated entry passed at desktop width, but the current browser bridge cannot set mobile viewport dimensions.
+At the prior 659-entry checkpoint, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. At the current 779-entry checkpoint, the same build passed before the full suite again passed all 1,500 tests across 87 files. Vite SSR confirmed 779 catalog entries against 947 normalized prompts, with zero extras and no field or default-layout errors. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; a real translated entry passed at desktop width, but the current browser bridge cannot set mobile viewport dimensions.
 
 ## Gotchas
 

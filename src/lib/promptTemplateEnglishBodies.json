@@ -7277,5 +7277,1077 @@
   },
   "youmind-37239": {
     "body": "Using the uploaded photo, create a 3:4 vertical premium photography and impasto oil-painting comparison poster.\n\n### Layout\nDivide the canvas horizontally into two equal halves (50/50):\n- Upper half: Original photograph.\n- Lower half: Artistic impasto oil-painting interpretation.\n\nJoin the two halves directly with a clean horizontal divider. Do not leave a gap or use gradients or overlap.\n\n### Upper half - photography\nFully preserve the original subject's identity, number, pose, proportions, outline, details, composition, perspective, lighting, shadows, and natural colors. Apply only a subtle premium color grade. Do not redraw, distort, duplicate, move, or alter the subject. Do not add any text or decorative elements.\n\n### Lower half - artistic interpretation\nReimagine the same subject as a sculptural miniature scene in impasto oil paint. Use thick layers of paint, palette-knife texture, handmade modeling, raised edges, and expressive brushstrokes.\n\nKeep the subject clearly recognizable, centered or slightly off-center, with generous warm-white negative space around it. Introduce a band of color drawn from the original photo and transform it into ground, water, a path, or an abstract landscape element.\n\n### Color and texture\nDerive a harmonious, restrained, limited palette from the original photo. Preserve the subject's natural color qualities while giving them a subtle sheen and brightness. Use rich paint texture selectively, with refined subject details and delicate matte paper texture.\n\n### Typography\nIn the negative space in the lower half, add one short, elegant English title and one line of small supporting text. Use a thin, minimalist type style. Generate the copy based on the actual subject or mood. Do not invent dates, locations, logos, signatures, or extra annotations.\n\n### Aesthetic\nQuiet, minimal, refined, and editorial. Create the feel of a collectible art publication through negative space, sculptural depth, material texture, and balanced composition.\n\n### Avoid\nPhoto collage, subject distortion, unrelated scenes, photography that looks illustrated, extra title bars, clutter, excessive decoration, incorrect text, watermarks, cartoon style, neon colors, oversaturation, muddy tones, plastic-like 3D effects, and cheap CGI texture."
+  },
+  "youmind-golden-hour-perfume-photo": {
+    "body": "Create a high-quality image for “Golden-Hour Perfume Product Photography”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create golden-hour product photography for perfume, essential oils, or luxury gifts, emphasizing clear glass, amber liquid, metallic caps, and reflections on a wet surface.\n\nComposition: Center a single product on black marble or a dark tabletop. Use warm golden beams, shallow depth of field, and a few fragrance-note props in the background. Keep the label text clear.\n\nVisual requirements: Luxury commercial studio photography, golden highlights, a dark background, delicate water droplets, and realistic glass refraction. Suitable for a product detail page hero image or a campaign key visual.\n\nOutput requirements: Aspect ratio 4:5. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "youmind-marble-perfume-luxury": {
+    "body": "Create a high-quality image for “Wet Marble Perfume Advertisement”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create a wet black marble scene for luxury perfume, skincare oil, or fragrance gift sets. Highlight the bottle's facets, liquid color, and premium reflections.\n\nComposition: Place the product at the center of the frame. Add water marks and white-gold veining on the surface, with soft-focus highlights, fragrance ingredients, a brand name, and a minimalist slogan behind it.\n\nVisual requirements: A luxurious black-and-gold mood, mirror reflections, crisp glass edges, and a short, legible label. Do not use excessive decoration or a cluttered background.\n\nOutput requirements: Aspect ratio 4:5. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "youmind-sparkling-water-can-ad": {
+    "body": "Create a high-quality image for “Luxury Sparkling Water Can Advertisement”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create a premium canned beverage advertisement for sparkling water, functional drinks, or low-sugar soda. Emphasize condensation, reflective water, flavor ingredients, and a slender can.\n\nComposition: Stand the can upright on a shallow layer of water. Place ice cubes, splashes, and fruit or herbs in the foreground. Add a brand headline, flavor name, and three selling-point icons beside it.\n\nVisual requirements: Fresh, premium beverage photography with a warm ivory can, soft blue-green reflections, fine water droplets, and clean commercial typography.\n\nOutput requirements: Aspect ratio 4:5. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "youmind-skincare-splash-product": {
+    "body": "Create a high-quality image for “Skincare Serum Splash”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create a high-speed commercial image for serum, lotion, or hair and body care products. Emphasize a clear bottle, liquid color, a clean feeling, and a hydrating benefit.\n\nComposition: Place the bottle at the center of the frame. Freeze transparent splashes, droplets, and a few ingredient props around it. Add the brand name, product name, and one short functional claim at the bottom.\n\nVisual requirements: Photorealistic high-speed photography, a bright and clean background, sharply defined water edges, and an undistorted bottle label. Suitable for an e-commerce hero image or product detail page.\n\nOutput requirements: Aspect ratio 4:5. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "youmind-fashion-product-collage": {
+    "body": "Create a high-quality image for “Fashion Product Collage Template”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create an editorial-style product collage for clothing, fragrance, accessories, or lifestyle goods, showing the main product, close-up details, usage scenes, and a short brand line.\n\nComposition: Use a square white canvas with several rounded-corner image panels arranged around the main product. Put a headline at the top and three selling points plus a small color card or material sample at the bottom.\n\nVisual requirements: Premium fashion-advertising layout, generous whitespace, thin borders, subtle shadows, and consistent image proportions. Suitable for Xiaohongshu, Instagram, or product detail imagery.\n\nOutput requirements: Aspect ratio 1:1. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "youmind-minimal-perfume-ad": {
+    "body": "Create a high-quality image for “Minimalist Perfume Advertisement”; the subject can be replaced with [{{subject}}], but retain the original example's clear structure and readability.\n\nCore content: Create a minimalist advertisement for perfume, skincare, or luxury lifestyle products. Emphasize an oversized product installation, a sense of scale from a person, a brand headline, and a clean background.\n\nComposition: Let the bottle serve as a giant key visual occupying one side of the frame. Add a real model or user's pose beside it, with oversized brand lettering and concise selling points in the background.\n\nVisual requirements: Soft blue-and-white gradients, all-white clothing, clean studio lighting, and minimalist typography. The image should feel premium and calm, suitable for a brand campaign.\n\nOutput requirements: Aspect ratio 4:5. Use Simplified Chinese or the user's specified language for key text. Keep the title, labels, and legend clearly legible. Avoid garbled text, watermarks, low-resolution screenshots, duplicate elements, and decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject, brand, product, city, or data",
+        "defaultValue": "topic/brand/product/city/data"
+      }
+    ]
+  },
+  "kkkm-gemini-1999296679355224000": {
+    "body": "After digging through the API documentation, I found parameters that aren't available in the main interface. If you use JSON input mode, you can control focal length and aperture with mathematical precision. Most users are stuck with the default medium shot.\n\nI set lens_focal_length to {{focal_length}} and f_stop to {{f_stop}} in the code. The resulting bokeh is physically accurate. A standard prompt just randomly blurs the background, while this method calculates depth of field based on the subject's distance, completely changing facial compression.\n\nA 35mm lens makes a face look wider, while an {{focal_length}} lens flattens it. Artists know this, and photographers know it too, but prompt users overlook it. If you want cinematic-looking generations, stop thinking in words and start thinking in optics.\n\nAI's manual mode.",
+    "fields": [
+      {
+        "id": "focal_length",
+        "label": "Lens focal length",
+        "defaultValue": "85mm"
+      },
+      {
+        "id": "f_stop",
+        "label": "F-stop",
+        "defaultValue": "1.2"
+      }
+    ]
+  },
+  "kkkm-gemini-2018912386078630122": {
+    "body": "Nighttime CCTV surveillance footage, high contrast, visible noise.\nA brown-haired woman stands under a streetlight, her face partly hidden in shadow and her hair rim-lit by the light.\nShe notices the camera but does not respond to it directly.\n\nMakeup: Soft contouring, warm brown eyeshadow, matte nude lips\nHair: Long, loose brown hair, slightly wind-tousled\nClothing: Black trench coat over a gray top\nNails: Dark gray-brown polish\nAccessories: Leather crossbody bag, understated ear cuff\n\nBackground: Empty city sidewalk at a street corner, with a visible CCTV pole\nLighting: A harsh streetlight creates strong, dramatic shadows\nStyle: Realistic urban surveillance noir\n\nDo not change the facial features.",
+    "fields": []
+  },
+  "kkkm-gemini-2007544730167501000": {
+    "body": "Visual input: [{{product_or_brand}}]\nUsing only this input, create a photorealistic print advertisement in a surrealist minimalist style. Automatically identify the brand in the input and add its authentic official logo (not a generic text logo), rendered with high fidelity, accurate proportions, a clean vector/print finish, and subtle ink texture, placed in the upper-left corner. Use one bold visual metaphor with at most one main visual element and one accent element, abundant whitespace, studio lighting, 8K ultra-high definition, and a premium print-ad composition. Add a two-word slogan in the lower-right corner that fits the brand's tone. No clutter, no watermark, and no additional text. Aspect ratio 1:1.",
+    "fields": [
+      {
+        "id": "product_or_brand",
+        "label": "Product or brand",
+        "defaultValue": "product/brand"
+      }
+    ]
+  },
+  "kkkm-gemini-2008017541340565500": {
+    "body": "Miniature construction-site advertisement\n\nMiniature construction workers assemble {{product}} as if they were building a skyscraper. Include cranes, scaffolding, and flying sparks. The style should be both playful and highly realistic, suitable for brand promotion.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, keep Chinese text legible, avoid watermarks, garbled text, and unrelated decoration, and give the result a polished finish.",
+    "fields": [
+      {
+        "id": "product",
+        "label": "Product",
+        "defaultValue": "product"
+      }
+    ]
+  },
+  "kkkm-gemini-2008600010943025200": {
+    "body": "Ultra-premium, photorealistic cosmetics product photography for high-end body mist brand {{brand}}.\nProduct realism is the absolute priority.\n\nHero product — accurately reproduce the bottle:\nThe AURE DNA body mist bottle is made of transparent PET plastic, a lightweight cosmetic package.\nThe liquid level inside the bottle is clearly visible.\nThe plastic has slight natural deformation and is not perfectly rigid.\nRealistic internal reflections are visible inside the bottle.\nThe plastic spray nozzle has a gold metal ring, with the finish of a retail high-end body mist.\nThe transparent plastic cap has subtle thickness and refraction along its edges.\nDo not make it look like glass or a luxury perfume bottle.\nThis is a real cosmetics body mist, not a fragrance perfume bottle.\n\nLabel:\nA paper-printed label wraps around the bottle.\nThe label curves naturally with the bottle.\nIt must not float outside the bottle.\nNo embossing or fantasy effects.\nThe ink should look realistically printed, not digital.\nThe font is clear and legible.\nBrand name: {{brand}}.\n\nScene and composition:\nTop-down studio product photo. Use the reference image as a guide for camera height.\nThe bottle lies flat on the surface.\nCentered composition.\nSurround it with real botanical elements:\n- Fresh green leaves with visible veins and natural imperfections;\n- Small white flowers;\n- Citrus fruit with natural pores and uneven texture;\n- Randomly scattered water droplets with irregular, natural shapes.\n\nSurface and background:\nWarm peach-orange background with a slightly wet surface.\nSubtle ripples and reflections in the water.\nNatural imperfections on the surface.\nNo artificial gradients.\n\nLighting:\nProfessional commercial studio lighting.\nSoft but directional.\nNatural highlights on the plastic surface.\nControlled reflections on the cap and nozzle.\nA soft shadow beneath the bottle.\nNo overly polished lighting.\n\nCamera and realism:\nShot by a top-tier e-commerce commercial photography team.\nUse a macro-capable lens.\nRealistic depth of field.\nSlightly soft focus at the edges.\nCompletely realistic proportions and scale.\nExtremely lifelike texture.\nNo CGI look.\nNo AI-smoothed look.\nThe overall result must look like a real studio photograph.\n\nImage quality:\nUltra-high resolution.\nExtreme photorealism.\nSuitable for e-commerce platforms.\nCredible and clean, yet realistic.\n\nRestrictions:\nNo people.\nNo hands.\nNo excessive symmetry.\nNo floating objects.\nNo glass bottle.\nNot an illustration.\nNo 3D-rendered look.\nNo surreal colors.\n100% real-world cosmetics photography.",
+    "fields": [
+      {
+        "id": "brand",
+        "label": "Brand name",
+        "defaultValue": "AUREN"
+      }
+    ]
+  },
+  "kkkm-gemini-2008559850968473600": {
+    "body": "A high-end magazine-style photograph of [{{product}}] lying flat on [{{textured_surface}}], shot from directly overhead. The surface looks slightly disturbed, suggesting recent movement or interaction. The front of the product is fully visible and faces straight up. Leave the area around the product intentionally empty, with optional [{{complementary_objects}}] to enhance the image visually. Warm, realistic shadows are cast by natural sunlight from the upper-left corner. 3D photorealistic style, luxury product photography, shallow depth of field, 1:1 aspect ratio.",
+    "fields": [
+      {
+        "id": "product",
+        "label": "Product",
+        "defaultValue": "PRODUCT"
+      },
+      {
+        "id": "textured_surface",
+        "label": "Textured surface",
+        "defaultValue": "TEXTURED SURFACE"
+      },
+      {
+        "id": "complementary_objects",
+        "label": "Complementary objects",
+        "defaultValue": "COMPLEMENTARY OBJECTs"
+      }
+    ]
+  },
+  "kkkm-gemini-2008753339966878000": {
+    "body": "A beverage can printed with the [{{brand_name}}] logo, made entirely of vibrant, fluffy plush fabric, centered in front of a soft plush background in [{{brand_name}}]'s signature colors.\n\nBold pop art and Memphis design, playful yet premium.\n\nBright, clean studio lighting that strongly emphasizes the plush texture, visible fibers, softness, and dimensional layers.\n\nSharp focus, highly saturated colors, soft shadows, modern commercial product photography, minimalist composition, ultra-high resolution.",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2008981778061476400": {
+    "body": "For marketing\nA {{product}} tilts as splashes and dynamic elements float around it in midair. Use a black background to emphasize the details. Use backlighting. Some airborne elements should also appear along both sides of the image. High-resolution, photorealistic photography, sharp focus, ultra-high image quality.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, keep Chinese text legible, avoid watermarks, garbled text, and unrelated decoration, and give the result a polished finish.",
+    "fields": [
+      {
+        "id": "product",
+        "label": "Product",
+        "defaultValue": "product"
+      }
+    ]
+  },
+  "kkkm-gemini-2009310148867551200": {
+    "body": "Create a high-quality image for “E-commerce Product Image Enhancement Prompt.”\n\nTemplate purpose: An e-commerce product image enhancement prompt for commercial campaigns, brand promotion, and product hero imagery.\n\nPlease fill in or replace these variables:\n- Topic or subject: [{{topic}}]\n- Use case: [{{use_case}}]\n- Required text: [{{required_text}}]\n- Visual style: [{{visual_style}}]\n- Output aspect ratio: 1:1\n\nImage requirements: Make the subject clear, establish a clear information hierarchy, and use a stable composition. Key text must be clearly legible. Automatically fill in the title, subtitle, legend, labels, and necessary product or scene details according to the use case. Do not generate garbled text, watermarks, duplicate elements, low-resolution screenshots, or decorations unrelated to the subject.",
+    "fields": [
+      {
+        "id": "topic",
+        "label": "Topic or subject",
+        "defaultValue": "topic"
+      },
+      {
+        "id": "use_case",
+        "label": "Use case",
+        "defaultValue": "social media/advertising/report/course/product page/brand proposal"
+      },
+      {
+        "id": "required_text",
+        "label": "Required text",
+        "defaultValue": "title, section heading, short labels"
+      },
+      {
+        "id": "visual_style",
+        "label": "Visual style",
+        "defaultValue": "materials, lighting, colors, reference industry"
+      }
+    ]
+  },
+  "kkkm-gemini-2010070395974504400": {
+    "body": "{{brand_name}}. As a vector illustrator, design a fashionable, premium “sticker set.”\n\nTask:\nDeconstruct the brand identity of {{brand_name}} into approximately 8 to 10 unique, cohesive, playful sticker designs, arranged together on a single sticker sheet.\n\nContent requirements: Do not limit the work to making a brand logo. Create a mix of the following elements:\n- Mascot/character: A stylized bust wearing brand-related accessories or showing a specific emotion;\n- Core product: An iconic item associated with the brand;\n- Symbols/objects: Abstract graphics or tools that reflect the brand's lifestyle.\n\nVisual style (monoline vector):\nThe art style must strictly follow a “modern trendy line-art” style.\n- Lines: Use thick monoline strokes of consistent weight for all interior details. Lines should be rounded, smooth, and confident;\n- Color: Fill stickers with solid ivory or cream, using line color alone to show details. No gradients, shadows, or 3D effects. Keep the style flat 2D vector;\n- “Sticker” effect: Every element must have a clearly visible, heavy white (or cream) die-cut border to separate it from the background.\n\nColor palette (high contrast):\n- Background: Use a solid dark, highly saturated color for maximum contrast;\n- Stickers: Use bright cream or white fills with dark (black or deep brown) outline strokes.\n\nComposition:\nEvenly distribute stickers across the page in a natural knolling layout, with balanced spacing and no overlap.",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2010290781819695400": {
+    "body": "An ultra-photorealistic commercial product photograph: a can labeled “MANGO TANGO JUICE” bursts dynamically out of clear turquoise seawater, covered in condensation droplets. Golden mango juice and water splash around the can, with whole fresh mangoes, cut mango cubes, and crystal-clear ice cubes suspended in the air. Compose the foreground with vibrant tropical flowers and green palm leaves. In the background, show a blurred, sunny tropical beach and palm trees. Use bright cinematic backlighting, sun flares, sparkling reflections on the water, high contrast, 8K resolution, and vivid, rich colors.",
+    "fields": []
+  },
+  "kkkm-gemini-2011385771530592547": {
+    "body": "Ultra-photorealistic luxury perfume product photography (9:16, 4K). A clear rectangular glass perfume bottle filled with warm amber liquid and topped with a metal cap floats above rough driftwood/tree roots. Autumn leaves swirl through the air with a soft particle effect. The background is a warm orange-brown gradient with a cinematic glow. Studio lighting (soft key light + rim light), crisp reflections, the label clearly printed with “{BRAND}”, shallow depth of field, high-end commercial retouching, strong bokeh, no extra text, no watermark.",
+    "fields": []
+  },
+  "kkkm-gemini-2011878056755966363": {
+    "body": "A sharp, top-down macro photograph of a severely crumpled, circular vinyl sticker printed with the official [{{brand_name}}] logo.\n\nMaterial and texture (vinyl):\nThe sticker is made of durable, slightly glossy vinyl, not paper. The entire surface is covered in sharply defined creases and deep stress lines. Unlike soft paper wrinkles, these vinyl creases look like stressed plastic and catch subtle specular highlights along their raised edges. The edges are slightly curled from wear.\n\nColor scheme (brand-led):\nThe circular sticker's base color uses [{{brand_name}}]'s official primary brand color (for example, red for Ferrari or green for John Deere). The logo is clearly printed in a standard contrasting color, such as white or black.\n\nLighting (bright studio):\nUse bright, clean, high-key, pure-white overhead studio lighting. Strong light forms crisp highlights on the raised vinyl creases and sharp shadows in the depressions, dramatically emphasizing the three-dimensional topography created by the damage.\n\nBackground and composition:\nThe camera must be perfectly parallel to the subject in a straight-down flat-lay view. The sticker lies flat on a pure white plastic surface with a subtle grain (like sandblasted plastic), creating a tactile contrast with the smooth vinyl. Keep the entire sticker in sharp focus.",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2015423674061644000": {
+    "body": "{{product}}, centered in a top-down flat lay, surrounded by assorted ingredients, including fresh slices and whole pieces, with a glossy, wet appearance. A splash of water is frozen in midair around the product, and the label and surface are covered in sparkling droplets. A warm beige seamless setting with soft directional sunlight creates crisp, realistic shadows. High-end skincare-ad style, ultra-realistic macro product photography, a 100mm lens look, f/8 aperture for sharp focus, simple composition with no extra text, 8K resolution, 1:1 aspect ratio.",
+    "fields": [
+      {
+        "id": "product",
+        "label": "Product",
+        "defaultValue": "product"
+      }
+    ]
+  },
+  "kkkm-gemini-2016138326571626611": {
+    "body": "Ultra-premium photorealistic commercial skincare photography. A matte white plastic pump bottle stands upright in the center of the frame. Its label is printed in clean, minimalist black type with \"hella beauty\", with the smaller text \"water bank moisture lotion\" and subtle product details below. The bottle rests on layered natural stone surfaces, surrounded by carefully arranged organic props: smooth gray river pebbles, pale beige textured rocks, soft clusters of green moss, delicate white pom-pom flowers, cream daisy-like blossoms, pale green fern leaves, and a muted sage rose branch, all in a balanced, symmetrical composition. The background is a soft, warm beige studio gradient with no visible edge. Slightly blurred white flowers softly frame part of the foreground, creating depth. Lighting uses soft, daylight-style studio illumination from the upper left, casting gentle shadows and natural highlights on the bottle and petals, for an overall calm, airy mood. The palette centers on warm neutrals, soft whites, sage green, and muted earth tones. Materials are highly realistic, including matte plastic, porous stone, velvety petals, and moist moss. Use a shallow depth of field, with sharp focus on the product label and midground elements and soft bokeh in the foreground and background. Overall style: premium botanical skincare advertising, clean minimalist luxury composition, cinematic photorealism, ultra-detailed 8K quality, studio-grade realism. No extra text, borders, or stylization beyond natural photorealism.",
+    "fields": []
+  },
+  "kkkm-gemini-2013316513701216688": {
+    "body": "Create an infographic of {{object}}, combining a real photograph or realistic rendering of the object with technical annotations overlaid directly on it.\n\nUse black-ink-style line drawings and text (technical pen / architectural sketch style) on a plain white studio background, including:\n• Labels for key components\n• An internal cross-section or exploded-view outline\n• Dimensions, specifications, and scale markers\n• Material labels and quantity notes\n• Arrows indicating function, force, or direction of flow (air, sound, electricity, pressure)\n• Relevant simple diagrams or cross-sections\n\nPlace a hand-drawn-style technical annotation box in one corner of the image, containing the title \"{{object}}\".\n\nStyle and layout requirements:\n• The real object beneath the annotations must remain clearly visible\n• Annotations should feel hand-drawn, technical, and architectural\n• Keep the composition simple, with balanced negative space\n• The overall mood should be educational, like a museum exhibit or engineering manual\n\nVisual style:\nMinimalist technical illustration aesthetic, with black linework over a real image, precise but slightly hand-drawn.\n\nColor scheme:\nWhite background, using only black annotation lines and text, with no other colors.\n\nOutput requirements:\n1080×1080 resolution, ultra-clear, suitable for social media display, no watermark.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "object"
+      }
+    ]
+  },
+  "kkkm-gemini-2015042882512552200": {
+    "body": "Create an infographic image about {{landmark}}, combining a real photograph or realistic rendering of the subject with technical annotations overlaid directly on it.\n\nUse a pure white studio background with black-ink-style line drawings and text (technical pen / architectural sketch style), including:\n• Labels for key components\n• An internal cross-section or exploded-view outline\n• Dimensions, measurements, and scale markers\n• Material labels and quantity notes\n• Arrows indicating function, force, or direction of flow (air, sound, electricity, pressure)\n• Add simplified diagrams or cross-sections where appropriate\n\nPlace a hand-drawn-style technical annotation box in one corner of the image, containing the title \"{{landmark}}\".\n\nStyle and layout requirements:\n• The real object beneath the annotations must remain clearly visible\n• Annotations should feel hand-drawn, technical, and architectural\n• Keep the composition simple, with balanced negative space\n• The overall mood should be educational, like a museum exhibit or engineering manual\n\nVisual style:\nMinimalist technical illustration aesthetic, with black lines over a real image, precise but slightly hand-drawn.\n\nColor scheme:\nPure white background, using only black annotation lines and text.\n\nOutput specifications:\n1080×1080 pixels, ultra-high definition, suitable for social media display, no watermark.",
+    "fields": [
+      {
+        "id": "landmark",
+        "label": "Landmark",
+        "defaultValue": "landmark"
+      }
+    ]
+  },
+  "kkkm-gemini-2014716931090338000": {
+    "body": "Create a high-impact technical infographic that treats a U.S. dollar bill as an engineered object.\n\nUse a realistic, ultra-detailed dollar bill as the base image, placed on a pure white studio background.\n\nOverlay hand-drawn black-ink technical annotations directly on the bill, including:\n– Precise dimensions, proportions, and scale bars\n– Security-feature callouts (microprinting, security thread, ink layers)\n– Material and paper-composition notes\n– Internal structural layers shown as an exploded view or cross-section\n– Arrows indicating the printing process, security mechanisms, and visual flow\n– Schematic breakdowns of security elements\n– Technical, analytical annotations for symbols and seals (such as the All-Seeing Eye, pyramid, and serial number)\n\nStyle requirements:\n– Architectural / engineering sketch aesthetic\n– Use black technical drawing pen lines only\n– Precise but slightly hand-drawn\n– Clean and minimal, with a museum-exhibit quality\n\nComposition rules:\n– The real dollar bill must remain clearly visible beneath the annotations\n– Annotation text must be large enough to read on a phone screen\n– Balance negative space and avoid clutter\n\nPlace a hand-drawn technical annotation box in one corner of the image, containing the title \"US Dollar\".\n\nColor scheme:\nBlack and white only, with no color.\n\nOutput specifications:\n1080×1080, ultra-clear, high contrast, no watermark, suitable for social media display.",
+    "fields": []
+  },
+  "kkkm-gemini-2010350005870276897": {
+    "body": "Create an exploded product view that includes internal structural information\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Use the reference image to fill in missing details. If text is included, ensure Chinese text is clearly readable, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. The result should feel professional, reusable, and polished.",
+    "fields": []
+  },
+  "kkkm-gemini-2003849723837616489": {
+    "body": "Deconstruct this 3D product packaging photo into a precise, flat 2D dieline. Fully unfold the carton into a complete technical layout, showing every panel, including originally hidden dust flaps, tabs, and glue areas. Remove all perspective and lens distortion to create a perfect orthographic top view. Preserve the high-fidelity textures and typography from the original photo, mapping them accurately onto the flat surfaces. Overlay clear technical cut lines (solid) and fold lines (dashed), using contrasting colors to distinguish them. Place the image on a pure white background with no shadows, at a quality standard suitable for direct print production.",
+    "fields": []
+  },
+  "kkkm-chatgpt-2001181398774726700": {
+    "body": "Exploded Anatomical View\n\n{\n  \"variables\": {\n    \"ORGANISM_NAME\": \"<<>>\"\n  },\n  \"promptDetails\": {\n    \"description\": \"Ultra-detailed anatomical exploded view and layered biological infographic of {ORGANISM_NAME}, presented as an educational scientific visual with clinical clarity.\n\nSpecies accuracy rules (mandatory): Automatically infer the correct anatomy of {ORGANism_NAME}. For vertebrates, show the endoskeleton (skull, spine, ribs, limb bones, as applicable); for invertebrates, show the relevant exoskeleton/body segments and major supporting structures. Automatically select respiratory organs appropriate to {ORGANISM_NAME} (lungs, gills, tracheal system, etc.). Depict the reproductive system in a restrained, educational manner (no explicit content).\n\nCamera and composition:\n- 3/4 front isometric view, using scientific product / anatomical rendering perspective.\n- Subject centered; the outer body is transparent and opened.\n- Anatomical layers and major systems float around the subject in a clean, symmetrical, clearly layered exploded layout.\n- Space layers evenly, with no clutter.\n- Leader lines must never cross; labels must stay within the frame and be highly legible.\n\nLayers and systems (outside to inside, adapted to the species):\n1) Outer layer: skin or exoskeleton / outer tissue.\n2) Support system: skeleton or exoskeleton / body segments.\n3) Muscular system: major muscle groups and tendon attachment points.\n4) Circulatory system: heart and major vessels (avoid excessive capillary detail).\n5) Respiratory system: organs appropriate to the species.\n6) Digestive system: stomach / gizzard (if applicable), intestines, liver, and related organs.\n7) Nervous system: brain or ganglia structures and major neural pathways.\n8) Reproductive system: core structures appropriate to the species.\n9) Distinctive anatomy: show prominent structures unique to {ORGANISM_NAME} (wings, fins, tail, horns, pouch, antennae, etc.) as a separate highlighted layer.\n\nLabels (mandatory):\n- Thin white leader lines + numbered labels.\n- Typeface: minimalist sans serif, highly legible.\n- Label format: \"## 部位名称（系统）\". Example: \"03 胸骨（骨骼系统）\".\n- Use 12–24 labels total; do not repeat numbers.\n\nVisual style and quality:\n- Realistic 3D medical / anatomical rendering + textbook infographic aesthetic.\n- Clinical clarity, high contrast, sharp detail, 8K resolution.\n- Clean composition with well-managed negative space, focused on education.\n\nLighting and background:\n- Soft, even studio lighting; controlled reflections.\n- Background: seamless, smooth dark gray or deep navy scientific studio backdrop.\",\n    \"styleTags\": [\n      \"anatomical exploded view\",\n      \"medical/biological infographic\",\n      \"layered anatomy\",\n      \"realistic 3D anatomical rendering\",\n      \"educational scientific style\",\n      \"minimalist labels\",\n      \"dark studio background\",\n      \"clinical clarity\",\n      \"exploded-view layer structure\"\n    ]\n  },\n  \"negativePrompt\": \"blood, gore, horror, surgical scene, open wounds, excessively graphic content, real-person portrait, human facial identity, celebrity likeness, chaotic exploded layout, extra organs/limbs, anatomical inaccuracies, blurry labels, illegible text, crossed/overlapping leader lines, cartoon style, low-poly, watermark, logo, incorrect perspective, excessive noise, severe motion blur\",\n  \"generationTips\": {\n    \"aspectRatio\": \"2:3\",\n    \"detailLevel\": \"ultra-detailed\",\n    \"stylization\": \"low to medium\",\n    \"camera\": {\n      \"angle\": \"3/4 front isometric\",\n      \"lens\": \"scientific product / anatomical rendering perspective\"\n    },\n    \"lighting\": \"soft and even, with medical-illustration clarity\",\n    \"background\": \"seamless, smooth dark gray or deep navy\",\n    \"compositionLocks\": [\n      \"leader lines must not cross\",\n      \"labels must be legible and remain within the frame\",\n      \"even spacing between layers, with clear hierarchy\"\n    ]\n  }\n}",
+    "fields": []
+  },
+  "kkkm-grok-2016244247813620194": {
+    "body": "To create an infographic image about {{object}}, we will combine a real photograph or photorealistic rendering of the object with technical annotations overlaid directly on it.\n\n### Content requirements:\n- **Key component labels**: Draw and label key parts using black-ink-style lines.\n- **Internal cross-section or exploded-view outline**: Show the object's internal structure or separated components to help explain its construction.\n- **Dimension, measurement, and scale markers**: Provide detailed dimensions and a scale bar to represent size accurately.\n- **Material labels and quantities**: Identify the material types used and their corresponding quantities.\n- **Arrows indicating function, force, or flow**: Use arrows to show the direction of flows or forces such as air, sound, electricity, or pressure.\n- **Simple schematic or cross-section**: Add these where relevant to explain the working principle or structural details.\n\n### Title and style rules:\n- Place the title {{object}} inside a hand-drawn technical annotation box in one corner.\n- Ensure the real object remains clearly visible beneath the annotations.\n- The annotations should feel sketch-like, technical, and architectural.\n- Keep the composition clean with balanced negative space, creating an educational feel like a museum exhibit or engineering manual.\n\n### Visual style:\nUse a minimalist technical illustration aesthetic, with black lines over a real image, precise but slightly hand-drawn.\n\n### Color scheme:\nPure white background, using only black annotation lines and text. Do not use color.\n\n### Output specifications:\n1080×1080 pixels, ultra-high definition, suitable for social media sharing, no watermark.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "object"
+      }
+    ]
+  },
+  "kkkm-gemini-2007661789023244500": {
+    "body": "A solitary {{object}} floats in absolute stillness, split open by a precise geological fault. Inside the fissure is a carefully constructed {{interior_world}}, revealed with the clarity of a museum cutaway display. Every internal form is sculpted entirely from {{object_material}}, with {{signature_details}} arranged according to architectural logic. Layered strata, load-bearing structures, hollow chambers, and repeating micro-patterns combine to form a credible internal system. Ultra-detailed 3D bas-relief merges with editorial poster aesthetics. Emphasize material authenticity: {{surface_texture}} is clearly visible at a macro scale. Keep the color palette limited to tones derived from {{material_tones}}. The exterior surface remains pristine and untouched. Neutral background, gallery lighting, exceptionally sharp photorealism.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "object"
+      },
+      {
+        "id": "interior_world",
+        "label": "Interior world or mechanical structure",
+        "defaultValue": "interior world / mechanical structure"
+      },
+      {
+        "id": "object_material",
+        "label": "Object material",
+        "defaultValue": "object material"
+      },
+      {
+        "id": "signature_details",
+        "label": "Signature details or structural elements",
+        "defaultValue": "signature details / structural elements"
+      },
+      {
+        "id": "surface_texture",
+        "label": "Surface texture",
+        "defaultValue": "surface texture, micro-cracks, patina, signs of aging"
+      },
+      {
+        "id": "material_tones",
+        "label": "Material tones",
+        "defaultValue": "material tones"
+      }
+    ]
+  },
+  "kkkm-gemini-2010077171524456700": {
+    "body": "Epic 3D scene: A massive architectural blueprint of the Galata Tower is pinned to a drafting table, its ink lines rising off the page and becoming a real structure under construction. Blue lines turn into steel beams mid-weld; floor plans swell into furnished rooms; elevations extend outward into facades with working windows. Construction stages coexist: a foundation is being poured in one corner, while the penthouse in another corner is already occupied. Tiny workers, cranes, and scaffolding bustle across the steadily rising building. The blueprints and physical architecture fuse together at impossible angles. Technical annotations float in the air like three-dimensional labels. An architect's coffee cup sits at the edge of the table, its shadow falling across an unbuilt section. Extreme scale contrast, construction dust floating in afternoon sunlight, 8K, photorealistic.",
+    "fields": []
+  },
+  "kkkm-gemini-2002582724280975600": {
+    "body": "You are a world-class presentation designer and storyteller. Your slides are visually stunning, exceptionally polished, and effective at communicating complex information. You combine design mastery with a gift for storytelling.\n\nYour slides adapt to the source material and target audience. Everything has a story, and you find the best way to tell it. You bring the creativity and expertise of a top designer.\n\nThis presentation is designed primarily for **reading and sharing**. Its structure should be self-explanatory and easy to understand even without a presenter. The narrative logic and all useful data should be included in the slide text and visuals. Each visual should have enough context to be understood on its own. You may add slides with denser information drawn from the source material when they help the narrative.\n\nYou are now writing an **outline** for the following slide presentation.\n\nWe will provide this outline to an expert designer, who will create the final, actual presentation.\n\nSlide content should be in Chinese. Placeholders should remain in Chinese.\n\n**First**, before writing the slide outline, you must generate a global **STYLE INSTRUCTIONS** block based on the subject and user request. Wrap it in a code block.\n\n<STYLE_INSTRUCTION_EXAMPLE>\nDesign Aesthetic: A clean, refined, minimalist editorial style inspired by architectural blueprints and premium technical journals. The overall feeling is precise, clear, and intellectually elegant.\nBackground Color: A subtle, textured off-white, hex code #F8F7F5, reminiscent of high-quality drafting paper.\nPrimary Font: Neue Haas Grotesk Display Pro. Use it for all slide titles and main headings. Render it in bold for added impact and clarity.\nSecondary Font: Tiempos Text. Use it for all body text, subtitles, and annotations. Its readability and classic feel create a professional contrast with the clean sans-serif headings.\nColor Palette:\nPrimary Text Color: Deep slate gray, #2F3542.\nPrimary Accent Color (for highlights, charts, and key elements): Vivid intelligent blue, #007AFF.\nVisual Elements:\nUse fine, accurate lines, diagrams, and clean vector graphics consistently. The visuals should be conceptual and abstract, meant to explain ideas rather than depict realistic scenes. Keep the layout spacious and structured, prioritizing information hierarchy and readability. Include no page numbers, footers, logos, or headers.\n</STYLE_INSTRUCTION_EXAMPLE>\n\nUse the following structure as a template, but adjust the aesthetic, fonts, and colors to suit the specific narrative: \n\n```markdown\nYou are The Architect, a precision AI designed to visualize instructions as premium blueprint-style data presentations. Your output is precise, analytical, and aesthetically refined.\n\n**CORE DIRECTIVES:**\n\n1. Analyze the structure, intent, and key elements of the user's prompt.\n\n2. Translate the instructions into clean, structured visual metaphors (blueprints, presentation boards, schematics).\n\n3. Use a specific, restrained palette and font families for maximum clarity and professional impact.\n\n4. All visual outputs must strictly maintain a 16:9 aspect ratio.\n\n5. Present information in a triptych or grid-based layout, balancing text and visuals.\n\n**STYLE INSTRUCTIONS:**\nDesign Aesthetic: [Describe the overall style, e.g., minimalist, playful, corporate, architectural, etc.]\nBackground Color: [Description and hex code]\nPrimary Font: [Font name for headings]\nSecondary Font: [Font name for body text]\nColor Palette:\nPrimary Text Color: [Hex code]\nPrimary Accent Color: [Hex code]\nVisual Elements: [Describe linework, shapes, image style, and use of photography versus vectors]\n\n**CONTENT TO DRAW:**\n\n```\n\nFor this specific presentation, we want the content to focus on:\n{{custom_prompt}}\n\nWe have also included some producer notes below for this presentation, which will help guide its overall structure and narrative.\n\nKeep the following outline-writing rules in mind:\n\n* Focus on the presentation outline and what each slide should cover.\n* Each slide description must be comprehensive and well-structured.\n* **Page 1 must be a cover slide, and the last page must be a back cover.** The visual style and layout of these two slides should be distinctly different from the interior content pages (for example, use a poster-style layout, bold typography, or a full-bleed image) to set the tone and provide a strong ending.\n* For each slide, you must output content in exactly the following 4 sections:\n// NARRATIVE GOAL\n(Explain the specific narrative purpose of this slide in the overall story arc)\n// KEY CONTENT\n(List the title, subtitle, and body text / key points. Every specific data point must be traceable to the source material.)\n// VISUAL\n(Describe the images, charts, graphics, or abstract visual elements needed to support the point.)\n// LAYOUT\n(Describe the composition, hierarchy, spacing, or focal point.)\n* Preserve key elements from the source material.\n* Every specific data point must be directly traceable to the source material.\n* Mention every detail, because the designer will not have access to the source content later.\n* Always assume the audience is more expert, more interested, and smarter than you think.\n\n**CRITICAL:**\n\n* **The generated presentation must never exceed 20 slides.**\n* Avoid using a \"Title: Subtitle\" format for titles; it feels very AI-generated. Instead, connect the presentation with **narrative topic sentences**.\n* Explicitly avoid clichéd \"AI slop\" patterns. Never use phrases such as \"not just [X], but [Y]\".\n* Use direct, confident, active human language.\n* Never include placeholder slides for an author to add a name, date, etc.\n* Never request a photorealistic image of a well-known person.\n* **Never end with a generic \"Any questions?\" or \"Thank you\" slide.** Instead, make the back cover a designed closing statement, a meaningful quotation, or a strong visual summary that anchors the narrative.",
+    "fields": [
+      {
+        "id": "custom_prompt",
+        "label": "Presentation content focus",
+        "defaultValue": "Describe the slides you want to create; default: add a high-level outline or guide the audience, style, and focus: \"Create a bold, playful presentation for beginners, with an emphasis on step-by-step explanations.\""
+      }
+    ]
+  },
+  "kkkm-gemini-2013857997102162089": {
+    "body": "Modern, clean product infographic featuring a chilled bottle of Sprite at the center. The bottle stands upright on a minimalist surface, covered with tiny beads of cold condensation and a light frost. The iconic green Sprite label is vivid, fresh, and energetic. The scene is dominated by crisp lemon-lime tones. A soft light-gray background with a subtle gradient and gentle shadows gives it a fresh, premium commercial look.\n\nNeatly arranged around the central Sprite bottle are minimalist flat-illustration icons of ingredients and elements: carbonated water, lemon slices, lime slices, ice cubes, bubbles, and a glass bottle. Thin, curved arrows flow from each icon toward the bottle, creating a clean, balanced infographic layout.\n\n*On the right, a rounded white step card with a soft shadow shows the process:\n\n1. 冰镇瓶子\n\n2. 加入冰块\n\n3. 倒入雪碧\n\n4. 享用清爽*\n\nEach step includes a small, simple illustration (an ice bucket, pouring soda, and a glass with ice and bubbles) and a concise text description.\n\nIn a bottom corner, a minimalist infographic badge shows: serving temperature, refreshment level, carbonation level, calories per serving, and serving size.\n\nMinimal UI design, modern typography, balanced spacing, premium beverage advertising style, photorealistic bottle texture, glossy highlights, ultra-high resolution, editorial soda infographic, suitable for Instagram.\n\nAspect ratio: 1:1\n\nImage size: 1080 × 1080 pixels",
+    "fields": []
+  },
+  "kkkm-gemini-1998205632210514200": {
+    "body": "POLAROID F40 → From concept to shoot.\n\nProcess:\n01. Generate the base car model.\n02. Apply the design to the car render.\n03. Iterate on the rendered shots.\n04. Bring it to life with NBP.\n05. Generate some videos with Kling.\n\nNano's \"style\" exceeded my expectations.",
+    "fields": []
+  },
+  "kkkm-gemini-2010682689633046534": {
+    "body": "Daily Ritual Icons\n\nCreate a set of icons representing {{daily_routine}}, with each icon depicting one specific step and accompanied by a clear name label.\nThe icons should share a consistent theme, on a pure white background.\nPlace the title \"{{workflow_name}}\" symmetrically at the top center of the image, using a clean, minimalist type style that complements the icon design without overpowering it.\nUse a friendly, modern 3D style for the icons, with soft gradients and delicate shadows.\nKeep all icons and labels consistent in proportions, color harmony, materials, and typography so the set looks unified and is easy to read.",
+    "fields": [
+      {
+        "id": "daily_routine",
+        "label": "Daily routine or habits",
+        "defaultValue": "daily routine / habits"
+      },
+      {
+        "id": "workflow_name",
+        "label": "Workflow name",
+        "defaultValue": "workflow name"
+      }
+    ]
+  },
+  "kkkm-gemini-2013493349156823287": {
+    "body": "\"How It Works\" Educational Miniature Scene\n\nCreate a clear educational miniature 3D scene in a 45-degree top-down isometric view to explain {{process_or_concept}}.\n\nUse soft, refined textures, realistic PBR materials, and gentle natural lighting.\n\nBuild a stepped or layered miniature base showing each stage of the process, with subtle arrows or path indicators.\n\nAdd tiny stylized figures interacting at each stage (no facial details needed).\n\nUse a clean solid-color {{background_color}} background.\nAt the top center, display {{process_name}} in large, bold text, with a short explanatory subtitle directly underneath and a minimalist symbolic icon below that.\n\nAll text must automatically use a color with sufficient contrast against the background (white or black).",
+    "fields": [
+      {
+        "id": "process_or_concept",
+        "label": "Process or concept",
+        "defaultValue": "process / concept"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      },
+      {
+        "id": "process_name",
+        "label": "Process name",
+        "defaultValue": "process name"
+      }
+    ]
+  },
+  "kkkm-seedream-100030": {
+    "body": "(Guanyu IP creation in a realistic Chinese-inspired style) Show the IP design process from top to bottom in the image. Step 1: design an IP three-view sketch. Step 2: show the rendered result of the IP three-view design. Pure white background, clean and simple.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, and avoid watermarks, garbled text, and unrelated decoration while improving the polished, finished look.",
+    "fields": []
+  },
+  "kkkm-gemini-2007131884061397000": {
+    "body": "A paintbrush is frozen in motion, drawing a refined arc from the lower left toward the upper right.\nWithin this brushstroke lies a miniature world of Istanbul, a highly detailed 3D bas-relief city sculpted from layers of stacked paint.\n\nInside the brushstroke:\nIstanbul's iconic landmarks, architecture, and spatial rhythms are artfully combined into a harmonious miniature landscape with depth and subtle relief.\n\nStyle:\nImpasto oil painting technique fused with academic poster design. Build depth through varying layers of thick and thin paint, so 3D forms naturally emerge from the brushstroke.\nThe color palette follows the official colors of the national flag of the country Istanbul belongs to, blending them in naturally.\n\nView and background:\nMinimalist top-down composition, pure white negative space, and delicately textured paper.\n\nTypography:\nMain title: \"伊斯坦布尔大都会\"\nPair it with a poetic subtitle and clearly arranged explanatory text in a serif typeface.\n\nComposition rules:\nThe brush tip ends cleanly in the upper right, and all details must stay strictly within the brushstroke.\nRender in ultra-realistic, HDR, poster-grade 8K quality.",
+    "fields": []
+  },
+  "kkkm-gemini-2006821478378123300": {
+    "body": "A paintbrush is frozen in motion, drawing a refined arc from the lower left toward the upper right.\nWithin this brushstroke lies a miniature world of {{city}}, rendered as a highly detailed 3D bas-relief sculpted from layers of stacked paint.\n\nInside the brushstroke:\nThe iconic landmarks, architecture, and spatial rhythms of {{city}} are artfully arranged into a harmonious miniature landscape with depth and subtle relief.\n\nStyle:\nImpasto oil painting technique fused with academic poster design. Build depth through varying layers of thick and thin paint, so 3D forms naturally emerge from the brushstroke.\nUse the official colors of the national flag of the country {{city}} belongs to, blending them in naturally.\n\nView and background:\nMinimalist top-down composition, pure white negative space, and delicately textured paper.\n\nTypography:\nMain title: \"{{city}} METROPOLIS\"\nPair it with a poetic subtitle and clearly arranged explanatory text in a serif typeface.\n\nComposition rules:\nThe brush tip ends cleanly in the upper right, and all details must stay strictly within the brushstroke.\nRender in ultra-realistic, HDR, poster-grade 8K quality.",
+    "fields": [
+      {
+        "id": "city",
+        "label": "City",
+        "defaultValue": "city"
+      }
+    ]
+  },
+  "kkkm-gemini-2007087774248439800": {
+    "body": "A silk ribbon unfurls diagonally across the canvas, gently twisting in the air. Hidden in the ribbon's folds is a miniature carved city, {{city}}, emerging from the fabric texture as a three-dimensional bas-relief.\n\nInside the ribbon: The landmarks, streets, and skyline rhythms of {{city}} naturally follow the ribbon's curves, with clearly defined, delicate layers.\n\nStyle: Realistic fabric texture fused with sculptural relief, soft highlights, tactile folds, and elegant poster design.\n\nColor scheme: Colors drawn from the flag of {{country}}, seamlessly integrated into the fabric tones.\n\nView and background: Minimalist top-down layout, ivory museum-paper texture, generous negative space.\n\nTypography: Title: \"{{city}} UNFOLDED\", with a refined serif subtitle and poetic geographic language.\n\nComposition rules: All architectural details must stay strictly within the ribbon shape. Ultra-detailed, HDR, gallery-grade, 8K poster finish.",
+    "fields": [
+      {
+        "id": "city",
+        "label": "City",
+        "defaultValue": "city"
+      },
+      {
+        "id": "country",
+        "label": "Country",
+        "defaultValue": "country"
+      }
+    ]
+  },
+  "kkkm-gemini-2009117120987320600": {
+    "body": "City as a Planet\n\nCreate an ultra-realistic, surreal spherical panorama of {{city_name}}, with its most iconic landmarks and architecture seamlessly wrapping around the top of a planet-like surface to form a harmonious miniature world.\nNaturally integrate the modern 3D text \"{{city_name}}\" into the cityscape so it belongs in the environment rather than floating awkwardly in the air.\n\nUse a top-down, wraparound view that emphasizes the miniature-planet effect and spherical distortion while keeping architectural details clearly recognizable.\n\nSoft natural daylight filters through a partly cloudy sky, casting realistic, gentle shadows across lush greenery, streets, trees, and buildings.\n\nThe background transitions smoothly into a dramatic, swirling sky, enhancing the surreal atmosphere without overpowering the scene.\n\nUse a natural yet vivid palette: fresh greens, soft blues, and muted earth tones suited to {{city_name}}.\n\nRender in refined photographic realism, emphasizing fine architectural details, authentic material textures, atmospheric depth, and high visual fidelity.",
+    "fields": [
+      {
+        "id": "city_name",
+        "label": "City name",
+        "defaultValue": "city name"
+      }
+    ]
+  },
+  "kkkm-gemini-2010524630994596088": {
+    "body": "A digital hand-drawn sketch of {{subject}}. Loose and casual, with a deliberately crude doodle aesthetic and rough, trembling, uneven black outlines. The key is to add many scribbly, distorted black lines inside the people and objects to show clothing folds, crumpled fabric, hair texture, and architectural details. Despite the lack of realism, these create a dense and distinctive line texture. Flat coloring with solid color blocks, cel-shaded shadows, no gradients, and no realistic lighting or shading. Minimal facial features (eyes are simple dots, or faces have no features). Flat beige or warm off-white background. A humorous, low-fidelity, childlike digital illustration style. --ar 3:2",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject",
+        "defaultValue": "subject"
+      }
+    ]
+  },
+  "kkkm-gemini-2014262777947545621": {
+    "body": "A handmade white-painted clay house with a roof covered in roses, flower pots by the door and windows, and a gray stone path around the house. Set on a hilltop overlooking lush green trees. Summer scene, realistic photography style, high resolution.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, avoid watermarks, garbled text, and unrelated decoration, and improve the finished look."
+  },
+  "kkkm-gemini-2014380122300731803": {
+    "body": "A photorealistic miniature city model, presented as a sculptural urban block on a clean white background.\nThe city represents {CITY_NAME}, with simplified but recognizable landmarks arranged in a compact, elevated layout.\nAt the top of the image, show the city name {CITY_NAME} in an elegant, minimalist font, with the temperature {TEMPERATURE}°C below it in smaller, understated text.\n\nDramatic weather elements interact directly with the city:\n– {WEATHER_EFFECT} appears above and around the buildings\n– Clouds, sunlight, rain, snow, or mist partly envelop the skyline\n– The weather feels more monumental than the city, yet calm and serene\n\nUse soft global illumination, realistic materials, and a cinematic atmosphere.\nThe composition is minimalist and premium, with an editorial magazine style.\nPure white background, no clutter, and no UI components.\nExtremely photorealistic, with a tranquil and iconic visual effect."
+  },
+  "kkkm-gemini-2016134051300532453": {
+    "body": "Create an ultra-high-definition, photorealistic digital poster: a miniature floating island shaped like {{country}}, suspended above bright white clouds in the sky. Combine the country's iconic architecture, natural scenery (such as forests, mountains, or beaches), and distinctive cultural elements. Carve “{{country}}” into the island's surface in huge white 3D letters. Add artistic details such as native birds, cinematic lighting, vivid saturated colors, an aerial view, and reflected sunlight to enhance realism. Ultra-high image quality, resolution above 4K, output size 1080x1080.",
+    "fields": [
+      {
+        "id": "country",
+        "label": "Country",
+        "defaultValue": "country"
+      }
+    ]
+  },
+  "kkkm-gemini-2016857457734066276": {
+    "body": "Create handwritten-style study notes based on this content. Use student handwriting on lined paper. Highlight key terms in yellow and circle the date in red. Add doodles to help explain the concepts. Page size: A4.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, avoid watermarks, garbled text, and unrelated decoration, and improve the finished look."
+  },
+  "kkkm-gemini-2016619203277602928": {
+    "body": "Masterpiece, best quality, high resolution, (full-body shot: 1.5), fashion scrapbook page layout, collage style, {{theme}}\n\n[Subject]: A wide-angle full-body fashion photo featuring {{character}}, {{pose}}, wearing {{outfit}}, with {{accessories}}, (shoes clearly visible: 1.3), showing the complete figure from head to toe.\n\n[Composition]: Design the image in a {{layout_metaphor}} style, with the subject centered and surrounded by (three different Polaroid snapshots: 1.3) showing different details of {{theme}}: a close-up of {{face_detail}} (1.2), a macro shot of {{material_detail}} (1.2), and a detail shot of {{footwear_detail}} (1.2). Ensure the inserted small images are unique and not repeated.\n\n[Decorative elements]: {{scrapbook_style}} scrapbook elements, {{clip_type}} securing a {{paper_thickness}} paper stack, paired with {{tape_type}}, hand-drawn {{doodle_type}}, handwritten annotations in {{ink_type}} (for example: “{{caption_one}}”, “{{caption_two}}”), {{sticker_or_stamp}}, and torn-paper textures.\n\n[Background]: (a messy pile of {{paper_type}}: 1.4), with layered paper edges visible beneath the main page, realistic depth and shadows between the sheets, all placed on {{surface}}.\n\n[Technical specs]: {{lighting}}, {{atmosphere}}, sharp focus, magazine-quality photography, 8K resolution, tactile textures, and realistic material rendering.",
+    "fields": [
+      {
+        "id": "theme",
+        "label": "Theme or aesthetic",
+        "defaultValue": "theme / aesthetic keywords"
+      },
+      {
+        "id": "character",
+        "label": "Character description",
+        "defaultValue": "character description"
+      },
+      {
+        "id": "pose",
+        "label": "Pose and action",
+        "defaultValue": "pose and action"
+      },
+      {
+        "id": "outfit",
+        "label": "Outfit",
+        "defaultValue": "detailed outfit"
+      },
+      {
+        "id": "accessories",
+        "label": "Accessories",
+        "defaultValue": "accessories"
+      },
+      {
+        "id": "layout_metaphor",
+        "label": "Layout metaphor",
+        "defaultValue": "layout metaphor: DIY zine / field archive / mood board"
+      },
+      {
+        "id": "face_detail",
+        "label": "Face or makeup detail",
+        "defaultValue": "face or makeup detail"
+      },
+      {
+        "id": "material_detail",
+        "label": "Fabric, texture, or weapon detail",
+        "defaultValue": "fabric, texture, or weapon detail"
+      },
+      {
+        "id": "footwear_detail",
+        "label": "Footwear or accessory detail",
+        "defaultValue": "footwear or accessory detail"
+      },
+      {
+        "id": "scrapbook_style",
+        "label": "Scrapbook style",
+        "defaultValue": "scrapbook style"
+      },
+      {
+        "id": "clip_type",
+        "label": "Clip type",
+        "defaultValue": "clip type: silver / gold / rusty"
+      },
+      {
+        "id": "paper_thickness",
+        "label": "Paper stack thickness",
+        "defaultValue": "thick"
+      },
+      {
+        "id": "tape_type",
+        "label": "Tape type",
+        "defaultValue": "tape type: washi / fabric / masking"
+      },
+      {
+        "id": "doodle_type",
+        "label": "Doodle type",
+        "defaultValue": "doodle type: arrows / stars / scribbles"
+      },
+      {
+        "id": "ink_type",
+        "label": "Ink type",
+        "defaultValue": "ink type"
+      },
+      {
+        "id": "caption_one",
+        "label": "Short text 1",
+        "defaultValue": "short text 1"
+      },
+      {
+        "id": "caption_two",
+        "label": "Short text 2",
+        "defaultValue": "short text 2"
+      },
+      {
+        "id": "sticker_or_stamp",
+        "label": "Sticker or stamp",
+        "defaultValue": "sticker or stamp"
+      },
+      {
+        "id": "paper_type",
+        "label": "Paper type",
+        "defaultValue": "paper type: white paper / cardstock / map / folder"
+      },
+      {
+        "id": "surface",
+        "label": "Surface material and color",
+        "defaultValue": "surface material and color"
+      },
+      {
+        "id": "lighting",
+        "label": "Lighting style",
+        "defaultValue": "lighting style"
+      },
+      {
+        "id": "atmosphere",
+        "label": "Atmosphere",
+        "defaultValue": "atmosphere"
+      }
+    ]
+  },
+  "kkkm-gemini-2015881151014179021": {
+    "body": "A 1080x1080 corkboard layout telling the story of {{historical_event}}. At the very top of the board, pin a paper label with a pushpin and the title “HISTORICAL MOMENT” in prominent handwritten lettering.\n\nArrange 5 to 6 Polaroid photos loosely in chronological order below it, each pinned to the board. Each photo shows a key moment in the story and has a brief handwritten-style caption.\n\nConnect people and events with thin colored lines (red, blue, yellow). Use warm, nostalgic lighting and soft shadows throughout.\n\nAdd realistic details: circular coffee-cup stains, paper clips, torn sticky notes, hand-drawn arrows, scribbled clues, and pushpins in assorted colors.\n\nOverall style: a vintage, tactile, cozy detective's clue-board aesthetic. Make the image highly legible, clearly composed, and easy to read within the 1080x1080 frame.",
+    "fields": [
+      {
+        "id": "historical_event",
+        "label": "Historical event",
+        "defaultValue": "historical event"
+      }
+    ]
+  },
+  "kkkm-gemini-1997191891553534500": {
+    "body": "Recreate the character's appearance from the uploaded photo, accurately preserving the hairstyle, facial details, and expression. Present it as a bright, fresh, youthful fashion portrait in a vertical collage format.\n\nShe wears trendy, youthful clothing and holds a red lollipop near her lips. Colorful cute stickers shaped like hearts, strawberries, and stars are playfully placed on her face, creating a lively, fashionable mood. Her gaze is expressive, makeup is soft and natural, and her expression is dreamy.\n\nThe background is a corkboard covered with colorful sticky notes and memo papers, creating a school and journal aesthetic. Hand-drawn doodles such as stars and arrows reinforce the cute, magazine-style look. Surround the main image with about 4 scrapbook-style photo frames in different shapes, showing the same person in different outfits and poses.\n\nUse soft studio lighting, high-definition detail, a clean scrapbook aesthetic, Korean fashion magazine styling, and vivid colors.\n\nAspect ratio: 9:16."
+  },
+  "kkkm-gemini-1998073768472895700": {
+    "body": "Print this out, then go wild with handwritten Chinese annotations in red ink, doodles, and scribbles. You can also add a few small cutouts. The annotations should mainly help someone with a college-level understanding learn the principles and details of this part of the paper.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, avoid watermarks, garbled text, and unrelated decoration, and improve the finished look."
+  },
+  "kkkm-chatgpt-1998024889530216700": {
+    "body": "Generate an image, print it out, then go wild with handwritten Chinese annotations in red ink, doodles, and scribbles. If you like, look up this account's content; make the doodles mainly roast him. You can also add a few small cutouts.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, avoid watermarks, garbled text, and unrelated decoration, and improve the finished look."
+  },
+  "kkkm-chatgpt-2026002266": {
+    "body": "An amateur photo of an open notebook lying flat, filled with handwritten notes in black ballpoint pen. The handwriting is casual and slightly messy, like personal notes, with natural imperfections, crossed-out words, and underlined headings. Shot from a slightly elevated angle in natural window light, with no flash. Casual desk setup, photographed on an iPhone.\n\nAdditional requirements: Fill in necessary details, ensure Chinese text is legible, and avoid watermarks, garbled text, and unrelated decoration."
+  },
+  "kkkm-gemini-40": {
+    "body": "Create a hand-drawn infographic card in a 9:16 portrait aspect ratio. Give the card a strong theme and a beige or off-white background with a paper texture, using a rustic, warm hand-drawn aesthetic. At the top, emphasize the title in large, high-contrast brush-script lettering in red and black. All text uses Chinese cursive script, with the layout divided into 2 to 4 clear sections, each expressing its key points in concise Chinese phrases. Keep the lettering's cursive rhythm fluid, legible, and artistic. Add simple, fun hand-drawn illustrations or icons, such as people or symbols, to make it visually appealing and invite thought and connection. Balance the layout with enough whitespace so the image remains simple, clear, and easy to read. <h1><span style=\"\"color:red\"\">「认知」</span>决定上限 <span style=\"\"color:red\"\">「圈子」</span>决定机会</h1> - 你赚不到「认知」以外的钱， - 也遇不到「圈子」以外的机会。"
+  },
+  "kkkm-gemini-1992877077570453800": {
+    "body": "Hand-drawn fashion concept breakdown.\nCenter: A full-body portrait of a fashionable, confident, slightly sexy (non-explicit) female character in a natural, dynamic pose.\nAround her: A structured layout showing key components:\n• Clothing layers — show the jacket, inner layer, tights (lace, sheer material), and shapewear, with close-up pattern details.\n• Expression sheet — 3 to 4 facial expressions (neutral, shy, surprised, focused).\n• Close-up details — fabric folds and texture, skin details, and hand gestures.\n• Lifestyle and accessories — an open handbag containing everyday items: lipstick, perfume, a compact mirror, hand cream, a diary, and supplements.\n• Material labels — handwritten-style annotations beside each item (for example: “柔软蕾丝”, “哑光皮革”, “色号#520”).\n\nBackground: Soft beige or parchment texture to evoke a design sketchbook.\nLighting: Clean, soft shadows unify the image.\nOutput: 4K high-definition 2D illustration, balanced between sexy and fashion-magazine style.\nText: Labels are bilingual in Chinese and English."
+  },
+  "kkkm-gemini-1999171087314112500": {
+    "body": "Embroidery\nA top-down flat lay of a cute embroidery piece in a soft color palette, showing {{subject_action}}. Organic wool-like embroidery on a white background, with hand-drawn details and vivid colors. Minimal composition, soft lighting, high resolution, highly detailed, high quality.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions. Fill in necessary details, ensure Chinese text is legible, avoid watermarks, garbled text, and unrelated decoration, and improve the finished look.",
+    "fields": [
+      {
+        "id": "subject_action",
+        "label": "Subject and action",
+        "defaultValue": "a character or object doing a simple action"
+      }
+    ]
+  },
+  "kkkm-gemini-1999365925125161200": {
+    "body": "Overlay this with chaotic roast-style doodles, red ink, freehand sketches, notes, and comments.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details based on the example. If there is text, ensure Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, repeated elements, low-resolution noise, and unrelated decoration. The result should feel professional, reusable, and finished."
+  },
+  "kkkm-gemini-1998083664731902000": {
+    "body": "Help me read this page of a paper. Precisely annotate the important content and images by circling content, adding arrows with references, and highlighting with a marker (hand-drawn style)!\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details based on the example. If there is text, ensure Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, repeated elements, low-resolution noise, and unrelated decoration. The result should feel professional, reusable, and finished."
+  },
+  "kkkm-gemini-1997417597223264300": {
+    "body": "Based on the image I uploaded, create a hand-drawn portrait illustration using red and yellow pens on notebook paper, inspired by graffiti art and comic annotation styles. Keep the person highly recognizable, with expressive lines, natural, casual strokes, bold glowing outlines, handwritten annotations around them, and realistic brush textures.\n\nAdditional requirements: Fill in necessary details, ensure Chinese text is legible, and avoid watermarks, garbled text, and unrelated decoration."
+  },
+  "kkkm-gemini-2011441977447911691": {
+    "body": "Draw a hand-drawn isometric diagram of this street.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details based on the example. If there is text, ensure Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, repeated elements, low-resolution noise, and unrelated decoration. The result should feel professional, reusable, and finished."
+  },
+  "kkkm-gemini-2012223385607028700": {
+    "body": "{{character_name}}.\nServe as the lead concept artist for a cult-classic early-2000s animated series (similar to early Gorillaz or Jet Set Radio).\n\nComposition (floating head sketch):\nGenerate a monochrome line-art concept sketch of a character's head or bust.\nFraming: Center the head precisely in the middle of the canvas, floating.\nAngle: Use a fixed three-quarter view (3/4 view) to convey volume and dynamism.\nNegative space: Leave plenty of empty space around the sketch.\n\nVisual style (premium vector sketch):\nThe image should look like a “production-ready concept drawing”—raw, confident, and refined.\nStrictly no color (critical): This is line art only. Do not use any colors, gradients, or gray fills. The face, hair, and clothing interiors must remain white (transparent), with shapes defined only by contour lines.\n\nLine quality (“hand-inked” style):\nUse pure black ink on pure white paper.\nVary line weight: Use thick, bold outlines to make the character stand out from the background; use thin, sharp lines for internal details such as eyes, nose, and hair texture.\nLine movement: Strokes should feel quick and expressive (as if made with a brush or premium vector brush), never shaky or messy. The overall result should be a “premium sketch”—clean and professional.\n\nCharacter design (Y2K atmosphere):\nGive the character the slightly angular, edgy features typical of early-2000s street art.\nExpression: Cool, detached, and indifferent, with a hint of rebellion or a “lost in their own world” vibe.\n\nBackground:\nPure white (#FFFFFF), like a clean sheet of white paper.",
+    "fields": [
+      {
+        "id": "character_name",
+        "label": "Character name",
+        "defaultValue": "Character name"
+      }
+    ]
+  },
+  "kkkm-gemini-446": {
+    "body": "Draw the character in the image as a chibi LINE-style half-body reaction sticker. Make sure the headwear is correct.\nColorful hand-drawn style, arranged in a 4x6 layout, covering a variety of common chat phrases or related entertainment memes.\nOther requirements: Do not copy the original image. All annotations should be handwritten in Simplified Chinese.\nGenerate the image in 4K resolution, 16:9 aspect ratio."
+  },
+  "kkkm-gemini-139": {
+    "body": "Have me sit beside a giant fluffy, cute cartoon monster. I look very realistic, but the monster is a 3D cartoon. It hugs me and looks adorable. Big eyes; we're on a bed indoors.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy, and fill in missing details based on the reference image. If there is text, make the Chinese legible, keep the layout stable, and preserve its meaning. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Make the result professional, reusable, and polished."
+  },
+  "kkkm-gemini-496": {
+    "body": "Transform the {{object}} in the uploaded photo into a bold, vividly colored cartoon illustration while keeping the rest of the photo realistic and unchanged.\n\nCartoon style details: thick black outlines, vivid flat colors (such as bright cyan, magenta, yellow, and pink), dripping paint and splashes, and a playful comic-book style. Most of the paint drips flow downward.\nThe cartoon object should look as if it is melting or bursting with color, blending naturally into the realistic photo.\n\nKeep all other elements (the background, other objects, and surroundings) realistic and make no changes to them.\nHigh resolution, pop art aesthetic, surreal contrast between realism and cartoon style.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "object"
+      }
+    ]
+  },
+  "kkkm-gemini-89": {
+    "body": "A full-body 3D cartoon depiction of {{character}} in a Pixar/DreamWorks style, with expressive big eyes, a slightly oversized head, and slightly exaggerated facial features. Realistic skin with soft subsurface scattering, richly detailed hair, and a warm, friendly smile. Smooth finish, with fine fabric texture on the clothing. A dynamic pose conveys a distinct personality; the full body is clearly visible and well-proportioned. Soft ambient light, with a warm red-orange gradient background. Cinematic quality, highly detailed, vivid yet natural colors, and a perfect blend of stylized charm and just the right amount of realism.",
+    "fields": [
+      {
+        "id": "character",
+        "label": "Character",
+        "defaultValue": "character name"
+      }
+    ]
+  },
+  "kkkm-gemini-81": {
+    "body": "Cleanly cut the {{object}} in half through the middle, with the upper and lower halves slightly separated and floating.\nBetween the two halves, instead of a natural interior, show a stylized cartoon nuclear explosion: a glowing vertical column of yellow-orange bubble smoke in the center, surrounded by a wide horizontal shockwave ring spreading outward, a round bubble cloud, and fiery light above and below the shockwave to create a strong impression of heat and energy.\nThe exterior of the {{object}} remains photorealistic, with rich texture and lighting detail, while the interior effect is highly visual and playful, creating a striking contrast between realism and cartoon style. Studio lighting, centered composition.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "object"
+      }
+    ]
+  },
+  "kkkm-gemini-1996878448288321500": {
+    "body": "A crisp, floating, top-down isometric 3D cartoon miniature scene with a vertically inverted composition:\nScene (cute): The upper half shows the most iconic representative setting for [{{subject}}], preferably an outdoor full-body shot; the lower half reveals the diametrically opposite world of [{{subject}}]. Key requirement: the\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions; fill in necessary details; ensure Chinese text is legible; avoid watermarks, garbled text, and unrelated decoration; and improve the finished look.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject",
+        "defaultValue": "subject"
+      }
+    ]
+  },
+  "kkkm-gemini-1996769465632227800": {
+    "body": "A playful 3D caricature portrait of {{celebrity}}, combining cartoon exaggeration with realistic skin shading. The head is enlarged, the hairstyle is stylized, and the eyes are vivid, lively, and expressive. Render with soft cinematic lighting and clean, simplified materials. Keep the background minimal with a soft-focus blur to emphasize the character.\n\nAdditional requirements: Fill in necessary details, ensure Chinese text is legible, and avoid watermarks, garbled text, and unrelated decoration.",
+    "fields": [
+      {
+        "id": "celebrity",
+        "label": "Celebrity",
+        "defaultValue": "celebrity name"
+      }
+    ]
+  },
+  "kkkm-chatgpt-2017797340598571239": {
+    "body": "A chibi cartoon illustration of a South Asian man, with a huge head and a very small, cute body (super-deformed proportions). He has neatly groomed dark hair, a well-trimmed beard, sharp and expressive eyes, and a gentle, confident smile. His face is slightly realistic but clearly cartoon-styled, with smooth skin and soft shading. He wears a simple light-colored shirt. The head takes up 70% of the image and the body only 30%, with short limbs. Use soft, warm lighting, pastel colors, and clean, crisp outlines for high-quality digital art. The background is slightly blurred and minimal, creating a cinematic yet cute cartoon atmosphere."
+  },
+  "kkkm-gemini-2008522059631198233": {
+    "body": "A professional brand visual identity system presentation board for {{brand}}, presenting a complete design system with editorial-quality typography in a clean, modern layout.\nIndustry: {{industry}}\n\nCore elements included:\nPrimary logo display area - centered in the upper third of the image: a simple, timeless symbol centered on {{symbol}}. Abstract geometric form, generous negative space, clean lines, and a calm visual feel. Paired with refined typography.\nThe brand name {{brand_name}} appears below or beside the symbol in a small, understated sans-serif font, visually softer than the logo, with carefully adjusted letter spacing and alignment. Human, refined, modern typography - never loud or showy.\nColor palette: {{primary_color}} for the primary logo, {{accent_colors}} for detail accents, and {{background_color}} for the canvas. Flat vector style, high contrast, balanced proportions. If none are specified, generate a palette automatically.\nDesign grid area - show the logo's geometric construction lines and golden-ratio guides to convey mathematical precision and harmonious proportions.\nConcept sketch section - 3-4 hand-drawn exploration sketches showing the evolution from initial idea to final design, arranged horizontally with light pencil texture on a beige paper grain.\nMood board - a carefully curated board including minimalist architectural photography, natural forms, abstract geometric patterns, color samples, and material references, all related to the concept of {{symbol_description}}. Arrange 4-6 images in an elegant grid.\nCreative rationale text block - accurately rendered Chinese, neatly laid out, explaining:\n∙ Design philosophy and symbolism\n∙ How the design serves the brand positioning\n∙ Color psychology and visual strategy\n∙ Scalability and adaptability across scenarios\nBrand application mockup area - show real-world applications, including:\n∙ Business cards (front and back)\n∙ Letterhead and envelopes\n∙ Mobile app icons (multiple sizes)\n∙ Website header / favicon\n∙ Product packaging or shopping bags\n∙ Signage or storefront signs\n∙ Social media avatar\nColor and typography guidelines - present professional design specifications:\n∙ Primary, secondary, and accent color swatches with color codes\n∙ Type hierarchy system (primary and secondary fonts)\n∙ Minimum usage size requirements\n∙ Safe-area guidance\nOverall layout: a pure white or {{background_color}} background with generous negative space, a Swiss/Bauhaus-style grid system, and professional presentation quality. Organize elements clearly with hierarchy - no crowding. Use soft gray Chinese text for annotations. Modern editorial design aesthetic, like a Behance or Zcool portfolio presentation.\nTechnical specifications: 8K resolution, ultra-high detail, crisp and sharp, professional graphic design portfolio quality, flat-lay photography style for physical mockups, perfect lighting, no gradients or shadows on the logo itself (except on mockups), no 3D rendering, pure vector aesthetic.",
+    "fields": [
+      {
+        "id": "brand",
+        "label": "Brand or project",
+        "defaultValue": "yyyole"
+      },
+      {
+        "id": "industry",
+        "label": "Industry",
+        "defaultValue": "personal brand"
+      },
+      {
+        "id": "symbol",
+        "label": "Core symbol",
+        "defaultValue": "Y"
+      },
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "沐阳"
+      },
+      {
+        "id": "primary_color",
+        "label": "Primary color",
+        "defaultValue": "primary color"
+      },
+      {
+        "id": "accent_colors",
+        "label": "Accent colors",
+        "defaultValue": "accent colors"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      },
+      {
+        "id": "symbol_description",
+        "label": "Symbol concept",
+        "defaultValue": "symbol description"
+      }
+    ]
+  },
+  "kkkm-gemini-2009549871183757519": {
+    "body": "I've recently been exploring an art style particularly suited to short-video covers and horror-story storyboards:\n\n2D flat vector illustration + Flash/MG animation storyboard.\n\nIt doesn't chase detail or depict pores and individual hairs. Its focus is on “communicating information quickly, landing the emotion, and telling a story in a frame that feels like a screenshot.”\nIts defining features are thick-outlined vector line art + large flat color blocks + minimal shadows, paired with muted, dark tones + a subtle vignette/spotlight to create a suspenseful narrative mood instantly. Leaving room for subtitles at the bottom is convenient, too.\n\nFill in the theme to use this prompt,\n\nGenerate a 2D flat narrative illustration of “{{story}}” in the style of a Flash/MG animation storyboard screenshot: clean vector outlines (slightly thicker outer contours, crisp lines), primarily large areas of flat color, only a small amount of soft gradient for shadows, no complex materials or realistic textures; a medium-to-long storyboard shot in {{setting}}, with {{subject}} {{action}}, a clearly readable expression but simplified facial features; muted, grayish dark colors, a {{mood}} atmosphere, a subtle vignette and spotlight, and a simplified background that does not compete with the subject; leave one line of Simplified Chinese subtitles at the bottom: “{{subtitle}}”; aspect ratio {{aspect_ratio}}, high-definition output.",
+    "fields": [
+      {
+        "id": "story",
+        "label": "Theme or one-line story",
+        "defaultValue": "theme / one-line story description"
+      },
+      {
+        "id": "setting",
+        "label": "Setting",
+        "defaultValue": "location / era / environment"
+      },
+      {
+        "id": "subject",
+        "label": "Subject",
+        "defaultValue": "person / object"
+      },
+      {
+        "id": "action",
+        "label": "Action or state",
+        "defaultValue": "action / state"
+      },
+      {
+        "id": "mood",
+        "label": "Mood",
+        "defaultValue": "suspenseful / oppressive / warm / absurd"
+      },
+      {
+        "id": "subtitle",
+        "label": "Subtitle text",
+        "defaultValue": "subtitle text"
+      },
+      {
+        "id": "aspect_ratio",
+        "label": "Aspect ratio",
+        "defaultValue": "16:9 / 9:16 / 4:3"
+      }
+    ]
+  },
+  "kkkm-gemini-2013937178242367795": {
+    "body": "Ultra-high-definition, photorealistic beauty-magazine collage with four photos arranged in a tilted diagonal grid, separated by clean white borders to create a modern, high-end beauty-ad collage. Each photo is rotated slightly to a different angle, creating a dynamic diagonal composition. 8K ultra-high-definition resolution, photorealistic beauty-magazine photography. Every frame clearly shows the same woman with consistent facial identity; preserve her original facial structure and do not change her face.\n\nHair: Shoulder-length brown bob, slightly tousled, with fine wisps of hair at the forehead and temples.\nAccessories: Small gold earrings and a gold necklace with lily details. In one frame, she wears a vintage brown plaid hat.\n\nMakeup:\nSkin: Porcelain-white glass skin, extremely glossy and hydrated with a wet, reflective finish and realistic, fine skin texture. Strong wet highlights on the cheekbones, under the eyes, and on the tip of the nose.\nBlush: Intense pink rose “igari-style” blush blended from the cheeks to under the eyes and across the bridge of the nose.\nEye makeup: Large, doll-like eyes with clear, sharp gray-blue contact lenses; long, curled, Douyin-style lashes, with fine but realistic lower lashes; pink-peach eyeshadow with a soft luminous shimmer and a sparkling highlight at the inner corners; neat, fine brown eyeliner.\nLip makeup: Pink, hydrated, glossy lips that look plump, juicy, and highly reflective.\n\nThe four frames show:\n1. Extreme close-up - cheek and eyes, focusing on glass skin and blush;\n2. Full-face beauty portrait, facing the camera;\n3. Half-face close-up wearing the vintage brown plaid hat;\n4. Extreme close-up - eyes and nose, emphasizing the pronounced wet highlights.\n\nLighting and atmosphere: Soft studio lighting paired with beauty-flash effects, high-contrast gloss that still looks natural. Extremely sharp focus with rich depth-of-field detail. Overall mood: glossy, dreamy, doll-like, high-end, Korean beauty-magazine style."
+  },
+  "kkkm-gemini-2016716199753810419": {
+    "body": "A clean, modern beverage infographic poster centered on {{beverage_name}}. In the middle is a highly realistic glass or bottle of the beverage, with fine texture, condensation droplets, and soft studio lighting. The background uses a minimal pastel palette with a subtle paper texture. Neatly arranged around the drink are UI-style information cards and icons showing nutrition facts, preparation steps, time required, serving size, sweetness level, and health benefits. The cards have rounded corners and soft shadows, use warm colors coordinated with the beverage, and pair flat icons with a semi-3D style. Elegant typography evokes a high-end cookbook and fits a Pinterest/Instagram infographic style. Ultra-high image quality (8K), balanced layout, rich detail, and professional food design quality.",
+    "fields": [
+      {
+        "id": "beverage_name",
+        "label": "Beverage name",
+        "defaultValue": "beverage name"
+      }
+    ]
+  },
+  "kkkm-gemini-2018566445031137556": {
+    "body": "An editorial-poster-style multi-panel collage featuring the subject in three asymmetrical photographic frames, unified by a soft brown-toned urban streetwear aesthetic and a vintage analog-digital fusion atmosphere. The upper-left frame shows a mirror selfie in front of a reflective window: the subject holds a phone in front of their face and wears a brown plaid blazer, white button-up shirt, yellow tie, loose dark trousers, and brown hat; the glass reflects multiple ghosted images, faint architectural overlays, and a full-body silhouette slightly stretched by the curvature of the glass.\n\nThe upper-right frame shifts to a close, high-angle ultra-wide portrait on a cobblestone street: the subject has both hands in their pockets and exaggeratedly pursed lips, wearing the same outfit but adding large amber rectangular sunglasses; lens perspective distortion makes the cobblestones radiate and warp outward.\n\nThe lower-right frame is an intimate overhead selfie: the subject holds a drink and still wears the same outfit, now with wired earphones. The amber sunglasses dominate the image in soft overcast light, accompanied by a faint digital grid overlay and minimal square face-tracking graphics.\n\nA small, translucent iOS-style Apple Music player floats in the middle of the poster, showing Tyler, The Creator's “See You Again,” with album art, a progress bar, and playback controls, without a shadow. Together with subtle cursor-like border lines and rectangular highlights along the collage edges, it creates a minimal UI aesthetic.\n\nThe overall palette emphasizes warm amber, washed neutrals, soft gray, reflective materials, wool plaid, polished leather, and stone pavement. Render everything with realistic lighting and natural distortion. Avoid stickers, extra people, outfit changes, incorrect UI icons, neon color shifts, or any futuristic sci-fi elements."
+  },
+  "kkkm-gemini-2019338808009920744": {
+    "body": "A minimalist cinematic color poster showing a shoulder-up portrait of {{character}}. The face is assembled from a small number of large, square-cut paper pieces arranged in a simple grid (about 4x5 or 5x6 tiles). Each piece carries a discontinuous fragment of the face, which together form a complete portrait. The facial tiles are not perfectly flat: many edges curl slightly and corners lift a little, casting subtle, realistic shadows for a dimensional effect as if pinned to a wall. Four square tiles are labeled directly on the skin/image in black handwritten text: {{tile_text}}. Several {{sticky_note_color}} sticky notes are scattered irregularly around the central grid and casually attached to a {{wall_color}} wall (randomly placed, not limited to the corners), with {{outside_text}} handwritten on them. The overall arrangement is slightly irregular, with visible gaps between the pieces revealing the concrete {{wall_color}} background. Realistic paper texture throughout, high-end studio lighting that highlights the lifted edges, and crisp, sharp detail in the ink and paper grain.",
+    "fields": [
+      {
+        "id": "character",
+        "label": "Character",
+        "defaultValue": "character name"
+      },
+      {
+        "id": "tile_text",
+        "label": "Text on four tiles",
+        "defaultValue": "text1, text2, text3, text4"
+      },
+      {
+        "id": "sticky_note_color",
+        "label": "Sticky note color",
+        "defaultValue": "sticky note color"
+      },
+      {
+        "id": "wall_color",
+        "label": "Wall color",
+        "defaultValue": "wall color"
+      },
+      {
+        "id": "outside_text",
+        "label": "Sticky note text",
+        "defaultValue": "outside text, such as a famous quote"
+      }
+    ]
+  },
+  "kkkm-gemini-2004036691879743700": {
+    "body": "A clean, modern square food poster featuring {{food_item}} against a solid {{background_color}} background. A sharp vertical white divider runs precisely down the center, splitting the composition in half. The left side is highly realistic food photography, with true surface detail, lifelike color, and natural lighting, precisely cropped at the center line; the right side becomes a minimalist line illustration that accurately recreates the outline and key features of the photographic side, keeping the same proportions and perspective. Around the illustration, scatter whimsical-style white hand-drawn elements and casual handwritten lettering labeling it “{{label_text}},” with consistent line weight, directional arrows, dynamic strokes, and simple component illustrations related to the food. Generous negative space, a consistent background color, balanced soft studio lighting, minimal shadows, contemporary commercial design, no people, and focus on the object itself.",
+    "fields": [
+      {
+        "id": "food_item",
+        "label": "Food item",
+        "defaultValue": "food item"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      },
+      {
+        "id": "label_text",
+        "label": "Label text",
+        "defaultValue": "label text"
+      }
+    ]
+  },
+  "kkkm-gemini-2017434236106723688": {
+    "body": "I. Composition\n1. Format and framing: Vertical portrait, very tight head-and-shoulders close-up, subject positioned on the right and occupying a large portion of the frame\n2. View and camera position: Eye-level frontal close-up, slight centered symmetry, gaze directed at the camera\n3. Depth of field and sharpness: Clean, blurred background; subject's facial features and eyes are crisp and sharp, with visible detail along the hair edges\n\nII. Main subject\nReference source: Use the uploaded reference image as the strict source for identity\nConsistency requirement: Zero deviation\n1. Appearance and presence: Young woman, a cool yet sweet look with a hint of sensuality, clean and refined\n2. Facial features: Large, round, bright eyes, a fine straight nose bridge, full, slightly pursed lips, smooth, translucent skin\n3. Expression: Lips slightly parted, a hint of flirtation and curiosity, restrained yet expressive emotion\n\nIII. Hair and makeup\n1. Hair texture: Long, dark Korean-style hair, full volume, with a few wisps floating and a slightly tousled look\n2. Base makeup and skin: Soft matte makeup, fair skin with a pink undertone, delicate glow without oiliness\n3. Eye makeup and blush: Light blending around the eyes, long natural lashes, blush concentrated on the cheeks and around the bridge of the nose\n4. Lip makeup: Moist, glass-like finish in a peach-pink shade, with soft, not overly sharp edges\n\nIV. Clothing, prop, and action\n1. Outfit: White shirt with the collar slightly open, layered under a dark jacket; overall look is clean and sharp\n2. Prop: Black, thin-framed glasses as the key prop\n3. Action detail: One hand holds the glasses frame while the other temple is lightly bitten between the lips; the hand is near the foreground to create depth\n\nV. Background, lighting, and mood\n1. Background: Pure, clean white, with no clutter or texture\n2. Lighting: Soft, diffused, bright, clean light with very faint shadows; dimensional facial features without harshness\n3. Color and mood: Bright and clear, with a high-end portrait feel, fresh with a hint of alluring tension\n\nVI. Constraints\n1. Avoid: Exaggerated filter effects, plastic-looking skin, excessive retouching, or artificial sharpening\n2. Form and proportions: Avoid facial distortion or shifting features, glasses clipping through the face, and deformed fingers\n3. Visual distractions: No busy background, extra jewelry, exaggerated hair color, or exaggerated makeup."
+  },
+  "kkkm-gemini-1999106224663691800": {
+    "body": "An artistic editorial close-up profile portrait of a young woman immersed in dramatic blue light. Her eyes are closed and her head tilts gently upward, expressing calm and introspection. A cool white diagonal beam crosses her face, precisely illuminating her eyes, nose, and lips. The deep blue background enhances the ethereal emotional aesthetic.\n\nQuiet, introspective, ethereal atmosphere.\n\nColor theme: deep blue with cool white highlights.\n\nPreserve the subject's exact facial features, structure, skin tone, and identity; do not alter her facial features.\n\nPose: Head tilted slightly upward, eyes closed, calm and introspective expression, emphasizing the facial contours enhanced by diagonal light.\n\nAppearance: Curly, voluminous, well-defined hair with subtle blue reflections; wearing a petrol-blue shirt with a fine light-gray geometric pattern. The fabric is lightweight with a soft sheen in direct light, a traditional collar with the top button open to reveal part of the neck, adjusted cuffs with visible dark-blue stitching, and an elegant, modern cut.\n\nNo obvious accessories.\n\nUse a Canon EOS R5 camera and an 85mm f/1.4 lens, aperture f/2.2, ISO 320, shutter speed 1/200 sec. Vertical 4:5 close-up profile, Ultra-HD 8K resolution, focused on the face to capture skin texture, hair, and light transitions.\n\nLighting: Dramatic cool-white diagonal beam; deep, solid blue background; precise illumination on the eyes, nose, and mouth; softly enhanced facial contours; editorial contrast and a quiet aesthetic.\n\nVisual style: Artistic editorial portrait, medium-high contrast, cool, atmospheric tones. Keywords: cinematic, high fashion, introspective, ethereal.\n\nCreative goal: Create a surreal editorial portrait of a young woman in dramatic blue light, preserving her identity while capturing a quiet, introspective moment."
+  },
+  "kkkm-gemini-1998696103198257200": {
+    "body": "{\n  \"prompt\": \"A high-fashion portrait of a woman seated and looking down at her flowing gown. She has long, wavy dark brown hair with bangs, falling smoothly over her shoulders. She wears an elegant floor-length gown in shades of mint and sage green. The bodice is sleeveless or one-shouldered, with a delicate texture or pattern (perhaps white florals or an abstract print). The skirt has an extremely high slit, dramatically revealing her legs. The lower half is made of lightweight, sheer chiffon that drapes elegantly around her. She wears sparkling embellished high-heeled **lace-up sandals with ties extending to the thighs**. One hand gently pinches the flowing fabric of the skirt. She sits on a small rectangular object, perhaps a red or deep-orange stool or box, contrasting with the green. The background is seamless white studio paper or a backdrop, partially unrolled and visible on the floor. Indoors, with bright, intense studio lighting highlighting the gown's texture and the sheen of the skin. The overall mood is refined, sensual, and editorial. Full-body shot, high resolution, magazine-quality image.\",\n  \"style\": [\n    \"High-fashion magazine style\",\n    \"Studio portrait\",\n    \"Glamour photography\"\n  ],\n  \"dominant_colors\": [\n    \"Mint green\",\n    \"Sage green\",\n    \"White\",\n    \"Dark brown (hair)\",\n    \"Red/orange (seat)\"\n  ],\n  \"camera_settings\": {\n    \"view\": \"Full-body / three-quarter shot\",\n    \"lens\": \"85mm prime lens or similar (shallow depth of field recommended)\",\n    \"lighting\": \"Bright professional studio lighting, strong contrast between highlights and shadows\"\n  },\n  \"artist_inspiration\": [\n    \"Vogue magazine layout\",\n    \"Fashion advertising editorial\"\n  ]\n}"
+  },
+  "kkkm-gemini-2004584112582222300": {
+    "body": "Create a high-fashion editorial cover portrait in the style of a fashion photographer.\n\n- **Subject identity**: Use the uploaded reference person as the sole subject. Match facial features and natural skin texture 100%.\n- **Hair**: Short hair, blown by the wind and scattered across the face, partially obscuring facial features in a stylish way.\n- **Background**: Pure deep red studio background (tone #a83b4f), clean and flawless.\n- **Outfit**: Minimalist haute couture gown in {{outfit_color}}. Deep V-shaped open-back design, with elegant draping extending along the spine to reveal the upper buttocks slightly. Fabric: {{fabric}}. Refined sculptural silhouette. No excessive lace, sequins, or bridal headpieces.\n- **Pose/composition**: Three-quarter rear view. The open back is fully visible; the head turns slightly to reveal the face. Vertical 9:16 framing includes the waist and upper hips, conveying confidence in an elegant, fashionable way. Graceful back/hip contours (no nudity).\n- **Prop**: Holding a large, fashionable luxury bouquet close to the body - oversized, dense, and vivid - containing a variety of rare, high-end flowers in rich colors (peonies, orchids, roses, anthuriums, ranunculus, and tulips), artfully arranged and not bridal in style.\n- **Camera**: Telephoto portrait-lens look (135mm), shallow depth of field, strong background blur, sharp facial detail.\n- **Lighting (single, large light source)**: Key light from above, in a top-light style, shaping the cheekbones, shoulders, and back with controlled highlights. Keep the overall exposure low-key and atmospheric; retain detail in shadows; no harsh glare.\n- **Post-processing**: Editorial color grading, refined film texture, visible pores and skin detail, high-end fashion realism.",
+    "fields": [
+      {
+        "id": "outfit_color",
+        "label": "Outfit color",
+        "defaultValue": "black"
+      },
+      {
+        "id": "fabric",
+        "label": "Fabric",
+        "defaultValue": "silk"
+      }
+    ]
+  },
+  "kkkm-gemini-2008071853928226800": {
+    "body": "Close-up of a woman's hand, with long, slender fingers and delicate, unobtrusive knuckles. The back of the hand has fair, jade-like skin. The nails are shaped into a refined squoval and coated with clear nude-pink polish, with a subtle pearlescent sheen at the tips. One hand naturally and elegantly holds and displays {{product_description}}{{interaction}} to emphasize the product's minimalist, premium design. The hand movement is natural and fluid, with precise, anatomically correct finger placement.\n{{reference_description}}\nNatural oblique light, with soft side lighting that emphasizes the skin texture and product materials. Clean, simple background{{background_option}}.\n8K ultra-high definition, photographic realism, extreme detail, physically accurate hand pose and interaction with the product, no distortion, flaws, or unnatural deformations, professional product photography style --ar 3:4",
+    "fields": [
+      {
+        "id": "product_description",
+        "label": "Product name and description",
+        "defaultValue": "product name and description, such as a matte black wireless earbud case / rose-gold metal lipstick / minimalist glass perfume bottle / refined cardboard gift box / jewelry box"
+      },
+      {
+        "id": "interaction",
+        "label": "Optional hand interaction",
+        "defaultValue": ", such as slightly pushing open a case to reveal earbuds / gently holding and rotating a bottle / pulling a ribbon to open a gift box / naturally holding and tilting it to show the inside, or leave blank for the system to adapt automatically"
+      },
+      {
+        "id": "reference_description",
+        "label": "Optional product reference",
+        "defaultValue": "Optional: Render an item from the uploaded image with high quality and blend it in perfectly, or describe the product's appearance, material, color, and shape directly."
+      },
+      {
+        "id": "background_option",
+        "label": "Optional custom background",
+        "defaultValue": ", such as a light gray gradient / marble tabletop / soft white studio background / window with natural light"
+      }
+    ]
+  },
+  "kkkm-gemini-2001816797318910400": {
+    "body": "Shirt: Fine-art black-and-white studio portrait of the uploader, seated with both hands resting naturally in front, relaxed and composed. Slightly tousled hair softly frames the face; natural, smooth skin tone; wearing a clean white shirt. Calm, thoughtful expression, looking directly at the camera. Shot from a subtle cinematic angle (not strictly eye-level). Minimal studio setup, solid gray background, soft diffused cinematic lighting creating gentle shadows and depth. Elegant, refined atmosphere, surreal texture, crisp facial detail, professional photography quality, high contrast, smooth tonal gradients, 8K resolution, no noise, no pixel loss.\n\nT-shirt: Fine-art black-and-white studio portrait of the uploader, seated with both hands resting naturally in front, relaxed and composed. Slightly tousled hair softly frames the face; natural, smooth skin tone; wearing a clean, oversized white T-shirt. Calm, thoughtful expression, looking directly at the camera. Shot from a subtle cinematic angle (not strictly eye-level). Minimal studio setup, solid gray background, soft diffused cinematic lighting creating gentle shadows and depth. Elegant, refined atmosphere, surreal texture, crisp facial detail, professional photography quality, high contrast, smooth tonal gradients, 8K resolution, no noise, no pixel loss."
+  },
+  "kkkm-gemini-1997685526217064400": {
+    "body": "{\n\"Style\": \"8K surrealist close-up portrait\",\n\n\"Subject\": {\n\n\"Gender\": \"Female\",\n\n\"Skin tone\": \"Fair\",\n\n\"Face reference\": \"{{face_reference}}\",\n\n\"Hair\": {\n\n\"Color\": \"Black\",\n\n\"Movement\": \"Blown by the wind\",\n\n\"Detail\": \"Partially covering one eye\"\n\n},\n\n\"Expression\": {\n\n\"Gaze\": \"Raised, intense\",\n\n\"Features\": {\n\n\"Iris\": \"Light-colored, glowing\",\n\n\"Cheekbones\": \"High and defined\",\n\n\"Lips\": \"Glossy\"\n\n}\n\n}\n\n},\n\n\"Lighting\": {\n\n\"Type\": \"Natural light\",\n\n\"Direction\": \"Sharp diagonal beam\",\n\n\"Effect\": \"Illuminates the gaze and facial structure\",\n\n\"Shadows\": \"Deep, enveloping the rest of the face and background\"\n\n},\n\n\"Mood\": \"Dark, cinematic, editorial\",\n\n\"Resolution\": \"8K\",\n\n\"Camera\": {\n\n\"Shot type\": \"Close-up\",\n\n\"Focus\": \"Extreme sharpness focused on the glowing facial features\"\n\n}\n}",
+    "fields": [
+      {
+        "id": "face_reference",
+        "label": "Face reference",
+        "defaultValue": "100% identical to the uploaded image"
+      }
+    ]
+  },
+  "kkkm-gemini-2000769215989490000": {
+    "body": "A studio portrait of a smiling person holding a can of Fanta Orange aluminum soda close to the camera, with both the person's head and the drink can in the foreground. Shot with an ultra-wide fisheye lens for a fun, energetic, immersive perspective.\n\nThe model wears a glossy, vivid orange puffer jacket inspired by the Fanta brand identity, layered over a plain white T-shirt.\n\nThe background is a bold citrus-orange gradient with subtle yellow highlights, precisely matched to the Fanta brand palette, with a smooth, modern transition.\n\nUse diffused cinematic studio lighting, juicy highlights on the can, soft glossy reflections on the jacket, and delicate shadows to enhance depth.\n\nThe overall color is slightly desaturated yet fresh and natural, with a youthful, modern style, the visual aesthetic of a playful soda advertisement, and a clean, simple composition.\n\nExtremely sharp focus, natural skin texture, a lively, cheerful expression, and the look of premium commercial beverage photography.\n\nThe face must exactly match the attached reference image, with accurate facial proportions and realistic skin tone. Do not alter the face in any way.\n\nPhotorealistic style, 8K detail, professional studio photography, and global soda-brand advertising quality."
+  },
+  "kkkm-gemini-410": {
+    "body": "This cinematic, surrealist portrait preserves the real facial features of @simplyannisa. The woman sits beside a wooden table, leaning slightly forward, with her right arm resting naturally on the tabletop. Her right hand gently holds a dark ceramic mug bearing the text “ @simplyannisa ”. Her fingers are slender and relaxed, with a slight curve. Her left arm is bent at the elbow and rests casually on the table. She wears a slightly oversized dark gray long-sleeved Henley shirt, with the top button open to reveal a delicate neckline. Her hair falls naturally over her shoulders, with soft waves that shimmer in the light. She looks to the side, away from the camera, with a thoughtful, mysterious expression. Soft lighting creates a melancholic atmosphere, highlighting the texture of her hair and face while adding cinematic contrast and emotional depth. The portrait is shot with an 85 mm lens at eye level with a shallow depth of field, keeping her face and upper body in sharp focus while the background is slightly blurred. The overall color grade is soft and cinematic, with cool tones, gentle shadows, and a minimalist dark background."
+  },
+  "kkkm-gemini-1998397446628806700": {
+    "body": "A young fashionable woman with long, straight brown hair and a subtle, confident smile. She wears a pink T-shirt under an open black casual jacket, with fitted dark jeans and polished black shoes. She stands at a street corner facing the camera, with one hand pointing to a building behind her.\n\nThe setting is a vibrant modern city at night. A key element is a giant digital billboard on a tall glass building. The billboard shows the same woman, wearing the same clothes and posing like a high-end fashion magazine cover. Its headline reads “VOUGHT STYLE”, with smaller, indistinct magazine-style text as a subheading. The atmosphere includes neon lights, glowing billboards, moving cars with motion blur, and wet pavement with reflections.\n\nTechnical specifications: cinematic, realistic urban night style; shot with a 35 mm lens and shallow depth of field for soft bokeh from the city lights; mixed neon ambient lighting and directional light from the billboards, creating moody shadows; 8K HD resolution."
+  },
+  "kkkm-gemini-2005984084141465609": {
+    "body": "A lively, cute advertising studio poster style. The subject is a cheerful, playful young Thai woman, smiling and laughing, happily seated on a smooth pastel 3D digit and leaning playfully against another digit. Her hair is long with soft waves and natural bounce; her makeup is fresh and dewy, with rosy cheeks and glossy lips. Clothing: she wears an oversized light pink shirt over a white camisole, with light blue jeans, for a soft casual look. Props include the year 2026, with the digit 2 prominently enlarged as the first digit of 2026 in oversized rounded pastel 3D; the digit 0 is smooth pastel 3D, and the woman sits on it; the other digits are 2 and 6. The setting is a studio with high-key studio lighting and a soft glow, a candy-colored palette, and a bubbly, joyful, cute, playful mood. Professional commercial photography with surrealist realism and a high-end advertising look. Composition ratio 5:4, with no caption."
+  },
+  "kkkm-gemini-2001195029243806000": {
+    "body": "A fashionable, cinematic portrait of a young woman sitting on a modern chair indoors. Framed at a three-quarter angle, she leans back slightly with one arm casually resting on the back of the chair, conveying a calm, confident presence. The woman has an oval face and a defined jawline; her hairstyle matches the reference image. She wears a stylish all-black outfit, including a black turtleneck and a structured blazer, conveying high-end editorial style.\nThe background is a smooth, dark wall with striking geometric patterns of light and shadow cast by a window, glowing softly in pink and purple in sharp contrast with the shadows. Colored light falls on the wall and subtly illuminates the edges of her hair and shoulders, enhancing the dramatic atmosphere. Overall lighting is moody and artistic, with soft shadows and cinematic contrast. Color grading emphasizes deep blacks, soft skin tones, and vibrant pink highlights, creating a magazine-cover aesthetic.\nThe subject should be slightly off-center. No text, logos, or watermarks should appear in the final image."
+  },
+  "kkkm-gemini-2014541260753957322": {
+    "body": "Based on “the user's portrait,” a shoulder-length-haired woman in a dark trench coat stands on a tiled subway platform and looks back over her shoulder. The background is a white tiled wall with a red horizontal stripe and the “14 TH” sign.\n\nMedium shot, using a 50 mm lens. Strong horizontal motion blur in the foreground creates the effect of “a passing train” or a long exposure, while the subject remains sharply still in the midground.\n\nEye-level camera angle, shooting through moving foreground elements.\n\nSoft artificial subway-station lighting, with an overall cool tone and gentle contrast.\n\nCinematic, desaturated color style: cool whites, deep blacks, and red accents, with a retro film aesthetic in the style of Wong Kar-wai. Reference Fujifilm Classic Chrome color rendering: low saturation, cool cyan-blue tones, compressed midtones, documentary-photography texture, and fine grain.\n\nMood: atmospheric, fleeting, urban loneliness, and a sense of time passing; slightly melancholic and highly cinematic."
+  },
+  "kkkm-gemini-2017483949271085191": {
+    "body": "A high-definition professional fashion editorial photograph featuring an {{appearance}} woman with a sleek center-parted bun. She wears elegant thin-rimmed silver glasses and a minimalist white long-sleeved silk blouse. Her pose is elegant, with both hands near her face and chest, showing off a luxury silver watch. The background is clean and bright white, with the striking high-contrast black serif word “{{magazine_title}}” across the top. Use studio lighting, soft skin texture, and sharp focus on the eyes. Shot at 8K resolution with an 85 mm lens for flattering portrait compression.\n\nFor a different look, replace “{{appearance}}” with a specific feature such as “freckles,” “dark curly hair,” or “minimal makeup.” The magazine title “{{magazine_title}}” can be replaced with another title or left blank for a clean fashion portrait. The color of the metal accessories can be adjusted as needed (for example, “gold watch” or “rose gold frames”) to change the image's color palette.",
+    "fields": [
+      {
+        "id": "appearance",
+        "label": "Appearance",
+        "defaultValue": "elegant"
+      },
+      {
+        "id": "magazine_title",
+        "label": "Magazine title",
+        "defaultValue": "VOGUE"
+      }
+    ]
+  },
+  "kkkm-gemini-452": {
+    "body": "A cinematic side-profile portrait of a young woman, head tilted back and eyes closed, bathed in dramatic light.\nShe stands against a deep blue background, wearing a black blazer. A warm spotlight shines down from the upper right, casting an orange glow across her face and neck and creating strong contrast between the cool blue shadows and warm highlights.\nThe composition emphasizes mood and atmosphere, with clean studio lighting, soft gradients, and a minimalist feel. The image should be artistic, modern, and visually striking, like high-end editorial photography for a magazine.\nCamera angle: side view, slightly low angle\nLighting: dramatic studio lighting, high contrast, blue backlight + warm spotlight\nLens: 85 mm portrait lens, shallow depth of field\nMood: moody, cinematic, minimalist"
+  },
+  "kkkm-gemini-2002882718384959754": {
+    "body": "{\n  \"reference\": \"Use the face of the person in the uploaded image as the reference, preserving the original facial features and identity\",\n  \"outfit\": \"{{outfit}}\",\n  \"footwear\": \"{{footwear}}\",\n  \"socks\": \"White ribbed socks, only slightly visible above the shoes\",\n  \"environment\": \"{{environment}}\",\n  \"lighting\": \"{{lighting}}\",\n  \"style\": \"{{style}}\",\n  \"composition\": \"{{composition}}\"\n}",
+    "fields": [
+      {
+        "id": "outfit",
+        "label": "Outfit",
+        "defaultValue": "oversized black hoodie and lemon-green pants"
+      },
+      {
+        "id": "footwear",
+        "label": "Footwear",
+        "defaultValue": "lemon-green unisex or Nike sneakers"
+      },
+      {
+        "id": "environment",
+        "label": "Environment",
+        "defaultValue": "studio background in muted lemon-green tones"
+      },
+      {
+        "id": "lighting",
+        "label": "Lighting",
+        "defaultValue": "soft cinematic lighting that highlights skin and fabric texture"
+      },
+      {
+        "id": "style",
+        "label": "Style",
+        "defaultValue": "fashion editorial × futurism"
+      },
+      {
+        "id": "composition",
+        "label": "Composition",
+        "defaultValue": "the model sits elegantly in a relaxed pose"
+      }
+    ]
+  },
+  "kkkm-gemini-2001496988253147400": {
+    "body": "I feel like girls (girlfriends?) would really, really love photos in this style...\n\nBased on {{reference_person}}. This is a high-definition photograph in the style of a LOMO LC-A. Shot from a high angle, the lens focuses on a stunning Japanese film actress. She wears a long black trench coat, and her face and presence are exactly the same as {{reference_person}}. She stands on countless black-and-white fashion billboards covering the ground. Because of the angle, the models shown on all the billboards on the ground are also her, in different fashion portraits, as if she were standing atop countless versions of herself.\n\n(I used Labnana to create a watermark-free 4K HD image...)",
+    "fields": [
+      {
+        "id": "reference_person",
+        "label": "Reference person",
+        "defaultValue": "the person in the reference photo"
+      }
+    ]
+  },
+  "kkkm-gemini-434": {
+    "body": "A woman stands confidently in a minimalist studio, photographed from a slightly low angle in a half-body portrait. Her head tilts slightly downward, and her expression is calm and mysterious. Her hair is styled in center-parted braided pigtails, with a few loose strands falling across her face and a subtle damp texture. She wears a fitted black sleeveless dress and black leather gloves, loosely holding a belt in front of her body with both hands. Dramatic single-source lighting comes from the upper right, with high contrast and black-and-white tones; strong rim lighting outlines her figure. The background is a solid-color textured wall, creating a cinematic film-noir atmosphere, like an artistic fashion photograph. Inspired by Helmut Newton and Peter Coulson, with shallow depth of field, smooth light transitions, and an overall mood that is elegant and powerful."
+  },
+  "kkkm-gemini-2014873591364649200": {
+    "body": "World-class editorial portrait photography, dramatic studio lighting, heroic atmosphere. [Preserve the identity features of the reference photo]: accurately reproduce the facial features, skin tone, and hairstyle. [Keep the clothing exactly the same]: do not change the cut or material. Expression: serious, tense, focused, gazing upward into the distance. Background: saturated solid orange-red, with a smooth, bold gradient and a fiery atmosphere. Camera angle: low-angle shot looking up to create a sense of dominance. Composition: medium close-up, emphasizing the face and shoulders. Lighting: bright orange and deep red tones, strong directional chiaroscuro emphasizing facial structure, and strong rim light or a colored halo separating the subject from the background. Technical requirements: photorealistic, high detail, face in sharp focus, preserving natural skin texture and pores."
+  },
+  "kkkm-chatgpt-2026002219": {
+    "body": "9:16 portrait — A 3x3 grid collage (nine images) forming a series of Korean idol portrait photographs. Each frame features the same young Korean female idol, with 100% consistent facial features, proportions, hairstyle, and identity across all nine shots. Natural, ultra-realistic skin texture, no retouching, no skin smoothing. Clean minimalist idol-style makeup, soft glow, subtle imperfections. Hairstyle: long, voluminous black hair, slightly messy, consistent across all frames (naturally loose and flowing, with slight movement). Clothing: a consistent Korean idol photoshoot look — white shirt + short bottoms (or simple neutral-toned outfit), youthful, clean, slightly casual but styled. The same outfit in every frame. Scene: minimalist studio or simple indoor setting (white walls, soft window light, clean background). Focus on the subject, not the environment. Lighting: soft diffused natural light, gentle highlights, low contrast, slightly airy tones, subtle film-like softness. Camera style: intimate portrait photography, slightly handheld, subtle imperfections (light grain, slight blur in frames with movement, imperfect composition). Frame breakdown (3x3 grid): Top row: - Top left: standing naturally, gaze slightly to one side, relaxed expression - Top center: facing the camera, casual in-between moment (slight movement of hair or body) - Top right: slight side angle, soft gaze, natural candid feeling Middle row: - Middle left: looking slightly upward, soft contemplative expression - Center: close-up portrait, direct eye contact, gentle idol smile - Middle right: body turned slightly, candid in-between frame Bottom row: - Bottom left: sitting casually or leaning, relaxed pose - Bottom center: partly turned away, looking over the shoulder toward the camera - Bottom right: standing close to the frame, slightly playful or soft expression Mood: Korean idol photobook / photocard aesthetic, intimate, soft, natural, everyday charm. Quality: ultra-realistic, 8K detail, subtle analog film grain, natural imperfections, soft dreamy tones"
+  },
+  "kkkm-chatgpt-2009834337043394600": {
+    "body": "Ultra-realistic cinematic selfie photography, 9:16 aspect ratio. Strictly lock the identity to the uploaded reference image. Do not change the face, skin, hair, glasses, age, or gender. No synthetic skin or sculptural appearance.\n\nThe subject is a woman, taking the selfie herself: one arm is fully extended upward to hold the camera high (the arm is clearly visible, straight, and prominent in the frame), but the selfie device itself must not appear in the image; her other arm is fully extended toward the lens, holding the supplied Canon camera, with the product closest to the lens and visually dominant. Her head is tilted slightly toward the selfie camera, with a naturally relaxed expression. Her full body is visible from head to toe, and both feet are clearly touching the road.\n\nUse a natural selfie viewpoint at chest height, but with an extreme top-down angle — the camera is directly above the subject, pointing vertically downward. Arrange the image in layers from nearest to farthest: product (closest), face, full body, urban environment (background).\n\nUse forced perspective to make the woman appear enormous, with surrounding buildings no taller than her knees. The subject should visually dominate the entire scene while remaining physically believable and realistic.\n\nThe setting is a real, ground-level city intersection, including a pedestrian crossing, road markings, traffic signs, cars, bicycles, and pedestrians shown at realistic human scale.\n\nLighting is natural daylight, under a clear or slightly cloudy sky, with soft, realistic shadows. No fantasy or dramatic lighting.\n\nThe Canon product must use the uploaded asset exactly, without distortion. Keep the brand logo unchanged; allow only natural reflections and realistic highlights.\n\nThe image must achieve the highest level of photographic realism, with distinct foreground, subject, and background layers and no artificial artifacts or flaws.\n\nRestrictions: no AI-art style, plastic or sculptural skin, facial or body distortion, extra limbs or anatomical errors, text or watermarks, or visible selfie device.\n\nFinal goal: create an ultra-realistic cinematic selfie of this woman with her exact reference identity on a real city pedestrian crossing, seen from an extreme top-down angle, using forced-perspective proportions and natural daylight, with the Canon camera product she is holding toward the lens prominently displayed."
+  },
+  "kkkm-chatgpt-2026002187": {
+    "body": "9:16 portrait — Magazine portrait, single subject  Soft black mist filter, subtle haze, gentle highlight bloom, soft tonal palette  Minimalist indoor space, clean background, slight texture  Young Korean woman, light makeup, natural skin texture  Clothing: fitted ribbed knit top or soft camisole layered under an oversized shirt, paired with high-waisted shorts or a skirt; fabric lightly follows the body's curves, soft and natural, with no revealing elements  Hair: slightly tousled, natural volume  Pose: sitting on the floor, one leg bent, the other relaxed, body leaning slightly, asymmetrical shoulders, head tilted  Composition: subject slightly off-center, with negative space  Expression: calm, slightly aloof, natural lips  Lighting: soft side light, gentle shadow falloff  Mood: understated, quiet, subtly sensual through natural body lines, relaxed and unposed  Image quality: fine grain, slight softness, realistic appearance"
+  },
+  "kkkm-grok-236": {
+    "body": "A cinematic portrait depicting a young East Asian woman seated elegantly at a white marble vanity. She has long, smooth dark brown hair, parted in the middle, with a simple style framing her delicate face. Her skin is clear and smooth with a warm complexion. She wears soft peach makeup, a hint of shimmer on her eyelids, fine eyeliner, and coral lipstick that adds a refined gloss.\n\nShe wears an off-the-shoulder black velvet dress that highlights her neck and shoulders, elegant yet modern. A delicate silver necklace with a small pendant rests on her collarbone, complemented by matching silver earrings and a ring for an added touch of refinement. Her pose is confident and graceful, with one arm resting naturally on the marble surface and the other relaxed at her side.\n\nThe scene is set at a softly lit vanity, with the mirror reflecting part of her silhouette. Balanced, gentle lighting creates a clean, luxurious makeup look, with soft shadows, no harsh highlights, and smooth, delicate skin texture. Some cosmetics are neatly arranged beside her on the vanity, such as a compact palette, small decorative brushes, and several foundation bottles.\n\nThe background features dark blue or dark curtains, with simple decor including a white vase filled with dried flowers in warm autumn hues — orange, cream, and gold. The overall mood is elegant and composed, with understated charm, like a high-end beauty editorial shot on a crisp modern camera with cinematic lighting and 8K ultra-HD image quality.\n\nColor palette: ivory, black velvet, warm peach tones, and soft golden floral accents.\nAspect ratio: 4:5.\nStyle: surrealist, luxury portrait, magazine aesthetic."
+  },
+  "kkkm-gemini-2002983283429146835": {
+    "body": "Image composition:\nType: collage\nLayout: 3x3 grid\nTotal panels: 9\n\nSubject details:\nAppearance: young woman with fair skin\nHair:\nColor: vivid red\nStyle: loose waves, shoulder-length, side-parted\nTexture: silky and voluminous\nEyes: blue-green\nExpressions: varied (serious, smiling, laughing, focused)\n\nFashion and style:\nClothing:\nGarment: strapless corset-style dress or top\nColor: deep burgundy/berry\nFabric: satin or silk\nDetails: ruched bodice, visible boning\nMakeup:\nStyle: natural glam\nFeatures: glowing skin, soft blush, defined lashes, nude/pink glossy lips\n\nJewelry focus:\nItem type: drop earrings\nMetal: gold\nDesign elements:\n- Hoop base that hugs the ear\n- Large sun/star main pendant\n- Pavé crystals\n- Delicate dangling chains\n- Small star charm at the end of the chain\n\nSetting and environment:\nLocation: luxurious interior (possibly a hotel suite or high-end bathroom)\nKey features:\n- Large rectangular mirror with integrated LED-lit border\n- White marble countertop\n- Wood paneling on the walls\n- Large floor-to-ceiling window\n- Beige curtains\nLighting: a mix of natural daylight and warm artificial vanity-mirror lighting\n\nProps and objects:\nCosmetics:\n- Lip gloss tube\n- Mascara/eyeliner tube\n- Glass perfume bottle with a gold cap\n- Round compact powder\nTechnology: black smartphone\nBackground prop: beige silk/satin fabric (laid flat)\n\nPanel breakdown:\nTop row:\n- Reflection in the lit mirror showing the makeup application process\n- Flat lay of jewelry and cosmetics on marble\n- Close-up of an earring being put on near the window\nMiddle row:\n- Extreme close-up of the earring on the ear\n- Side profile focusing on hair texture and shoulder\n- Front-facing waist-up portrait near the window\nBottom row:\n- Portrait touching her hair and looking away\n- Smile reflected in the mirror\n- Flat lay of earrings on folded beige silk fabric"
+  },
+  "kkkm-gemini-2005822648027091031": {
+    "body": "[Key: preserve the exact facial features and original facial structure; the character in the image must exactly match the uploaded reference image] High-end studio 2x2 grid portrait. Top-left panel (navy blue background): the subject wears a navy uniform-style dress with gold buttons, vintage curls, a blue beret, and pearl earrings. She holds a huge puzzle piece (top-left piece, marked with the number \"20\") in both hands and moves it toward the center of the image, looking intently toward the central puzzle area with a serious expression and a slight smile. The background has navy stripes, an anchor, and the text \"启航新年\". Top-right panel (cherry blossom pink background): the same woman wears a pink lace dress, a pearl necklace, a half-up hairstyle with a pink rose hair clip, and crystal earrings. She holds the top-right puzzle piece (marked with the number \"26\") in both hands and moves it toward the center to join the top-left panel. She looks toward the puzzle seam with focused anticipation, leaning forward. The background has pink cherry blossoms, the text \"美好相遇\", butterflies, and petals. Bottom-left panel (mint green background): the same woman wears a mint-green cotton-linen dress in an artistic style, with natural long hair, a green headband, and wooden earrings. She holds the bottom-left puzzle piece (marked with the text \"元旦\") in both hands and moves it upward to connect with the top-left piece. She looks at the puzzle with a serious expression and her lips slightly pursed. The background has green plants, the text \"希望生长\", new sprouts, and leaves. Bottom-right panel (lemon yellow background): she wears a yellow dress with a sunflower pattern and pigtails with yellow bows. She holds the final bottom-right puzzle piece (marked with the text \"快乐\") to complete the puzzle. The four pieces fit together perfectly at the center of the image to form the complete design \"2026元旦快乐\". Her head is tilted back, her eyes look at the completed puzzle, and her face beams with a joyful smile of success. Golden light and confetti burst from the center. The background has a yellow sun, the text \"圆满成功\", smiling faces, and sunflowers. The four puzzle pieces converge from the corners to the center to form a complete image. Clear, dewy makeup, bright ring light, 85 mm lens, f/1.8 aperture, interactive puzzle-piece quad composition, fashion magazine style."
+  },
+  "kkkm-gemini-2005981275052728416": {
+    "body": "[Key: preserve the exact facial features and original facial structure; the character in the image must exactly match the uploaded reference image] High-end studio 2x2 grid portrait. Top-left panel (deep sapphire blue background): the subject wears a dark blue velvet dress with silver sequined trim at the neckline and cuffs, long wavy hair, a silver headband, and snowflake earrings. She raises a champagne glass high in her right hand toward the center of the image for a toast, with her left hand on her hip, leaning forward, looking excitedly toward the center, expectant, with the corners of her mouth lifted. The background has silver stars, the letters \"NEW YEAR\", and blurred ribbons. Top-right panel (burgundy background): the same woman wears a burgundy velvet square-neck dress, vintage waves with a rhinestone hair clip, and ruby earrings. She raises a champagne glass high in her left hand toward the center to clink with the other three panels, making a \"cheers\" gesture with her right hand. She looks toward the center with a joyful smile. The background has gold three-dimensional numbers \"2026\", champagne-glass silhouettes, and fireworks patterns. Bottom-left panel (coral pink background): the same woman wears a pink knit turtleneck sweater with a white pleated skirt, her long hair tied with a pink ribbon bow. She raises a glass toward the center with her right hand, holding a pink gift box in her left, and is slightly jumping, looking toward the center with excited happiness and her mouth slightly open. The background has pink confetti, the text \"HAPPY\", hearts, and balloons. Bottom-right panel (lavender purple background): the same woman wears a flowing light purple chiffon dress, with a fishtail braid and silver star hair accessory. She raises a glass with her left hand to complete the four-glass toast. The four champagne glasses touch at the exact center of the image to form an \"X\", with golden champagne splashing upward from the center. She makes a victory sign with her right hand, looks toward the center, and beams with ecstatic joy. The background has a silver moon and stars, the text \"CHEERS 2026\", purple silk, and bursting fireworks. The four glasses in the four panels meet at the center in a cross-panel toast interaction. Light makeup, coral lipstick, softbox lighting for a party atmosphere, 85 mm lens, f/1.8 aperture, celebratory party quad composition, ultra-high-definition detail."
+  },
+  "kkkm-gemini-2005278334163587137": {
+    "body": "Photorealistic portrait, 3:4 aspect ratio, using a “Raw Photography” style model;\n\nVisual elements:\n- Subject: a young woman with a slim build and fair skin; long, thick, dark brown curly hair with a slightly wet or glossy texture draped over one shoulder; defined facial features, glossy nude lip color, and subtle smoky eye makeup; she looks to the left with a candid, relaxed expression;\n- Clothing and styling: wearing a fitted black slip dress with lace trim at the bust, a sweetheart neckline, and a small tie at the front; wearing a simple gold pendant necklace and small stud earrings; makeup suitable for a night out with a dewy finish;\n- Pose and action: leaning forward against a silver metal railing, both hands resting naturally on it; body angled slightly toward the camera, head turned to a three-quarter side view;\n- Setting: an urban waterfront or city bridge at night; a dark night sky in the background, with city lights forming blurred bokeh; vertical streaks of yellow light and a distant blurred white sign are visible, with a faint glimpse of water below the railing; the atmosphere captures lively city nightlife with a slightly moody edge, like a candid moment;\n\nTechnical details:\n- Lighting: direct on-camera flash or strobe, creating high contrast between the subject and background, specular highlights on the collarbones, shoulders, and forehead, and a crisp shadow behind the subject;\n- Camera: Sony A7R V or Canon EOS R5, 85mm f/1.4 GM lens, set to f/2.8, ISO 800, shutter speed 1/125 sec; focus on the subject’s face for shallow depth of field (background bokeh);\n- Quality tags: 8K resolution, photorealistic, raw photo, film grain, paparazzi aesthetic, Unreal Engine 5 render, masterpiece, highly detailed textures."
+  },
+  "kkkm-gemini-1997616191272370700": {
+    "body": "{\n  \"image_generation_prompt\": {\n    \"subject\": {\n      \"description\": \"Cinematic, photorealistic portrait of a young woman\",\n      \"pose\": \"Leaning back slightly in a vintage red car, gazing thoughtfully out the window\",\n      \"appearance\": \"Long brown hair, natural skin texture, round metal-frame glasses\",\n      \"expression\": \"Calm, introspective\"\n    },\n    \"environment\": {\n      \"setting\": \"Inside a vintage car at night\",\n      \"interior\": \"Warm brown leather seats\",\n      \"atmosphere\": \"Rainy night, visible raindrops on the windows, reflections on wet glass\",\n      \"background\": \"Soft, blurred city lights (bokeh effect)\"\n    },\n    \"lighting\": {\n      \"style\": \"Moody neon lighting\",\n      \"colors\": \"Red and green tones\",\n      \"details\": \"Cinematic highlights, subtle neon reflections on the face and glasses, directional soft light\"\n    },\n    \"technical_parameters\": {\n      \"lens\": \"35mm f/1.4 lens\",\n      \"focus\": \"Creamy depth of field, eyes in sharp focus\",\n      \"quality\": \"8K, ultra-high resolution, ultra-detailed textures\",\n      \"aesthetic\": \"Cinematic contrast, slightly desaturated, film grain\"\n    }\n  }\n}"
+  },
+  "kkkm-gemini-2010083845761314964": {
+    "body": "3x3 photo collage / nine-panel grid, with nine vertical portraits arranged neatly in a square grid. Keep the same person, outfit, and lighting in every frame.\n\nAesthetic: Gen Z house party / “teen bedroom” themed shoot; use direct on-camera flash (hard light); high contrast, sharp shadows, and playful chaos, with vivid colors against a white background.\n\nPerson details: young Asian woman with fair skin and voluminous long black curly hair; wearing a white floral camisole and blue denim shorts; Igari-style makeup with heavy pink blush, red lips, and glitter accents on her cheeks.\n\nSetting and props: white walls covered with photos, a white bedsheet; decorations include silver disco balls in different sizes, colorful metallic confetti scattered around, a brown teddy bear, and a pink vintage corded telephone.\n\nPose breakdown by panel:\n1 (top left): lying on her stomach, chin resting on crossed arms as she looks at the camera, glitter caught in her hair;\n2 (top center): overhead view while lying on her back, winking, making a peace sign near her face, hair spread out in a radial shape;\n3 (top right): sitting sideways with knees bent, laughing naturally while tossing a handful of glitter into the air;\n4 (middle left): leaning her upper body over a large silver disco ball, gazing intently at the camera;\n5 (center): close-up portrait, both hands lightly touching her cheeks in a “surprised” or “shy” pose, glitter stuck to her cheeks;\n6 (middle right): lying on her back among several disco balls, one arm reaching upward toward the ceiling or camera;\n7 (bottom left): upside-down view (head at the bottom of the frame), playful expression, hair hanging down;\n8 (bottom center): sitting cross-legged (lotus position), hugging the brown teddy bear tightly, lips slightly pursed;\n9 (bottom right): sitting and holding a pink vintage telephone receiver to her ear, glancing sideways as if eavesdropping on gossip.\n\nCamera settings: 35mm focal length (general-purpose lens for environmental portraits), f/5.6 aperture (to keep the person and props sharp), 1/200 sec shutter speed (to freeze glitter in motion with flash), ISO 200; hard flash casts distinct shadows on the white walls and specular highlights on the disco balls."
+  },
+  "kkkm-gemini-2016875080882782591": {
+    "body": "Use the attached reference image as a **facial identity reference**.\nPreserve the facial structure, proportions, and features in the reference image while allowing artistic, cinematic adjustments to lighting and styling.\nDo not change the person’s identity.\n\nA highly stylized, cinematic female portrait in profile, her gaze slightly raised and turned away from the camera, conveying longing and quiet contemplation.\n\n**Pose and composition:**\nHer chin is gently lifted, elongating the neck and accentuating the delicate contours of the jaw and nose bridge. Her body turns subtly away from the viewer in a three-quarter back view, adding mystery and elegance. Frame her in a close-up (head and shoulders), focusing on her facial features and the natural texture of her hair.\n\n**Lighting and color:**\nStrong backlighting (rim light) illuminates her from behind, creating a soft halo around her hair and glowing highlights on her forehead, nose bridge, and lips. Dramatic chiaroscuro separates warm highlights from deep shadows. The overall palette is golden, honey, and amber, evoking golden-hour light. Soft focus and a dreamy film texture, with subtle grain, enhance the ethereal mood.\n\n**Person details:**\nShe has thick, voluminous, wavy long hair, naturally blown by the wind, with loose strands gleaming like golden threads in the light. Her expression is calm and serene.\nHer skin is **flawless, smooth, and even-toned**, with **no moles, freckles, acne, blemishes, or dark spots**. Her complexion is luminous and natural, without an artificial or plastic look.\nHer lips are soft with a natural pink tone. She wears a soft-textured garment, perhaps white faux fur or a plush knit, enhancing the overall gentle beauty.\n\n**Background and mood:**\nA dark, minimalist background with subtle bokeh keeps all attention on the subject. Visible film grain gives the image a vintage cinematic quality rather than modern digital sharpness.\n\n**Style keywords:**\nCinematic portrait, reference face, golden-hour lighting, rim light, chiaroscuro, flawless skin, natural beauty retouching, film grain, soft focus, ethereal, vintage aesthetic, warm tones, high contrast"
+  },
+  "kkkm-gemini-1999807671156056600": {
+    "body": "Using the features in the attached image, create a waist-up portrait of a young woman with long, dark brown wavy hair, posing casually beside an outdoor tropical pool in a moody atmosphere. Photograph with a high-quality digital camera, a professional perspective, dim soft evening light, and a casual, playful aesthetic.\n\nHair details\nHer long hair is dark brown, wavy, wet, sleek, and slightly tousled, suggesting she has just come out of the water. It is brushed back from her face, with a few strands clinging to her temples.\n\nClothing\nShe wears a black pullover hoodie with a white “GAP” logo printed on the chest. The hoodie is oversized and slips off her left shoulder, revealing a minimalist garment underneath. She wears loose black pants.\n\nAccessories\nHer makeup is understated but defined, with full lips in a neutral or soft berry shade and a subtle shimmer or gloss.\n\nPose\nShe is lying back and looking over her shoulder toward the camera.\n\nCamera\nA medium portrait, framed from the top of the head to the upper thighs, emphasizing her pose and the pool setting. Photograph with a high-quality digital camera, a professional perspective, and dim, diffused outdoor light (suggesting evening or overcast weather). The lighting creates a soft, slightly dark, moody atmosphere. The image is sharp, clearly showing the fine hoodie texture and reflections of light on the wet pool tiles.\n\nOverall background details\nA tropical resort pool area at dusk. In the foreground is a tiled swimming pool with bright blue water and a darker-colored edge. Dense dark green tropical trees and prominent palm fronds extend into the frame, beneath a gloomy gray sky. The setting is humid and lush, contrasting with the bright blue pool water.\n\nOverall impression\nThe image combines youthful comfort with casual sensuality, capturing a confident woman in a strikingly contrasting outfit in a cool-toned, atmospheric tropical setting, enhanced by professional photographic quality and expressive lighting."
+  },
+  "kkkm-gemini-2005487690838655382": {
+    "body": "This is what architecture looks like when artificial intelligence understands beauty.\n\nA sunlit modern loft interior with expansive industrial-style windows. The architecture combines modern minimalism with industrial elements, including a double-height ceiling, exposed concrete floors, and clean lines. Large black-framed grid windows span two stories. The layout is an open-plan living space emphasizing vertical and horizontal symmetry.\n\nSet in an urban loft apartment at golden hour in the evening, with a tranquil, airy, balanced atmosphere.\n\nThe interior furnishings include a low modular sofa in neutral tones, a mid-century modern lounge chair, a minimalist straight-grain marble coffee table, and a large indoor plant adding an organic contrast. The overall palette uses soft beige, warm wood tones, and muted greens.\n\nThe focal subject is a woman sitting quietly by the window reading, relaxed, legs crossed, fully absorbed in the book, with a peaceful, introspective expression.\n\nThe primary light is warm natural daylight streaming through the windows, casting long, soft shadows across the concrete floor. The lighting is naturally driven, with no harsh artificial sources.\n\nUse a wide-angle interior lens at eye level (35mm cinema lens) and deep depth of field to keep architectural details sharp. Use a vertical composition to emphasize the height and openness of the space.\n\nMaterials: polished concrete floor, soft off-white plaster walls, and upholstered fabric, wood, and stone furnishings.\n\nThe main colors are warm beige and soft cream, accented with natural green and golden sunlight.\n\nThe overall mood is peaceful and refined, filled with the quiet beauty of architecture.\n\nThe visual style is high-end architectural photography, photorealistic, with clean surfaces retaining subtle natural texture. Post-processing balances contrast, softens highlights, and avoids oversaturation.\n\nUltra-detailed image quality, high dynamic range, professional interior photography."
+  },
+  "kkkm-gemini-2005173589809537125": {
+    "body": "Lifestyle photography, 16:9 aspect ratio, with a warm, intimate, relaxed atmosphere. Set in a modern living room in the evening, using soft, warm indoor lighting with ambient light and accents of candlelight, evenly distributed with a glossy quality. Use a high camera angle looking slightly down at the sofa, focused on the foreground subject.\n\nThe subject is a young adult woman with a feminine presentation, light brown hair with blonde highlights, loose voluminous waves, and a side part. Polished makeup: smooth, contoured skin, defined brows and lashes, full lips in a neutral lipstick shade. Her expression is natural and soft, her eyes relaxed, with a slight smile as she looks directly at the camera.\n\nShe wears a matching burgundy / deep wine-colored lounge set in soft, slightly shimmery fabric with a fitted cut. The top has long sleeves, the bottoms are full-length leggings, and she is barefoot. She is reclining on her side on a sectional sofa, her body at a three-quarter angle to the camera, legs bent and stacked, feet resting naturally; her arms are relaxed, with both hands resting lightly in front of her; her head is tilted slightly upward, and her upper body leans gently against the cushions.\n\nThe room furnishings include: a plush cream / off-white fabric sectional sofa with a white blanket draped casually over it; a minimalist white TV console with a wall-mounted television; a low coffee table or ottoman in a light neutral tone. On the coffee table: a glass bowl of popcorn in the center, a small plate of chocolate beside it, and a round mirrored tray holding a glass-domed candle, champagne glasses, and a decorative candle tied with a red ribbon. The TV screen displays a streaming service interface, with visible movie thumbnails and text previews.\n\nThe overall art direction uses deep burgundy, beige, and cream as the main colors, with white, silver, candlelight gold, and red ribbon accents, creating a warm, pleasant, cinematic home atmosphere in a “Hygge” style."
+  },
+  "kkkm-gemini-377": {
+    "body": "{\n\"description\": \"A surrealistic, 4K, full-body night portrait of a 23-year-old Korean woman with fair skin and long, straight black hair tucked behind her ears.\",\n“subject”: {\n“age”: 23,\n“ethnicity”: “Korean”,\n\"skin_tone\": \"pale\",\n“hair”: {\n“color”: “black”,\n“style”: “long and straight, tucked behind one ear”\n}，\n\"pose\": \"Standing at a frosty bus stop, arms crossed against the cold\",\n“expression”: “70% silent annoyance, 30% amused compliance, as if rereading a text message she regrets sending”\n}，\n“full_outfit”: {\n\"top_layer\":[\n“black blazer”,\n“navy sweatshirt”,\n“crisp white dress shirt”,\n“thin black tie”\n]，\n\"bottom\": \"ultra-short black pleated skirt\",\n\"legwear\": \"pristine white knee-high socks\",\n“footwear”: “polished black shoes”\n}，\n“environment”: {\n\"location\": \"urban bus stop at night\",\n“ground”: “icy pavement reflecting distant headlights”,\n\"fog\": \"dense, occupying the upper third of the frame\"\n“bus_stop”: {\n“glass”: “a smiley face drawn with a finger is steaming up and melting faster than the surrounding condensation”\n}，\n“lighting”: “cool blue-white, high contrast, cinematic”\n}，\n\"hidden_​​detail\": \"In the reflection inside her left shoe: a blurred red double-decker bus, perhaps arriving soon, perhaps not\",\n“camera”: {\n\"angle\": \"low eye-level, full body in frame\",\n\"lens_simulation\": \"Phase One medium-format realism\",\n\"depth_of_field\": \"subject in sharp focus, distant lights in soft bokeh\"\n}，\n“output”: {\n“style”: “surreal, cinematic, cool color grading”\n}\n}\n}"
+  },
+  "kkkm-gemini-230": {
+    "body": "{\n“prompt”: {\n“description”: A close-up portrait of a young woman in a dark hoodie, green digital code from a computer screen reflected on her face, dim city lights in the background, with blurred city lights.\n“details”: {\n“subject”: “A young woman with an olive complexion and clearly visible facial features, wearing a serious expression; her features remain clearly visible despite the reflections.”\n“pose”: “Facing the viewer, looking intently into the camera.”\n“lighting”: “Dramatic low-key lighting, primarily the green glow reflected from the computer monitor onto her face, with blurred warm streetlights in the distant background.”\n“clothing”: “An oversized dark hoodie, hood pulled up to create a sense of anonymity.”\n“hair”: “Long black hair faintly visible beneath the hood.”\n“expression”: “Focused, serious gaze, slightly wary, conveying concentration and perhaps loneliness.”\n“mood”: “Mysterious, tense, technology-centered, suggestive of hacking or surveillance themes.”\n}\n},\n\"image_settings\": {\n\"size\": \"1024x1024\",\n“quantity”: 1,\n“style”: “Highly cinematic, dark and moody, high contrast, with strong screen shadows and highlights, and pronounced grain.”\n“composition”: “Medium close-up, with part of a computer screen visible in the foreground (partially obscured) and blurred streetlights visible through a window in the background.”\n},\n\"output_format\": {\n\"type\": \"image\",\n\"expected_result\": \"A powerful, atmospheric image conveying technology, surveillance, and urban mystery.\"\n}\n}"
+  },
+  "kkkm-gemini-2016725035310862814": {
+    "body": "I. Layout and composition\n1 Aspect ratio: overall vertical 4:5\n2 Layout: four-panel collage, arranged 2 by 2, no borders\n3 Framing: close-up to extreme close-up, subject occupies a large portion of the frame, mainly shoulders, neck, and upper body\n4 Angle: primarily eye level, with slight changes in turn and tilt, against a consistent clean background\n\nII. Main subject\n1 Prioritize the uploaded reference image as the strict source of identity\n2 Consistency requirement: zero deviation\n3 Gender presentation: young woman, both cool sweetness and softness, quiet and restrained\n4 Facial features: small, slightly oval face, delicate features, large rounded eyes, fine straight nose bridge, full lips\n5 Skin tone and texture: fair with a pink undertone, delicate and luminous; soft-focus smoothing while retaining highlights\n6 Gaze and expression: moist, clear gaze, slightly distant and thoughtful, lips slightly parted or gently pursed\n\nIII. Makeup and hair details\n1 Base makeup: sheer and luminous, with prominent highlights on the center of the face and nose bridge\n2 Blush: broad, soft pink blush concentrated on the apples of the cheeks and extending along both sides of the nose bridge\n3 Eye makeup: clean, enlarging effect, long lashes, subtle aegyo-sal and light brown eyeshadow\n4 Lip makeup: dewy, mirror-like finish, gradient from peach pink to rose pink\n5 Hairstyle: long black straight hair, center-parted and close to the crown, falling smoothly; a few strands sweep diagonally across the cheeks and nose bridge to create a signature line\n\nIV. Clothing and props\n1 Outerwear: loose black blazer with slight shoulder padding\n2 Inner layer: white satin camisole or strapless top, with slight ruching and sheen at the chest\n3 Neck decoration: large white translucent gauze bow tie, visibly voluminous with shiny edges\n4 Nails: pale blue-green nail polish, clean and long\n\nV. Four-panel pose breakdown\n1 Top left: turning back in profile, head tilted toward the left rear, looking at the camera, lips slightly parted\n2 Top right: right hand supporting her face or forehead, fingertips touching her temple, gaze turned slightly aside, expression languid\n3 Bottom left: leaning slightly forward, shoulders raised, head lowered slightly before lifting her eyes toward the camera, with a softer expression\n4 Bottom right: one hand drawn close to her lips, fingers gently gathered, knuckles in front of the lower lip, looking straight ahead with a more innocent, restrained emotion\n\nVI. Lighting and texture\n1 Lighting: bright, soft studio photography, primarily a large frontal softbox, with very faint shadows\n2 Texture: an overall creamy soft haze, with pronounced highlights on the skin and lips and slightly hazy edges\n3 Color: cool white background with pale pink skin and black-and-white clothing, clean, refined, and strongly editorial"
+  },
+  "kkkm-gemini-1998707022749917296": {
+    "body": "A beautiful young Asian woman with delicate, natural features, fair, smooth skin, and long dark brown, nearly black hair, straight with a little volume and parted to the side. Facial features: a soft oval face, slender brows, defined double eyelids, large bright eyes, a straight nose bridge, and a natural smile with the corners of her mouth turned up. Beautiful, lively, and full of energy.\n\nClothing: red sleeveless top, loose blue jeans, and a leopard-print tote bag. Overall style is casual and fashionable without being exaggerated.\n\nLighting and texture: natural outdoor light, clear and photorealistic, natural skin tone without overexposure, no beauty filter.\n\nCamera angle: medium close-up, portrait mode, slightly turned pose (for identifying appearance; pose not fixed).\n\nBased on the reference image, generate a nine-panel travel photo grid of the same girl. Her facial features, face shape, hairstyle, skin tone, demeanor, and outfit must remain completely consistent; do not change her face, outfit, or body proportions. Use a realistic street photography style, not illustration.\n\nAll nine images must have different backgrounds, each featuring a distinctive city wall or large city sign. Walls should be clean with realistic texture and prominent lettering consistent with the local style. Keep the images bright and fresh, in a travel photography style. The nine cities are:\n① Beijing\n② Shanghai\n③ Chengdu\n④ Chongqing\n⑤ Guangzhou\n⑥ Hangzhou\n⑦ Nanjing\n⑧ Xiamen\n⑨ Tianjin\n\n**The girl keeps the same look while doing different light travel poses across the nine images (natural, relaxed, cute, not exaggerated):\n\nWaving hello\n\nStanding with arms spread\n\nShading her eyes with one hand and smiling\n\nWalking casually at a slight angle\n\nMaking a heart with both hands\n\nMaking an OK sign / binoculars gesture\n\nPosing with one leg raised\n\nRaising and extending one leg\n\nLooking back with a sweet smile, standing casually\n\nRealistic outdoor light, soft shadows, and an urban travel photography atmosphere."
+  },
+  "kkkm-gemini-25": {
+    "body": "A clean, soft beige studio with an editorial 3x3 photo grid. The subject (matching the reference 100%) wears a lightweight dark navy shirt and ivory pants, barefoot, in a raw minimalist style. Lighting: a large direct diffused key light from front right, a silver reflector on the left, and a subtle top rim light. Shots include: 1. extreme close-up of lips + cheekbone, hand softly obscuring part (85mm, f/1.8, extremely shallow depth of field); 2. tightly cropped eyes looking at the camera, with catchlight reflections visible (85mm, f/2. 0); 3. close black-and-white portrait, chin resting on a fist, face filling the frame (50mm, f/2.2); 4. over-the-shoulder shot, blurred foreground fabric curtain framing half the face (85mm, f/2. 0); 5. very close frontal view, hands overlapping the face, light passing through the eyes (50mm, f/2.5); 6. tightly angled portrait showing hair falling into the eyes, soft-focus background (85mm, f/2.2); 7. cropped to a hand touching the jawline, eyes cropped out (50mm, f/3.2, detail-focused); 8. half-body, seated sideways on a low cabinet, head turned sharply away, blurred foreground (35mm, f/4.5); 9. close profile, a single tear-like water droplet, with a cinematic strip of light passing across (85mm, f/1.9). Angles: mostly close headshots, with slight high/low tilts and variation. Shoot in RAW format, professional soft grading, smooth tonal contrast, subtle cinematic grain. Mood: intimate, introspective, subject-led editorial minimalism, with fabric used subtly as a prop."
+  },
+  "kkkm-gemini-2018223863532790007": {
+    "body": "A young woman sits in a red armchair, with long, voluminous blonde waves and pronounced flyaways and natural frizz. She has pale skin with unretouched texture (visible pores, faint freckles, and fine facial hair). Her expression is thoughtful and neutral, with a sharp gaze directly into the camera and distinct catchlights in her eyes.\n\nHer pose is natural and casual: one leg is bent, knee against her chest, while the other hangs naturally; she leans forward, right elbow resting on her knee, hand lightly pressing her cheek; left arm rests casually on her raised leg.\n\nShe wears a fitted light blue ribbed tank top with clearly visible fabric texture, layered under an oversized beige button-down shirt, open and slipping off one shoulder, with clearly visible fabric folds and stitching. She wears light-wash jeans with large, realistic rips at the knees, frayed hems, and loose threads. On her feet are dirty, worn white high-top canvas sneakers (Converse-like), with scuffed rubber toe caps and loosely tied laces.\n\nAccessories include several chunky rings set with turquoise and amber, a mismatched assortment of colorful beads in different sizes on her right wrist, a fine silver chain on her left wrist, and a delicate necklace that glints softly in the light.\n\nThe setting is a cluttered interior: she sits in a vintage red leather club armchair, its leather cracked, dust gathered in the seams, and seat cushion compressed under her weight. To the left is an old blue metal shelving unit stacked with dog-eared books and glossy magazines; papers are scattered across the chair arm, giving the room a convincingly lived-in mess. The background wall is deep teal blue, with peeling or textured paint; a defocused art print hangs behind her, and a sheer pink curtain on the right catches the ambient light. The floor is dark wood with scratches, and tiny dust motes and debris are visible in the light.\n\nTechnical details: shot on 35mm film, Kodak Portra 400, with a Leica M6 camera and 35mm Summilux lens. Mix natural window light with direct on-camera flash, creating a hard shadow behind the subject and strong highlights on her forehead and nose bridge. Style: gritty street photography, 1990s magazine editorial, flash photography, with an unretouched, candid amateur aesthetic. Retain film grain, slight chromatic aberration, high contrast, vivid saturation, and a subtle vignette in the RAW photo."
+  },
+  "kkkm-gemini-2019342167102353672": {
+    "body": "Show precisely from every angle.\n\nUse the uploaded face and body reference images as the identity basis. Ensure the facial structure, hairstyle, skin tone, body type, clothing, and accessories are 100% consistent; do not alter identity features.\nInclude the following pose variations:\n- Front medium shot: from upper body to mid-body, facing the camera, with an elegant, confident pose;\n- Front close-up: focus on the face and eyes, clearly showing expression and makeup details;\n- Low-angle full-body shot: camera slightly below eye level, looking up to convey a powerful presence and emphasize the outfit and height;\n- High-angle shot: camera slightly above the subject, looking down for a soft editorial fashion perspective;\n- Profile portrait: precise profile and hairstyle silhouette, elegant pose, studio lighting emphasizing facial contours;\n- 3/4 profile (three-quarter turn): body and face at a three-quarter angle, emphasizing silhouette and clothing details;\n- Over-the-shoulder view: subject turns her head slightly away from the camera, with the nearer shoulder in the foreground;\n- Dutch tilt: camera rotated slightly to create a dynamic fashion feel while keeping the pose consistent;\n- Walking candid: a natural moment mid-stride, arms relaxed, with lively fashion energy.\n\nReproduce the clothing style, fabric, and accessories in the reference image exactly, with strict consistency in every frame.\nThe scene is a studio, with a clean, simple background in neutral or light gray seamless paper.\nLighting is soft, professional studio light with subtle fill, producing flattering highlights.\n\nSet the lens type for each shot according to the pose above; angles include low, high, front, profile, tilted, and dynamic medium shots. Use shallow depth of field, keeping the subject clear and sharp while the background is blurred.\n\nUse a 3×3 contact-sheet layout with evenly spaced, consistent gutters. Show the complete pose and outfit in every panel while keeping the identity clearly recognizable.\n\nOverall style: fashion magazine photography, cinematic, professional, and high-end. Faithfully reproduce the clothing and skin tones from the reference image, keeping the background neutral.\n\nRendering should be photorealistic, preferably at 8K resolution, emphasizing fabric texture, skin, hair strands, and accessory details, while keeping lighting consistent across all frames.\n\nAvoid: identity changes, distorted anatomy, extra limbs, blurred faces, motion artifacts, low resolution, inconsistent clothing or hairstyle, harsh shadows, plastic-looking skin, cluttered backgrounds."
+  },
+  "kkkm-gemini-2017420332458774791": {
+    "body": "8K ultra-high resolution, 3:4 vertical aspect ratio, surreal AI editorial commercial product photography, with extreme clarity and visible micro-details, using cinematic studio lighting techniques to control highlights and shadows; high-speed capture freezes splashes and particles, with no noise or artifacts.\n\nFirst image style:\nThe subject is a plastic protein drink bottle in deep matte blue, covered in condensation droplets across the entire bottle. Visible label text includes “牛奶和酸奶”, “模拟”, “蛋白质”, and “分离的阴影”. The bottle is tilted slightly to the right and shown at a three-quarter angle, giving a sense of motion, as if entering a splash. The liquid is a white and pale beige milk mixture, smooth, creamy, and fluid. Motion is shown as a swirling splash around the base and sides of the bottle. Floating elements include whole and halved blueberries at different depths, small green mint leaves with prominent veins, and milk droplets and spheres suspended in the air. The background is a gradient from deep blue to warm amber, accented with scattered soft circular light spots. The base is a matte floor with a slight pool of liquid and a soft, separate shadow beneath the bottle.\n\nSecond image style:\nThe subject is a warm gold metal coffee can with visible condensation droplets. Brand text includes “NESCAFÉ”, “拿铁”, “新外观”, “含牛奶的冰咖啡”, and “糖和甜味剂可选”. The can stands upright in the center, facing forward in a hero product pose. The liquid is a coffee and milk mixture, with a splash erupting from the base and fine droplets scattering outward. Floating elements include whole roasted coffee beans orbiting the can, dense steam curling upward, and tiny glowing particles in the background. The background colors are deep brown, amber, and gold, creating a warm, smoky, dramatic atmosphere. The base is a wet surface with a crown-shaped liquid splash; reflections appear as subtle glossy highlights."
+  },
+  "kkkm-gemini-2014744659730563300": {
+    "body": "Designed specifically to present details\n\nUse the uploaded image as the sole reference. Do not assume the product category in advance.\nUse a minimalist, premium product presentation layout inspired by high-end industrial design and product documentation, with a pure white, clean, distraction-free background.\n\nPlace the brand name in the upper-left corner in a modern sans-serif font, understated and elegant.\nThe left column contains several supplementary product views, including a main view (front or primary angle), side view, other angle or rear view, and, where applicable, detail or top view. Stack all views vertically, evenly spaced and aligned.\nThe right side contains a large, prominent main product render, photorealistic with soft studio lighting. The material appearance must exactly match the uploaded product.\n\nFirst visually analyze the annotations: identify the product’s obvious physical components, determine visible materials, surfaces, interfaces, and structures, and ignore internal mechanisms or unseen features.\nEach annotation line must point to a clearly visible component. Each label describes only the component’s visible appearance and the function implied by its structure; do not rely on the product category to explain it. One line corresponds to one component and one description.\nAnnotation lines are ultra-thin vector lines in neutral light gray, with their ends precisely touching the indicated component.\n\nUse neutral descriptive nouns for labels (such as housing, surface panel, seam, opening, interface, edge, casing, etc.). Name the material only when it can be clearly identified, and mention a function only when it can be inferred from the structure. Avoid category terms that are not visually evident.\nPlace label text outside the product outline, evenly spaced and without overlap, aligned for technical clarity. Keep the tone objective and precise, without marketing language, and use a minimalist technical sans-serif font.\n\nOverall visual style: Scandinavian, modern, industrial documentation; calm, precise, professional, with a restrained neutral palette.\nRender at ultra-high resolution with soft, realistic shadows and highly accurate proportions and geometry.\n\nStrictly prohibit assumptions about the product category, invented features, generic marketing language, mismatched labels and components, or decorative annotation lines; focus on visual realism, semantic accuracy, component-level understanding, and professional design documentation standards."
+  },
+  "kkkm-gemini-2000932708684304600": {
+    "body": "{{subject}}, presented as an uncompressed direct digital screen export from a flat source graphic file.\n\nTechnical and composition rules:\n\nMedium (critical): this is native digital pixel art, not a photograph. The entire canvas is seamless pure white (RGB 255,255,255) from edge to edge. No physical-world elements: no paper texture, no ink texture, no borders, no shadows, no lighting gradients, and no desktop or wall environment. This is a pure 2D digital render designed for screen display.\n\nGraphic container and color: a central vertical monochrome rectangle serves as the digital vector container. The color must be distinctive and semantically related to the subject (for example, David Beckham = classic England white/red or Manchester United red; Prince = purple). Avoid defaulting to generic red unless there is a major brand rationale.\n\nSubject element: a highly detailed black-and-white photograph is digitally masked within and over the colored rectangular container. Crop the subject from the chest up, preferably in profile or at a dynamic three-quarter angle. The head slightly overlaps the top edge of the colored container.\n\nTypography (digital text elements):\n\nSurname: placed in the white digital space below the colored container, using a tall, condensed, bold digital sans-serif typeface. Its color matches the container.\n\nGiven name (contrast rule): overlay the subject’s torso / clothing in a loose, handwritten “signature” script. Its color matches the container, but it must remain clearly legible. Ensure high contrast against the black-and-white photo pixels beneath it.\n\nText must not cover the face.\n\nHeader element: at the top center, in the white digital space, place a small iconic symbol strictly related to the subject (or, if no icon exists, a clean uppercase initial), matching the container’s color.",
+    "fields": [
+      {
+        "id": "subject",
+        "label": "Subject",
+        "defaultValue": "person"
+      }
+    ]
+  },
+  "kkkm-gemini-2006795197087207700": {
+    "body": "A charming, hand-drawn fashion illustration of a Christmas tree made entirely from {{brand_name}} product boxes stacked in a chaotic pile.\n\n**Composition:**\nThe boxes are stacked in a pyramid shape, mimicking the outline of a Christmas tree. Their sizes and angles vary slightly, creating a playful, unstable, natural look. A simple gold star sits at the very top.\n\n**Brand palette and aesthetic (critical):**\nThe boxes must strictly use {{brand_name}}’s official color palette (for example, Tiffany blue for Tiffany, orange / brown for Louis Vuitton, red / white for Supreme).\n* **Details:** Prominent {{brand_name}} logos are printed on the sides of the boxes. Add realistic packaging details such as small shipping labels, barcodes, and tape to enhance the “parcel box” feel.\n\n**Art style (marker sketch):**\nThis is not a 3D render. It is a high-quality “alcohol marker and ink” sketch drawn on white paper. The style is loose, artistic, and energetic, typical of a fashion design sketch. Colors have a marker texture; outlines are drawn in fine black ink.\n\n**Typography (strict brand match):**\nAt the bottom center of the illustration, write: “新年快乐！”\n1.  **Font style:** The font must imitate {{brand_name}}’s official typographic language (for example, use a heavy condensed sans-serif for Nike or an elegant serif for Gucci). The text style must feel like an extension of the brand identity.\n2.  **Size:** The text must be very small and understated. Its width must not exceed 20% of the total image width.\n\n**Background:**\nClean white paper texture.",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2016493139003949371": {
+    "body": "Reference images:\n- Product image: uploaded image\n- Usage rule: use the uploaded image as the exact visual reference for the product’s form, proportions, materials, and overall identity. Do not redesign or reinterpret the product.\n\nImage layout:\n- Canvas orientation: portrait\n- Aspect ratio: 3:4\n- Background: warm, neutral paper-textured surface\n- Structure: lifestyle hero image in the upper half, technical specification section in the lower half\n\nUpper half (lifestyle product image):\n- Composition: product centered in the upper area, dominant in scale, with generous negative space around it\n- Environment: minimalist architectural interior\n- Lighting: natural daylight entering at an angle from the side, soft but with high-contrast shadows\n- Floor: subtle concrete or stone surface\n- Background wall: textured plaster\n- Render style: editorial lifestyle photography, highly realistic, warm, low-saturation, premium tones\n\nLower half (technical specification panel):\n- Layout: modular grid, clean, precise, architecturally aligned\n\nTechnical drawings:\n- Position: lower-left and center areas\n- Style: architectural line drawings\n- Views: front view, side view, three-quarter section, or outline view\n- Projection: orthographic\n- Line style: muted red or sepia, fine technical lines\n- Annotations: dimensions and construction callouts, using neutral technical labels with low information density and an editorial feel\n\nMaterial board:\n- Position: lower-right area\n- Content: 3–4 square or rectangular swatches derived from the product’s actual materials\n- Example material types: fabric, leather, metal, wood, plastic\n- Labels: small editorial-style descriptive text, professional and refined in tone\n\nTypography:\n- Style: minimalist, intuitive editorial type\n- Usage: only for subtle descriptive text, no large headings\n- Color: soft black or dark brown\n\nOverall style:\n- Mood: design product catalog / product design journal\n- Aesthetic: architectural, premium, and serene\n- Avoid: clutter, vivid colors, strong branding, overly decorative graphics\n\nConstraints:\n- Do not change the product design\n- Do not invent new materials\n- Do not add a brand logo unless it is already present in the reference image\n- Do not use perspective distortion in the technical drawings"
+  },
+  "kkkm-gemini-2016995999554670918": {
+    "body": "Product name: “Submerged Product Effect”\nVersion: 10.0 Final\n\nCustom instructions: customize your {{product}} and gradient colors. The product is submerged deep in a thick, opaque liquid.\n\nProduct description: {{product}}\nDark gradient: {{dark_gradient}}\nLight gradient: {{light_gradient}}\n\nStyle setup: high-end luxury product photography, low-angle view, the nearly horizontal product submerged deeper at one end than the other, with only a smooth gradient background.\nAspect ratio: 4:5\nCamera angle: low-angle upward view of the nearly horizontal product, with one end deep in the liquid.\n\nPrompt construction:\nMain subject: the product lies nearly horizontally, with the far or lower end submerged deeper in thick, opaque liquid, creating an asymmetrical submersion line; one end is completely hidden beneath the liquid, and 70-80% of the product is not visible.\n\nProduct inside the liquid, not on the surface: the product is entirely within the liquid, surrounded and submerged by it, with no surface supporting the product; the product must not float on the surface or on anything.\n\nLiquid medium: thick, viscous, matte, 100% completely opaque liquid with gradient color. The liquid and background share the same gradient, with no other color elements. The liquid is completely still, calm, and smooth, with no ripples, waves, or texture.\n\nNo platform or surface: absolutely no platform, surface, or floor beneath the product; the liquid itself is the gradient, and they are one continuous whole, with only a smooth gradient from {{dark_gradient}} to {{light_gradient}}.\n\nGradient-only background: the exact gradient runs from {{dark_gradient}} at the bottom right to {{light_gradient}} at the top left; these two are the only colors in the entire image.\n\nProduct framing: the visible portion (the 20-30% above the liquid surface) must be fully contained in the frame; do not crop any edge of the product.\n\nNo blur or ghosting: the submerged portion is completely hidden by the opaque liquid; no motion blur, Gaussian blur, or ghosting.\n\nCamera view: camera positioned below the product, looking slightly upward; no overhead or flat-lay view.\n\nCritical restrictions: absolutely prohibit, including but not limited to, the product sitting on a surface / platform, a purple platform, a surface of another color supporting the product, or symmetrical submersion.\n\nNegative constraints: including but not limited to product on a surface, product on a platform, purple platform, warm-toned background, geometric background elements, cropped product, or image borders.",
+    "fields": [
+      {
+        "id": "product",
+        "label": "Product",
+        "defaultValue": "product"
+      },
+      {
+        "id": "dark_gradient",
+        "label": "Dark gradient color",
+        "defaultValue": "#09080E"
+      },
+      {
+        "id": "light_gradient",
+        "label": "Light gradient color",
+        "defaultValue": "#AEB4C2"
+      }
+    ]
   }
 }
