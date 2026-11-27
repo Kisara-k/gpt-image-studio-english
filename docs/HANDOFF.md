@@ -21,18 +21,18 @@ Translate all 947 Prompt Library bodies into English and identify useful editabl
 
 ## State
 
-- [verified] The working catalog contains 499 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vitest validates source IDs, line and blank-line layout, and field-token/default consistency for every populated record.
-- [verified] Desktop and mobile browser smoke tests against the code at `310c6d0` exercised a synthetic entry with two fields. Defaults, in-place edits, Copy, Use, Append, language persistence, fallback, and draft reset passed. The browser intercepted clipboard writes and remote sample images were unavailable.
+- [verified] The working catalog contains 659 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vite SSR confirms there are no extra IDs and validates default-rendered line layout, field-token/declaration parity, field IDs, and single-line defaults.
+- [verified] Desktop browser checks exercised a real translated entry (`image2hub-bichon-shop`). The editable app name updated the English preview; Use and Append inserted the rendered text; Copy displayed its success toast. The current browser bridge does not expose a viewport override, so this real-entry check was not repeated at mobile width. Earlier desktop/mobile smoke tests at 1280 × 900 and 390 × 844 used synthetic entries.
 - [verified] Vitest checks the line and blank-line pattern, stable IDs, and matching declared field tokens for every populated entry. Those data checks start with zero English records. Synthetic fixtures exercise the translated path, including repeated values and literal text.
 
 ## Done since last handoff
 
-- `ccbe95b` added the first 47 English body records. The current checkpoint adds 452 more directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
+- `ccbe95b` added the first 47 English body records. A later checkpoint added 452 more; this checkpoint adds another 160 directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
 - `310c6d0` restored the long-value form control and draft resets, cleared the pilot bodies, and added the source layout and field placement checks. `8114c4f` established the language preference and shared preview and action logic.
 
 ## In progress
 
-English body authoring is in progress. 499 records are reviewed in the working tree; 448 normalized IDs remain.
+English body authoring is in progress. 659 records are reviewed in the working tree; 288 normalized IDs remain.
 
 ## Working tree
 
@@ -60,7 +60,7 @@ None.
 
 Run `npm run build` before `npm test`. Start the browser app with `npm run dev`.
 
-On 2026-11-27 at 489 entries, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. The subsequently integrated Q16 batch passed its independent normalized-source ID, line-layout, field-token, and default checks. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; real translated entries have not yet been checked in the browser.
+On 2026-11-27 at 659 entries, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. Vite SSR confirmed 659 catalog entries against 947 normalized prompts, with zero extras and no field or default-layout errors. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; a real translated entry passed at desktop width, but the current browser bridge cannot set mobile viewport dimensions.
 
 ## Gotchas
 
