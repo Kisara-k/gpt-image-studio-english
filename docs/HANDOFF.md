@@ -1,7 +1,7 @@
 ---
 updated: 2026-11-27
 branch: codex/english-localization
-commit: 558c9ac
+commit: e1ebee0
 history: []
 plan: docs/english-localization-plan.md
 ---
@@ -21,18 +21,18 @@ Translate all 947 Prompt Library bodies into English and identify useful editabl
 
 ## State
 
-- [verified] The working catalog contains 860 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vite SSR confirms there are no extra IDs and validates default-rendered line and blank-line layout, field-token/declaration parity, field IDs, and single-line defaults.
+- [verified] The working catalog contains all 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vite SSR confirms exact ID coverage, no extras, and valid default-rendered line and blank-line layout, field-token/declaration parity, field IDs, and single-line defaults. `src/lib/promptTemplates.ts` is unchanged.
 - [verified] Desktop browser checks exercised a real translated entry (`image2hub-bichon-shop`). The editable app name updated the English preview; Use and Append inserted the rendered text; Copy displayed its success toast. The current browser bridge does not expose a viewport override, so this real-entry check was not repeated at mobile width. Earlier desktop/mobile smoke tests at 1280 × 900 and 390 × 844 used synthetic entries.
 - [verified] Vitest checks the line and blank-line pattern, stable IDs, and matching declared field tokens for every populated entry. Those data checks start with zero English records. Synthetic fixtures exercise the translated path, including repeated values and literal text.
 
 ## Done since last handoff
 
-- `ccbe95b` added the first 47 English body records. A later checkpoint added 452 more; subsequent reviewed batches raised the catalog to 779. The current reviewed working batch adds another 81 directly authored records, including structured prompts, image-editing prompts, and lifestyle and product photography.
+- `ccbe95b` added the first 47 English body records. A later checkpoint added 452 more; subsequent reviewed batches raised the catalog to 779 and then 860. The final reviewed batches add the remaining 87 records, completing the catalog with structured prompts, image-editing prompts, and lifestyle, product, and portrait photography.
 - `310c6d0` restored the long-value form control and draft resets, cleared the pilot bodies, and added the source layout and field placement checks. `8114c4f` established the language preference and shared preview and action logic.
 
 ## In progress
 
-English body authoring is in progress. 860 records are reviewed in the working tree; 87 normalized IDs remain.
+English body authoring is complete. All 947 normalized IDs are covered and validated.
 
 ## Working tree
 
@@ -40,13 +40,13 @@ Single worktree on `codex/english-localization`, with no upstream configured. Ex
 
 ## Next steps
 
-1. Continue translating normalized IDs from `BUILT_IN_PROMPT_TEMPLATES` in `src/lib/promptTemplates.ts`; do not assume raw seed prompts match the normalized source.
-2. Compare rendered defaults with each normalized original line by line, and check field placement and literal image text. Commit meaningful reviewed batches on this branch and update this handoff.
-3. Continue until all 947 IDs are covered. Verify exact ID coverage, original text integrity, structure, and field tokens. Run the build before the full test suite, then check Preview, Use, Append, and Copy with real translated entries at desktop and mobile widths.
+1. Translation, field annotation, exact ID coverage, default-rendered line and blank-line checks, and field-token validation are complete.
+2. `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files.
+3. A real translated entry passed desktop checks for the editable form, Preview, Use, Append, and Copy. The real-entry mobile-width check remains open because the current browser bridge cannot set a viewport size.
 
 ## Blockers and open questions
 
-None.
+The real translated-entry mobile-width check remains unverified. The available CUA browser bridge does not expose a viewport override; the earlier 390 × 844 smoke check used a synthetic entry.
 
 ## Relevant files and records
 
@@ -60,7 +60,7 @@ None.
 
 Run `npm run build` before `npm test`. Start the browser app with `npm run dev`.
 
-At the prior 659- and 779-entry checkpoints, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. At 860 entries, Vite SSR confirmed the catalog against 947 normalized prompts, with zero extras and no field, token, or default-layout errors. The final build and full test suite remain to be run after all 947 records are complete. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; a real translated entry passed at desktop width, but the current browser bridge cannot set mobile viewport dimensions.
+At the 659-, 779-, and 947-entry checkpoints, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. Final Vite SSR validation confirmed 947 catalog entries against 947 normalized prompts, with zero missing IDs, zero extras, and no field, token, or default-layout errors. The original prompt catalog is unchanged. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; a real translated entry passed the form and action checks at desktop width. The current browser bridge cannot set mobile viewport dimensions.
 
 ## Gotchas
 

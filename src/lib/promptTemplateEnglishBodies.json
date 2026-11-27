@@ -9134,5 +9134,571 @@
   },
   "youmind-36839": {
     "body": "Based on the reference image, create a charming transition from realism to watercolor. In the image, a cute toddler wearing a yellow sun hat, a light-blue checked romper, yellow socks, and dark sandals crouches curiously on a quiet country path and interacts with three white ducks. Lush green grass borders the path, homes are visible in the distance, and soft daylight creates a peaceful rural atmosphere. In the lower half, transform the same scene into a delicate hand-painted watercolor on textured beige paper. Preserve the toddler's pose and outfit, the ducks' positions, and the original composition. Use soft watercolor washes, fine pencil outlines, touches of pale pink-blue and sage green, loose brushstrokes, and minimal hand-drawn grass details. Elegant minimalist storybook aesthetic, warm paper texture, generous negative space, cozy and soothing mood, high detail, vertical 4:5 composition.\n\nBased on the reference image, create a beautiful transition from realism to watercolor. In the image, a fluffy, adorable golden retriever sits on a lush green lawn, looking directly at the camera with bright, lively brown eyes. It happily has its mouth open with a little pink tongue out. Capture its soft, fluffy fur, rounded ears, furry tail, and friendly nature in warm natural sunlight, with a softly blurred, beautiful rural landscape in the background. In the lower half, transform the dog into a delicate watercolor painting on textured beige paper. Preserve its facial features, coat color, expression, and overall silhouette. Use loose golden-beige watercolor washes, fine pencil outlines, soft paint splashes, sage-green strokes for the grass, and light-blue brush accents. Minimalist hand-drawn illustration, charming children's-storybook style, natural paper texture, soft pastel palette, generous negative space, cozy and comforting mood, vertical 4:5 composition."
+  },
+  "kkkm-gemini-2015125749804454100": {
+    "body": "Reference image: Use the attached image as the sole and exact source for the scene layout, object placement, and composition. Do not reinterpret or replace the scene.\n\nConcept: Rebuild the attached scene as a miniature scale model, preserving the original spatial relationships and presenting a clean, collectible-scale landscape.\n\nEnvironment: A tabletop miniature model; use a sculpted base that naturally supports all objects without an enclosing structure, with clean, minimalist, slightly beveled edges. The background is a seamless pure-white studio backdrop, with no environmental elements beyond the miniature's base.\n\nObjects and elements: Keep every object in the same relative position as in the reference image. The main elements include the exact vehicles, buildings, props, and terrain visible in the reference. Simplify details to a miniature scale while remaining faithful to the originals. Include people only if they appear in the reference, styled as miniature figurines with no realistic facial detail.\n\nComposition: Use an isometric or slightly top-down 3/4 view. Show the entire miniature centered and fully in frame; do not zoom in or use cinematic cropping.\n\nCamera: Equivalent to a 35mm–50mm lens; convey the realism of a miniature model, with no distortion.\n\nLighting: Soft studio lighting from above and at a slight angle. Keep only subtle contact shadows beneath objects; avoid dramatic lighting, spotlights, or cinematic contrast.\n\nMaterials and style: Use smooth matte or lightly satin surfaces and high-quality scale-model materials. The overall aesthetic is clean, modern, and premium miniature modeling.\n\nQuality control: The image should be exceptionally clear, with no grain, noise, or motion blur.\n\nNegative prompt: Glass domes, display boxes, museum cases, transparent cubes, protective covers, glass reflections, labels or nameplates, text overlays, cluttered backgrounds, cinematic blur."
+  },
+  "kkkm-gemini-2004275556612034681": {
+    "body": "{\n  \"image_prompt\": {\n    \"subject\": {\n      \"gender\": \"male\",\n      \"age\": \"young adult\",\n      \"appearance\": {\n        \"facial_features\": \"well-defined\",\n        \"hair\": \"messy dark hair\",\n        \"expression\": \"confident, slightly nervous\"\n      },\n      \"outfit\": {\n        \"jacket\": \"black blazer\",\n        \"shirt\": \"white shirt with the collar slightly open\",\n        \"tie\": \"loosely knotted red striped tie\"\n      }\n    },\n    \"style\": \"hyperrealistic 8K portrait\",\n    \"scene\": {\n      \"background\": \"deep red background\"\n    },\n    \"lighting\": {\n      \"type\": \"dramatic cinematic lighting\",\n      \"colors\": [\"red\", \"black\"],\n      \"effect\": \"emphasize the contours of the face, jawline, and neck\"\n    },\n    \"mood\": \"powerful, emotional, stylish, cinematic\"\n  }\n}"
+  },
+  "kkkm-gemini-2021802996003483948": {
+    "body": "A surreal, fantasy-style digital artwork depicting a floating island castle made of multiple slices of tomato, blending cinematic realism with dreamlike whimsy. At the center is a giant heirloom tomato, sliced into layers and suspended in the air to form an island; one version has its top slice slightly lifted like a lid, while another presents a complete stacked tower. A white-and-blue Gothic fairytale castle with soaring spires stands on the topmost tomato layer. Details include waterfalls cascading from the edges of the tomato slices into the clouds below; exposed tomato seeds releasing steam or mist; green plants, shrubs, and miniature trees growing between the layers; birds circling around; and highly realistic tomato flesh, with visible seeds and moisture. The background is a soft pink-and-blue gradient sky, with pink and sky-blue clouds creating an ethereal cinematic atmosphere. In the foreground is a delicate porcelain bowl with a gold rim, with mountain peaks emerging above a sea of clouds inside it. Set the scene in a dreamy fantasy world floating high in the sky. The artistic style blends surrealism and digital fantasy art, influenced by fairytale concept art, cinematic matte paintings, and high-end 3D rendering. Use soft golden-hour sunlight, high-key lighting, and a faint glow. The palette features vivid tomato red, misty pink, sky blue, gold accents, and rich dark green. Contrast realistic organic textures with smooth fantasy architecture. Use a centered vertical composition, a low-angle hero shot, 8K resolution, extreme detail, photorealism, Octane rendering, and cinematic depth of field, with qualities including high detail, hyperrealism, a cinematic feel, fantasy concept art, and exceptional sharpness."
+  },
+  "kkkm-gemini-2011627064353571014": {
+    "body": "Based on the user's profile, dress the subject in the clothing from the user's uploaded reference. Her hair is arranged in an extraordinarily elaborate, luxurious traditional high updo. She wears an enormous golden phoenix crown adorned with many delicate hairpins, dangling strings of red gems, and long, sparkling tassels. Show her from a three-quarter rear-side angle, looking back toward the viewer with an elegant, ethereal expression. She lightly holds a translucent orange silk ribbon or sleeve that streams toward the camera, creating a sense of motion.\n\nClose-up shot, approximately 85mm focal length, f/1.2 aperture, blurred background. Align the subject and background artfully so her outfit visually echoes the Forbidden City architecture. Include out-of-focus flowing fabric and falling snowflakes in the foreground to add depth. Compose her face according to the rule of thirds.\n\nEye-level camera angle, slightly tilted to capture the twist of her body.\n\nNighttime in snowy weather. The main light source is the magnificent, glowing Forbidden City architecture behind her, creating rim light and a halo effect. Use flash fill from the front-left to show her skin tone clearly against the dark background.\n\nFujifilm color tones, film texture, and rich, vivid color. The palette centers on vermilion, burnt orange, and gold, contrasted with falling white snow and the black of the deep night sky. High saturation and a strong festive atmosphere.\n\nThe overall atmosphere is solemn, mythic, and ethereal, capturing the fantastical mood of a Lantern Festival in the Forbidden City on a snowy night. The central narrative focuses on the connection between the “human phoenix” and the “spirit of the palace.”\n\nNegative prompt: Unrealistic features, anatomical errors, stiff poses, over-processing, harsh lighting, blurry face, low resolution, poor composition, distorted hands, extra fingers, missing limbs, watermark, text, modern clothing, daylight."
+  },
+  "kkkm-gemini-2004163365942579563": {
+    "body": "{\n  \"image_prompt\": {\n    \"reference_face\": \"use the uploaded face and preserve 100% of the identity\",\n    \"edit_mode\": \"face editing based on the uploaded reference\",\n    \"style\": \"hyperrealistic, high-definition portrait\",\n    \"subject\": {\n      \"gender\": \"male\",\n      \"expression\": \"subtle smirk (a slight smile on one side), confident and stylish\",\n      \"appearance_changes\": {\n        \"outfit\": \"black shirt\",\n        \"accessories\": \"wireless earbuds hanging around the neck\"\n      }\n    },\n    \"lighting\": {\n      \"type\": \"vibrant cinematic color grading\",\n      \"colors\": {\n        \"left_side\": \"red light\",\n        \"right_side\": \"green light\"\n      },\n      \"emphasis\": [\n        \"skin texture\",\n        \"beard contours\",\n        \"defined jawline\",\n        \"hair detail\"\n      ]\n    },\n    \"background\": {\n      \"style\": \"solid gradient\",\n      \"gradient\": \"yellow fading to dark\",\n      \"mood_support\": true\n    },\n    \"details\": {\n      \"focus\": \"dramatic lighting contrast on the face\",\n      \"realism\": \"sharp, highly detailed skin, beard, and hair texture\",\n      \"mood\": \"modern, bold, striking, stylish attitude\"\n    }\n  }\n}"
+  },
+  "kkkm-gemini-2001140411134566700": {
+    "body": "{\n  \"render_goal\": \"Create a realistic party-scene portrait with shallow depth of field and the subject fully in focus\",\n\n  \"subject\": {\n    \"identity\": \"the same man as in the reference image\",\n    \"face_match\": \"an exact match\",\n    \"expression\": \"relaxed and confident, with a slight smile\",\n    \"attitude\": \"composed, at ease, socially comfortable\"\n  },\n\n  \"wardrobe\": {\n    \"style\": \"casual partywear\",\n    \"outfit\": \"a fitted T-shirt or casual shirt with loose trousers\",\n    \"look\": \"clean, modern, understated\"\n  },\n\n  \"scene\": {\n    \"environment\": \"indoor party or lounge setting\",\n    \"background_people\": \"several men and women socializing\",\n    \"background_focus\": \"strongly blurred, beautiful bokeh, with no visible facial details\",\n    \"vibe\": \"lively but intimate\"\n  },\n\n  \"lighting\": {\n    \"type\": \"minimal cinematic lighting\",\n    \"key_light\": \"a soft spotlight on the subject's face and upper body\",\n    \"ambient_light\": \"dim party lighting in the background\",\n    \"contrast\": \"clear separation between the subject and background\"\n  },\n\n  \"camera\": {\n    \"shot_type\": \"medium portrait\",\n    \"lens\": \"85mm\",\n    \"aperture\": \"f/1.8\",\n    \"depth_of_field\": \"very shallow\",\n    \"focus\": \"sharp focus on the subject only\"\n  },\n\n  \"style\": {\n    \"realism\": \"hyperrealistic photography\",\n    \"finish\": \"natural skin texture, cinematic color grading\",\n    \"restrictions\": [\"not an illustration\", \"not 3D\", \"not cartoon\"]\n  }\n}"
+  },
+  "kkkm-gemini-2018764499881537605": {
+    "body": "Hyperrealistic macro photography: A real [{{profession}}] is working at a desk inside a tall, vertical rectangular glass cube. Use a centered composition; the glass structure occupies about 80% of the image's vertical height, with just enough minimalist, soft-blue negative space around it. The camera distance is a steady medium close-up.\n\nComposition details: The two glass walls facing the camera are completely transparent and empty, ensuring a clear view of the interior. The other two interior walls, facing away from the camera, are densely covered from floor to ceiling with hundreds of [{{profession_items}}], creating an intensely “busy” work atmosphere.\n\nInterior details: Accurately render [{{desk_items}}], along with a warm incandescent desk lamp casting a soft golden glow over the work area. The floor is polished white ceramic tile. Beside the desk are tall stacks of papers, scattered but orderly, open reference books, and [{{extra_items}}].\n\nRealism: The person is not a plastic model; show visible skin texture, natural hair, and realistic clothing folds. Every object inside should have a sharp, clear, high-contrast texture.\nLighting and style: Bright studio lighting, crisp shadows, macro-photography style, minimalist soft-blue background. 8K resolution, extreme detail, and exceptionally sharp focus.",
+    "fields": [
+      {
+        "id": "profession",
+        "label": "Profession or identity",
+        "defaultValue": "profession or identity"
+      },
+      {
+        "id": "profession_items",
+        "label": "Profession-related items",
+        "defaultValue": "specific items related to the profession, such as sticky notes, charts, blueprints, colorful mood boards, or small Pantone color cards"
+      },
+      {
+        "id": "desk_items",
+        "label": "Desk items",
+        "defaultValue": "specific desk items"
+      },
+      {
+        "id": "extra_items",
+        "label": "Additional items",
+        "defaultValue": "specific items"
+      }
+    ]
+  },
+  "kkkm-gemini-2002963262812586000": {
+    "body": "A dreamy, cinematic augmented-reality visual, with many floating Spotify player interface cards orbiting around the central figure (the person shown), forming a complete three-dimensional spatial composition. Carefully arrange each music-player card at a different distance. Some should sit prominently in front of the figure and slightly overlap the subject; the rest float behind and to either side. Use authentic Apple Music / Spotify interface elements, including playback progress indicators, and show songs performed by [{{artist}}]. Give every card smooth rounded corners, subtle angled perspective, and a semi-transparent frosted-glass texture. Soft, diffused glow radiates from the edges and blends naturally with the scene's ambient light, creating just the right cinematic bloom. Use a cool-to-neutral palette with rich, delicate shadow detail; let the album covers add subtle bursts of color. Use medium-high contrast, gradual highlight transitions, and refined depth of field: nearby cards stay sharp, while distant cards are softly blurred, with restrained motion-enhancing detail. Keep the subject realistic, centered, and naturally integrated into their real physical surroundings.",
+    "fields": [
+      {
+        "id": "artist",
+        "label": "Artist name",
+        "defaultValue": "Artist Name"
+      }
+    ]
+  },
+  "kkkm-seedream-100164": {
+    "body": "The subject is a creative poster themed around Qixi (Chinese Valentine's Day, QiXi). Its elements blend traditional Chinese aesthetics with a modern feel. Use a pink-gradient background. At the center is a three-dimensional scene composed of silver metal branches, pink flowers, two flying magpies, a blue decorative panel, silver rocks, pink lanterns, and openwork lamps; a water reflection appears below. At the bottom, display the silver 3D art lettering “星河鹊语” alongside the English text “THE NIGHT OF SEVENTH EVENING,” creating a romantic Qixi promotional atmosphere.\nIn the text treatment, blend traditional Chinese artistic typography with clear print lettering. Give “星河鹊语” a distinctive design, with silver letters standing out against the pink-gradient background. Keep the romantic display type “THE NIGHT OF SEVENTH EVENING” clear, conveying the romance and cultural character of Qixi.\nUse a guochao C4D style, with pink, silver, and blue as the main colors. The metallic textures and gradient background feel modern, while traditional Chinese elements (magpies, lanterns, and decorative panels) add a traditional quality. Make the overall style suitable for Qixi cultural products and guochao promotion. Use the central 3D scene as the focal point, with text layered at the top and bottom to emphasize the holiday theme of 星河鹊语.\nAt the top center, simply write the small serif text “Doubao · Infinite Creativity”; below it, add the small Song-style text “即梦美学 x 无限创意,” with fine lettering integrated into the image. Give the typography a 3D wraparound feel."
+  },
+  "kkkm-gemini-2017116469692453116": {
+    "body": "Create a highly detailed isometric 3D interior miniature model of an off-grid sustainable home in [{{setting}}], designed in harmony with the local climate and ecosystem.\n\nDesign a multi-zone structure to address [{{climate_challenge}}]: [{{layout}}]. Show its integration with the natural environment through [{{adaptive_features}}].\n\nInclude a human figure for scale: one person is [{{activity}}]. Use material and spatial transitions to clearly indicate [{{functional_zones}}].\n\nEcological materials: Use [{{materials}}], clearly showing their textures and details.\n\nNatural-lighting strategy: [{{primary_light}}] creates [{{lighting_effect}}], supplemented by [{{secondary_lighting}}] to convey [{{time_or_season}}]. Show [{{ambient_phenomenon}}].\n\nVisible [{{environment}}] adaptations: [{{sustainable_systems}}]. [{{unique_solution}}].\n\nView: A sectional isometric view showing [{{section_reveals}}]. Ultra-high-definition detail, educational sustainability visualization, a palette of [{{environmental_colors}}], and a gradient background from [{{bottom_color}}] to [{{top_color}}].\n\nInfographic annotation layer:\nAdd professional labels with fine leader lines pointing to 5-7 key elements: sustainable systems, materials, climate adaptations, and functional zones. Include a simple diagram of [{{flow_paths}}]. Add temperature or seasonal indicators where applicable. Use a modern sans-serif typeface, high contrast, and balanced layout. The overall style blends architectural drawing with educational infographic aesthetics.",
+    "fields": [
+      {
+        "id": "setting",
+        "label": "Environment or location",
+        "defaultValue": "environment or location"
+      },
+      {
+        "id": "climate_challenge",
+        "label": "Climate challenge",
+        "defaultValue": "climate challenge"
+      },
+      {
+        "id": "layout",
+        "label": "Basic layout and key spaces",
+        "defaultValue": "describe the basic layout and key spaces"
+      },
+      {
+        "id": "adaptive_features",
+        "label": "Adaptive features",
+        "defaultValue": "specific adaptive features"
+      },
+      {
+        "id": "activity",
+        "label": "Person's activity",
+        "defaultValue": "performing a related activity"
+      },
+      {
+        "id": "functional_zones",
+        "label": "Functional zones",
+        "defaultValue": "functional zones"
+      },
+      {
+        "id": "materials",
+        "label": "Local or recycled materials",
+        "defaultValue": "3-5 local or recycled materials"
+      },
+      {
+        "id": "primary_light",
+        "label": "Primary light source",
+        "defaultValue": "primary light source"
+      },
+      {
+        "id": "lighting_effect",
+        "label": "Lighting effect",
+        "defaultValue": "lighting effect"
+      },
+      {
+        "id": "secondary_lighting",
+        "label": "Secondary lighting",
+        "defaultValue": "secondary lighting"
+      },
+      {
+        "id": "time_or_season",
+        "label": "Time of day or season",
+        "defaultValue": "time of day or season"
+      },
+      {
+        "id": "ambient_phenomenon",
+        "label": "Ambient-light phenomenon",
+        "defaultValue": "ambient-light phenomenon"
+      },
+      {
+        "id": "environment",
+        "label": "Climate or environment",
+        "defaultValue": "climate or environment"
+      },
+      {
+        "id": "sustainable_systems",
+        "label": "Sustainable systems",
+        "defaultValue": "3-5 specific sustainable systems, such as water, energy, ventilation, thermal management, or waste processing"
+      },
+      {
+        "id": "unique_solution",
+        "label": "Solution to a unique challenge",
+        "defaultValue": "a solution to the unique environmental challenges"
+      },
+      {
+        "id": "section_reveals",
+        "label": "Section view details",
+        "defaultValue": "what the section reveals"
+      },
+      {
+        "id": "environmental_colors",
+        "label": "Environment-appropriate colors",
+        "defaultValue": "colors appropriate to the environment"
+      },
+      {
+        "id": "bottom_color",
+        "label": "Gradient bottom color",
+        "defaultValue": "bottom color"
+      },
+      {
+        "id": "top_color",
+        "label": "Gradient top color",
+        "defaultValue": "top color"
+      },
+      {
+        "id": "flow_paths",
+        "label": "Flow paths",
+        "defaultValue": "related flow paths: water/energy/air"
+      }
+    ]
+  },
+  "kkkm-gemini-2010446114164744676": {
+    "body": "Input variable: [{{band_album}}]\n\nSystem instructions:\nAct as a music historian and set designer to create a 2x2 grid of “audiovisual miniature scenes.”\n\n1. **Curation logic (dig deep for hidden gems)**:\n   - Analyze the input: Identify the input band's genre and sonic qualities (for example: Pink Floyd = psychedelic/progressive rock, atmospheric and surreal).\n   - Select 4 under-the-radar albums/artists: Find four overlooked works with the same sonic DNA but distinct styles (for example: King Crimson, Porcupine Tree, Yes, and The Alan Parsons Project).\n   - Materialize the sound: Define a “sound material” for each album:\n     - Heavy metal: rusted iron and fire\n     - Synth-pop: neon glass and chrome\n     - Folk: mossy wood and candlelight\n     - Progressive rock: surreal marble and floating stones\n\n2. **Immutable container (vinyl stage)**:\n   - Base: Build each miniature scene on a spinning vinyl record that serves as its circular stage floor.\n   - Turntable: Place the record on a high-end audio turntable or wooden speaker cabinet.\n   - Label: Print the artist and album names clearly on the record's center label, in sharp, legible type.\n\n3. **Composition (make the sound visible)**:\n   - Key requirement: Do not recreate album covers. Build a world that makes people “hear the music.”\n   - Structure: Architecture rises from the grooves of the vinyl record, such as a wall of amplifiers, floating surreal prisms, a crumbling brick wall, or a forest of microphone stands.\n   - Atmosphere: Use particle effects to visualize sound waves, such as floating notes made of smoke, vibrating liquid surfaces, or shattered glass suspended in the air.\n   - Figures: Miniature band members at a 1:87 scale perform in this surreal landscape.\n\n4. **Visual language (each panel)**:\n   - Panel A: Album 1 (emphasize surrealism/contrast in scale)\n   - Panel B: Album 2 (emphasize technology/mechanical elements)\n   - Panel C: Album 3 (emphasize natural/organic textures)\n   - Panel D: Album 4 (emphasize light and shadow/color)\n\n5. **Lighting and atmosphere**:\n   - Concert lighting: Illuminate each box with stage lighting, including spotlights, laser beams, and stage haze.\n   - Depth of field: Shallow depth of field (tilt-shift effect) to make the vinyl record look enormous.\n   - Background: Seamless slate gray, to focus attention on the colors in the image.\n\nOutput: 2x2 grid layout, hyperrealistic miniature-scene design, 8K resolution, “audiophile-grade” aesthetic.",
+    "fields": [
+      {
+        "id": "band_album",
+        "label": "Band or album",
+        "defaultValue": "insert band/album"
+      }
+    ]
+  },
+  "kkkm-gemini-2001609137290187000": {
+    "body": "A hyperrealistic, ultra-wide desert scene at golden hour near Egypt's Giza Plateau. An enormous inverted pyramid, tip pointing downward, dominates the horizon on an unimaginable scale. Its massive upper edge stretches for miles, with sloping faces converging inward to a needle-like point that hovers above the sand, casting a vast hollow shadow beneath it. The surface is made of ancient limestone blocks with dark granite inlays: giant stepped courses, wind-eroded edges, sand-scoured marks, and thin bands of hieroglyphs, barely visible when sunlight skims across the stone. Add tiny scale references in the distance: a line of tourists like ants, a few small buses and off-road vehicles parked far away, a camel caravan crossing the flats, and scattered survey flags. Heat haze and dust soften the distant edges. Dunes climb up along the boundary between the base of the stone structure and the desert; trickling sand pours down its seams like slow waterfalls. Pale sky, low-angle sunlight, strong side lighting, extreme HDR realism, crisp micro-textures, natural color grading, no glowing or energy effects."
+  },
+  "kkkm-gemini-2018562067033375224": {
+    "body": "“Day and Night” City Miniature Scene\n\nCreate a crisp, 45-degree top-down isometric miniature 3D scene showing the day-night divide of [{{location}}].\n\nUse soft, refined textures and realistic PBR materials, with warm daylight on one side and cool moonlight on the other.\n\nBuild a raised base with consistent geometry but different environmental details (lighting, activity, atmosphere) on each side.\n\nAdd tiny stylized figures showing different activities during the day and at night (no facial detail).\n\nUse a solid [{{background_color}}] background.\n\nAt the top center, show the large bold text [{{location}}], with “Day & Night” below it and a minimalist time-cycle icon beneath that.\n\nAll text should automatically adapt to the background contrast (white or black).",
+    "fields": [
+      {
+        "id": "location",
+        "label": "Location",
+        "defaultValue": "location"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      }
+    ]
+  },
+  "kkkm-gemini-2017820238314934756": {
+    "body": "Present a crisp, 45-degree top-down isometric miniature 3D split-screen scene showing two parallel worlds under [{{theme}}]: [{{world_a}}] and [{{world_b}}].\n\nUse soft, refined textures and realistic PBR materials, with contrasting lighting styles on the two sides.\n\nDesign a single raised base divided down the center, with mirrored layouts on both sides and subtle details crossing the boundary.\n\nAdd tiny stylized characters in each world, showing how they exist in their respective worlds (no facial details).\n\nUse a solid [{{background_color}}] background.\n\nAt the top center, show the large bold title [{{theme}}], with “Parallel Realities” below it and a minimalist abstract icon beneath that.\n\nAll text should automatically adapt to the background contrast (white or black).",
+    "fields": [
+      {
+        "id": "theme",
+        "label": "Theme",
+        "defaultValue": "theme"
+      },
+      {
+        "id": "world_a",
+        "label": "World A",
+        "defaultValue": "World A"
+      },
+      {
+        "id": "world_b",
+        "label": "World B",
+        "defaultValue": "World B"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      }
+    ]
+  },
+  "kkkm-gemini-2008488331903139800": {
+    "body": "Create a whimsical miniature world themed around [{{landmark}}], entirely hand-molded from colorful clay. Every element—buildings, trees, waterways, and urban features—should look handmade, with clearly visible fingerprints and natural clay texture. Use a playful, childlike style and vivid colors: a bright azure sky, fluffy cream-colored clouds, emerald-green trees, and buildings in warm yellow, orange, red, and blue. Every surface and soft curve should convey a distinct handmade quality.\nCapture the entire miniature landscape from a wide-angle view in a harmonious, cheerful composition. Do not include any text, words, or logos; represent the place only through recognizable architectural features rendered as sculptural clay elements. Image size 1080x1080.",
+    "fields": [
+      {
+        "id": "landmark",
+        "label": "Landmark",
+        "defaultValue": "landmark name"
+      }
+    ]
+  },
+  "kkkm-gemini-2019267462647439770": {
+    "body": "Miniature 3D Natural Wonder from a Country\n\nCreate an isometric miniature 3D model highlighting the natural wonder [{{natural_wonder}}] from [{{origin}}].\nUse a 40–45° top-down angle and organic, realistic PBR materials. Keep the lighting soft and atmospheric.\nThe raised base shows layers of terrain, vegetation, and surrounding geography. Add a small stylized explorer or wildlife, with no facial details.\nUse a solid [{{background_color}}] background.\nAt the top center, show [{{country}}] in bold; on the second line, show [{{natural_wonder}}], with a simple nature icon below. Automatically adjust the text to ensure contrast with the background.",
+    "fields": [
+      {
+        "id": "natural_wonder",
+        "label": "Natural wonder",
+        "defaultValue": "NATURAL WONDER"
+      },
+      {
+        "id": "origin",
+        "label": "Country or planet",
+        "defaultValue": "country/planet"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "BACKGROUND COLOR"
+      },
+      {
+        "id": "country",
+        "label": "Country name",
+        "defaultValue": "country name"
+      }
+    ]
+  },
+  "kkkm-gemini-2002037335161217500": {
+    "body": "A young man sits casually at the counter of a modern café, smiling as he holds a cup of iced coffee. Standing on the table is a cute 3D chibi character resembling him, with exaggerated proportions, a large head, expressive eyes, simplified facial features, and a smooth plastic- or clay-like material. The chibi character also holds a tiny cup of coffee. The scene includes warm pendant lights, a wooden café interior, shallow depth of field, and cinematic, realistic lighting, creating a warm image of a real person alongside a stylized 3D character. Vertical 9:16."
+  },
+  "kkkm-chatgpt-162": {
+    "body": "Create a realistic, high-end cocktail photograph: a frosted glass with a shiny salt rim, filled with crystalline ice cubes and garnished with dark-blue kale leaves and pale-pink edible flowers. Use moody, cinematic lighting, with soft highlights along the glass edges. Match the overall color, styling, background, and atmosphere to the visual tone of the specified Disney animated film, but do not directly copy any characters. At the bottom, write “Disney — [{{movie_title}}]” in elegant gold serif lettering. Vertical 9:16, ultra-detailed, photorealistic.",
+    "fields": [
+      {
+        "id": "movie_title",
+        "label": "Movie title",
+        "defaultValue": "MOVIE_TITLE"
+      }
+    ]
+  },
+  "kkkm-chatgpt-2026002312": {
+    "body": "Create a high-end beverage advertising poster: three cans of soda burst through a dynamic studio setup. One tropical-flavor can is accompanied by dramatic splashes and flying tropical fruit against a vivid orange-pink glow; a lemon-flavor can is splashed with cold water against a glowing, dynamic green background. Cover the cans with realistic condensation, motion-blurred water droplets, and refreshing fruity energy. Use deep orange, pink, and neon-green lighting, the commercial-photography look of a Canon 50mm lens, hyperrealistic textures, sharp details, and bright poster aesthetics. Aspect ratio 3:4."
+  },
+  "youmind-36761": {
+    "body": "A horizontal triptych comparison image on a deep navy background, evenly divided into three vertical panels. Each panel shows a photorealistic 3D render of a fantastical “space library” scene, illustrating different levels of prompt complexity.\n\nLeft panel: Label the bottom in white sans-serif type with “5 WORDS.” Use an exterior wide shot of a magnificent, ornate library building floating in deep space. A huge glass dome tops the building, with a galaxy visible inside; nebulae and stars surround it, and a water-like surface below reflects it.\n\nCenter panel: Label the bottom “25 WORDS.” Show the interior, looking out through an enormous curved window at a giant ringed planet (resembling Saturn). Tall wooden bookshelves line the interior walls. Place a comfortable leather armchair, a small table with a desk lamp, and a patterned rug on the polished floor.\n\nRight panel: Label the bottom “100 WORDS.” Show an interior close-up of a wooden desk with an open book, a brass banker’s lamp, and a globe. Behind it is an enormous arched window looking out at the same ringed planet and starry sky. Contrast the warm lamplight with the cool blue space beyond."
+  },
+  "youmind-36760": {
+    "body": "Two vertically connected rounded-rectangle panels are anchored by extremely thick, slightly wavy black hand-drawn outlines. White tabs span the panel edges, creating a striking paired module and a clear vertical rhythm. Organize content using Gestalt proximity and layout sections. Divide each panel into a stable two-column layout, image on the left and text on the right, with balanced visual weight. Read the right column from top to bottom, with the overall visual center of gravity at the junction between the two panels and their prominent large headlines. Keep the header area separate for the logo and main title. Connect images and text through juxtaposition and backing panels: reserve the left side for a character or thematic illustration on an irregular, rounded, light-colored clean base; on the right, lead with a prominent large headline and several lines of explanatory copy, accompanied by small line-drawn symbols that cue the content. Keep the type hierarchy clear throughout: bold, prominent large headlines; finer explanatory text with generous line spacing; and small type and symbols as rhythmic accents. Letterforms should be upright and easy to read, with clear counters, crisp terminals, and compact proportions, complementing the hand-drawn imagery. Maintain this hierarchy regardless of the amount of text; when there is too little text, add secondary small copy appropriate to the theme. Keep text edges clean and distinct from the hand-drawn lines, forming a crisp typographic layer. Negative space includes the gap between panels, the backing space around the illustration bases, reading gaps between lines of text, and a pause between the header and body. Keep all of these areas generous so the thick borders, illustrations, and headlines stand out clearly. Derive the illustrations from the supplied theme. In the left column, use a complete, focused, slightly tilted hand-drawn composition with simple subject contours, light dynamic details, and an upright center of gravity. Let the content occupy about half of the panel, concentrated mainly in the left column. The remaining area is a white or light-colored rounded base, flat panel color, and bottom margin; do not generate a scene. Use a mixed technique: continuous, slightly wobbly, thick black lines for borders and characters; clean, smooth digital flat color for large panel areas and localized illustration colors; and crisp typography to anchor the information area. The result should feel like an illustrated layout combining hand-drawn lines, digitally applied flat color, and clear typography. Keep the palette bright, vivid, saturated, and not glaring. Put the strongest color fields in the paired panels and echo them in local character colors. Pair warm light backgrounds with light color fields of varying brightness, using strong black-and-white line contrast to stabilize the hierarchy. Overall, create a warm, bright, approachable, energetic feel, like a combination of matte digital color blocks and dense marker lines. The hues may vary by theme, but the brightness, line weight, saturation, warm bias, and cheerful, friendly mood remain independent of the theme. Keep the overall character light, friendly, and orderly. The supplied theme, exact copy, purpose, and aspect ratio take priority; preserve the upper-and-lower panel grouping, image-left/text-right layout, thick black hand-drawn borders, image backing, clear type hierarchy, and bright, warm, rich palette.\n\n------\nTheme: educational poster about the water cycle"
+  },
+  "youmind-36722": {
+    "body": "For each uploaded photo, create a vertical 3:4 diptych divided into two equal, seamlessly joined halves. No dividing line, border, or collage effect. The overall style combines Swiss graphic design, experimental photography, and vintage print aesthetics.\n\nUpper half — original photo\nPreserve the original image's people, poses, setting, composition, perspective, lighting, and colors in full. Only subtle color grading and background extension are allowed. Add no text.\n\nLower half — seven experimental texture regions\nRepeat the original image in full. Directly overlay the image pixels with seven asymmetrical rectangular regions of varied sizes. They may cover nonessential details. Maintain visual continuity inside and outside every region. Strictly do not crop, scale, shift, copy, or redraw the image. Preserve all important visual focal points.\n\nSeven numbered techniques\n\n01. Reeded Glass: vertical optical refraction effect.\n\n02. Black-and-White Engraving: fine etched lines and crosshatching.\n\n03. American Stipple: black-and-white microdot texture.\n\n04. Vintage Halftone: CMYK print dots.\n\n05. Pixel Mosaic: square pixel blocks.\n\n06. Transparent Overlay: 2–4 layers of translucent overlays.\n\n07. Duotone Screen Print: two-color screen-print effect.\n\nDesign details\nAdd an extremely fine border, tiny corner-marker squares, and fine guide lines to identify each rectangular region. Label each technique with its number and English name. The image outside the seven regions must retain a realistic photographic look.\n\nStrict requirements\nNo logos, watermarks, extra images, or unnecessary decorative elements. Preserve the integrity of the original image and create a clean, premium magazine layout.\n\nOutput: one high-resolution vertical 3:4 poster, divided into two equal halves."
+  },
+  "youmind-36543": {
+    "body": "A split-screen comparison of two train-station scenes at dusk, separated by a thin vertical line. Left panel: a quiet, well-maintained train station named \"RIVERDALE\", with warm yellow lights beneath the platform canopy, a wooden bench, a round clock on the wall, clean concrete platform edges with yellow tactile paving, curved tracks stretching into the distance, a red signal light, and a brilliant orange-and-purple sunset above distant hills. Right panel: an abandoned, dilapidated train station named \"RAVENSBROOK\", with peeling paint, broken windows, weeds growing between cracked concrete platforms, rusty tracks, weathered wooden support beams, and a dark, eerie mood. Use a similar sunset sky, but make it darker and cloudier. Bottom labels: white text \"QUIET\" on a dark background beneath the left image, and white text \"ABANDONED\" on a dark background beneath the right image."
+  },
+  "youmind-36506": {
+    "body": "The abbot\nNeglects the wine cellar\nThe rats\nFeast on spoiled grapes\nAnd run rampant through the place\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish."
+  },
+  "youmind-36265": {
+    "body": "Goal: Create an educational infographic explaining [{{topic}}].\n\nCanvas: Vertical portrait layout with a deep navy background and a subtle starry night-sky texture at the top. Keep the style clean, modern, and information-rich, using gold and white text for high contrast.\n\nLayout:\n1. **Title:** Large serif headline \"THE MOST REMOTE PLACE ON EARTH IS IN THE OCEAN\" (with \"IN THE OCEAN\" highlighted in light blue). Below, add a brief introduction defining Point Nemo as the location farthest from land and mentioning its distance of 2,688 km (1,671 miles).\n2. **Center map:** A stylized world map centered on the South Pacific. Render continents in soft earth tones (green and brown) against deep-blue oceans. Labels: NORTH AMERICA, SOUTH AMERICA, EUROPE, ASIA, AFRICA, AUSTRALIA, and ANTARCTICA.\n3. **Data visualization:** Mark \"POINT NEMO\" in the ocean south of Easter Island with a bright yellow dot. Three dashed yellow arrows radiate from the point toward the nearest land and are labeled with distances: to Antarctica, \"2,688 km (1,671 miles)\"; to South America, \"2,754 km (1,711 miles)\"; and to Australia, \"2,966 km (1,843 miles)\".\n4. **Left information box:** A rectangular box containing a compass icon, the coordinates \"48°52.6'S 123°23.6'W\", and the nickname \"oceanic pole of inaccessibility\".\n5. **Bottom section:** A section titled \"WHY IS IT INTERESTING?\" with three columns, each containing an icon and text:\n   - Icon: satellite dish. Text: \"它是距离任何陆地最远的点，使其成为地球上最孤立的地方。\"\n   - Icon: space station/satellite. Text: \"航天器和国际空间站将其用作重新进入大气层或投放物体的最安全地点。\"\n   - Icon: ship. Text: \"它如此偏远，以至于最近的人类通常是宇航员——而不是水手。\"\n6. **Footer:** A closing line beside an Earth icon: \"尼莫点向我们展示，即使在我们探索充分的星球上，也有比陆地上任何地方都更偏远的地方。\"\n\nVisual style: Professional infographic design. Use a clear sans-serif typeface for body text and a serif typeface for the title. Ensure the map projection clearly emphasizes the point's isolation.",
+    "fields": [
+      {
+        "id": "topic",
+        "label": "Topic",
+        "defaultValue": "Point Nemo, the most remote place on Earth in the ocean"
+      }
+    ]
+  },
+  "youmind-36263": {
+    "body": "A realistic thermal-imaging photograph of a person standing indoors, captured by a FLIR camera. The subject wears a long-sleeved shirt and pants, rendered in a classic rainbow color palette: hot areas (face, hands, feet) appear white/yellow/red, while cooler areas (clothing, background) appear blue/purple. A digital overlay in the upper left displays \"2026-10-10 14:23:51\" and \"CAM 01 THERMAL\". A white \"FLIR\" logo is visible in the upper right. Along the far-right edge, add a vertical temperature scale ranging from 20.0°C at the bottom to 40.0°C at the top. The background shows a dimly lit room with a plant on the left and a doorframe on the right."
+  },
+  "youmind-36171": {
+    "body": "Create a split-screen graphic-design poster for the \"2025 春之清華藝術節\". The left side has a pure white background and displays vivid, flat-vector floral illustrations, including large daisies, pink lilies, blue hydrangeas, and purple lilacs. Arrange the Chinese text \"2025 春之清華藝術節\" vertically along the far left, with the English text \"Spring x Tsing Hua Arts Festival\" beside it. At the lower left, include four different event categories: \"音樂會暨大師班\", \"創作展覽\", \"藝術工作坊\", and \"研討論壇\". Give each category a specific date within 4/15–5/28 and a small QR code. On the right, show a soft-focus, dreamy version of the same floral arrangement against a warm, hazy cream background. At the top, display \"2025 Spring x Tsing Hua Arts Festival\" in large serif type, with the smaller line \"ART CULTURE PEOPLE IN BLOOM\" beneath it. At the lower right, show the date \"4.15 — 5.28\" and the logo \"TSING HUA UNIVERSITY\"."
+  },
+  "youmind-37244": {
+    "body": "Create a hyperrealistic, cinematic portrait of a mysterious young man from the year 2099, standing in a futuristic cyberpunk city on a rainy night.\n\n**Appearance:** A young adult man with tousled dark-brown hair and faint light-colored stubble, realistic natural skin texture, a defined jawline, and black round-frame glasses. His eyes glow an intense electric blue. Fine blue mechanical-circuit patterns are embedded at his right temple and cheek. His expression is calm, serious, wise, and mysterious. Keep natural human facial proportions and realistic facial detail.\n\n**Wardrobe:** He wears a premium black futuristic trench coat with a structured high collar, over a black high-neck technical garment. The coat has complex waterproof textures and metal fasteners, subtle glowing electric-blue light strips on the shoulders and lapels, and fine raindrops covering the surface. The outfit feels practical, expensive, and technologically advanced, without making him look like a full-body cyborg.\n\n**Environment:** A breathtaking futuristic megacity in 2099, lined with enormous glass skyscrapers and glowing cyan-blue architectural lines. Holographic billboards and floating digital ads overlap as aircraft weave and hover among the buildings. A huge glowing circular time portal radiates light behind the person on the right side of the image. A holographic display on the left shows the numbers \"2099\" and the words \"THE FUTURE IS NOW\". Wet streets reflect blue neon. In the distance, pedestrians walk in the rain under umbrellas.\n\n**Lighting and atmosphere:** Deep cinematic blue-cyan tones with subtle purple highlights; realistic reflections on wet surfaces, volumetric fog, and atmospheric perspective. Dramatic rim light outlines the person's hair and shoulders, while soft reflections glint on the glasses. Rain falls naturally throughout the scene, with individual droplets clearly visible on the face, hair, and coat.\n\n**Composition and lens:** Vertical 9:16 portrait, medium close-up from the chest up, person centered, head turned slightly, looking directly into the camera with a sharp gaze. Shallow depth of field, 50mm lens, f/1.8 aperture, sharply focused face, softly blurred futuristic background, cinematic perspective.\n\n**Visual quality:** Hyperrealistic anatomy, natural facial asymmetry, individually detailed hair strands, realistic skin pores, physically accurate rain and reflections, high dynamic range (HDR), professional science-fiction cinematography, high-end movie-poster aesthetics, refined production design, extremely detailed material textures, dramatic yet credible lighting, 8K-level detail.\n\n**Negative prompt:** cartoon, anime style, illustration, plastic skin, artificial face, exaggerated muscles, oversized eyes, distorted glasses, asymmetrical pupils, warped body structure, extra fingers, duplicate foreground people, blurred face, low resolution"
+  },
+  "youmind-37212": {
+    "body": "Cinematic high-angle wide-lens shot of two women in ornate traditional Chinese hanfu walking through a grand, dimly lit palace hall. Hazy mist fills the scene. Soft, warm candlelight reflects on the dark polished stone floor. The woman on the left wears a flowing long dress in deep red and off-white, with floor-length sleeves. Her hair is arranged in an elaborate bun adorned with gold ornaments. The woman on the right wears a similar style of dress in lighter peach-pink and beige tones and also has ornate hair accessories. In the background, towering columns and hanging lanterns gradually fade into the misty distance, creating a deep, mysterious sense of space. The lighting is rich, ethereal, and delicate, bringing out the texture of the silk and the floor's mirror-like reflections."
+  },
+  "youmind-37209": {
+    "body": "A highly photorealistic, cinematic action scene: a giant police robot battles a huge mechanical gorilla at a Japanese port. The police robot on the left has a black-and-white color scheme with red warning lights on its shoulders and head. Its head is made up of a complex sensor array. The chest armor and arms bear the text \"警視庁\" and \"MPD\". The enemy on the right is a massive mechanical gorilla covered in heavy dark-gray armor, with glowing red eyes and its jaws open in a roar. The two robots are locked in fierce combat as the gorilla slams a powerful fist into the police robot's shoulder, sending sparks and debris flying. In the lower-left foreground, a black-and-white Japanese police car is parked with \"警視庁 MPD\" written on its side and red lights flashing on its roof. In the lower-right foreground, a police officer wearing a helmet and tactical vest is seen from behind, raising a radio or camera in one hand. The back of the vest reads \"警視庁 MPD\". The background is a busy industrial port with scattered shipping containers and cranes, crossed by a large suspension bridge beneath a bright blue sky dotted with white clouds."
+  },
+  "youmind-37116": {
+    "body": "A photorealistic medium shot of a beautiful young Japanese woman standing at a boat-racing venue. She has long, wavy brown hair with bangs and wears a stylish gray-blue wrap dress with a pleated skirt and a tie belt. She wears black knee-high leather boots and carries a small black quilted handbag with a gold chain strap over her left shoulder. In her right hand, she holds up a white ticket reading \"BOAT RACE\" and some Japanese text, and smiles gently at the camera. Her left arm rests casually on a metal railing. The background is a sunny outdoor setting. A large screen shows \"BOAT RACE\" and race results, racing boats are visible on the water in the distance, and spectators in the stands are softly blurred. A blue sign on the railing to her left reads \"A-3\"."
+  },
+  "youmind-37119": {
+    "body": "A photorealistic vertical photograph of a gigantic bipedal heavy-duty robot standing in an outdoor city plaza. It is built from complex industrial machinery, with exposed gears and hydraulic pistons and clearly visible segmented armor panels in white and deep gray. Its head unit is equipped with multiple camera lenses, and its shoulders have red warning lights. The chest armor and arm components bear the text \"警視庁 MPD\". The robot's enormous mechanical hands hold a wooden pallet stacked with cardboard boxes marked \"災害支援物資\". A flatbed truck loaded with boxes of bottled water is parked beside the robot. Three police officers are on site, wearing helmets and dark-blue uniforms with \"警視庁 MPD\" printed on their backs: one officer directs work beside the truck bed, while the other two stand on the ground in the foreground. In the background is a large concrete building with the Japanese sign \"区立総合体育館\", meaning a municipal sports center, and several white tents marked \"災害支援\" nearby. Piles of green pipes or barricades are visible in the lower right."
+  },
+  "youmind-36955": {
+    "body": "A cinematic wide-angle shot of a solitary figure seen from behind, standing on a dark reflective surface. The person's silhouette is set against a huge, glowing golden structure shaped like an abstract letter \"B\" or a twisted ribbon, seemingly cast from polished metal and radiating warm light. This structure stands in front of a large glowing sphere, like a rising sun or a planet, bathing the entire scene in a soft halo. The atmosphere is futuristic and awe-inspiring, with a palette dominated by deep black and rich gold. Centered at the top of the image, display the text \"B.AI\" in a simple white sans-serif typeface."
+  },
+  "youmind-36958": {
+    "body": "A gigantic bipedal police robot stands on a rainy Tokyo street, towering into the sky. It is assembled from heavy industrial machinery, with exposed gears and hydraulic pistons, while thick black cables connect its segmented white armor panels. It has no human face; instead, its head is a rectangular sensor array densely packed with camera lenses. Red warning lights flash continuously on its shoulders and chest. The white armor plates on its torso and thighs are stenciled in black with \"警視庁 MPD\". In the foreground, wet asphalt reflects blue and red light from nearby police cars and traffic signals. Several human police officers in dark tactical gear stand at the robot's feet, appearing tiny beside its immense scale. A blue street sign on the right points toward \"Tokyo Sta.\" and \"Ginza\". A helicopter circles beneath a gloomy, overcast gray sky."
+  },
+  "youmind-36959": {
+    "body": "Using the supplied reference image as a style guide, create a vertical collage containing 6 different YouTube thumbnail designs. Every thumbnail must feature the same male subject (a bearded man wearing headphones), but with a different exaggerated facial expression and pose suited to each video's topic.\n\n1. **SoundCloud news:** The subject looks shocked/skeptical. Include the SoundCloud logo and large yellow-and-white text \"BIG NEWS\". Duration: 11:41.\n2. **Tembo product:** The subject looks confused/puzzled. Show an orange grid-patterned device (Tembo) and large text \"WHY??\". Duration: 16:54.\n3. **Akai MPC Live II:** The subject looks surprised. Show a white Akai MPC controller and large text \"WHY??\". Duration: 11:16.\n4. **Free plug-ins:** The subject laughs openly. Show a dark plug-in interface and large text \"FREE PLUGINS\". Duration: 12:03.\n5. **Soothe2 plug-in:** The subject looks pained/excited. Show the Soothe2 plug-in interface and the text \"FREE\". Duration: 18:16.\n6. **Cheating?:** The subject looks suspicious/shocked. Show a purple plug-in interface with a waveform comparison labeled A and B, plus large red text \"CHEATING?\". Duration: 14:26.\n\nEnsure every thumbnail has high contrast, vivid colors, and professional lighting, matching the typical visual style of technology and music-production content."
+  },
+  "youmind-36913": {
+    "body": "Create a photorealistic image of an abandoned road at night. The scene should be dark and eerie, with the road winding into the distance. A tall metal utility pole stands on the left, with several wires extending from it. On the right side of the road is a concrete retaining wall, mottled and overgrown with moss and weeds. Above the wall is a large concrete bridge structure supported by thick pillars. The ground is wet and faintly glossy, scattered with dead leaves and debris. Sparse dry grass sprouts through cracks in the asphalt. The overall mood is desolate and mysterious, evoking classic urban decay."
+  },
+  "youmind-36886": {
+    "body": "A photorealistic vertical portrait of a weathered bronze seated statue of a woman in a cemetery. The statue's surface is covered with heavy green patina, with dark-brown oxidation marks in the crevices. She wears a long, draped robe that veillike covers her head and pools around the stone base at her feet. Her face is slightly turned toward the sky, her eyes gently closed, with a calm expression that suggests devout prayer or serene resignation. One hand rests lightly on her knee, while the other hangs naturally at her side. Behind her is a simple, moss-covered gravestone. Trees in the background are softly blurred; their autumn leaves are muted green and brown, creating a shallow-depth-of-field effect. Rich, dramatic lighting brings out the texture of the metal against the dark surroundings."
+  },
+  "youmind-36844": {
+    "body": "A cinematic, hyperrealistic wide-angle shot of a bustling Tokyo street at dusk. The main subject is a gigantic bipedal police robot, about three stories tall. It has an industrial design, with heavy black mechanical joints and white armor panels. Its rectangular head contains multiple camera lenses, and red warning lights sit on its shoulders. The chest and shoulder armor clearly display the white text \"警視庁 MPD\". In the foreground, a drunk Japanese office worker in a dark suit with a loosened tie stumbles backward, holding a beer can in one hand and taking a selfie with a smartphone in the other. On the right side, two human police officers in dark uniforms marked \"警視庁 MPD\" on the back stand beside a metal railing, looking up at the machine. The background features warm yellow streetlights, blurred pedestrians, a blue sign pointing to Nihonbashi, and Tokyo Tower glowing beneath a purple-and-orange twilight sky."
+  },
+  "youmind-36791": {
+    "body": "Create a hyperrealistic, cinematic close-up portrait of a beautiful young woman with long, tousled dark hair, thick eyebrows, long eyelashes, and slightly parted lips. Her eyes are gently closed, and her expression is calm, dreamy, and full of emotion. Her right hand holds a lit match near her face. The warm golden-orange flame illuminates one cheek, the bridge of her nose, her lips, neck, and fingers, while the other half of her face disappears into deep, soft shadow. A few loose strands of hair fall naturally along either side of her face. Moody, dark atmosphere, dramatic chiaroscuro lighting, realistic skin texture, refined facial details, artistic photography, warm amber tones, soft shadows, shallow depth of field, delicate detail, 4K quality, vertical portrait, 9:16 aspect ratio. Keep natural facial proportions and create an elegant, mysterious aesthetic."
+  },
+  "youmind-36798": {
+    "body": "A cinematic, hyperrealistic Tokyo night scene. A gigantic bipedal police robot stands in the center of a busy intersection, towering into the sky. The robot is assembled from heavy black-and-white armored plates, with exposed hydraulic joints and piston mechanisms. It has no face; instead, its head has a horizontal sensor array and multiple camera lenses. Red warning lights flash on its shoulders. Its chest, shoulder armor, and legs are printed with the white text \"警視庁 MPD\". It is directing traffic: one hand is raised high to signal stop, while the other extends to the side to guide traffic. In the foreground, wet asphalt reflects the city's neon lights, with several orange-and-white traffic cones on the ground. A human police officer stands with their back to the camera, wearing a dark-blue uniform and white helmet; the back of their reflective vest reads \"MPD\", and they hold a glowing red traffic baton. On the left, a white Japanese police car with flashing red and blue lights is partly visible. The background is a dense urban skyline with illuminated skyscrapers, while the iconic Tokyo Skytree glows pale blue in the night. Overhead direction signs point toward Ginza, Ueno, and the Shuto Expressway."
+  },
+  "youmind-36723": {
+    "body": "GOLDEN CRUNCH | Ultimate Food Cinema.\n\nCreate a hyperrealistic, world-class cinematic food advertisement: a beautiful young woman sits in a warmly lit, elegant modern restaurant. She has natural, lively features and soft, long, wavy brown hair, and wears a high-quality beige knit sweater that gives her a comfortable, relaxed look. Freeze an irresistible moment as she slowly brings a golden, crispy fried chicken drumstick to her slightly parted lips, her expression full of genuine excitement and anticipation. In the foreground, a luxurious white ceramic plate is piled high with freshly fried chicken. Its rugged, crisp coating is rendered in the finest detail with rich golden-amber color; delicate flakes of crust peel away like snow, and the surface has a faint, natural sheen of oil.\n\n**Cinematic image quality:** Shot on an ARRI Alexa 65 with an 85mm cinematic portrait lens, with shallow depth of field and precise focus on the woman's face and the fried chicken as the visual focal point, producing creamy, smooth optical bokeh. Use carefully controlled warm tungsten practical lighting, a soft directional key light, and a refined rim light tracing the hair. Natural, realistic skin pores, lifelike hands, anatomically accurate fingers, lively expressive eyes, and vivid material textures."
+  },
+  "youmind-36411": {
+    "body": "A grand, surreal landscape painting with a lone figure standing atop a rugged rocky peak in the foreground. The figure raises one arm high, reaching triumphantly toward the sky. Above them, the horizon curves dramatically like the edge of a planet, separating the sea of clouds below from the magnificent sky above. The sky is divided into two distinctly different regions: the upper region is a deep-blue star field dotted with swirling nebulae and constellations; the lower region glows with intense golden-orange sunset light, creating a fiery contrast. Beneath the curved horizon, layers of fluffy white and gray clouds float between distant mountains, illuminated by the sunset's warm glow. The overall atmosphere is awe-inspiring, cinematic, and fantastical, blending elements of space exploration with the natural beauty of the earth."
+  },
+  "youmind-37114": {
+    "body": "A girl wearing a Halloween dress with a bandage corset.\nThe outfit is a beige mini dress. Clean white bandages are neatly wrapped around the torso like a corset. The dress color shows through the gaps in the bandages, and the tied ends form a ribbon at the waist. Matching bandages wrap once around the arms as an accent. Her face is clearly visible.\nNo cape. No hat. The palette is beige, white, light purple, and midnight blue.\nFront-facing full-body view, with the bandage corset clearly visible. Her expression is slightly troubled but very cute."
+  },
+  "youmind-37087": {
+    "body": "A cute adult woman wearing a Halloween poison-mushroom-themed dress.\n\nThe outfit is a red mini dress. Its hem forms a huge round poisonous-mushroom cap scattered with white spots. The cap edge is gently wavy, trimmed with white lace ruffles and black ribbon.\n\nThe bodice is a white collared corset. A small black bow is tied at the chest. No cape. No hat. A small red poison-mushroom brooch is pinned in her hair.\n\nThe background is a Halloween night with a bright full moon overhead. Include a castle silhouette, glowing jack-o'-lanterns, cute ghosts floating in the air, bats, and a fantasy forest filled with softly glowing poisonous mushrooms.\n\nThe palette is mainly red, white, black, light purple, and night-sky blue. Moonlight mixes with the warm glow of the jack-o'-lanterns to create a cute, slightly eerie Halloween atmosphere.\n\nFull-body composition, shown completely from head to toe without cropping. A three-quarter front standing pose makes the mushroom-shaped skirt the visual focus. Knees slightly bent, with a playful, happy smile. Natural anatomy, delicate features, expressive, detailed eyes, high-definition shoujo manga-style illustration."
+  },
+  "youmind-36842": {
+    "body": "Draw a comical scene: the character in the reference image performs a grand summoning ritual but accidentally summons something completely unexpected.\n\n[Character]\nKeep the character's original facial features, hairstyle, base colors, and personality. Adjust the expression and pose to suit the current scene.\n\n[Summoned object]\nDo not copy the example or any candidate item. Invent something entirely new for this scene. Make it strongly contrast with the grand ritual, so viewers can tell at a glance what was summoned and cannot help thinking, “Why summon that?” Avoid limiting the choice to objects directly related to the character's appearance or clothing; be bold and try unexpected combinations.\n\n[Scene composition]\nDetermine the summoned object's angle, size, and condition, the character's reaction, and the effect on the surroundings from different viewpoints, then connect these elements into a complete, coherent event. Do not make the character merely “surprised”; use facial expression and body language to show their interaction with the summoned object.\n\n[Presentation]\nMake the ritual feel realistic and grand, and create humor through the huge contrast with the summoned object's arrival. Keep just one central joke and reinforce it through the placement of props and supporting characters. Do not rely on explanatory text; make the character, summoned object, and reaction immediately clear in the composition. If an image for this same project has already been generated in this conversation, do not reuse the previous summoned object or joke; find a different idea."
+  },
+  "youmind-36800": {
+    "body": "Using the provided reference image, regenerate the character in a new pose and setting. Keep the character design unchanged (pink hair, glasses, baseball cap, bandana, reflective vest). Change the scene so she leans back in an office chair with her legs crossed, points at the viewer with one hand, and holds a can of \"Lite\" beer in the other. Update the text in the speech bubble to: \"SKILL ISSUE.\" Change the background poster to show a rabbit skull logo and the text \"CANS CATS PLANES ETC.\" Add a mug on the desk printed with \"BAD PLANS TODAY\"."
+  },
+  "youmind-36725": {
+    "body": "Turn the character in the attached image [Name: [{{name}}]] into a funny wanted poster or arrest-scene visual, creating the humorous feeling of “probably innocent, but taken away for some ridiculous crime.”\n\nInvent a random charge; keep the overall content lighthearted, amusing, and comedic.\n\nFor the composition, the character can pose in front of a height chart for a booking photo, or be shown at the moment of being gently restrained. Scatter some strange little objects nearby as “evidence.” The image can be two panels (front and side views) or a single image. Do not use real police insignia or national emblems; keep the style entirely fictional and humorous. Remember to leave a blank area for adding the charge later.",
+    "fields": [
+      {
+        "id": "name",
+        "label": "Name",
+        "defaultValue": "Unknown"
+      }
+    ]
+  },
+  "youmind-36406": {
+    "body": "A man appears\nwearing a brown trench coat\nwith an elegant, charming presence\neven though he is holding a green bowling ball\nand wearing multicolored bowling shoes\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish."
+  },
+  "youmind-36408": {
+    "body": "Package delivered…\na wireless doorbell camera\nwith an instruction manual\nIf the print weren't too small to read,\nthese instructions would be confusing\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish."
+  },
+  "youmind-36327": {
+    "body": "A vertical four-panel comic featuring a cute chibi girl character wearing a fluffy black penguin costume and a large pink satin bow tie. Hyperrealistic 3D rendering (similar to Pixar/Blender style), with soft lighting and shallow depth of field.\n\nPanel 1: Medium shot of the girl walking along a sunny park path, smiling happily. Speech bubble: “天气真好～♪”.\nPanel 2: Rear view of the girl looking at a silver metal trash can on the grass. Speech bubble: “……咦？那是什么？”.\nPanel 3: Close-up of the girl's face. Her blue eyes are wide and her mouth is open; she looks surprised. Speech bubble: “好大！”.\nPanel 4: Side view of the girl curiously sniffing the trash can. A label on the trash can reads “一斗缶 18L”. Speech bubble: “嗅嗅……”."
+  },
+  "youmind-36269": {
+    "body": "This whimsical, hand-drawn storybook-style illustration depicts a chaotic scene on a telephone wire. On the left, a large, panicked black crow perches on the wire, its round eyes bulging wide and beak open, its wings spread with excitement. To the crow's right, a bright yellow balloon is caught on the wire and has just burst; jagged yellow fragments fly in every direction against a background of fluffy white clouds and blue sky. Below the wire, the tops of several European-style buildings are visible, with red roof tiles and chimneys. The artwork uses expressive textured linework and watercolor-like shading."
+  },
+  "youmind-36029": {
+    "body": "[{{character_a}}] and [{{character_b}}], character reinterpretation in a style combining naive painting × outsider art × primitive figurative painting × children's drawing.\n\nBuild each character from a few irregular geometric blocks of color, preserving only the strongest identity markers: main colors, head silhouette, hairstyle or ears, eyes, representative clothing colors, and signature accessories.\n\nThe two characters are fighting intensely but comically, pressed tightly together and tangled up. Invent an action based on the characters, such as grabbing faces, pushing heads, hugging, pulling, slapping, pinning down, or knocking each other over. Make hand contact clear and limbs cross, with their centers of gravity off balance so the fight is immediately understandable.\n\nChildlike, inaccurate anatomy: long thin torsos, stiff straight limbs, distorted proportions, tilted heads, exaggerated hands and feet, incorrect perspective. Compress facial features into a few rough blocks of color. Expressions are angry, shocked, baring their teeth, screaming, or aggrieved, with an absurd comedic feeling.\n\nRough, opaque, flat paint; dry-brush marks; worn edges; uneven fills; shaky hand-drawn outlines; exposed underpainting in places. Render bodies and clothing directly as flat blocks of color.\n\nWarm gray-white or off-white paper background with abundant negative space. Place both characters in the center, tangled together into a compact action cluster. Keep the image focused on their relationship.\n\nAs if an untrained person quickly drew a fight from memory: raw, clumsy, direct, absurd, and cute.\n\nVertical format, with a tiny \"voxcat\" signature in the lower right.",
+    "fields": [
+      {
+        "id": "character_a",
+        "label": "Character A",
+        "defaultValue": "Character A"
+      },
+      {
+        "id": "character_b",
+        "label": "Character B",
+        "defaultValue": "Character B"
+      }
+    ]
+  },
+  "youmind-35529": {
+    "body": "A vertical, richly detailed comic-style infographic on a parchment-textured background. The layout is divided into three main parts: an illustration at the top, a diagram breakdown in the middle, and a text summary at the bottom.\n\nTop section:\n- A grand, ethereal illustration of a fox spirit woman with long white hair and fox ears, wearing flowing white robes and standing on a mountain peak at sunset.\n- Below her, an old man with long black hair tied back sits cross-legged in a dark-blue traditional Chinese robe, holding a calligraphy brush and gazing thoughtfully upward.\n- To the old man's right, a young man in a gray robe kneels and draws the image of the fox spirit on paper.\n- Chinese text blocks surround the scene, explaining the concept of “提示词”.\n- On the left, four small square character portraits are labeled with descriptions such as “美女” and “舞者”, showing different variations of female characters.\n- On the right, large vertical Japanese text reads “提示词入门”.\n\nMiddle section:\n- A horizontal flowchart titled “将特征语言化以构建画面”.\n- It shows a sequence of six small square images connected by plus signs (+), ending in an equals sign (=) and a complete result image.\n- The sequence contains: 1. Silver hair, 2. Blue eyes, 3. White clothing, 4. Mountain sunset, 5. Looking back over the shoulder, 6. Soft backlighting.\n- The final result is the complete fox spirit shown in the top section.\n\nBottom section:\n- A striking Chinese headline in a red-and-black ink style: “罗列百词，反失一笔”.\n- Scatter scraps of paper with handwritten notes around the headline, listing negative effects of overusing prompts, such as “8K 分辨率”, “超高质量”, “复杂构图”, “不自然光照”, “电影感光照”, “宏大尺度”, and “最高品质”.\n- Inside a box at the very bottom, include the closing sentence: 词语是工具，但过多的修饰会掩盖那一笔的神韵本质。"
+  },
+  "youmind-37369": {
+    "body": "Outfit:\nA [{{color}}] satin midi dress with an elegant long-sleeve design and a refined white lace collar, creating a graceful, classic silhouette.\n\nA slim pearl belt accentuates the waist, and a cropped white jacket completes the look, giving it a soft, feminine elegance.\n\nWear black Mary Jane heels with small bow details and carry a delicate pearl clutch.\n\nAn elegant, romantic, classic café-date fashion aesthetic.\nA palette of {{color}}, pure white, black, and pearl ivory.\nSmooth satin, delicate lace, lustrous pearls, and structured fabric combine to create rich textures.\nA refined, soft, timeless seasonal look.",
+    "fields": [
+      {
+        "id": "color",
+        "label": "Dress color",
+        "defaultValue": "navy blue"
+      }
+    ]
+  },
+  "youmind-37235": {
+    "body": "Hyperrealistic full-body fashion photography of a beautiful young woman with long, smooth black hair and soft, face-framing bangs, wearing delicate pink flower hair clips. Natural makeup and a gentle smile. She wears a luxurious black Pakistani Shalwar Kameez with elegant champagne-gold floral embroidery at the neckline, cuffs, and hem, paired with matching wide-leg trousers and a sheer black Dupatta with delicate gold embroidery. She stands elegantly with her hands gently clasped in front, head slightly tilted, looking directly at the camera. The background is a luxurious warm beige studio interior, with white and yellow roses in glass vases and decorative hats and a black handbag arranged on gold shelving. Soft natural daylight, realistic skin texture, fine fabric textures, professional fashion-brand campaign photography, natural body proportions, sharp focus, photorealism, high resolution, full-body vertical composition."
+  },
+  "youmind-37240": {
+    "body": "A high-resolution close-up portrait of a woman with long, dark, wavy hair and warm brown eyes, wearing a stylish white wide-brim hat with a ribbon. She wears an elegant white silk blouse tied in a bow at the neckline, under a fluffy cropped white feather jacket. The light is soft and warm with a golden glow, tracing highlights in her hair and casting a gentle halo across her face. The background is clean and simple, in neutral tones. Photorealistic texture, in the style of high-end fashion photography."
+  },
+  "youmind-37241": {
+    "body": "Subject: a beautiful young East Asian adult woman with flowing long hair, refined facial features, and delicate makeup. A naturally poised, relaxed stance, body turned slightly to the side, facing the camera with an elegant, charming presence.\nClothing design: an avant-garde haute couture gown, boldly mixing vivid luxury colors and combining metallic satin, sheer tulle, sculptural organza, crystals, pearls, and jeweled embroidery. Include an asymmetrical shoulder design, three-dimensional floral decorations, layered skirt, and a luxurious shawl. An asymmetrical one-shoulder cut accompanies multiple layers of flowing draped skirt. The gown has an elegant irregular high slit that accentuates her long legs. The overall look is luxurious, elegant, and avant-garde.\nBackground scene: an everyday modern urban street, with glass-fronted commercial buildings, fashionable shops, city sidewalks, roadside greenery, and pedestrians in the distance. The person fits naturally into the real urban environment, creating visual tension between high fashion and everyday street life.\nComposition and photography: vertical full-body composition, person centered and fully visible from head to toe, with the entire gown and hem clearly shown. Natural daylight, soft lighting, gently blurred background, sharp, prominent subject.\nPhotography style: hyperrealistic live-action photography, cinematic lighting, realistic fine skin texture, carefully rendered clothing materials, vivid, rich colors, 8K high-definition image, fashion-magazine editorial look."
+  },
+  "youmind-37206": {
+    "body": "Create a hyperrealistic 3×3 photography contact sheet featuring the woman in the uploaded facial reference. Every panel must precisely reproduce her facial features, skin tone, hairstyle, and natural body proportions.\n\nPlace all nine photos beneath a vivid blue sky dotted with dramatic white clouds. She wears a finely textured ivory Henley shirt with the top buttons open, dark indigo jeans, and a delicate silver necklace. Bright Mediterranean sunlight creates crisp shadows and makes her skin look luminous and translucent.\n\nThe nine panels each capture a different pose and camera angle: confidently standing with both hands behind her head and legs apart; a foreshortened palm extended toward the camera; framing one eye with an OK hand gesture; smiling casually with both hands supporting her chin; a mysterious pose with one hand partly covering her face; a candid walking shot from a low angle; laughing freely as the wind blows through her hair; a close-up looking directly into the camera; and a seated pose looking into the distance in profile.\n\nAlternate between 35mm full-body compositions and intimate 85mm portrait close-ups. Realistic visible skin pores, individually defined strands of hair, realistic denim texture, natural hand details, accurate anatomy, subtle film grain, luxurious fashion-editorial quality, and extreme photographic realism. A perfectly aligned 3×3 grid of nine varied photographs, no borders between panels, no text, no watermark, overall image aspect ratio 4:5."
+  },
+  "youmind-37161": {
+    "body": "A high-resolution product photograph of a deep olive-green waxed-canvas roll-top backpack. The front has two vertical tan leather straps with square brass buckles and a horizontal zippered pocket below them with a brass zipper pull. A matching fabric handle is visible at the top center. The backpack stands upright on a light beige stone countertop, with a simple cream-colored textured wall in the background. Soft, diffused natural light from the left illuminates the scene, casting a faint shadow to the right."
+  },
+  "youmind-37111": {
+    "body": "Create a hyperrealistic, high-quality full-body fashion portrait: a beautiful young woman stands casually outside a modern café. She has long, dark, curly hair with soft French bangs, refined features, fresh natural makeup, and a gentle, faint smile. She wears an oversized white sweatshirt printed with blue butterfly patterns, loose wide-leg blue jeans decorated at both knees with exaggerated denim bows and pearl details, blue-and-white sneakers, and a small cream-colored crossbody bag. She wears delicate silver jewelry, including a necklace and wristwatch. Her hands are casually tucked into the front pockets, her posture is relaxed and natural, and her head is tilted slightly.\n\nBackground: an elegant modern café with black-framed glass windows, warm pendant lights, wooden benches, greenery, and simple white flowers. Soft natural daylight, realistic skin texture, true-to-life denim fabric, precise clothing details, balanced exposure, professional street-fashion photography style, 50mm lens, full-body composition, crisp focus, natural proportions, photorealism, high resolution. Preserve the overall outfit, pose, and composition from the reference image."
+  },
+  "youmind-37084": {
+    "body": "High-end fashion editorial photography with surrealist interior design. A young woman (reference photo) sits beside a round table. The table is covered with a vivid red-and-white checkered cloth and set with a glossy green teapot and several yellow teacups. She sits in a red chair beside a sleek red curved sofa. The background is a corner assembled from sharply contrasting blocks of color: a bright orange-red wall on one side and a deep cobalt-blue wall on the other. The floor is tiled with colorful green, blue, and red checks. High-contrast directional light casts dramatic shadows. Cinematic composition, Wes Anderson-style symmetrical aesthetics, ultra-fine detail, 8K resolution.\n\nHigh-end fashion editorial photography, surreal and vibrant. A symmetrical studio portrait: a woman (reference photo) sits upright on a white chair reading a newspaper. Behind her is a solid deep royal-blue wall with framed pop-art paintings on either side: repeated red hearts on the left and stylized red tulips on green stems on the right. Two red pedestals stand beside the chair, each topped with a red vase filled with bright pink roses. The floor is a solid, rich green. Crisp lines, a bold primary-and-secondary color palette, commercial studio lighting, ultra-fine detail, 8K resolution.\n\nHigh-end fashion editorial photography, surreal studio portrait. A woman stands centered against a solid royal-blue background. She wears a red turtleneck under a sharply tailored red-and-green checked suit (a blazer with wide-leg trousers), bright red sunglasses, oversized round gold earrings, and red pointed-toe shoes. She holds a framed painting at chest height with both hands; the painting uses a picture-within-a-picture effect, showing her in a solid red blazer against a solid green background. Bold clashes of color, crisp lines, high-contrast studio lighting, ultra-fine detail, 8K resolution."
+  },
+  "youmind-37047": {
+    "body": "Square 1:1 close-up portrait of a collectible 3D designer-toy girl, with a premium Pop Mart / C4D Octane finish. Soft East Asian girl features, rounded cheeks, faint freckles across the bridge of her nose, glossy peach lips, and large light-brown eyes with long, thick lashes. Soft, wavy chestnut hair falls to her collarbones in a casual side part, held by two small mint-green clips. She gently props her chin on the back of her hand. Cream-colored translucent oval sunglasses with a soft mint tint on the lenses. A mint-green ribbed tank top under an oversized off-white zip-up hoodie, with one collar casually slipping off her shoulder. Matching mint-green pom-pom earrings. Solid mint seafoam-green background. Bright commercial key light, soft catchlights in the eyes, delicate subsurface scattering, ultra-fine hair and knit textures. No logo, no watermark, no text, not a real-person photograph."
+  },
+  "youmind-36882": {
+    "body": "Create a surreal, cinematic fashion photograph: a stylish blonde woman in a pale-pink floral mini dress, pink knee-high boots, and futuristic goggles strides forward confidently while holding an oversized pink sci-fi cannon decorated with roses. The cannon fires a visually striking burst of flame and thick smoke into the distance. Set the scene in a dreamy pink suburban town, with a vintage pink car, a pale-pink cottage, a dusty street, and a dramatic smoky sky. Use soft pastel colors, retro-futurist aesthetics, realistic material textures, cinematic lighting, a wide-angle composition, and the look of a high-end fashion editorial. Dreamlike yet extraordinarily realistic, with extremely rich detail, 8K quality.\n\nCreate a whimsical, photorealistic fantasy scene: an elegant young woman in a pale rainbow-colored layered tulle gown, a cream-colored corset, and a delicate vintage pillbox hat rides a gigantic, fluffy white rabbit, soaring gracefully above rolling countryside hills. The rabbit has long, upright ears, soft, finely detailed fur, and a delicate leather harness. Below them are golden fields, distant forests, and misty mountains; above them is a dreamy blue sky dotted with soft clouds. Capture the rabbit's lively pose in flight, the woman's skirt flowing in the wind, warm golden-hour sunlight, cinematic depth of field, realistic material textures, a fairytale atmosphere, and a luxurious fashion-editorial look. Extremely detailed, beautiful and enchanting, 8K photorealism."
+  },
+  "youmind-36724": {
+    "body": "A girl wears a Halloween zombie-style jumpsuit dress.\nThe outfit is an off-white off-the-shoulder mini dress. Deliberately torn openings appear across the shoulders, waist, and hem, with curled fabric edges.\nThe pale-purple lining beneath is visible through the tears.\nThe torn edges have fine black stitching.\nA small, clean bandage-style ribbon is tied around her neck.\nShe wears no hat.\nThe palette is off-white, pale purple, black, and midnight indigo. No stains or blood.\nFull-body view, with the torn design clearly visible. Her cute face has a slightly troubled expression."
+  },
+  "youmind-36692": {
+    "body": "Create a vertical 4:5 commercial poster. Do not use a collage or multi-panel grid. Use an original fictional brand; do not imitate existing brand packaging, logos, or advertising. Text is limited to the brand name, main headline, and product category explicitly listed in the prompt. Do not add prices, awards, specifications, dates, place of origin, or slogans. Finish it to a standard suitable for creative-director review: realistic construction, credible materials, clear typography, and no watermark.\n\nTheme: an Eastern tea-tasting sample. Original brand: \"岚虚\". Product: \"岩茶\" (Yancha). Main headline: \"山田入盏\".\n\nA long scroll of warm-white Xuan paper folds upward from the bottom into three pages of different heights, resembling abstract mountain ridges while retaining realistic paper thickness, fibers, and creases. Place a small dark-brown teapot on the lowest level, a white porcelain teacup on the middle level, and only a few dried rock-tea leaves on the highest level. Keep the objects realistically proportioned and separate, with no overlap.\n\nCore composition: \"connected folds — layered mountain paths — continuous tea steam.\" A single wisp of amber tea steam rises from the teapot spout and winds along the folded mountain path toward the teacup, like a restrained freehand ink-wash stroke with local variations in opacity; it must not form literal text or dragon-and-phoenix imagery. Arrange the main headline \"山田入盏\" vertically in modern Song type in the negative space on the right. Put the small text \"岚虚\" at the top and \"岩茶\" at the bottom. Palette: warm white, stone brown, tea-amber, and a very small amount of ink black.\n\nDo not show people, historical costumes, a realistic teahouse scene, a full-frame landscape, large calligraphy, gold borders, clichéd Zen phrases, complex packaging, or a multi-image collage."
+  },
+  "youmind-36694": {
+    "body": "Create a highly polished vertical 4:5 promotional poster for bottled mineral water. Use \"Contour-Line Refraction Valley\" as the sole core composition, seen from a slightly elevated vertical angle. An unlabeled, simply shaped clear glass water bottle stands upright in the lower middle of the frame, with a mist-silver metal cap. The entire background is covered with extremely fine, evenly spaced, continuous ice-blue horizontal contour lines. The lines curve inward near the bottle to form a soft valley pressed by its weight, then return to straight lines farther away. Do not break or cross the lines, or create cluttered ripples.\n\nThe bottle must not look like a floating cutout. Its base rests naturally on a pale blue-gray mineral surface, with the bottle and field of lines in the same space. Only the contour lines seen through the clear water inside the bottle should refract realistically, with slight magnification and horizontal displacement. Keep the external lines precisely continuous. Add a few natural condensation droplets on the left and a clearly defined highlight along the right edge. Match high-end drinking-water advertising photography, avoiding a plastic CGI look.\n\nPlace the narrow sans-serif main headline \"[{{main_title}}]\" in the quiet negative space above, with expanded letter spacing and a deep navy color. Below it, show only the small text \"[{{product_type}}]\". Do not place text on the bottle or let it compete with the visual center. Strictly limit colors to ice blue, mist white, deep navy, and a little silver.\n\nUse soft skylight from above and a rim light from the rear left, making the bottle transparent without making it disappear. The overall mood is precise, crisp, minimalist, and contemporary editorial design. Use a fully opaque rectangular background covering the whole canvas. No transparent pixels, black corners, alpha masks, feathered edges, or irregular cropping. Do not add mountain photographs, people, floating water splashes, redundant copy, existing brand logos, or watermarks.",
+    "fields": [
+      {
+        "id": "main_title",
+        "label": "Main title",
+        "defaultValue": "FLOW"
+      },
+      {
+        "id": "product_type",
+        "label": "Product type",
+        "defaultValue": "MINERAL WATER"
+      }
+    ]
+  },
+  "youmind-36693": {
+    "body": "Create a polished vertical 4:5 high-end promotional poster for a desk lamp, using a \"light-beam letter slot\" composition. Place a minimalist metal desk lamp in the lower left of the frame, with a slender stem, a matte deep-red semicylindrical shade, and a realistic power cord extending naturally across the desk. The lamp head casts a warm-white conical beam toward the upper right, with a clearly defined but not overly sharp edge.\n\nFour matte deep-indigo thin panels are arranged vertically at equal intervals in the center of the frame. Do not print text on the panels. Only when the beam passes through precisely cut slots in all four panels should the projection on the warm-gray wall behind them form the complete word \"[{{headline}}]\". Each letter must be formed by projected light, not ordinary glowing text placed on the wall. The beam should vary slightly in width as it passes through the different slots and have realistic soft edges. Keep highlights on panel edges restrained and retain a clear sense of projection direction on their surfaces.\n\nApart from the headline, add only the small information text \"[{{caption}}]\" in the lower right. Do not use icons, parameter cards, or decorative lines. Strictly limit colors to deep indigo, matte red, warm gray, and warm-white light.\n\nOverall, create the photographic feel of a quiet indoor night scene. The lamp materials must look realistically photographic. The optical geometry must be rigorous: the light source, cut slots, and wall projection must align on the same axis. Keep the composition simple with a strong sense of spatial depth. The background is an opaque rectangle covering the entire canvas, with no transparent pixels, black corners, alpha masks, or feathered edges. Do not include neon signs, stage smoke, cyberpunk elements, people, existing brand logos, or watermarks.",
+    "fields": [
+      {
+        "id": "headline",
+        "label": "Headline",
+        "defaultValue": "BEAM"
+      },
+      {
+        "id": "caption",
+        "label": "Caption",
+        "defaultValue": "ARC LAMP / LIGHT SHAPED BY FORM"
+      }
+    ]
+  },
+  "youmind-37237": {
+    "body": "Use the photo I uploaded to create a highly atmospheric portrait on a seaside promenade at dusk. Strictly preserve my face 1:1. Do not change my facial features, eye shape, nose shape, lip shape, face outline, or personal appearance. Reproduce my likeness with 100% fidelity.\n\nOutfit: a fitted black long-sleeve bodysuit with a high neck that fully covers the neck. Over it, wear a cropped beige trench coat with wide lapels, decorative epaulettes, a belted waist, and cuff straps."
+  },
+  "youmind-37113": {
+    "body": "**Outfit:**\nA red top paired with black stockings.\nAccentuate it with simple, coordinated accessories.\nA sweet, soft, slightly retro casual-fashion style.\nA mainly red-and-black palette with soft pink accents.\nNo hat.\nNo headwear or hair ornaments.\nNo extra accessories.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions; fill in necessary details; ensure Chinese text is legible; avoid watermarks, garbled text, and unrelated decoration; and improve the finished look."
+  },
+  "youmind-37112": {
+    "body": "Cute red-and-black plaid shorts, a black knit vest, and a denim jacket; a fresh autumn outfit, fashionable pose, fine plaid pattern, high quality, masterpiece\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish."
+  },
+  "youmind-36691": {
+    "body": "Cute black plaid fitted dress, black knit sweater, beige boots, elegant monochrome style, clean fashionable look, soft lighting, rich fabric detail, refined atmosphere, masterpiece, best quality\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish."
+  },
+  "youmind-36639": {
+    "body": "Outfit:\n\nA fluffy mint-green fleece hoodie with a rounded bear-ear hood, worn open over a fitted tank top. Pair it with low-rise cargo mini shorts with several soft pockets.\n\nAdd thick striped knee-high socks and white high-top platform sneakers with pastel-colored laces.\n\nA playful, sporty, cute casual-fashion aesthetic.\nA mint-green, white, and soft pastel palette.\nNo extra accessories."
+  },
+  "youmind-36362": {
+    "body": "A cute woman wearing brown plaid shorts, an oversized gray hoodie, and earmuffs. Casual autumn outfit, relaxed pose, streetwear style, finely detailed clothing, high-quality image with a polished finish.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, and proportions; fill in necessary details; ensure Chinese text is legible; avoid watermarks, garbled text, and unrelated decoration; and improve the finished look."
+  },
+  "youmind-36162": {
+    "body": "[{{character}}] as an adult, photorealistic live-action character photography, quirky-cute mood x deadpan humor x minimalist white-background product-photo composition.\n\nPreserve [{{character}}]'s most recognizable identity features: hairstyle silhouette, hair color, primary eye color, facial features, character colors, signature accessories, clothing silhouette, headwear, ears/horns/tail/facial markings, and other key visual anchors. This is not an ordinary cosplay pose; transform [{{character}}] into a minimalist, clean, absurd portrait with a subtle commercial feel. The person must be clearly an adult.\n\nPlace the person in the lower-middle of the frame, shown from the waist up or in a three-quarter view, facing the camera or turned slightly to the side, holding [{{prop}}] in one or both hands. If [{{prop}}] is suitable for drinking, hugging, displaying, lifting, biting, holding, or leaning against, give [{{character}}] a simple, direct interaction with it that is immediately clear. Keep the action minimal but unmistakable, such as raising it high, cradling it, offering it toward the camera, sipping through a straw, hugging it, carrying it on the back, supporting it, holding it at chest level, or leaning the face against it. The focus is on \"the character seriously interacting with an object,\" creating humor.\n\n[{{prop}}] occupies a large portion of the image, close to the size of the person's head or upper body, creating an oversized-prop interaction. Make the prop material clear, its shape complete, and its silhouette distinct so it becomes as important a subject as the person. The relationship between the person and the prop should feel simple, direct, cute, and slightly absurd.\n\nMake a deadpan expression central: eyes slightly blank, cool, vacant, mildly tired, or serious, as if doing something very ordinary with complete earnestness. No exaggerated laughter and no dramatic performance. The overall mood is awkwardly cute, gently absurd, and like an endearing commercial character image.\n\nComposition:\nBottom-weighted composition x generous negative space.\nConcentrate the person and prop in the lower half or lower middle, leaving abundant clean white space above. Use a seamless white or very pale gray-white studio backdrop, a minimalist space like a product ad or character-merchandise poster.\n\nPhotography:\nHigh-key product photography x soft studio lighting x minimalist studio portrait.\nUse soft, frontal, diffused light with a subtle studio feel: bright and clean, with extremely faint shadows. Clearly distinguish the material textures of the person's skin, clothing, hair, and accessories from [{{prop}}]: fabric, metal, plastic, glass, paper, liquid, and food should all have distinct textures.\n\nOverall visual requirements:\nMinimalist,\nclean,\nample negative space,\nperson centered toward the bottom,\noversized prop proportions,\nsimple, clear action,\nhumor arising from the expression and prop scale,\na high-end yet lighthearted character advertisement.\n\nThe image should be sharp and have modern commercial-photography quality, but not feel like a luxurious fashion editorial. Keep it simpler and more relaxed, like \"a character holding a large object for a product photo.\" The final result should resemble a minimalist live-action character poster on a white background: a photorealistic [{{character}}] stands against pure white, seriously holding an oversized [{{prop}}], with a vacant expression and simple pose, abundant negative space, and direct humor, looking both cute and absurd.\n\nVertical format.\nOnly a tiny \"voxcat\" signature at the lower right, with no other text.",
+    "fields": [
+      {
+        "id": "character",
+        "label": "Character",
+        "defaultValue": "Hatsune Miku"
+      },
+      {
+        "id": "prop",
+        "label": "Prop",
+        "defaultValue": "prop"
+      }
+    ]
+  },
+  "youmind-36031": {
+    "body": "Outfit:\n\nA comfortable, relaxed-fit mint-green and off-white crochet granny-square sweater with a soft handmade texture and casual silhouette.\n\nPair it with simple black cycling shorts and platform sneakers.\n\nOptional styling: sporty streetwear mood, playful energy, urban casual setting.\n\nA fresh, youthful, energetic look.\nA mint-green, off-white, and black palette.\nNo extra accessories."
+  },
+  "youmind-35858": {
+    "body": "A soft beret paired with a simple striped long-sleeve shirt and a fitted pinafore dress, with a clean, crisp silhouette.\n\nA cute, neat, soft casual-fashion aesthetic with a modern touch and a hint of French style.\n\nA combination of light gray, deep blue, and soft neutrals.\n\nNo gloves.\n\nNo extra accessories.\n\nAdditional requirements: Fill in necessary details; ensure Chinese text is legible; avoid watermarks, garbled text, and unrelated decoration."
+  },
+  "youmind-35679": {
+    "body": "A huge, rounded, pale-green transparent glass perfume bottle containing a miniature mossy valley, bonsai trees, rocks, and a small waterfall. Place it in a brutalist raw-concrete space covered in water. Cool daylight enters from the upper left through an architectural opening, while warm sunset light from the rear right creates a rim light. The glass shows realistic refraction, caustics, tiny water droplets, and highlight distortion; the water surface has natural reflections. Low-angle product photography, subject slightly right of center, generous negative space, realistic optical depth of field, high-end perfume-ad quality, no text, no logo, no plastic CGI look."
+  },
+  "youmind-35569": {
+    "body": "Create a realistic lifestyle food-photography scene showing four clear glass meal-prep jars neatly arranged on a clean, light-colored kitchen counter. Each jar has a natural bamboo-wood lid and a white sealing ring.\n\nFill the jars with layered [{{salad}}], with distinct, colorful layers clearly separated from bottom to top: diced cucumber, cherry tomatoes, red onion, red bell pepper, sweet corn, black beans, crumbled Cotija cheese, freshly chopped Romaine lettuce, and shredded cooked chicken. Keep each ingredient fresh, vivid, crisp, and clearly visible through the transparent glass.\n\nPlace two jars in the foreground and the other two slightly farther back to create depth and a sense of composition. The background is a warm modern kitchen with subtle wooden cabinets. Soft natural daylight enters through a window; use shallow depth of field, realistic reflections on the glass, soft shadows, high-end food photography, natural colors, high detail, realistic textures, 4K, editorial meal-prep aesthetics.\n\nOn the right, include a neat handwritten-style ingredient list with the text:\n\"Shredded Chicken\nRomaine\nCojita\nBlack beans\nCorn\nRed pepper\nRed onion\nCherry tomatoes\nCucumber\"\n\nVertical composition, realistic proportions, clean and appetizing presentation, professional commercial food photography.",
+    "fields": [
+      {
+        "id": "salad",
+        "label": "Salad",
+        "defaultValue": "Mexican-style chicken salad"
+      }
+    ]
+  },
+  "youmind-35574": {
+    "body": "A high-angle close-up studio photograph of a single matte-black mechanical keyboard keycap on a clean white surface. The keycap is an oversized rectangular modifier key, similar to a spacebar or Shift key, with slightly rounded edges and a subtle texture. The text \"B.AI\" is deeply engraved in the top center of the keycap in a stylish modern sans-serif typeface. Four small silver screws are visible at the corners of its top surface, adding industrial detail. Soft, diffused light creates gentle shadows around the bottom of the keycap, emphasizing its three-dimensional form against the minimalist background."
+  },
+  "youmind-35570": {
+    "body": "Transform every visible person in the uploaded image into a realistic LEGO-style minifigure, while preserving each person's recognizable identity, hairstyle, clothing, colors, accessories, relative height, pose, and relationships to one another.\n\nFORMAT LOCK — NON-NEGOTIABLE\nVertical 3:4 aspect ratio.\nFull-body product composition.\nEvery minifigure must be fully visible from head to toe.\nDo not generate a square, landscape, widescreen, close-up, cropped, or half-body composition.\n\nSUBJECT-COUNT LOCK — NON-NEGOTIABLE\nDetect every visible person in the uploaded image.\nIf there is 1 person, create 1 LEGO-style minifigure.\nIf there are 2 people, create 2 LEGO-style minifigures.\nIf there are 3 or more people, create the same number of LEGO-style minifigures.\nDo not remove, merge, ignore, duplicate, or replace any person.\nEvery person visible in the reference image must appear as an individual LEGO-style minifigure.\n\nREFERENCE LOCK — NON-NEGOTIABLE\nUse the uploaded image as the sole reference for all subjects.\nPreserve each person's recognizable facial features as much as possible in the simplified LEGO minifigure style.\nKeep each person's hairstyle and hair color, adapting them into molded LEGO-style plastic hair pieces.\nPreserve each person's facial expression, clothing colors and design, visible patterns, accessories, and styling.\nThe final minifigures must clearly represent the same people transformed into LEGO-style toys.\nDo not create generic minifigures.\nDo not redesign the outfits or invent new accessories.\n\nCLOTHING-DETAIL LOCK\nRecreate each person's outfit accurately in LEGO minifigure form as much as possible.\nPreserve the exact clothing palette, layers, garment types, neckline shapes, collars, sleeves, jacket shapes, pants or skirt styles, shoes, visible patterns, seams, buttons, zippers, belts, logos, jewelry, bags, glasses, hats, and accessories.\nTranslate real clothing into printed LEGO-style torso and leg graphics with clean toy-like lines.\nCoats should appear as molded or printed LEGO-style clothing details.\nShoes should be simplified into LEGO foot/leg prints while retaining their original colors and style.\nDo not replace the clothing with generic LEGO outfits.\nDo not oversimplify clothing until it loses its original style.\n\nGROUP COMPOSITION\nKeep the same number of people as in the uploaded image.\nPreserve the relationships between the subjects.\nPreserve relative height differences.\nPreserve the basic pose direction and body language.\nIf the reference shows a couple, create a matching LEGO-style couple.\nIf the reference shows a group, turn the entire group into individual minifigures.\nArrange the minifigures naturally in a clean product-style composition.\n\nLEGO MINIFIGURE STRUCTURE\nUse authentic LEGO-style proportions for every minifigure.\nCylindrical heads.\nSimplified printed facial features.\nBlocky torsos.\nPrinted clothing details on each torso.\nSta"
+  },
+  "wuyoscar-community-163": {
+    "body": "Create an unretouched phone photo of a laptop screen, not a screenshot. Vertical 3:4, shot at night while standing at a desk and looking down from above. The display fills most of the frame, with a narrow strip of the black keyboard and trackpad visible along the bottom. Strong realism: RGB subpixel grid, subtle moiré, tiny dust, faint fingerprints, uneven glass reflections, handheld-phone noise, and a slight perspective tilt. No polished studio finish. macOS dark mode, with Apple Notes as the background app. The late-night study note is titled \"设计评议\" and has short bullets reading \"布局\", \"光线\", \"来源链接\", and \"明天发布\". In the lower-right foreground, a floating FaceTime live-preview window shows a fictional adult man in his twenties seated at a cluttered desk, wearing a hoodie, tired but smiling, with a warm desk lamp, books, and sticky notes behind him. A second small Finder window with image thumbnails is partly visible behind it. It should look like a real laptop-screen photo casually taken during work. No real-person portrait, beauty retouching, perfect UI, screenshot, watermark, cartoon, or 3D render."
+  },
+  "wuyoscar-community-164": {
+    "body": "Using the adult character aged {{age}} from the reference design sheet, create a set of failed photos taken by an amateur photographer, arranged in a 3×3 grid. Overall aspect ratio 9:16.\n\nAdditional requirements: Preserve the original subject, composition, lighting, materials, proportions, and hierarchy. Fill in missing details to match the example image. If text is included, ensure the Chinese is clearly legible, the layout is stable, and the meaning is accurate. Avoid watermarks, garbled text, duplicate elements, low-resolution noise, and unrelated decoration. Overall, create a professional, reusable template with a polished finish.",
+    "fields": [
+      {
+        "id": "age",
+        "label": "Character age",
+        "defaultValue": "26"
+      }
+    ]
+  },
+  "wuyoscar-community-165": {
+    "body": "Using the fictional {{age}}-year-old cyber engineer Ling Yuan from the reference image, imagine the home he shares with an unseen roommate. Let his profession, devices, and contemporary Shanghai setting shape the layout, materials, tools, and everyday clutter instead of simply reusing the character's colors. Show pairs of everyday objects and clearly defined shared and private areas. Only Ling Yuan appears in the scene; place him off-center and keep him small to show the whole room. Give him new, relaxed indoor clothing, pose, and expression while preserving his recognizable face, silver hair, and glasses. Capture him doing an ordinary activity suited to this home, looking at his work rather than the camera. Use a wide-angle view from the unseen roommate's position in the room, with believable furniture scale and contact. High-quality 3D-animation lighting and materials, no explanatory text, fully and appropriately clothed, vertical 3:4.",
+    "fields": [
+      {
+        "id": "age",
+        "label": "Character age",
+        "defaultValue": "26"
+      }
+    ]
+  },
+  "wuyoscar-community-167": {
+    "body": "Draw a detailed illustrated cutaway of the brain of a fictional overthinker as a chaotic six-story office building, titled \"大脑内部\". Each room contains miniature employees, machines, events, and clearly legible short signs. The top-floor \"创意部\" launches paper airplanes at neighboring offices; \"事实核查\" uses a forklift to move folders of citations; \"反复回想尴尬时刻\" is a cinema repeatedly screening the same handshake; \"咖啡发电厂\" is an espresso engine powered by a hamster wheel; workers in \"五分钟任务\" keep expanding into the neighboring room; and the \"睡眠办公室\" is locked, with employees sleeping in the hallway. A red \"截止日期\" alarm is ignored by a committee eating cookies. Show the absurd connections with pneumatic tubes, stairs, and conveyor belts. Clear editorial pen illustration, rich muted colors, many tiny visual jokes, a large readable headline, vertical composition, a full illustration rather than an empty boxed chart."
+  },
+  "wuyoscar-community-169": {
+    "body": "Create a deadpan, flat-pack-furniture-style instruction manual for assembling a living giant dragon named DRAKON. Six numbered illustrated steps, black technical line art on warm-white paper, with a few mustard-yellow warning boxes. At the top, a tidy parts list: dragon head, two wings, coiled tail, four legs, huge ribbed body, a small bag of screws, and a comically tiny Allen key. Step 1: a cheerful stick figure sorts the parts. Step 2: two people struggle to align the wings. Step 3: one extra screw remains. Step 4: the assembled dragon sneezes, breathing a small flame onto the instruction page. Step 5: the dragon eats the Allen key. Step 6: the dragon curls up on the sofa and crushes it while its owner calmly calls customer service. A small reversed-wing installation diagram is crossed out. At the bottom, the warning reads \"警告：组装后请勿喂食\". Diagrams should be accurate and easy to read, the visual comedy should escalate step by step, and the spacing between panels should be clean and generous. Vertical layout. Fictional fantasy assembly only; no real dangerous procedures or real company logos."
+  },
+  "wuyoscar-community-170": {
+    "body": "Create a dense, hand-drawn, multi-level cyberpunk night-market hidden-person puzzle. Hide exactly one {{age}}-year-old adult engineer from the reference image: silver hair, blue glasses, white-and-navy jacket, and black cargo pants. Place him in the lower-right quadrant, partly obscured by hanging coats, but still identifiable on close inspection. Do not duplicate him or add a portrait answer panel. Fill the image with hundreds of tiny narrative details: robots bargaining for spare fingers, a six-armed noodle chef, pigeons repairing drones, an octopus operating a photo booth, a vending machine selling umbrellas inside umbrellas, a queue of delivery robots blocked by a sleeping cat, a balcony chess game, a tiny rooftop garden, glowing food stalls, laundry, cables, stairs, and small bridges. All other humans are adults, and each group is doing something different. Crisp fine ink lines, saturated flat colors, a high-angle cutaway perspective, full-bleed horizontal composition, no prominent main character, large areas of negative space, title, or labels.",
+    "fields": [
+      {
+        "id": "age",
+        "label": "Character age",
+        "defaultValue": "26"
+      }
+    ]
+  },
+  "wuyoscar-community-167-animation": {
+    "body": "Turn this brain-office cutaway illustration into a short, seamless looping GIF. Keep the camera, room layout, every sign, and all text fixed. Animate only small details: the hamster turns the coffee wheel, miniature workers carry papers along the conveyor belt, a paper airplane floats near the roof, the red \"截止日期\" light blinks gently, and the committee keeps eating cookies. Preserve the illustration style and character identities; keep most of the frame still, and return to the starting state at the end. Output a single animated scene, not a grid or storyboard. Do not add new text."
   }
 }
