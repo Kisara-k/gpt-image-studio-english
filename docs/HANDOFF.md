@@ -1,7 +1,7 @@
 ---
 updated: 2026-11-27
 branch: codex/english-localization
-commit: ccbe95b
+commit: 9e36bc3
 history: []
 plan: docs/english-localization-plan.md
 ---
@@ -21,18 +21,18 @@ Translate all 947 Prompt Library bodies into English and identify useful editabl
 
 ## State
 
-- [verified] The working catalog contains 219 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vitest validates source IDs, line and blank-line layout, and field-token/default consistency for every populated record.
+- [verified] The working catalog contains 499 of the 947 normalized IDs. All entries are directly authored from `BUILT_IN_PROMPT_TEMPLATES`; Vitest validates source IDs, line and blank-line layout, and field-token/default consistency for every populated record.
 - [verified] Desktop and mobile browser smoke tests against the code at `310c6d0` exercised a synthetic entry with two fields. Defaults, in-place edits, Copy, Use, Append, language persistence, fallback, and draft reset passed. The browser intercepted clipboard writes and remote sample images were unavailable.
 - [verified] Vitest checks the line and blank-line pattern, stable IDs, and matching declared field tokens for every populated entry. Those data checks start with zero English records. Synthetic fixtures exercise the translated path, including repeated values and literal text.
 
 ## Done since last handoff
 
-- `ccbe95b` added the first 47 English body records. The current checkpoint adds 172 more directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
+- `ccbe95b` added the first 47 English body records. The current checkpoint adds 452 more directly authored records, including icon prompts, art-editorial and character sheets, portrait prompts, and gallery prompts.
 - `310c6d0` restored the long-value form control and draft resets, cleared the pilot bodies, and added the source layout and field placement checks. `8114c4f` established the language preference and shared preview and action logic.
 
 ## In progress
 
-English body authoring is in progress. 219 records are reviewed in the working tree; 728 normalized IDs remain.
+English body authoring is in progress. 499 records are reviewed in the working tree; 448 normalized IDs remain.
 
 ## Working tree
 
@@ -60,7 +60,7 @@ None.
 
 Run `npm run build` before `npm test`. Start the browser app with `npm run dev`.
 
-On 2026-11-27 at 219 entries, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to three translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; real translated entries have not yet been checked in the browser.
+On 2026-11-27 at 489 entries, `npm run build` passed before `npm test -- --run --reporter=dot --silent` passed all 1,500 tests across 87 files. The subsequently integrated Q16 batch passed its independent normalized-source ID, line-layout, field-token, and default checks. Vite reported the existing large-chunk, stale Browserslist-data, and non-module script warnings. Tests caught and prompted fixes to translated line layouts. Vite and Vitest require workspace file access in this environment. Earlier headless Edge checks passed at 1280 × 900 and 390 × 844 with synthetic entries; real translated entries have not yet been checked in the browser.
 
 ## Gotchas
 
