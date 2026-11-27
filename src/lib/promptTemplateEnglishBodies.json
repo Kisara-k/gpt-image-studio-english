@@ -1,1 +1,237 @@
-{}
+{
+  "image2hub-bichon-shop": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Bichon Shop" }]
+  },
+  "image2hub-xiaoxiang-fast-food": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Little Elephant Fast Food" }]
+  },
+  "image2hub-pigeon-audiobook": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Pigeon Audiobook" }]
+  },
+  "image2hub-flash-chat": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Flash Chat" }]
+  },
+  "image2hub-quick-vocabulary": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Quick Vocabulary" }]
+  },
+  "image2hub-whiskey-glass": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Have a Drink" }]
+  },
+  "image2hub-flower-delivery": {
+    "body": "Design a macOS app icon for an app named \"{{app_name}}\". A single rounded-square icon with smooth, continuous rounded corners, centered on a white canvas with safe margins and occupying about 80% of the canvas. Modern, lightly skeuomorphic macOS App Store style. Only one icon.",
+    "fields": [{ "id": "app_name", "label": "App name", "defaultValue": "Flower Express" }]
+  },
+  "image2hub-ingredients-set-a": {
+    "body": "Following the standards of a fresh-food e-commerce app visual designer, design a set of home-page shortcut category icons covering 12 fresh-food categories: {{categories}}. Use uniform white rounded-square cards with a 3D realistic-rendered look, clean and refined, suitable for home-page category navigation.",
+    "fields": [{ "id": "categories", "label": "Fresh-food categories", "defaultValue": "rice, bread, milk, eggs, meat, vegetables, apples, seafood, nuts, cooking oil, soy sauce, cakes" }]
+  },
+  "image2hub-food-set-a": {
+    "body": "Following the standards of a food-delivery app visual designer, design a set of home-page shortcut category icons covering 12 food-delivery categories: {{categories}}. Use a uniform clay-style 3D rendered look, rounded and cute, on white rounded-square cards.",
+    "fields": [{ "id": "categories", "label": "Food categories", "defaultValue": "noodles, hamburgers, cakes, steamed buns, pizza, coffee, French fries, salad, yogurt, ice cream, cookies, milk" }]
+  },
+  "image2hub-ingredients-set-b": {
+    "body": "Following the standards of a high-quality fresh-food membership app visual designer, design a set of home-page shortcut category icons covering 12 ingredients: {{ingredients}}. Use realistic textures on white rounded-square cards, emphasizing freshness, health, and quality.",
+    "fields": [{ "id": "ingredients", "label": "Ingredients", "defaultValue": "avocado, bread, yogurt, salmon, tomatoes, chocolate, oats, honey, cheese, broccoli, eggs, strawberries" }]
+  },
+  "image2hub-food-set-b": {
+    "body": "Following the standards of a local food-delivery app visual designer, design a set of home-page shortcut category icons covering 12 food-delivery categories: {{categories}}. Clay-style 3D rendering, round and plump, on rounded-square cards against a white background.",
+    "fields": [{ "id": "categories", "label": "Food categories", "defaultValue": "hamburgers, cakes, beef noodles, coffee, milk tea, French fries, steamed buns, pizza, roast chicken, salad, yogurt, watermelon" }]
+  },
+  "image2hub-beauty-cosmetics": {
+    "body": "Following the standards of a beauty e-commerce app visual designer, design a set of pink-toned home-page shortcut category icons covering 12 beauty categories: {{categories}}. Soft lighting, premium-quality look, white rounded-square cards, each with a text label.",
+    "fields": [{ "id": "categories", "label": "Beauty categories", "defaultValue": "lipstick, powder compact, eyeshadow, makeup brushes, foundation, eyeliner, mascara, blush, perfume, face cream, face mask, lip balm" }]
+  },
+  "image2hub-office-productivity": {
+    "body": "Following the standards of an enterprise office collaboration app visual designer, design a set of {{palette}} home-page shortcut icons covering 12 office functions: documents, spreadsheets, presentations, email, calendar, cloud drive, tasks, folders, contacts, meetings, approvals, and notifications. 3D skeuomorphic textures, rounded cards on a white background, with a text label on each card.",
+    "fields": [{ "id": "palette", "label": "Color palette", "defaultValue": "blue-toned" }]
+  },
+  "image2hub-fitness-equipment": {
+    "body": "Following the standards of a fitness e-commerce app visual designer, design a {{palette}} set of home-page shortcut category icons covering 12 fitness categories: dumbbells, kettlebells, weight plates, treadmills, stationary bikes, jump ropes, protein shakers, protein powder, sports watches, yoga mats, training gloves, and body-fat scales. Realistic skeuomorphic textures, rounded cards on a white background.",
+    "fields": [{ "id": "palette", "label": "Color palette", "defaultValue": "stylish, premium black" }]
+  },
+  "image2hub-music-audio": {
+    "body": "Following the standards of a music player app visual designer, design a set of home-page shortcut icons covering 12 music features: musical notes, vinyl records, equalizers, headphones, favorite music, music folders, video, microphones, playlists, speakers, CDs, and radios. 3D skeuomorphic textures with {{accent_palette}} accents, on rounded cards against a white background.",
+    "fields": [{ "id": "accent_palette", "label": "Accent palette", "defaultValue": "colorful" }]
+  },
+  "image2hub-social": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "social" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-music": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "music" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-general": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "general" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-ai": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "AI" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-ecommerce": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "e-commerce" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-reading": {
+    "body": "A set of \"{{app_type}}\" app empty-state illustrations with the following requirements:\n{{illustration_count}} illustrations, 3D clay style.\nPlace each illustration in its own container, with a consistent layout.\nPure white background, generous spacing and negative space, clean and simple composition.\nDribbble standard.\nOverall output aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "app_type", "label": "App type", "defaultValue": "reading" },
+      { "id": "illustration_count", "label": "Illustration count", "defaultValue": "6" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "image2hub-vacation-guide": {
+    "body": "Create a 3D illustration-style poster to the standards of a cutting-edge digital marketing visual designer, in a Behance / Dribbble style. C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimal background, visually fresh, youthful and cheerful, exquisite and delicate. Theme: break free from the office atmosphere — {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "travel guide" }]
+  },
+  "image2hub-urban-nomad-project": {
+    "body": "By the standards of a cutting-edge internet marketing visual design master, a Behance / Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimalist background, fresh visuals, youthful and cheerful, refined and detailed. Theme: {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "urban nomad project" }]
+  },
+  "image2hub-join-us-recruitment": {
+    "body": "Following the standards of an internet brand marketing visual designer, create a vertical 3D recruitment poster themed “{{headline}}”. Gray-white background, centered purple, pink, and yellow 3D geometric shapes mixed with smiley-face balloons, and a hanging {{badge_text}} badge in the middle, listing 4 open roles — {{roles}}. The overall look is youthful and enthusiastic, in a designer-toy 3D clay style.",
+    "fields": [
+      { "id": "headline", "label": "Poster headline", "defaultValue": "加入我们·团队招聘·我们需要你·寻找你的光芒·创新·协作·成长" },
+      { "id": "badge_text", "label": "Badge text", "defaultValue": "JOIN US ID" },
+      { "id": "roles", "label": "Open roles", "defaultValue": "创意规划、视觉设计、内容运营、社区运营" }
+    ]
+  },
+  "image2hub-play-wild-dopamine": {
+    "body": "By the standards of a cutting-edge internet marketing visual design master, a Behance / Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimalist background, visually pleasing, refined and detailed. Theme: {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "play wildly" }]
+  },
+  "image2hub-play-wild-skateboard": {
+    "body": "By the cutting-edge standards of an internet visual design master, a Behance and Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimalist background, fresh, youthful, and cheerful visuals, refined and detailed. Theme: {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "play wildly" }]
+  },
+  "image2hub-may-day-mountain-tent": {
+    "body": "Following the standards of a holiday marketing visual designer, create a vertical 3D poster for Labor Day on {{date}}, themed “{{date}}去露营·拥抱自然·感受美好·一起去露营”. Minimalist ivory background, yellow-and-pink 3D balloon lettering “{{date}}” and green-and-black 3D lettering “{{poster_text}}”. In the lower image: a small snow-capped mountain, a yellow-and-white striped tent, a campfire, smiling flowers, and a stream. Overall, a fresh pastoral-town style, 3D clay aesthetic, and a composition with plenty of negative space.",
+    "fields": [
+      { "id": "date", "label": "Date", "defaultValue": "5/1" },
+      { "id": "poster_text", "label": "Poster text", "defaultValue": "Go Camping" }
+    ]
+  },
+  "image2hub-may-day-girl-camping": {
+    "body": "By the standards of an internet marketing visual design master, a Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, abstract art, clean and minimalist background, visually pleasing, refined and detailed. Theme: {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "camping on May 1" }]
+  },
+  "image2hub-may-day-island-tent": {
+    "body": "By the standards of an internet marketing visual design master, a Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, abstract art, clean and minimalist background, visually pleasing, refined and detailed. Theme: {{theme}}.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "camping on May 1" }]
+  },
+  "image2hub-youth-shop-carnival": {
+    "body": "Style: 3D C4D rendering, Pop Mart style, toy aesthetics, vibrant lighting.\nMaterials: contrasting textures (fluffy plush, premium leather, glossy metal, electronic screens).\nElements: anthropomorphic cartoon hands, a luxury bag filled with cute items, retro knickknacks, neon-glowing hearts.\nColors: high-contrast palette ({{palette}}), soft cloud background.\nVibe: youth shopping festival, playful, trendy, cozy.",
+    "fields": [{ "id": "palette", "label": "Color palette", "defaultValue": "electric blue, warm brown, canary yellow" }]
+  },
+  "image2hub-street-life-festival-life": {
+    "body": "By the standards of a cutting-edge internet marketing visual design master, a Behance / Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimalist background, fresh visuals, youthful and cheerful, refined and detailed. Theme: {{theme}}. Aspect ratio 16:9, 4K.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "street life festival" }]
+  },
+  "image2hub-street-life-festival-street": {
+    "body": "By the standards of a cutting-edge internet marketing visual design master, a Behance / Dribbble 3D illustration-style poster, C4D style, soft-light rendering, high saturation, dopamine color palette, abstract art, clean and minimalist background, fresh visuals, youthful and cheerful, refined and detailed. Theme: {{theme}}. Aspect ratio 16:9, 4K.",
+    "fields": [{ "id": "theme", "label": "Theme", "defaultValue": "street life festival" }]
+  },
+  "image2hub-morning-energy-breakfast": {
+    "body": "Following the standards of a cutting-edge internet marketing visual designer, a Behance / Dribbble 3D clay illustration-style vertical poster, abstract art, clean and minimal background, fresh visuals, youthful and cheerful, refined and delicate. Theme: morning energy breakfast season. Aspect ratio 16:9, 4K."
+  },
+  "image2hub-weekend-food-festival": {
+    "body": "Following the standards of a cutting-edge internet marketing visual designer, a Behance / Dribbble 3D clay illustration-style vertical poster, abstract art, clean and minimal background, fresh visuals, youthful and cheerful, refined and delicate. Theme: weekend food festival. Aspect ratio 16:9, 4K."
+  },
+  "image2hub-algorithm-fog": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "算法雾城" }]
+  },
+  "image2hub-snowfall-like-fire": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "发如雪" }]
+  },
+  "image2hub-love-in-21bc": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "异时代的爱情" }]
+  },
+  "image2hub-sunny-day": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "阳光灿烂的日子" }]
+  },
+  "image2hub-wanderer-of-the-world": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "地平线的流浪者" }]
+  },
+  "image2hub-love-confession-balloon": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "告白气球" }]
+  },
+  "image2hub-cold-war-1994": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "冷战" }]
+  },
+  "image2hub-tempted-three-hearts": {
+    "body": "Emulate a master movie-poster designer, with international-quality movie-poster design. Create a movie poster. Film title: {{film_title}}.",
+    "fields": [{ "id": "film_title", "label": "Film title", "defaultValue": "诱惑的心" }]
+  },
+  "gallery-2": {
+    "body": "Generate a cinematic minimalist portrait: a {{subject}} stands in a {{color}} gradient environment, presented in silhouette-style lighting, with deep shadows and high contrast forming a clear outline. The ground has a smooth reflective surface. Keep the composition centered, symmetrical, and restrained; keep the background clean, retaining only the {{color}} atmosphere and a little spatial depth.\n\nVisual requirements: Use a minimalist commercial-poster composition. The person need not make complex movements; focus on loneliness, calm, tension, and strong color emotion. Use hard-edged highlights from the side, back, or above, and do not let reflections on the ground compete with the subject. Overall, make it feel like a high-end movie poster or album cover, not an ordinary studio portrait.",
+    "fields": [
+      { "id": "subject", "label": "Subject", "defaultValue": "lonely man" },
+      { "id": "color", "label": "Color", "defaultValue": "vivid orange-red" }
+    ]
+  },
+  "gallery-5": {
+    "body": "A natural, realistic {{setting}} mirror-selfie photo: a {{subject}} sits at the edge of a warm, slightly messy but clean bed, taking a mirror selfie with her phone. She is wearing {{wardrobe}}; her makeup is natural, her skin retains realistic texture, and her pose is relaxed, not overly posed.\n\nLighting and image quality: Golden natural light from a window enters from the side, creating a soft cinematic atmosphere. 35 mm lens look, focused on the subject in the mirror, with a slightly blurred background. Make it look like an everyday iPhone photo: realistic, lived-in, high-resolution but not overly retouched. Avoid extra limbs, distorted fingers, blur, noise, watermarks, text, and cartoon style. Output ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "subject", "label": "Subject", "defaultValue": "young East Asian woman" },
+      { "id": "setting", "label": "Setting", "defaultValue": "bedroom" },
+      { "id": "wardrobe", "label": "Wardrobe", "defaultValue": "gray casual loungewear and white ankle socks" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "3:4" }
+    ]
+  },
+  "gallery-7": {
+    "body": "Create a luxury beauty-portrait commercial photograph: the subject is a {{subject}}, with the image emphasizing high-end skincare, silky hair, creamy skin highlights, reddish-brown hair, and the texture of sapphire-blue clothing. The makeup is a natural dewy-glow look, accessories are minimal, and the overall image has a sea breeze, lens flare, and a slight nostalgic cinematic feel.\n\nComposition requirements: Use a symmetrical or semi-symmetrical composition, shallow depth of field, and a soft-focus, high-fashion photography look. Use sapphire, cream, reddish-brown, and soft skin tones; avoid excessive skin smoothing and cheap filters. The image should suit a beauty advertisement, brand image, or magazine cover.",
+    "fields": [
+      { "id": "subject", "label": "Subject", "defaultValue": "confident Black woman" }
+    ]
+  },
+  "gallery-1": {
+    "body": "Create a {{year}} spring city promotion poster for Boston, elegant overall, strongly celebratory, modern yet restrained. The background is warm white with a fine texture and generous negative space; in the lower-right corner, a miniature solo rower rows along a narrow strip of reflective water.\n\nThe wake from the oars forms a dynamic calligraphic curve that gradually becomes the Charles River and a panorama of Boston. Incorporate the Back Bay skyline, Beacon Hill red-brick buildings, Acorn Street, Boston Public Garden Swan Boats, the Zakim Bridge, Fenway elements, harbor ferries, and a waterfront atmosphere into the curve. Render the morning mist, golden spring light, and deep red and gold festive accents delicately. In the lower-left corner, lay out the text \"SPRING {{year}}\" and add the vertical slogan \"{{slogan}}\". Output {{aspect_ratio}}, with all text clear and complete.",
+    "fields": [
+      { "id": "year", "label": "Year", "defaultValue": "2026" },
+      { "id": "slogan", "label": "Slogan", "defaultValue": "Boston, a city of river, memory, and invention" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "9:16" }
+    ]
+  },
+  "gallery-3": {
+    "body": "A hand-drawn-style city food map themed around Chengdu. Use a simplified hand-drawn bird's-eye city map as the base, labeling main roads and landmarks without aiming for accurate scale, but for a cute hand-drawn feel. Distribute 12 finely drawn food-spot illustrations across the map: skewers with assorted steaming ingredients on Chunxi Road; the three cannonballs of Kuanzhai Alley (three glutinous-rice balls flying toward a copper plate); a golden, crispy egg pancake being flipped on Jianshe Road; a bubbling nine-grid hot pot on Yulin Road, and so on. Each illustration should cover about 5% of the map, with a handwritten shop name and the recommendation \"{{recommendation}}\" beside it. Decorate the map edges with hand-drawn vines and chili peppers to form a border. Add a hand-drawn compass and legend in the lower-right corner. In the upper-left corner, use rounded, bold hand-drawn lettering for the title \"{{map_title}}\", decorated with chili peppers. Overall, use a mixed watercolor-and-colored-pencil hand-drawn texture, with a warm palette (chili red, ginger yellow, emerald green). Aspect ratio {{aspect_ratio}}.",
+    "fields": [
+      { "id": "recommendation", "label": "Recommendation text", "defaultValue": "凌晨两点还在排队的那家" },
+      { "id": "map_title", "label": "Map title", "defaultValue": "成都·吃货暴走地图" },
+      { "id": "aspect_ratio", "label": "Aspect ratio", "defaultValue": "1:1" }
+    ]
+  }
+}
