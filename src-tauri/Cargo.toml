@@ -20,6 +20,11 @@ path = "src/bin/cli.rs"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
+[features]
+# Plain Cargo builds embed dist/. Tauri dev omits this feature to use Vite.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
 [dependencies]
 tauri = { version = "2", features = ["devtools"] }
 tauri-plugin-clipboard-manager = "2"

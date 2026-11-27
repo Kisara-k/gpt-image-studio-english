@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
+    "tauri:build:debug": "tauri build --debug --no-bundle",
     "notices": "node scripts/build-notices.mjs"
   },
   "dependencies": {
