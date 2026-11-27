@@ -8349,5 +8349,790 @@
         "defaultValue": "#AEB4C2"
       }
     ]
+  },
+  "kkkm-gemini-2002424619232588300": {
+    "body": "Unofficial iPhone 17 Pro Ad Concept 📸\n\nPrompt 💬:\n\nCreate a 3×3 grid in a 3:4 aspect ratio for a premium commercial marketing campaign, using the uploaded product as the central subject in the middle tile.\n\nEach tile must present a unique visual concept while keeping the product consistent across all nine images.\n\nGrid concepts (one per tile):\n\n1. A classic hero still life with a bold composition\n2. An extreme macro close-up highlighting material, surface, or texture\n3. Dynamic liquid or particle interaction around the product\n4. A minimalist sculptural arrangement with abstract forms\n5. A composition with floating elements that conveys lightness and innovation\n6. A sensory close-up emphasizing tactility and realism\n7. A color-led conceptual scene inspired by the product's palette\n8. An abstract, non-realistic, symbolic depiction of ingredients or components\n9. A surreal, elegant scene blending reality and imagination\n\nVisual rules:\nThe product must be 100% accurate in shape, proportions, labels, typography, colors, and brand marks\nDo not distort, deform, or redesign the product in any way\nKeep the product clearly separated from the background\n\nLighting and style:\nSoft, controlled studio lighting\nSubtle highlights and realistic shadows\nHigh dynamic range and razor-sharp focus\nThe luxurious aesthetic of a premium magazine advertisement\nThe visual texture of high-end sensory marketing\n\nOverall mood:\nModern, refined, and visually cohesive\nSuitable for a premium commercial advertising campaign\nDesigned for a brand website, a social media grid, and digital billboards\nPhotorealistic, cinematic, meticulously crafted, and aspirational"
+  },
+  "kkkm-gemini-1999892192790495200": {
+    "body": "{\n  \"Aspect ratio\": \"1:1\",\n  \"Creative direction\": {\n    \"Style\": \"High-end commercial photography, cinematic, photorealistic, luxurious.\",\n    \"Mood\": \"Intensely refreshing, premium, energetic yet restrained, dramatic.\",\n    \"Core focus\": \"The irresistibly icy chill and explosive flavor of the product.\"\n  },\n  \"Subject\": {\n    \"Hero\": \"A centrally featured glass bottle of Coca-Cola.\",\n    \"Details\": \"The bottle is covered in extreme condensation, with realistic water droplets running down the glass to make it look intensely chilled and frosted. The liquid inside glows a rich caramel amber.\"\n  },\n  \"Motion and effects\": {\n    \"Splash\": \"A dynamic, sculptural arc of liquid and ice bursts around and frames the bottle without obscuring it. The splash is elegant, never chaotic.\",\n    \"Ice\": \"Crystal-clear, sharply faceted ice cubes are frozen in the liquid arc, refracting light like diamonds.\",\n    \"Particles\": \"Fine mist and bubbles hang in the air to enhance the atmosphere.\"\n  },\n  \"Lighting\": {\n    \"Type\": \"Dramatic, high-contrast cinematic lighting (Rembrandt lighting on the bottle).\",\n    \"Color\": \"Warm golden backlight paired with a cool, crisp key light on the front of the bottle and on the ice, emphasizing the contrast between warm and cool.\"\n  },\n  \"Environment\": {\n    \"Background\": \"A deep, atmospheric gradient of dark redwood and amber. Subtle, luxurious bokeh, with no harsh beams or distracting elements. Infinite depth of field.\",\n    \"Surface\": \"The bottle sits on a dark, wet, reflective surface.\"\n  },\n  \"Branding and composition\": {\n    \"Hierarchy\": \"Product first, brand second, information last.\",\n    \"Logo placement\": \"An elegant white Coca-Cola script logo sits at the top center, smaller than usual, refined and premium.\",\n    \"Tagline placement\": \"Display the understated white text “TASTE THE FEELING” centered below the bottle, in a smaller size.\",\n    \"Composition\": \"A tight, powerful central composition optimized for a square format, directing the eye straight to the bottle.\"\n  }\n}"
+  },
+  "kkkm-gemini-2003115097116602600": {
+    "body": "A Christmas luxury product photograph in a [{{setting}}] setting. Use the uploaded product image as the subject, standing upright at the center of the frame. The product must remain completely unchanged in [shape, size, material, color, label design, typography, logo, and all visible text]. Do not modify, redraw, translate, enhance, or stylize any text on the product.\n\nScene and background: A festive [{{background}}] with [{{seasonal_details}}]. Include subtle festive accents in the foreground, such as [{{holiday_props}}], arranged naturally and never obscuring the product.\n\nStyling: You may add festive accessories to the product, such as [{{accessories}}], fitted perfectly without changing the product's structure or covering its label.\n\nLighting and lens: Warm golden Christmas lighting contrasted with cool winter tones. Use soft, diffused light with a gentle rim light for depth, ensuring there is no glare or harsh reflection over the product text. Shallow depth of field with a softly blurred background. Photograph with a DSLR and a [{{lens}}], in a professional product photography style.\n\nImage quality and mood: Ultra-high resolution, realistic textures, premium holiday advertising aesthetic, clean editorial composition, warm, elegant, and festive.",
+    "fields": [
+      {
+        "id": "setting",
+        "label": "Setting",
+        "defaultValue": "cozy/studio/outdoor"
+      },
+      {
+        "id": "background",
+        "label": "Background type",
+        "defaultValue": "background type, such as a wooden windowsill, velvet studio backdrop, or snowy landscape"
+      },
+      {
+        "id": "seasonal_details",
+        "label": "Seasonal details",
+        "defaultValue": "seasonal details, such as gently falling snow, blurred Christmas tree lights, or winter-village bokeh"
+      },
+      {
+        "id": "holiday_props",
+        "label": "Holiday props",
+        "defaultValue": "holiday props, such as holly, ribbons, ornaments, or fairy lights"
+      },
+      {
+        "id": "accessories",
+        "label": "Product accessories",
+        "defaultValue": "a hat/scarf/ribbon"
+      },
+      {
+        "id": "lens",
+        "label": "Lens",
+        "defaultValue": "lens, such as 85mm"
+      }
+    ]
+  },
+  "kkkm-gemini-2002831713970602000": {
+    "body": "Create a 3×3 grid in a 3:4 aspect ratio for a premium commercial marketing campaign, using the uploaded product as the central subject.\n\nEach frame must present a unique visual concept while keeping the product consistent across all nine images.\n\nGrid concepts (one per tile):\n\n1. An iconic hero still life with a bold composition\n2. Extreme macro detail highlighting material, surface, or texture\n3. Dynamic liquid or particle interaction around the product\n4. A minimalist sculptural arrangement of abstract forms\n5. A composition with floating elements that conveys lightness and innovation\n6. A sensory close-up emphasizing tactility and realism\n7. A color-led conceptual scene inspired by the product's palette\n8. An abstract, non-realistic, symbolic depiction of ingredients or components\n9. A surreal, elegant scene blending reality and imagination\n\nVisual rules:\nThe product must be 100% accurate in shape, proportions, labels, typography, colors, and brand marks\nDo not distort, deform, or redesign the product in any way\nKeep the product clearly separated from the background\n\nLighting and style:\nSoft, controlled studio lighting\nSubtle highlights and realistic shadows\nHigh dynamic range and razor-sharp focus\nThe aesthetic of a premium magazine advertisement\nThe texture of luxurious sensory marketing\n\nOverall mood:\nModern, refined, and visually cohesive\nSuitable for premium commercial promotion\nDesigned for a brand website, a social media grid, and digital billboards\nPhotorealistic, cinematic, meticulously crafted, and aspirational"
+  },
+  "kkkm-gemini-2016131317759672439": {
+    "body": "Photorealistic minimalist studio product photography: a small, transparent glass bottle of facial serum oil with a black rubber dropper cap, containing pale pink serum with dried pink floral elements suspended inside. The bottle is centered on a natural wood cube with clearly visible grain, natural cracks, and texture. To the left of the wooden block stands a tall, matte white rectangular skincare box with minimalist black typography reading “HUILE ÉCLAT VISAGE,” a modern, simple brand design, and a subtle logo near the bottom. To the right of the block is a transparent cylindrical glass vase filled with clear water and slender dried pink baby's-breath stems that fan upward and outward. The composition is set on a smooth, matte, pale pink surface with a seamless, soft pink studio backdrop in the same color family. Strong, directional soft light from the left casts realistic, elongated, soft-edged shadows of the flowers and objects across the pink background. The lighting is natural, diffused, and warm, creating soft highlights on the glass, subtle reflections on the serum bottle, and fine texture on the wood. The camera is at tabletop height, straight on, in a medium composition; all subjects are sharply focused with an extremely shallow depth of field. The palette is blush pink, soft rose, warm natural wood, clean white, and transparent glass. The mood is clean, airy, soft, and elegant, evoking Nordic minimalism and the visual style of a premium skincare brand, with an exceptionally realistic studio-photography finish."
+  },
+  "kkkm-gemini-2012844919388594315": {
+    "body": "A clean 3×3 storyboard grid with nine equal panels, in an overall 4:5 aspect ratio.\n\nUse the reference image as the basis for the product. Keep the same product, packaging design, brand marks, materials, colors, proportions, and overall visual identity strictly consistent across all nine panels, so the product is clearly recognizable in every frame. Labels, logos, and proportions must be identical.\n\nThis storyboard is for showcasing a premium designer-brand portfolio. Focus on styling, composition, material rendering, and visual rhythm rather than realism or lifestyle storytelling. The overall style should feel carefully art-directed, strongly editorial, and design-led.\n\nFrame 1:\nA front-facing hero view of the product, photographed in a clean studio setting. The background is neutral and the composition balanced, presenting the product as calm and confident.\n\nFrame 2:\nA close-up focused on the middle of the product, highlighting surface texture, material, and printed details.\n\nFrame 3:\nPlace the reference product in a setting that naturally fits its brand character and category. Draw the studio set from elements of the product design and its colors.\n\nFrame 4:\nShow the product in use or being interacted with against a neutral studio background. Keep hands and interactive elements minimal and restrained, in a style consistent with the packaging design language.\n\nFrame 5:\nAn isometric top-down composition with multiple products arranged in precise geometric order. Use the same isometric overhead angle for every product and space them evenly. Keep the scene clean, structured, and graphic.\n\nFrame 6:\nThe product floats at a slight tilt above a neutral background whose tone matches the reference image's palette. Give the floating pose a clear, natural angle, as if it were freely suspended in space.\n\nFrame 7:\nAn extreme close-up focused on a specific detail of the label, edge, texture, or material.\n\nFrame 8:\nPlace the product in an unexpected yet aesthetically striking scene, bold, editorial, and visually impactful. Build the scene in a studio with a highly stylized, daring composition that elevates the brand.\n\nFrame 9:\nA wide composition showing the product in use in an elegant designer arrangement. Keep props simple and styling controlled, consistent with the rest of the series.\n\nPhotography and style:\nUltra-high-quality studio imagery with the look of real camera photography. Use a different camera position and framing for each frame. Precisely control depth of field, lighting, and the rendering of materials and reflections. Keep lighting logic, color palette, mood, and visual language consistent across all nine frames to create a cohesive series.\n\nOutput requirements:\nA clean 3×3 grid layout, with no borders, text, titles, or watermarks."
+  },
+  "kkkm-gemini-2022154404888035619": {
+    "body": "Photorealistic 3D render: Reimagine [YOUR PRODUCT] as a product designed and manufactured by Apple Computer in 1984. Keep the product's original form, function, and purpose completely unchanged; all functional elements must stay faithful to their actual purpose. If the product has a screen, keep it fully functional; if it has a flame mechanism, retain that mechanism; if it has laces, retain the laces; if it has a lens, retain the lens. Do not remove or replace any core functional part. Instead, transform its materials and aesthetic into the industrial design language of the 1984 Apple Macintosh era.\n\nUse warm, milky cream (#E8DCCA) injection-molded matte thermoplastic across the entire product housing, with soft rounded edges, visible mold seam lines, and subtle chamfers typical of early-1980s Apple hardware. Replace any metal parts from the original product with warm-toned brushed metal showing slight age. If the original product has metal components, their use is allowed and encouraged, but they should look like vintage brushed aluminum or aged chrome rather than a modern finish.\n\nScreens and displays show 1-bit black-and-white bitmap graphics—a MacPaint-style interface, Chicago bitmap typography, pixel icons, and early Mac OS windows—but the screen itself retains its real size and shape, with a warm beige plastic bezel and a slightly raised, convex CRT glass surface.\n\nTransform physical controls into 1980s mechanical equivalents—crisp push switches, rotary knobs, sliding levers, and ridged thumbwheels—but only where the original product already has controls. Replace ports with period-appropriate connectors: chunky serial ports, ADB ports, and SCSI-style plugs. Add beige plastic ventilation slots and perforated speaker grilles where appropriate. Integrate a 3.5-inch floppy disk drive slot into a natural position on the product body.\n\nPlace the six-color rainbow Apple logo (the horizontal striped version from 1977–1998) exactly once in a prominent position. Give the product subtle signs of age: a faint yellow tint, fine scratches, and the warm patina of well-maintained vintage electronics.\n\nThe product should feel like something Apple could realistically have released in 1984: faithful to the original product's function and fully consistent with Macintosh design language.\n\nUse soft, even studio lighting against a clean, warm off-white background (#F5F0E8), with a slight soft shadow. Center the product, show it in full, and do not crop or cut it off. No text overlays, watermarks, extra objects, props, stands, or hands. Photorealistic, 8K resolution, product-photography style, 1:1 square aspect ratio."
+  },
+  "kkkm-gemini-2001265620449444400": {
+    "body": "(For different but stylistically and texturally similar results): Create a professional product photography grid with 6×6 tiles. Use the original image as a reference for mood, image quality, and aesthetic style. Show a completely different product in each tile (such as a bag, bottle, hat, cosmetics, jewelry, food, or electronics), set in a unique studio environment with a distinctive color palette. Keep the overall look of high-end commercial photography, with all 36 images significantly different in product, lighting, background, props, and styling.\n\nPrompt (for balanced variety): Generate a 6×6 grid of variations based on the original image. Keep the same product, but vary the color palette, background, lighting, angle, props, and styling substantially across all 36 tiles. Maintain consistent professional quality and aesthetic style throughout.\n\nPrompt (for maximum variety): Generate a 6×6 grid showing 36 unique variations of the product. Explore bold color palettes, environments (studio, lifestyle, minimalist, textured backgrounds), lighting styles, compositions, and moods. Make every tile visually distinct while keeping the product recognizable and the quality professional."
+  },
+  "kkkm-gemini-2002307108050776600": {
+    "body": "Prompt: For {{year}}, carry out the following > You are a professional product photographer specializing in Knolling flat-lay photography. I will provide a year or an inventor.\nStep 1: Select items > Choose 3 to 5 inventions from that year, along with 5 to 7 related small accessories (for example, if the invention is a camera, include film; if it is a car part, include a wrench).\n\nStep 2: Layout > Arrange all items on a solid-color matte surface (choose a background color that contrasts strongly with the objects).\n\nGrid: Align every item precisely at 90-degree angles and arrange them neatly by size and shape.\n\nMood: Deconstructed, orderly, satisfying, strongly geometric.\n\nLighting: Soft, even, overhead studio lighting (no shadows).\n\nOutput: One image in a 4:5 aspect ratio.\n\nDisplay the year (such as “{{year}}”) in physical lettering (such as metal letters or cut-paper type) at the center of the grid.\n\nStyle: Wes Anderson-like symmetry, premium commercial advertising, vivid colors.",
+    "fields": [
+      {
+        "id": "year",
+        "label": "Year",
+        "defaultValue": "1983"
+      }
+    ]
+  },
+  "kkkm-gemini-2008434033701879800": {
+    "body": "1. A photorealistic studio photograph of a male athlete caught midair as if running or jumping, wearing a light pink hoodie and pale pink joggers with soft blue sneakers. Pink powder smoke explodes and swirls around his body, especially behind him and around his legs, creating a dynamic sense of motion. The background is clean and minimal, fading from light gray to pale pink. Professional studio photography with cinematic lighting, razor-sharp focus, shallow depth of field, fashion-advertising style, high detail, 8K resolution, and soft shadows.\n\n2. A photorealistic studio photograph of a male athlete jumping midair, wearing a monochrome yellow outfit (hoodie and joggers) with white sneakers. Dramatic yellow powder smoke surrounds him in a frozen, explosive moment of motion. The background is clean and minimal in pale yellow, with cinematic lighting, high contrast, sharp focus, fashion-advertising style, extreme detail, 8K resolution, professional photography, a dynamic pose, and modern athletic aesthetics."
+  },
+  "kkkm-gemini-2009163133810823400": {
+    "body": "High-quality minimalist skincare product photography. A translucent bottle of pink liquid facial cleanser with a white pump stands vertically at the center of the frame. The bottle sits in an organically shaped pool of soft pink foam, with light soap bubbles extending outward in smooth, rounded forms. Tiny transparent bubbles float on the foam's surface. The background is clean matte pale pink with a subtle gradient. Soft overhead diffused light with a gentle rim light makes the liquid glow and reveals the pump tube inside the bottle. The image is sharply focused and high-definition, with realistic liquid refraction and smooth plastic and glass textures. A luxurious beauty advertisement, modern cosmetics brand visuals, photorealistic, 8K detail, high dynamic range.\n\nNegative prompt:\nHands, people, faces, clutter, harsh reflections, distorted label, unreadable text, warped pump, hard shadows, grain, noise, low resolution, CGI appearance, cartoon style, messy foam, uneven lighting, watermark"
+  },
+  "kkkm-gemini-1996494969310220500": {
+    "body": "Create your own image on a curved-edge 3D display.\n\nA gigantic fashion 3D billboard stands on the side of a modern building beside a busy city street. It shows a confident man (as in the attached image) dressed in avant-garde fashion streetwear: an oversized jacket, cargo pants, and casually styled Converse sneakers. His pose is both fierce and elegant, with one foot or hand extending slightly beyond the frame as if stepping out of the 3D billboard. Beside him is a striking luxury fashion slogan: “限量版：自出生起便过度思考。” The subtitle reads “但要让它变时尚”. The 3D billboard blends haute couture elegance with the humorous energy of Gen Z. Photorealistic, highly fashionable, culturally modern, with a meme-like touch. Vertical 3:4 aspect ratio.\n\nSignature: Ankit Patel"
+  },
+  "kkkm-chatgpt-522": {
+    "body": "A luxury [{{brand_type}}] brand advertisement featuring four stylish [{{models}}], each posing differently within architectural window frames. Each person is shown from the waist up in a medium shot, completely within the window frame, with hands and props naturally breaking past the frame's edges. Do not show legs or lower bodies. Arrange them in a dramatic, symmetrical 2×2 grid.\n\n– One person holds [{{object_1}}], with [{{look_1}}]\n– Another holds [{{object_2}}], with [{{look_2}}]\n– Another holds [{{object_3}}], with [{{look_3}}]\n– Another holds [{{object_4}}], with [{{look_4}}]\n\nEach person has an expressive facial pose that blends modern fashion with stylish couture aesthetics.\n\nSet the scene against an elegant [{{background}}] with subtle texture, using bright high-fashion studio lighting to emphasize contours, reflections, and luxurious details.\n\nPhotograph it like a high-end {{brand_type}} luxury campaign, with a glamorous, iconic, prestigious mood. 2:3 ar. Show all four figures clearly at full height within their frames, with no cropping at the top or bottom.",
+    "fields": [
+      {
+        "id": "brand_type",
+        "label": "Brand type",
+        "defaultValue": "brand type"
+      },
+      {
+        "id": "models",
+        "label": "Models",
+        "defaultValue": "girls/men"
+      },
+      {
+        "id": "object_1",
+        "label": "Object 1",
+        "defaultValue": "object 1"
+      },
+      {
+        "id": "look_1",
+        "label": "Expression and accessories 1",
+        "defaultValue": "expression and accessories"
+      },
+      {
+        "id": "object_2",
+        "label": "Object 2",
+        "defaultValue": "object 2"
+      },
+      {
+        "id": "look_2",
+        "label": "Expression and accessories 2",
+        "defaultValue": "expression and accessories"
+      },
+      {
+        "id": "object_3",
+        "label": "Object 3",
+        "defaultValue": "object 3"
+      },
+      {
+        "id": "look_3",
+        "label": "Expression and accessories 3",
+        "defaultValue": "expression and accessories"
+      },
+      {
+        "id": "object_4",
+        "label": "Object 4",
+        "defaultValue": "object 4"
+      },
+      {
+        "id": "look_4",
+        "label": "Expression and accessories 4",
+        "defaultValue": "expression and accessories"
+      },
+      {
+        "id": "background",
+        "label": "Background color and material",
+        "defaultValue": "background color and material"
+      }
+    ]
+  },
+  "kkkm-chatgpt-202": {
+    "body": "“{{brand_or_product_name}}” — Surrealist Minimalist Concept Ad\nCreate a high-resolution 1:1 poster that reimagines the brand/product as a surreal object of desire, using minimal elements and symbolic storytelling.\n\n• Visual style: An ultra-clean background (light or muted tones), soft lighting, and strong negative space\n• Scene concept: Transform the product's essence into a metaphorical or dreamlike scene\n• Add a short, powerful slogan (2–3 words) that resonates emotionally with the concept\n• Include the brand mark in a clean, modern style, naturally integrated into the layout\n• Composition: Centered or aligned to the rule of thirds, with clever use of shadow and depth\n• Mood: Artistic, elegant, thought-provoking—like a museum installation\n• No clutter, no excess realism—only conceptual clarity",
+    "fields": [
+      {
+        "id": "brand_or_product_name",
+        "label": "Brand or product name",
+        "defaultValue": "brand or product name"
+      }
+    ]
+  },
+  "kkkm-chatgpt-199": {
+    "body": "A surreal, ultra-detailed 3D digital advertisement showing a Pepsi can bursting open at the center, spraying refreshing carbonated cola, bubbles, and ice cubes. The can's metallic surface has sharp, realistic texture, including condensation droplets, light reflections, and subtle scratches. Cool, transparent ice shards and lemon peel swirl through the surrounding scene, adding vivid contrast. The background is a deep electric gradient with cinematic volumetric lighting and a soft lens flare. Green mint leaves and mist add a fresh, natural accent. Render the scene in 4K UHD with advanced global illumination, HDR lighting, and realistic shadows. Use the dramatic tone of a high-end beverage advertisement, with tools such as Unreal Engine + Octane Render for maximum visual impact."
+  },
+  "kkkm-chatgpt-79": {
+    "body": "Create a hyper-realistic, stylish poster in a [{{aspect_ratio}}] aspect ratio, showing a horizontally placed flat capsule floating above a surface covered in condensation and water droplets, with its shadow cast onto the wet ground. One side of the capsule is transparent glass, the other glossy plastic [{{color_or_design}}], displaying the [{{brand}}] logo and name. Inside the glass portion of the capsule, a realistic 3D model of [{{logo}}] floats seamlessly, perfectly centered and suspended in zero gravity. The glass and plastic surfaces show strong reflections, refractions, and environmental distortion. The background is a softly blurred setting in an elegant, light color palette. Use a dynamic perspective and stylish camera angle, along with professional studio lighting and ultra-high definition detail, so the image looks like a real photograph taken with a DSLR, with flawless realism.",
+    "fields": [
+      {
+        "id": "aspect_ratio",
+        "label": "Aspect ratio",
+        "defaultValue": "1080x1080"
+      },
+      {
+        "id": "color_or_design",
+        "label": "Plastic color or design",
+        "defaultValue": "color/design"
+      },
+      {
+        "id": "brand",
+        "label": "Brand",
+        "defaultValue": "brand"
+      },
+      {
+        "id": "logo",
+        "label": "3D logo",
+        "defaultValue": "logo"
+      }
+    ]
+  },
+  "kkkm-gemini-2011652563305722046": {
+    "body": "Another way to tell a story; the current implementation feels a little rigid.\n\nAct as a master toy sculptor, color theorist, and fluid-effects artist.\n1. Select four subjects/works, each with a distinctive color palette:\n(For example: Moby-Dick: deep teal, seafoam green, and white; the scene is Captain Ahab facing the great whale.\nDracula: oxblood red, charcoal black, and gold; the scene is Van Helsing facing Dracula.\nThe Sherlock Holmes stories: sepia, tobacco brown, and London gray; the scene is Holmes in the fog.\nThe Wizard of Oz: emerald green, poppy red, and bright yellow; the scene is Dorothy confronting the witch.)\n\n2. Container setup:\nBase: A heavy, intricately carved wooden tabletop (walnut or mahogany grain).\nSource: An overturned crystal ink bottle, its glass shattered, with ink exploding upward.\n\n3. 3D composition (“pop-up” design):\nHero: A solid, fully painted, photorealistic 1:10-scale 3D figure leaps out of the ink splash (for example, Captain Ahab charging with a harpoon).\nFluid environment: The spilled ink transforms into translucent colored resin, spiraling upward to form the background:\n(For example, Moby-Dick: teal resin forms a huge translucent wave curling above Ahab, with the frozen spray forming the whale's head;\nDracula: red resin spirals like smoke, outlining the sharp silhouette of a Gothic castle and a swarm of bats behind the vampire.)\nStory details: Embed physical props in the ink (for example, broken planks in the teal wave; cobblestones in the red smoke; a gas streetlamp rising through the gray fog).\n\n4. Lighting: A “magical realism” style. The translucent resin glows from within (subsurface scattering), illuminating the solid hero figure at the center.\n\n5. Plaque: Inlay a brass nameplate along the edge of the wooden table, engraved with “[{{book_title}}] | [{{author}}]”.\n\nOutput format: A 2×2 grid layout, macro photography of resin sculptures, volumetric lighting, and dynamic action poses.",
+    "fields": [
+      {
+        "id": "book_title",
+        "label": "Book title",
+        "defaultValue": "book title"
+      },
+      {
+        "id": "author",
+        "label": "Author",
+        "defaultValue": "author"
+      }
+    ]
+  },
+  "kkkm-gemini-1998095424394007000": {
+    "body": "🎬✨ Experience cinematic magic: a stunning split-screen photograph seamlessly blending past and present, capturing dynamic interaction across time! ⏳\n\n--- Prompt ---\n\nA cinematic horizontal split-screen shot showing {Scene}, seamlessly blending two different eras: {Era_A} on the left and {Era_B} on the right (default: about 100 years ago vs. the present day).\n\nLeft side ({Era_A}): Show architecture, interior or environmental design, materials, transportation, and props appropriate to the historical period, clearly conveying its era. People wear authentic clothing from the {Era_A} period, including hairstyles, accessories, and typical objects in their hands (such as books, umbrellas, musical instruments, letters, or newspapers). Keep the overall mood nostalgic and historically accurate.\n\nRight side ({Era_B}): Show the same {Scene} as it looks today, with updated or renovated architecture using contemporary materials (glass, steel, LED screens, and modern furniture), modern transportation or equipment, and current technology (smartphones, laptops, cameras, and so on). People wear modern clothing that fits the present day.\n\nAt the center: Blend the two eras organically, with no obvious dividing line. Elements from {Era_A} and {Era_B} interact visually: people from different eras look at each other, pass through each other's spaces, or react with surprise to the other era's technology and objects. Let the architecture and environment transition naturally from old to new (for example, a stone gate gradually becoming a modern campus entrance, a classical concert hall fading into a futuristic stage, or an old roadside shop turning into a neon-lit storefront).\n\nMake sure the image is more than a simple left-right comparison; it should be a dynamic interaction across time, with architecture, clothing, props, and people's poses clearly highlighting the contrast and blend of the eras. Photorealistic, 8K resolution, cinematic lighting, wide-angle lens, highly detailed textures, with a strong time-travel narrative.\n\n---\nScene: Times Square, New York\nEra comparison: the 1920s and the present day\nAspect ratio: 4:3"
+  },
+  "kkkm-gemini-2007497261492920800": {
+    "body": "Ultra-premium woody unisex perfume brand photography, designed for high-end e-commerce category cards.\n\nA clearly recognizable luxury perfume bottle.\nAn elegant cylindrical or softly rectangular glass bottle.\nThick, clear crystal glass with a slightly warm tint.\nVisible amber to pale wood-colored perfume liquid.\nA premium atomizer and spray-nozzle neck.\nA substantial matte or brushed wood-toned cap with a subtle metal core.\n\nFront label:\nA minimalist luxury label.\nFictional brand name: “AUREN”.\nRefined serif typography or modern high-fashion lettering.\nCentered layout.\nA muted warm beige or soft taupe-gray label.\nSubtle embossing or foil stamping in the details.\nText should be clear and readable, unmistakably identifying it as perfume.\n\nScene:\nA warm, wood-inspired luxury still-life arrangement.\nUse natural wood elements with restraint.\nA smooth walnut or oak block as the surface.\nFine bark texture and clean wood grain.\nOptionally, a single dried twig or curled wood shaving as an accent.\nNo clutter, nothing rustic.\nThe overall mood is calm, grounded, and expensive.\n\nLighting:\nWarm, skin-like studio lighting.\nA soft directional light source that simulates afternoon sunlight.\nLight passes through the glass and liquid to create depth.\nSubtle shadow transitions.\nNo harsh highlights.\nNo cool-toned reflections.\n\nPhotography equipment:\nShot by a world-class luxury perfume photography team.\nMedium-format camera (Hasselblad / Phase One).\n85mm lens.\nShallow depth of field.\nPrecise focus on the bottle, label, and glass thickness.\nNatural optical falloff.\n\nMood and style:\nWoody.\nWarm.\nGrounded.\nHuman.\nGender-neutral.\nQuietly confident.\nTactile, like warm skin, clean wood, and soft leather.\nA luxury designer perfume, not a home fragrance or scented candle.\n\nComposition:\nVertical composition, suitable for a category card.\nThe perfume bottle is the absolute focal point.\nWood elements subtly support it.\nLeave clean negative space.\nIt should be immediately recognizable as perfume.\n\nImage quality:\nPhotorealistic.\nReal photographic texture.\nNo CGI.\nNo artificial glow.\nNo watermark.\nNo extra text.\nThe look of a high-budget global perfume launch campaign."
+  },
+  "kkkm-gemini-2019847469165896077": {
+    "body": "Composition and subject: A professional, front-facing studio photograph of a photorealistic [{{object}}], standing upright. The object has strong textural detail, such as [{{texture_description}}].\n\nPackaging structure (two materials): The vacuum-sealed pouch is made of two distinctly different materials. The back is a sturdy, opaque, industrial matte-white material that provides a high-contrast background; the front is crystal-clear, glossy transparent plastic that leaves the object clearly visible with sharp detail.\n\nVacuum physics and compression: The packaging shows an extreme vacuum-tight compression effect. The transparent plastic is forcefully drawn inward like a second skin, tightly wrapping around the object's [{{feature_description}}], creating sharp tension micro-creases and deep sculptural wrinkles radiating outward from the object's contours. The package edges have a clearly visible industrial micro-dot heat-seal pattern.\n\nPackaging details: A circular hang hole sits at the top, above a realistic zipper-seal track. The vacuum effect is strong, with the transparent front layer clinging closely to the object's contours and producing sharp ray-traced reflections and deep tension creases.\n\nGraphics and strategic layout:\nTop label: A clean white thermal rectangular label sits in the upper-left corner, printed with a barcode and a price tag “$[{{price}}]”, positioned precisely below the zipper-seal line.\nBottom QR code: A premium square holographic QR code sits in the lower-left corner, with prismatic iridescent reflections.\n\nTypography and extended pattern: The bold black Swiss-style text “[{{object_name}} (uppercase)]” (uppercase) is printed vertically on the right, layered over a black halftone dot-matrix pattern. The pattern extends from the right side of the package toward the center, gradually fading and dissolving from the middle inward for a refined transition.\n\nLighting and background: Set against a minimalist pure-black background. Cinematic amber and electric-blue rim lighting outlines the object and emphasizes the contrast between the white back layer and transparent front layer, giving the image strong 3D depth rather than a flat appearance.\n\nTechnical specifications: Commercial product photography, 8K resolution, Unreal Engine 5.4 render, macro detail, zero flatness, ultra-high contrast, and exceptional clarity in the front plastic layer.",
+    "fields": [
+      {
+        "id": "object",
+        "label": "Object",
+        "defaultValue": "insert object"
+      },
+      {
+        "id": "texture_description",
+        "label": "Object texture",
+        "defaultValue": "describe object texture"
+      },
+      {
+        "id": "feature_description",
+        "label": "Key protruding features",
+        "defaultValue": "describe key protruding features"
+      },
+      {
+        "id": "price",
+        "label": "Price",
+        "defaultValue": "insert price"
+      },
+      {
+        "id": "object_name",
+        "label": "Object name",
+        "defaultValue": "insert object name"
+      }
+    ]
+  },
+  "kkkm-gemini-2021588848711537027": {
+    "body": "[{{brand_name}}]. Act as a master of materials science and a world-class 3D visual artist.\nPhase One: Reconstruct the Dynamic Element.\nThe core subject is the iconic logo of [{{brand_name}}], physically constructed from any natural raw material.\nKey requirements: Include, but are not limited to, botanical elements (flowers, rose petals, thorns, gnarled wood, moss, leaves) and geological/natural elements (obsidian, crystals, flowing water, ice, volcanic rock).\nThe logo should be medium-sized, floating in the air, and shown from a dynamic three-dimensional angle (3/4 view) to fully reveal its volume.\n\nPhase Two: Hyper-tactile Texture and Realism.\nThe goal is “sensory-level realism”: viewers should feel as if they could touch the object.\n- For botanical materials: show microscopic cellular structures in the petals, refractive dewdrops, and fine down on the stems.\n- For mineral materials: show micropores, crystal inclusions, and razor-sharp edges.\nAdd subtle “imperfections,” such as dust particles or irregular organic forms, to break the CG look and achieve 100% photorealism.\n\nPhase Three: Composition, Lighting, and Brand Presentation.\n- Environment: a pure white, clean, flawless, high-key commercial background.\n- Typography: place a very small, minimalist black text logo for [{{brand_name}}] at the top of the image.\n- Lighting: precise studio lighting, including sharp specular highlights (points of light), with soft, realistic contact shadows cast on the white floor to anchor the floating object.\n\nTechnical Specifications:\nExtreme macro photography, 100 mm lens, f/8 aperture, ray tracing (path tracing), subsurface scattering to enhance light depth, 8K resolution, Unreal Engine 5.4 / Octane Render aesthetic.",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2016705935625035941": {
+    "body": "Chanel Bleu de Chanel Perfume - 3x3 Luxury Digital Grid Series\nAspect ratio: 3:4\nOverall style: high-end editorial / cinematic luxury\nLighting model: global soft studio lighting | high dynamic range (HDR) | volumetric blue shadows\n\nStrict requirements:\n- Product fidelity: 100% accurate\n- Rendering style: hyperrealism\n- Color palette: deep navy blue (#001C3D), pure black (#000000), silver gray (#C0C0C0), light gray (#E0E0E0)\n- Typography: original Chanel Bleu de Chanel serif/sans-serif fonts, not distorted\n\nSpecific 3x3 grid composition:\n\nFirst row:\n1. Classic hero still life: centered composition, low-angle shot, bold monochrome background, emphasizing the product silhouette.\n2. Extreme macro: close-up of the bottle shoulder and magnetic cap, focused on glass refraction and surface texture.\n3. Dynamic interaction: the product surrounded by frozen splashes of water, emphasizing kinetic tension.\n\nSecond row:\n4. Minimalist sculptural feel: the product beside a matte black geometric base, emphasizing balance and form.\n5. Innovative levitation: a perfume bottle floating in a zero-gravity environment, with glass fragments floating around it to emphasize weightlessness.\n6. Sensory realism: extreme close-up of the sprayer, showing an ultra-fine mist that evokes a tactile sensation.\n\nThird row:\n7. Color-led scene: a deep navy gradient background with glowing blue accents, creating atmospheric depth.\n8. Abstract expression of fragrance notes: stylized metallic cedar leaves and crystal amber, symbolizing the core fragrance ingredients.\n9. Surreal fusion: the perfume bottle rising from a liquid-metal ocean, with a dark moon in the background, exploring the boundary between imagination and reality.\n\nPost-processing:\n- Maximize sharpness\n- No grain\n- No chromatic aberration\n- Finish gloss: commercial-grade highlight polish"
+  },
+  "kkkm-gemini-2016146144590541290": {
+    "body": "Chanel Perfume Advertisement\n\nCreate a set of luxury perfume advertisements for Chanel in a 2×2 grid layout, containing four high-end commercial images that share a consistent style while each has its own character, expressing elegant Parisian aesthetics and the timeless image of a fashion house.\n\nFrame One – Elegant Hero Product Presentation\nMinimalist studio photography, with a Chanel perfume bottle centered on a reflective surface. Soft diffused light emphasizes the transparency of the glass, crisp contours, and iconic label. Use a neutral background in beige, ivory, or soft black. The composition is luxurious, serene, and classic.\n\nFrame Two – Parisian Lifestyle Atmosphere\nAn elegant adult woman in a classic Parisian interior with vintage carved details, gently applying Chanel perfume to her neck or wrist. Natural light, effortless beauty, and a poised posture. Fashion editorial photography, understated luxury.\n\nFrame Three – Sensory Detail Close-up\nA macro close-up of a Chanel perfume bottle, with delicate fragrance mist dispersing in the air. Light catches the spray particles, creating soft shadows and a shallow depth of field. Emphasize texture, fragrance atmosphere, and sensory refinement.\n\nFrame Four – Cinematic Nighttime Allure\nA deep, atmospheric, cinematic image of a Chanel perfume bottle on a dark surface, accompanied by silk fabric or pearls. Low-key lighting, with warm highlights and deep shadows conveying mystery, confidence, and timeless femininity.\n\nUnify the four images through refined color grading, restrained contrast, and classic Chanel luxury elements.\n\nVisual Style\nLuxury fashion advertising\nEditorial-grade, timeless, refined\nSoft contrast\nLow-saturation neutral tones\nHighly realistic\nClean composition\nParisian elegance\n\nPhotography and Lighting\nProfessional studio and editorial photography style\n50–85 mm lens perspective\nShallow depth of field\nSoft diffused lighting\nPrecisely controlled highlights and shadows\nLabels clear and accurate\n\nMood Keywords\nElegant\nClassic\nRefined\nTimeless\nFeminine\nConfident\nLuxurious\n\nNegative Prompt\nCheap packaging, distorted logo, misspelled brand mark, harsh hard light, oversaturation, cluttered background, CGI look, cartoon style, watermark, text overlay, counterfeit perfume bottle\n\nAspect Ratio\nOverall canvas: 1:1\nGrid layout: four equal 2×2 squares\nSuitable for luxury brand advertising and social media promotion"
+  },
+  "kkkm-gemini-2005288633839096000": {
+    "body": "[{{brand_name}}]. A high-end conceptual leather clutch that exactly matches the shape of a classic disposable paper lunch bag (folded top, rectangular base, no handles or shoulder strap), floating lightly at the center of the image.\n\n**Key Shape and Form:**\nThe clutch must precisely mimic the appearance of a folded paper lunch bag: a jagged or crimped edge at the top opening and a casually rolled top. Absolutely no handles or shoulder straps.\n\n**Creative Color and Brand Mark:**\nThe AI should act as a color stylist. Do not use the brand’s standard colors; instead, create a unique, bold, fashion-forward color scheme:\n- **Bag color:** Use a vivid and unexpected luxury shade (for example, electric lime, deep ultraviolet, burnt orange, or cobalt blue).\n- **Brand mark size and color:** Emboss a medium-sized [{{brand_name}}] logo at the center of the front of the bag. The logo must not be too large; keep it proportional, elegant, and surrounded by ample negative space. Use a high-contrast embossing color (such as a white logo on a blue bag) to ensure legibility.\n\n**Material:**\nUse ultra-premium soft-grain calfskin with realistic paper-like wrinkles and creases, rendered in extremely realistic leather texture.\n\n**Environment and Background:**\nA seamless pure-white studio cyclorama with bright, high-key lighting throughout.\n\n**Lighting and Atmosphere:**\nUse high-key fashion photography lighting, with a strong backlight creating a halo effect around the bag’s edges (halation), and slight overexposure at the edges to emphasize its floating quality and silhouette.\n\n**Lens Settings:**\nMedium-format camera, 100 mm lens, f/5.6 aperture, shallow depth of field (logo in crisp focus, back slightly soft).",
+    "fields": [
+      {
+        "id": "brand_name",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      }
+    ]
+  },
+  "kkkm-gemini-2016150891678912784": {
+    "body": "8K resolution, 3:4 aspect ratio, photorealistic cinematic product photography, extreme micro-detail, ultra-sharp clarity, no noise, no compression artifacts, rich 16-bit color, luxury commercial-grade rendering, clean AI-enhanced realism.\n\nScene One: Forest Green Perfume\nThe environment has a dense forest atmosphere, with a softly blurred green foliage background and depth separation, and natural forest floor in the foreground, including soil, moss, and a few scattered fragments. Props include a natural flat stone pedestal, an irregular rock placed slightly behind the bottle, and a pine branch with visible needles on the right. Gentle smoke or mist drifts upward from behind the bottle.\nThe product is a perfume bottle made of vertically ribbed translucent glass, filled with deep emerald-green liquid. The body is cylindrical with vertical grooves; the cap is smooth cylindrical polished gold metal, with no visible brand text or label.\nLighting uses soft diffused natural light from the front left as the key light, with subtle ambient forest fill. Soft highlights appear on the glass grooves and gold cap, and soft realistic shadows fall beneath the bottle and rock.\nThe camera is at product eye level, precisely focused on the perfume bottle, with a shallow depth of field and natural bokeh in the background. The overall mood is fresh, woody, serene, upscale, and nature-inspired.\n\nScene Two: Blue Perfume with Water Splash\nThe setting is a dark, water-themed photography studio, with a deep navy-to-black gradient background and a rippling water surface with reflective highlights. Dynamic elements include a large upward splash behind the bottle and water droplets suspended in the air. Props include lemon slices with visible yellow flesh, green citrus slices, small red berries, and green herb sprigs.\nThe product is a perfume bottle made of opaque glass, deep midnight blue, with a rectangular body and a cylindrical cap made of matching dark glass. The bottle visibly reads “BLEU DE CHANEL” and “EAU DE PARFUM”.\nLighting uses a strong directional key light from the upper front, cool-toned rim lighting along the splash, and specular highlights on the glass and water surface.\nThe camera uses a slightly tilted, dynamic angle, with crisp focus on the perfume bottle and splash, freezing the motion with a high-speed-shutter effect. The overall mood is fresh, vibrant, and aquatic, like a high-end perfume advertisement."
+  },
+  "kkkm-gemini-2017012380132089990": {
+    "body": "<Instructions>\nInput variable: [{{tool}}]\nSystem rules:\nGenerate a hyperrealistic, macro, three-dimensional perspective model themed as an “exploded-view assembly line.”\nConcept: A complex machine is disassembled into its individual parts, with miniature construction workers actively assembling it.\n\n1. Mechanical Disassembly:\nAnalyze input: Identify the object and its main components.\nBill of materials: Break the object down into 10 to 15 key parts.\n(For example, a watch → gears, mainspring, case, dial, hands.)\n(For example, an engine → pistons, crankshaft, cylinder head, spark plugs.)\nMaterial rendering: Identify the object’s primary materials (such as brushed steel, brass, black plastic, leather).\n\n2. Set Design:\nTabletop: a clean, light-colored oak or maple surface with visible wood grain.\nLayout: the scene is a visualized exploded-view diagram.\nMain frame: the object’s main structure is at the top of the image.\nComponents: smaller parts are neatly arranged below it, floating in the air or placed on the wood surface, ordered by assembly sequence.\n\n3. Three-Dimensional Perspective Scene:\nPeople: dozens of miniature construction workers at 1:87 scale are distributed throughout the scene (wearing hard hats and blue/orange uniforms).\nWork activity (critical): the figures are not static; they are performing various tasks:\n- Welding seams\n- Polishing metal surfaces\n- Consulting miniature blueprints\n- Operating machinery\n\nEquipment: the scene includes miniature construction equipment:\n- A crane lifting a heavy casing component\n- A flatbed truck transporting screws and gears\n- Scaffolding around the main frame\n\n4. Digital Overlay (AR Blueprint):\nGrid: cover the tabletop with fine, glowing blue lines forming a digital grid, serving as the “schematic” for arranging the parts.\nConnection lines: these glowing lines connect each part to its final assembly point on the main frame, showing how the machine fits together.\n\n5. Visual Style:\nLighting: bright, clean, even product-photography studio lighting, with no dramatic shadows.\nView: a high-angle isometric view showing the full layout.\nFocus: deep depth of field, with both the main frame and foreground parts crisp and sharp.\nOutput: a single image, 1:1 aspect ratio, rendered with Octane, in the “Knolling” aesthetic, with high-fidelity textures.",
+    "fields": [
+      {
+        "id": "tool",
+        "label": "Input object",
+        "defaultValue": "small tool"
+      }
+    ]
+  },
+  "kkkm-gemini-2008098771381690600": {
+    "body": "Luxury perfume advertisement template. Change the fragrance family to change the overall atmosphere.\n\nAn ultra-high-end luxury perfume advertisement featuring a world-class prestige fragrance. A premium rectangular perfume bottle with perfectly balanced proportions, embodying the classic style of an iconic global luxury brand: refined, substantial, timeless, never tall, slender, or test-tube-shaped. The bottle is made of thick, heavy, highly transparent crystal glass, with softly rounded edges and visible weight, optical depth, and precise craftsmanship, and contains luminous liquid suited to a high-end fragrance. A minimalist ivory or warm off-white label is centered on the bottle, with extremely clean modern sans-serif typography, very little text, and confident, generous negative space. The cap is a precision-crafted cylindrical champagne-gold or pale-gold brushed metal piece with subtle, restrained reflections. The perfume bottle floats steadily in space, radiating quiet, assured authority.\n\nAround the bottle, the AI independently selects three different types of fragrance-related visual elements based on the specified fragrance family “{{scent_family}}”. These three types of elements each represent a different dimension of that fragrance family, such as structural material forms, botanical or organic imagery, and atmospheric or sensory effects. All elements come from the natural, botanical, and material context associated with how high-end perfumery understands the {{scent_family}} fragrance family. They are abstracted, symbolic, and art-directed, never photorealistic, illustrative, or decorative. These elements sit close to the bottle’s silhouette, partly wrapping around and embracing it rather than floating freely in space, creating an intentional sense of attachment and interaction with the product. The elements softly overlap the bottle’s edges in places while keeping the label and overall shape clearly legible. Spacing is controlled and elegant, with neither bulky clusters nor empty gaps, forming a unified sculptural composition around the bottle.\n\nThe background is a rich, refined color gradient coordinated with the fragrance family, with depth and luminosity, neither dark nor gloomy, but dense and sophisticated. Keep the background medium-to-high in brightness, with richly saturated color, softly fading light, and a refined vignette that enhances contrast without feeling heavy. Use museum-grade studio lighting: a warm, controlled key light, soft modeling fill, and precise rim lighting outlining the bottle so it stands out from the noble background. Glass refraction and reflections are flawless and refined, with no harsh highlights. Moderate depth of field: the bottle and label are crisp and clear; decorative elements are subtly softened by depth of field while remaining structurally distinct.\n\nThe overall atmosphere is iconic, restrained, confident, and luxurious, radiating an expensive quality like a flagship campaign for a top global luxury perfume house.",
+    "fields": [
+      {
+        "id": "scent_family",
+        "label": "Fragrance family",
+        "defaultValue": "floral"
+      }
+    ]
+  },
+  "kkkm-gemini-2015634929066070000": {
+    "body": "Create a 3×3 grid for a high-end commercial marketing campaign, using the uploaded product as the central subject, in a 3:4 aspect ratio.\n\nEach frame must present a unique visual concept while maintaining perfect product consistency across all nine images.\n\nGrid concepts (one per cell):\n\n1. Iconic hero still life with bold composition\n2. Extreme macro detail highlighting material, surface, or texture\n3. Dynamic liquid or particle interaction around the product\n4. Minimal sculptural arrangement with abstract forms\n5. Floating-element composition suggesting lightness and innovation\n6. Sensory close-up emphasizing tactility and realism\n7. Color-driven concept scene inspired by the product’s tones\n8. Abstract expression of ingredients or components (nonliteral, symbolic)\n9. A surreal yet elegant fusion of realism and imagination\n\nVisual Rules:\n- Product shape, proportions, label, typography, color, and brand must be 100% accurate\n- Do not distort, deform, or redesign the product\n- Maintain clean separation between the product and background\n\nLighting and Style:\n- Soft, controlled studio lighting\n- Subtle highlights, realistic shadows\n- High dynamic range, ultra-sharp focus\n- Editorial luxury-ad aesthetic\n- High-end sensory-marketing look\n\nOverall Feel:\n- Modern, refined, and visually consistent\n- High-end commercial campaign\n- Suitable for brand websites, social grids, and digital billboards\n- Surreal, cinematic, polished, and inspiring\n\nTo visualize these concepts, we can use AI art tools to generate a series of images."
+  },
+  "kkkm-gemini-2003102928576364800": {
+    "body": "Create a set of 3×3 grid images for MacBook Pro, in a 3:4 aspect ratio, for a high-end commercial marketing campaign, using the uploaded product as the central subject.\n\nEach of the nine images must present a unique visual concept while ensuring the product remains completely consistent across all frames.\n\nGrid concepts (one per cell):\n\n1. Iconic hero still life with bold composition\n2. Extreme macro detail highlighting material, surface, or texture\n3. Dynamic liquid or particle interaction around the product\n4. Minimalist sculptural arrangement of abstract forms\n5. A floating-element composition conveying lightness and innovation\n6. Sensory close-up emphasizing tactility and realism\n7. A color-driven concept scene inspired by the product’s palette\n8. Abstract expression of ingredients or components (nonliteral, symbolic)\n9. A café scene that blends reality with imagination\n\nVisual Rules:\nProduct shape, proportions, label, typography, color, and brand must be 100% accurate\nDo not distort, deform, or redesign the product\nMaintain clear separation between the product and background\n\nLighting and Style:\nSoft, controlled studio lighting\nSubtle highlights, realistic shadows\nHigh dynamic range, ultra-sharp focus\nEditorial luxury-ad aesthetic\nHigh-end sensory-marketing visual style\n\nOverall Atmosphere:\nModern, refined, visually consistent\nSuitable for a high-end commercial advertising campaign\nDesigned for brand websites, social platforms, 3×3 social grids, and digital billboards\nHyperrealistic, cinematic, finely polished, and aspirational"
+  },
+  "kkkm-gemini-2001719789937447400": {
+    "body": "Input A is a famous dish (a photo or dish name).\nAnalyze the dish’s country of origin, the person said to have invented it, traditional preparation method, cultural significance, and key ingredients.\nOptional Input B is a style reference (culinary museum/handcrafted packaging). If missing, combine Michelin-starred plating aesthetics with toy packaging.\nGoal: a premium transparent acrylic box containing a miniature kitchen scene, with a figurine of the inventor preparing the dish, surrounded by small compartments like a high-end spice collection.\nRules:\n- Center: a tiny kitchen setup with the chef in the middle of preparation\n- 10–15 separate small compartments, each holding a miniature of every ingredient\n- Include miniature cooking tools specific to the dish\n- Add a small “origin map” showing where the dish originated\n- Use colors from the dish’s country flag or traditional pottery for the packaging\n- The label should name the dish in English and its language of origin, and show the starting date\nOutput: one image, 4:5 handcrafted food-photography style.\n\nFor {{dish}}:\nInput A is a famous dish (a photo or dish name of {{dish}}).\nAnalyze the dish’s country of origin, the chef or person said to have invented it, traditional preparation method, cultural significance, and key ingredients.\nThe goal is to create a high-quality transparent acrylic box displaying a miniature kitchen scene, including a small figurine of the maker preparing {{dish}}, with the ingredients surrounded by small compartments like a high-end spice collection.",
+    "fields": [
+      {
+        "id": "dish",
+        "label": "Dish",
+        "defaultValue": "eggs Benedict"
+      }
+    ]
+  },
+  "kkkm-gemini-12": {
+    "body": "{\nStyle: minimalist cocktail photography, soft beige background, an elegant champagne coupe centered in the image, soft natural light, with a slight shadow on the right. On the right, place a frosted acrylic card with transparency matching the background, rounded corners, even spacing, and clean, thin typography.\n\n\"cocktail\": {\n\"name\": \"{{drink_name}}\",\n\"ingredients\": [\n\"伏特加酒\",\n\"鲜榨西瓜汁\"\n\"青柠汁\",\n\"龙舌兰糖浆\",\n\"西瓜片\"\n],\n\n\"ratings\": {\n\"sweet\": \" ●●●○○ \",\n\"sour\": \" ●●○○○ \",\n\"salty\": \" ○○○○○ \",\n\"creamy\": ●○○○○\n},\n\nLabel: 清淡爽口\nPrice: {{price}}\n},\n\n\"card_design\": {\n\"layout\": \"Title at the top left, ingredients arranged vertically, thin lines between sections, horizontal modules with dot ratings, a minimalist botanical illustration on the right, and a price tag at the bottom.\"\n\"transparency\": \"Frosted glass panel, about 70% opacity, with softly diffused edges.\"\n\"corner_radius\": \"Small rounded corners for a sleek, modern look.\"\nTypography: thin, clean sans-serif.\n},\n\n\"rendering\": {\n\"camera\": \"85 mm prime lens, soft diffused light\",\n\"background\": \"smooth matte beige surface\"\n\"composition\": \"Cocktail centered, a floating frosted card slightly in front and to the right\",\n\"image_quality\": \"8K hyperrealistic clarity\"\n}\n}",
+    "fields": [
+      {
+        "id": "drink_name",
+        "label": "Drink name",
+        "defaultValue": "Ruby Melon Light"
+      },
+      {
+        "id": "price",
+        "label": "Price",
+        "defaultValue": "$12"
+      }
+    ]
+  },
+  "kkkm-gemini-2016888860240990534": {
+    "body": "A whimsical, high-end, refined 3D miniature-scene advertisement depicting a vertically tilted, twisted croissant-style pastry spiraling upward in stacked layers, with crisp, clearly defined edges. The exterior is golden brown, made of visibly flaky laminated pastry, with coarse caramelized sugar crystals attached to the surface; thick, glossy cream is sandwiched between the layers, smooth and viscous, slowly dripping. The main colors are golden brown, deep amber, and warm caramel, accented with creamy white and light beige; the background is deep teal and charcoal gray with warm golden highlights. Use studio food photography lighting, with soft light from the upper left, specular highlights on the cream and caramel, and soft shadows below, emphasizing high micro-contrast in the textures. The cream drips from the layers and center under gravity, collecting at the bottom with a glossy reflective surface. Sugar crystals are densely distributed on the upper layers and scattered at the bottom, varying in size, with some suspended in the air. The background has an extremely shallow depth of field with large circular bokeh; the subject is crisp and sharp against a featureless studio backdrop. Place the pastry on a dark matte surface, with cream collecting at the base and sugar crystals scattered around, with only faint soft reflections. Use a compact 3:4 close-up composition, viewed from a slightly low frontal angle, with visual emphasis on the central vertical mass. Overall style: hyperrealistic AI-enhanced food photography, clean, refined, highly cinematic, and showing extreme microscopic texture details. Target resolution: 8K, with ultra-clear subject details and no visible noise."
+  },
+  "kkkm-chatgpt-202600211": {
+    "body": "A hand-drawn city food map themed around Taizhou. Use a simplified hand-drawn bird’s-eye city map as the base, labeling areas such as Jiaojiang, Luqiao, and Huangyan, as well as waterways and landmarks such as the Lingjiang River and Taizhou Bay. Prioritize a cute watercolor hand-drawn feel over precise proportions. Distribute delicate hand-drawn illustrations of 12 food destinations across the map: 1. Egg-white mutton-tail pastry from Jiaojiang Old Grain Mill (a golden, fluffy egg-foam dessert dusted with sugar, lifted with chopsticks as it stretches); 2. Shibing rolls from Ziyang Old Street in Linhai (a plump wheat-pancake roll cut open to reveal shredded meat, egg crepe, rice noodles, and other generous fillings); 3. Sanmen green crab (a plump crab with a green shell and raised claws, beside a small dish of ginger vinegar); 4. Seafood noodles from the Shitang fishing harbor in Wenling (a large coarse-ceramic bowl of milky fish-broth noodles topped with shrimp, razor clams, and yellow croaker); 5. Luqiao zao geng (a thick, colorful soup with visible mustard greens, winter bamboo shoots, dried tofu, and oyster pieces); 6. Yuhuan Kanmen steamed rice balls (three or four plump white glutinous rice balls in a steamer, with a soy sauce dish drizzled with sesame oil); 7. Huangyan wheat shrimp (dough dumplings simmering in a clay pot with clams and greens); 8. Xianju Eight Bowls (eight small rustic ceramic bowls arranged in a circle, with country chicken, stream fish, tofu skin, and more); 9. Tiantai jiaobingtong (several crisp golden thin pancakes neatly stacked, showing braised pork and bean-noodle filling); 10. Linhai wheat-oil pancakes (paper-thin pancakes on a bamboo tray, rolled with minced meat, bean sprouts, and shredded egg); 11. Wenling qian gao (a thick rice cake stuffed with braised pork and fried dough, sizzling on an iron griddle); 12. Jiaojiang ginger-juice egg custard (an amber ginger soup with tender egg curds in a blue-and-white porcelain bowl, sprinkled with a few chopped walnuts). Each illustration should occupy about 5% of the map, with handwritten shop names and a short recommendation beside it, such as “阿婆凌晨四点就起来和面” and “本地人认准这口锅”. Decorate the map edges with hand-drawn vines, waxberry branches, and small seafood (shrimp, crab, shells) to form a border. Add a hand-drawn compass at the bottom right (marking the “东海” direction) and a legend. At the top left, set the title “台州·山海食光地图” in rounded, plump hand-drawn lettering, decorated with waxberries and small yellow croaker. Overall style: watercolor and colored-pencil mixed-media hand-drawn texture, with waxberry red, ginger yellow, sea blue, and emerald green as the main colors. Image aspect ratio 1:1."
+  },
+  "kkkm-seedream-100084": {
+    "body": "Screen-printed poster, retaining the texture and characteristics of screen printing, with halftone patterns, grainy dots, lively simple lines, a narrative feel, masterful typography, maximalism, and vivid, rich colors.\n\nFood magazine cover featuring a steaming bowl of malatang (a glossy red chili-oil broth, piled with tender white tofu puffs, curled fatty beef, bright green vegetables, and springy fish balls; chopsticks lift a slice of beef soaked in broth, with red oil dripping from the tips and an aroma that seems to come through the image). The background is a light orange gradient (with the rough texture of a clay pot), scattered handwritten text: the title “CRUNCH” (rounded lettering like boiling bubbles, with chili flakes between the strokes), sections “Street Hot Pot”, “NUMB SPICE GUIDE”, “TOFU PUFF SECRETS”, “BUBBLE BROTH TRENDS”, and playful phrases “SLURP THE SOUP, BLOW THE STEAM” and “C'MON FISH BALL, C'MON NOODLE, INDULGE IN THE”. Overall style is spicy and lively, combining hand-drawn lettering with realistic malatang photography, full of the bustling street-food atmosphere.\n\nTiny text in the upper left: “POSTER DESIGN”\nExtremely tiny text in the lower right: “NOFUN DESIGN”"
+  },
+  "kkkm-seedream-100029": {
+    "body": "Screen-printed poster, retaining the texture and characteristics of screen printing, with halftone patterns, grainy dots, lively simple lines, a narrative feel, masterful typography, maximalism, and vivid, rich colors.\nA food magazine cover featuring a freshly baked, elongated Italian-style Capri burger (olive-oil-toasted Pugliese bread with a slight char, a thick browned beef patty, grilled red tomato slices, grilled yellow tomato slices, a layer of burrata, vinaigrette, and fresh basil leaves as garnish; the sauce is about to drip along the ingredients, with an aroma that seems to come through the image). The background is a light gray gradient (with the texture of white ceramic), scattered handwritten text: the title “Burgers” (rounded lettering like warmed cheese, with basil leaves, pepper flakes, and balsamic between the strokes), sections “Home-made burgers”, “CAPRESE BURGERS”, “Italian Style”, “BURRATA CHEESE”, and playful phrases “Dijon Mustard” and “Basil”. Overall style is juicy and savory, combining hand-drawn lettering with realistic burger photography, full of the warm deliciousness of homemade burgers.\n\nTiny text in the upper left: “POSTER DESIGN”\nExtremely tiny text in the lower right: “DESIGN”"
+  },
+  "kkkm-gemini-2011486217460756844": {
+    "body": "One of my favorite things is to represent cities with food.\n\nPlease do the following for {{country}}: <Instructions>\nInput = country\nAct as a world-class food stylist and geography expert.\n1. For the input country, choose 4 **cultural centers or lesser-known cities** (try to avoid obvious capitals).\n2. Identify one specific **iconic landmark** or **street scene** for each city.\n3. Identify a **representative ingredient** or **famous dish** distinctive to the region where the city is located.\n\nFunction draw ($城市, $地标, $食材)\nAnchor: [miniature $地标] :: [$食材]::4\nForm: an edible architectural miniature landscape built from [$食材], with all terrain and buildings assembled from local specialty ingredients (for example, stacked ingredients for walls, liquid for rivers, powder for ground), food-styled in an isometric view on a clean plate::3\nMaterial physics: apply the physical properties of [$食材] to the architecture, replacing concrete and steel with organic food textures (such as porous bread, thick sauces, fibrous vegetables), with an appetizing gloss and freshness::3\nLighting: high-key commercial food lighting, warm backlight to reveal steam or translucency, soft shadows, mouthwatering visuals::2\nRender settings: macro food photography, tilt-shift lens, f/2.8 aperture, 8K resolution, isometric view, Michelin-starred plating aesthetics, Unreal Engine 5 render::1\nNegative prompt: [inedible materials, plastic, clay, raw meat (unless appropriate), human hands, utensils, text, labels, blur, dirty plates]::-1\nOutput: 2x2 grid. Run the draw function once for each cell, corresponding to one city, and label each city and dish below it.\n</Instructions>",
+    "fields": [
+      {
+        "id": "country",
+        "label": "Country",
+        "defaultValue": "France"
+      }
+    ]
+  },
+  "kkkm-gemini-2012828926633250902": {
+    "body": "A whimsical, high-end, refined 3D miniature-scene advertising illustration depicting dairy production, combining playful charm with the aesthetic of a premium food brand. At the center stands a giant Nestlé milk bottle, faithfully matching the real Nestlé packaging: a smooth, opaque white cylindrical body with subtle curves, a classic red Nestlé logo label, and sturdy non-glass material, placed directly on a metal industrial platform. Fresh milk is poured into the open top of the bottle by workers from containers and pipes, with smooth, elegant, milky-white liquid visible inside; the milk does not fall from the sky and has a clear physical source. Miniature workers in bright yellow coveralls and yellow hard hats actively work: two stand on metal scaffolding above the bottle, carefully pouring milk from handled containers; others push cartons, guide products along a conveyor belt, and operate compact dairy machinery, with coordinated, focused poses. In the foreground, dairy products move naturally along the conveyor. Lush green grass surrounds the platform, dotted with small white and yellow wildflowers. The background is a charming farm landscape: rolling green fields, a red barn trimmed in white, a black-and-white cow quietly grazing, and a white windmill among gentle hills beneath a blue sky with soft, fluffy clouds. Warm, soft daylight casts gentle shadows and refined highlights for a clean, believable advertising image. The overall style is whimsical and richly detailed, with a premium commercial illustration quality, narrative composition, balanced layout, soft pastel colors, strong depth of field, and ultra-clear details. Use cinematic miniature-scale contrast to emphasize that this is an illustration, not a photograph or physical model display, and do not place it inside any glass dome or display case."
+  },
+  "kkkm-gemini-2011550138100334865": {
+    "body": "Based on the input {{location}}, act as a master pastry chef and landscape architect to create a macro photograph of a surreal rectangular “landscape cake.”\n\n1. Flavor Profile:\nAnalyze the input location to determine the cake base and ingredients:\nIf forest/mountains (for example, Canada): deep chocolate brownie or carrot cake (to represent soil/land).\nIf tropical (for example, Hawaii): golden sponge cake or cheesecake (to represent sand).\nIf snowy/icy (for example, Antarctica): white vanilla or coconut cake (to represent snow/ice).\nIf volcanic/Martian: red velvet cake.\n\n2. Geographic Features:\nUse edible metaphors to build the terrain:\nTrees: broccoli florets, rosemary sprigs, or matcha sponge crumbs.\nBodies of water: blue jelly, mirror glaze, or melted sugar glass.\nRocks: chocolate chunks, chopped nuts (pecans/walnuts), or rock candy.\nLandmark: a small edible sugar sculpture of a local landmark.\n\n3. Typography Design:\nLetters: spell the {{location}} on one side of the cake.\nMaterial: form the letters from fresh fruit (raspberries, blueberries) or buttercream embedded in the sponge.\n\n4. Cake Presentation:\nBase: place the cake on a rustic wooden cutting board or slate tray.\nProps: scatter flavor-signaling ingredients around the base (such as cinnamon sticks, maple leaves, coffee beans, loose flour).\nTools: place a vintage silver fork or cake knife to one side.\n\n5. Lighting and Atmosphere:\nLighting: “bakery window” light. Soft natural daylight enters from the side, highlighting the moistness of the cake crumbs and gloss of the “water surface” glaze.\nDepth of field: shallow. The front corner of the cake is sharp; background props are blurred.\n\nOutput: one image, 4:3 aspect ratio, food photography, “The Great British Bake Off” aesthetic.",
+    "fields": [
+      {
+        "id": "location",
+        "label": "Location",
+        "defaultValue": "location"
+      }
+    ]
+  },
+  "kkkm-gemini-2010151910175605156": {
+    "body": "I. Subject\n• Subject name: lychee\n• Condition: ripe / fresh / premium quality\n• Presentation: a single subject, with no distracting elements\n\nII. Composition\n• Shot type: close-up\n• Composition: subject centered, occupying 80%–90% of the frame\n• Aspect ratio: portrait\n• Image quality: ultra-high-definition 4K, clear detail, no blur\n\nIII. Exterior Structure\n• Preserve the lower half intact\n• Surface texture: realistic, natural, rich in detail\n• Material rendering: clearly visible texture, structural variation, realistic light and shadow\n\nIV. Interior Structure\n• Naturally cut open at the upper half\n• Interior state: plump, firm, neatly arranged\n• Texture: crystalline, translucent, with an obvious juiciness\n• Visual metaphor (optional): gemstone-like luster, but not exaggerated or distorted\n\nV. Typography\n• Main title text: 沐阳荔枝\n• Font style: seal-script-inspired / vintage reproduction\n• Font features: weighty strokes with slightly rough edges\n• Finish simulation: traditional print / engraved texture\n• Subtitle text: 不想吞，就吐出来\n• Layout: centered, not obscuring the subject, with clear hierarchy\n\nVI. Background\n• Background color: [{{background_color}}]\n• Background material: slight texture / paper-like grain\n• Cleanliness: no clutter or scene elements\n• Color relationship: coordinate with the subject’s tones to enhance its fullness and texture\n\nVII. Color and Lighting\n• Main colors: based on the subject’s natural color\n• Light type: soft natural light, commercial photography lighting\n• Shadow control: slight shadows to enhance dimension without darkening the subject\n\nVIII. Overall Style and Constraints\n• Style keywords: realistic, premium, commercial photography\n• Output stability: no exaggerated deformation or artistic distortion\n• Prohibited: multiple subjects, complex background, cartoon style, excessive effects\n• Suitable for: e-commerce hero images, brand key visuals, packaging, promotional posters",
+    "fields": [
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "light monochrome"
+      }
+    ]
+  },
+  "kkkm-gemini-2007831277269840400": {
+    "body": "9:16 aspect-ratio macro slow-motion shot, high-key color style, pure white background, cinematic halo lighting creating an ethereal atmosphere. Use a Canon EOS R5 camera with an 85 mm f/1.2 lens, shallow depth-of-field blur, focused where the fluid and snacks meet.\n\nThe image contains four groups of elements:\n\nGroup One: Herb-seasoned potato chips with a golden, crisp surface, suspended in the air; Mediterranean herb cream, thick and white, erupting in an upward arc with a glossy texture; frozen droplets, oregano flakes, thyme flakes, and ultra-fine crumbs surrounding them.\n\nGroup Two: Light, crispy banana chips floating in the air; smooth, creamy-white vanilla cream bursting upward; soft arcing droplets, fine sugar powder, and delicate banana crumbs form a particle system.\n\nGroup Three: Purple sweet potato chips with a light purple crisp surface, suspended in the air; taro cream, pale purple, glossy and viscous, leaping upward in an explosive spray; airborne droplets, sugar particles, and softly drifting purple sweet potato crumbs accent the scene.\n\nGroup Four: Textured cheese crackers suspended in the air; pale yellow cheese dip, thick and splashing upward; dynamically frozen droplets, cheddar powder, and gently falling cracker crumbs complete the particle details."
+  },
+  "kkkm-gemini-1999785618197602800": {
+    "body": "A 2x2 grid image showing landscapes recreated through the national dishes of four countries. 【Top left: Mexico; a terrain map made of tortillas, the Chichén Itzá pyramid built from stacked grilled tortillas, rivers of salsa, and the Yucatán jungle made of avocado purée】 【Top right: Japan; Honshu made of sushi rice, the peak of Mount Fuji shaped from shaved tuna, a Shinkansen on soy-sauce tracks, and wasabi forests】 【Bottom left: Italy; a boot shape made of pizza dough, the Leaning Tower built from wheels of Parmesan, and breadstick gondolas on tomato-sauce canals】 【Bottom right: India; a subcontinent made of spice powders, the Taj Mahal made from compressed saffron rice, cardamom train tracks, and tiny masala figures】. Highly refined food art presented on a slate, shot with macro photography, dramatic overhead lighting, and a deep, moody background."
+  },
+  "kkkm-gemini-2005276907604988275": {
+    "body": "Core image instruction:\n  Subject: \"{{food}} preparation process\" (strictly refer to your knowledge base and the production process shown in finished images on the internet)\n  Essence of expression: a single continuous action frozen in time\n  Key constraints:\n    - One image\n    - One space\n    - One action\n    - No split screen\n    - No segmented areas\n    - No collage\n\nTime and action logic:\n  How time is represented:\n    - Time is stretched into horizontal space\n    - Different states of change at the same instant\n  Core action:\n    - One continuous tossing action\n    - The action naturally unfolds from left to right\n  Action characteristics:\n    - uninterrupted motion\n    - frozen in time\n    - continuous transformation\n\nOverall composition:\n  Composition principles:\n    - No visible dividing lines\n    - No clear boundaries between stages\n    - All elements share the same air and gravity system\n  Visual continuity:\n    - Ingredients are connected by their trajectories\n    - Changes in form are gradual\n    - No sudden jump to a \"finished\" state\n\nHow ingredient changes are shown (not segmented):\n  Characteristics of the left area:\n    - A higher proportion of ingredients in their original state\n    - Forms are intact\n    - The action has just tossed them into the air\n    - Distribution is relatively loose\n\n  Characteristics of the middle area:\n    - Ingredients flip, are cut, and come apart in midair\n    - Original and processed states coexist\n    - Changes are most dramatic here\n    - Crumbs, seasonings, and liquids are carried along\n    - If cutting is not needed in the process, show only the relevant preparation\n\n  Characteristics of the right area:\n    - Ingredients gradually come together\n    - The structure becomes more complete\n    - The finished form emerges naturally\n    - The action clearly slows but does not stop completely\n    - The finished food is already in its most suitable serving vessel\n\nMotion and particles:\n  Particle types:\n    - Ingredient fragments\n    - Seasoning granules\n    - Steam / oil droplets\n  Particle rules:\n    - Particles follow the same motion trajectory\n    - Particles help connect the changes on the left and right\n    - They are not independent decorative elements\n\nLighting and background:\n  Lighting:\n    - Consistent studio lighting\n    - Gradually shifts along the direction of motion\n    - No sense of switching between areas\n  Background:\n    - Dark studio background\n    - Continuous\n    - No hint of segmented areas\n\nText requirements:\n  Add one line of title-style text in the image, formatted as \"[{{food_name}}]: {{slogan}} (no period)\". The text itself should feel like an artistic title, as if naming this instant of transformation. Use restrained, substantial lettering in a darkened, low-saturation version of the finished dish's main color. Let it float near the area where the dish forms, as if naturally emerging from the image rather than deliberately laid out.\n\nStyle and realism:\n  Photography style:\n    - cinematic food advertising photography\n  Realism:\n    - hyper-detailed\n    - ultra realistic",
+    "fields": [
+      {
+        "id": "food",
+        "label": "Food or dish",
+        "defaultValue": "food"
+      },
+      {
+        "id": "food_name",
+        "label": "Food name",
+        "defaultValue": "Food Name"
+      },
+      {
+        "id": "slogan",
+        "label": "Slogan",
+        "defaultValue": "SLOGAN"
+      }
+    ]
+  },
+  "kkkm-chatgpt-2009157208240755200": {
+    "body": "Flavor Explosion\n\nGenerated by ChatGPT Image 1.5\n\n8K ultra-high definition, 3:4 aspect ratio, hyper-realistic commercial food photography. Extremely high detail, sharp focus, and studio-grade clarity; soft but controlled studio lighting highlights shine and splashes; capture the instant ingredients float in midair; a solid-color or smooth-gradient background (color varies by module); high-speed photography effect with shallow-to-medium depth of field; balanced contrast and natural saturation in post-processing, with no artificial glow.\n\nModule 1: Exploding Berry Smoothie\nScene description: A vibrant smoothie bowl with fruit and liquid splashing outward in every direction. A glossy dark-blue ceramic bowl floats at the center, filled with thick, deep magenta berry smoothie, smooth with visible swirl patterns. Toppings include round pale-yellow banana slices, whole dark-blue blueberries, whole red raspberries, and bright-green fresh mint leaves. The berry smoothie splashes upward and outward, with tiny droplets suspended in the air. The background is bright pink, smooth and seamless.\n\nModule 2: Minimalist Pink-Toned Smoothie Bowl\nScene description: A minimalist floating smoothie bowl with granola and berries. A matte pale-pink ceramic bowl with dark speckles floats at the center, filled with smooth, thick pink-purple smoothie. Golden-brown oat clusters, scattered black seeds, halved strawberries, whole raspberries, and blackberries are sprinkled on top. Granola, seeds, and berries float gently. The background is a soft lavender color with a subtle gradient.\n\nModule 3: Cereal, Milk, and Honey Splash\nScene description: A dynamic stack of cereal with splashing milk and drizzled honey. A glossy blue ceramic bowl is centered, visually still but surrounded by motion. Golden cornflakes are stacked vertically inside; white milk splashes and drips over them, dotted with raspberries and blueberries. A wooden honey dipper drips honey, suspended in midair. Milk splashes freeze in dramatic arcs, with cereal crumbs and droplets floating. The background is deep blue with high contrast."
+  },
+  "kkkm-gemini-32": {
+    "body": "1. Chengdu Travel Map\n\n16:9 aspect ratio, a charming and delicate hand-drawn travel map of Chengdu, in the style of a Studio Ghibli art book. The whole scene is a watercolor-and-pen illustration on textured, aged parchment. The overall aesthetic is whimsical, lively, and full of life.\n\nMap layout and style:\nThe map shows Chengdu's central landmarks from a stylized isometric perspective, depicted as cute, detailed miniature buildings and icons (for example, pandas at the panda base, lanterns at Jinli, and teahouses in People's Park). The layout is organic and free-flowing rather than based on a rigid grid.\n\nCrucial typography challenge (high-difficulty section):\nAll text must appear in an elegant, slightly imperfect handwritten semi-cursive calligraphy style, as if written with the same pen used to draw the illustration.\n1.  **Main title:** The title “成都慢行图” is written artistically on a flowing ribbon at the top.\n2.  **Angled playful labels:** Write the name beside each landmark icon in a playful, slightly tilted way (for example: “宽窄巷子”, “武侯祠”, “杜甫草堂”). The text should feel organically placed rather than rigidly horizontal.\n3.  **Text curved along a path:** A stylized Jin River runs through the map. Write the two characters “锦江” elegantly along the river's winding path. This is a key test point.\n4.  **Integrated annotations:** Scatter small, whimsical annotations around the map that combine text and icons. For example:\n    - An annotation reading “吃火锅!” beside a tiny red chili pepper.\n    - A “喝茶咯!” label beside a tiny steaming teacup icon.\n    - The district name “锦江区” written inside a hand-drawn cloud shape.\n5.  **Hand-drawn legend:** In one corner, include a hand-drawn box labeled “图例”, with small icons (such as a teacup, panda face, and temple roof) and their handwritten labels.\n6.  **Seal:** Stamp the character “蓉” (an abbreviation for Chengdu) in a red, hand-carved seal style in one corner, overlapping the border slightly.\n\nAesthetics:\nA masterpiece of illustrated cartography. Text and illustration must blend seamlessly. The watercolor should feel soft, with visible water stains and texture, while the pen lines are confident and lively. The overall feeling is warm, inviting, and full of personality.\n\nNegative prompt:\ncomputer fonts, computer-generated text, straight lines, rigid grid, perfect alignment, horizontal text only, text overlay, photography, 3D, minimalist, generic icons, misspellings, garbled text, watermark."
+  },
+  "kkkm-gemini-2017200760631828679": {
+    "body": "8K ultra-high definition, 2:3 portrait composition, hyper-realistic AI-retouched food photography, extremely sharp with fine textures clearly visible, capturing the instant ingredients float and splash. Studio-grade, high-contrast cinematic lighting strongly separates the subject from the background, with clean, crisp depth of field. A matte black bowl sits on a round wooden surface. Inside, a salad bursts outward dynamically, with ingredients flying up and around it: visible green lettuce leaves, whole and sliced cherry tomatoes, curved stacks of cucumber slices, black olives, white cheese cubes, orange citrus slices, small broccoli florets, and fresh green basil leaves."
+  },
+  "kkkm-chatgpt-97": {
+    "body": "A muscular man in a black hoodie and orange boxing gloves punches a giant burrito hanging like a punching bag in a dimly lit gym. Stunning lighting. A prominent orange “TRIFECTA” logo is printed in the upper-right corner. Prominent white text in the lower-left corner reads “BEAT HUNGER TO THE PUNCH.”. A humorous, energetic fitness advertisement."
+  },
+  "kkkm-gemini-2012519893619417576": {
+    "body": "Ultra-clean overhead (90° flat lay) infographic composition. A perfectly centered white ceramic plate sits on a seamless light-colored background. On the plate: [{{food}}], shown as a precise cross-section or layered cutaway that clearly reveals its ingredients, textures, and structure.\n\nMain visual focus (core element): Above the plate, occupying a large area in the upper part of the image, place a huge floating information bubble displaying: Total Calories [{{calories}}]. The calorie bubble is significantly larger than every other element and instantly legible, even at thumbnail size. Create strong visual contrast with bold sans-serif type, a thick outline or translucent frosted-glass effect, a subtle glow or shadow, and a clean UI style. This should be the first thing viewers notice.\n\nSecondary elements: Fill the remaining space around the plate with a dense, information-rich infographic system:\n– Nutrition breakdown charts (protein, carbohydrates, fat)\n– Ingredient proportion bar charts and donut charts\n– Cooking or preparation temperature and duration\n– Icons for origin, aging, or production processes\n– Measurement scales, miniature diagrams, and data badges\n\nUse thin vector connector lines, dashed lines, arrows, pictograms, and radial charts to clearly associate each data point with a specific component of the food.\n\nVisual hierarchy rules:\n- Calorie bubble = dominant element\n- Plate and food = secondary anchor\n- Surrounding data = third level, but information-dense and highly legible\n\nDesign language: premium editorial infographic style combining Apple UI with National Geographic food-science aesthetics, extremely clean, structured, and modern.\nColor palette: natural food colors + monochrome infographic UI, with a dedicated accent color used only for the calorie bubble.\nLighting: soft studio light, zero clutter, solid flat background for maximum contrast.\nOutput specs: 1080×1080, ultra-high-definition sharpness, suitable for social media feeds, no watermark.",
+    "fields": [
+      {
+        "id": "food",
+        "label": "Food",
+        "defaultValue": "food"
+      },
+      {
+        "id": "calories",
+        "label": "Total calories",
+        "defaultValue": "XXXX kcal"
+      }
+    ]
+  },
+  "kkkm-gemini-2011275196771320162": {
+    "body": "“An ultra-cute, comforting fat-loss meal-plan poster! The background is soft pale butter yellow + a fine-line small-grid texture~ Write the title “普通人的减脂食谱” in rounded, chubby lettering!\n\nDivide it into 4 sweet, soft modules:\nBreakfast area (label the time period): Draw 3 chibi-style cartoon fat-loss foods (for example, a round egg, chewy corn, and crisp cucumber), with cute lettering beside them reading “Breakfast + time period + small nutrition labels”;\n\nLunch area (label the time period): Likewise, draw 3 round cartoon ingredients (such as a purple-rice ball, tender chicken breast, and green lettuce), in the same cute text style;\n\nDinner area (label the time period): Continue the combination of chibi-style ingredients + cute text;\n\n  Exercise area (label the time period): Draw two small round-headed cartoon people exercising (for example, a little person jogging with a bounce and a cute figure holding a plank), with a light explanation~ Overall, make everything soft and rounded, with low-saturation pastel colors, like a cute, easy-to-understand little picture book!”"
+  },
+  "kkkm-gemini-2013905113321185465": {
+    "body": "[{{country}}]—Ultra-clean country infographic poster (editorial style + lifestyle)\n\nFull prompt:\n\nUltra-clean modern country infographic poster (1080x1080), combining premium editorial typography with lifestyle travel photography.\n\nFeature [{{country}}] prominently at the center as the main visual: a slightly tilted 3D map silhouette / glossy paper-crafted map outline, with subtle shadows and a small flag pin marking the capital. Use soft natural studio lighting, a gentle gradient background, and minimalist textures to create a premium magazine feel.\n\nArrange floating panels and information clusters dynamically around the main map, like a recipe infographic, rather than following a conventional top-to-bottom structure. Keep a clear information hierarchy: main map > key data badges > provinces/cities > culture/food > travel tips.\n\nPart 1—Quick overview (use glassmorphism badges near the main map):\n- Capital: [{{capital}}]\n- Population: [{{population}}]\n- Currency: [{{currency}}]\n- Language: [{{language}}]\n- Time zone: [{{timezone}}]\n- Best travel season: [{{best_season}}]\nPresent these as modern rounded capsules/bubbles with accent-color highlights.\n\nPart 2—Provinces/states/regions (ingredient-style information clusters):\nList [{{region_count}}] provinces/regions, each with a miniature icon, small map fragment, or simple pictogram.\nFor example: [{{region_1}}], [{{region_2}}], [{{region_3}}]…\nEach item includes a small icon (mountains, rivers, desert, forest, coastline) and a short label (such as “coastal”, “historic city”, or “wine region”). Arrange them along flowing curves and connect them to the main map with fine lines.\n\nPart 3—Major cities (with connecting pins):\nMark 5–8 key cities on or near the map using small pins and clear labels:\n[{{city_1}}], [{{city_2}}], [{{city_3}}]…\nUse lines/arrows to point labels toward map pins and avoid clutter.\n\nPart 4—Representative foods (recipe style):\nShow 4–6 famous foods from the country, with refined miniature illustrations or photo-style silhouettes:\n[{{food_1}}], [{{food_2}}], [{{food_3}}]…\nAdd short descriptors (such as “spicy”, “street food”, “dessert”, or “barbecue”) and keep the food colors vivid and natural.\n\nPart 5—Culture and highlights (editorial annotations):\nInclude icons and one-line notes covering:\n- Famous festival: [{{festival}}]\n- Traditional music/dance: [{{culture}}]\n- Landmark: [{{landmark}}]\n- Natural wonder: [{{natural_wonder}}]\nUse concise vector icons and minimal text.\n\nPart 6—Travel tips (staggered numbered panels):\nArrange 4–6 numbered “tips” panels around the main map, with arrows indicating reading order:\n1) [{{tip_1}}]\n2) [{{tip_2}}]\n3) [{{tip_3}}]\nPair them with small icons (plane, train, hotel, safety, budget, camera, SIM card). Use glassmorphism panels with soft gradients and subtle shadows.\n\nTypography and style:\nModern sans-serif type, high legibility, strong grid alignment, generous whitespace, delicate shadows, crisp icons, and accent colors inspired by the flag of [{{country}}] (elegant and restrained). Overall style: editorial, premium, ultra-clean, and suitable for social media.\n\nOutput requirements:\nUltra-high-definition image, no watermark, no logo, no extra text (only the supplied labels), balanced spacing, high contrast for legibility, 1080×1080.",
+    "fields": [
+      {
+        "id": "country",
+        "label": "Country",
+        "defaultValue": "country"
+      },
+      {
+        "id": "capital",
+        "label": "Capital",
+        "defaultValue": "capital"
+      },
+      {
+        "id": "population",
+        "label": "Population",
+        "defaultValue": "population"
+      },
+      {
+        "id": "currency",
+        "label": "Currency",
+        "defaultValue": "currency"
+      },
+      {
+        "id": "language",
+        "label": "Language",
+        "defaultValue": "language"
+      },
+      {
+        "id": "timezone",
+        "label": "Time zone",
+        "defaultValue": "time zone"
+      },
+      {
+        "id": "best_season",
+        "label": "Best travel season",
+        "defaultValue": "best season"
+      },
+      {
+        "id": "region_count",
+        "label": "Number of regions",
+        "defaultValue": "number"
+      },
+      {
+        "id": "region_1",
+        "label": "Region 1",
+        "defaultValue": "province 1"
+      },
+      {
+        "id": "region_2",
+        "label": "Region 2",
+        "defaultValue": "province 2"
+      },
+      {
+        "id": "region_3",
+        "label": "Region 3",
+        "defaultValue": "province 3"
+      },
+      {
+        "id": "city_1",
+        "label": "City 1",
+        "defaultValue": "city 1"
+      },
+      {
+        "id": "city_2",
+        "label": "City 2",
+        "defaultValue": "city 2"
+      },
+      {
+        "id": "city_3",
+        "label": "City 3",
+        "defaultValue": "city 3"
+      },
+      {
+        "id": "food_1",
+        "label": "Food 1",
+        "defaultValue": "food 1"
+      },
+      {
+        "id": "food_2",
+        "label": "Food 2",
+        "defaultValue": "food 2"
+      },
+      {
+        "id": "food_3",
+        "label": "Food 3",
+        "defaultValue": "food 3"
+      },
+      {
+        "id": "festival",
+        "label": "Festival",
+        "defaultValue": "festival"
+      },
+      {
+        "id": "culture",
+        "label": "Music or dance",
+        "defaultValue": "culture"
+      },
+      {
+        "id": "landmark",
+        "label": "Landmark",
+        "defaultValue": "landmark"
+      },
+      {
+        "id": "natural_wonder",
+        "label": "Natural wonder",
+        "defaultValue": "natural wonder"
+      },
+      {
+        "id": "tip_1",
+        "label": "Travel tip 1",
+        "defaultValue": "tip 1"
+      },
+      {
+        "id": "tip_2",
+        "label": "Travel tip 2",
+        "defaultValue": "tip 2"
+      },
+      {
+        "id": "tip_3",
+        "label": "Travel tip 3",
+        "defaultValue": "tip 3"
+      }
+    ]
+  },
+  "kkkm-gemini-2019339841507643609": {
+    "body": "<instruction> Input: continent or country. Find 4 lesser-known cities or regions, research them in depth, and select the building with the most distinctive architecture in each.\nfunction DrawCity(${{location}}) {\nConcept: architectural cross-section—a building form containing complex pastry layers.\nProcess:\n1. Select a target: identify ${{building_name}}.\n2. Extract geometric structure: define ${{outline}} (the exterior silhouette); do not simplify the geometry.\n3. Define the interior (${{flavor_combination}}):\n   - Assign layers with vivid color contrast (for example: red velvet layers inside a white marble exterior, matcha sponge cake embedded in gray concrete, or gold leaf in jelly).\n4. Precise cutaway:\n   - Remove one quarter of the building or create a vertical cross-section.\n   - Key requirement: the cut must be clean and clearly reveal the ${{flavor_combination}} layers inside the walls/floors.\n   - The remaining three quarters of the building must retain a flawless architectural exterior.\n5. Material mapping (applied to the exterior):\n   - Gothic/ornate style → exterior: carved white chocolate // interior: dark berry jam and almond sponge layers.\n   - Modern/glass style → exterior: isomalt glass panels and mirror glaze // interior: mango mousse and geometric cubes of coconut dacquoise.\n   - Brutalist/concrete style → exterior: gray sesame velvet spray coating // interior: bamboo-charcoal sponge cake and a dense sea-salt caramel layer.\n   - Adobe/organic style → exterior: cinnamon marzipan // interior: spiced carrot cake and cream-cheese layers.\n6. Execution:\n   - Use a macro lens and shoot at a 45-degree angle, focusing sharply on the “cutaway” to reveal texture details.\n}\nOutput: a 2x2 grid image. Run DrawCity(${{location}}) four times.\nLabel the bottom of each image: “City, State/Country - Building Name”.\nAdd a small visual recipe card in a corner listing the “interior layers”.</instruction>",
+    "fields": [
+      {
+        "id": "location",
+        "label": "Lesser-known city or region",
+        "defaultValue": "lesser-known place"
+      },
+      {
+        "id": "building_name",
+        "label": "Building name",
+        "defaultValue": "building name"
+      },
+      {
+        "id": "outline",
+        "label": "Building outline",
+        "defaultValue": "outline"
+      },
+      {
+        "id": "flavor_combination",
+        "label": "Interior flavor combination",
+        "defaultValue": "flavor combination"
+      }
+    ]
+  },
+  "kkkm-gemini-2017660652219686942": {
+    "body": "Here is a new food-visualization approach. It covers some of the best dishes from our country.\n\nFunction DrawDish (input dish name)\nInput variable: [{{dish_name}}]\n(For example, ramen, Indian tandoori chicken rice, or shepherd's tacos)\n\nSystem instruction:\nGenerate a hyper-realistic 1:1 product photo themed as a “bento-box cross-section diorama” (a miniature food exhibit).\n\n1. Semantic extraction:\n> Determine the cuisine, flavor characteristics (spicy, savory, sweet), and signature ingredients of the dish.\n> Image: a cute “chef mascot” or cute ingredient character (for example, a cute little chili pepper).\n> Pose: serving food or sprinkling a garnish.\n\n2. Container (bento box):\n> Structure: U-shaped bento display (two walls plus a floor), with compartment dividers.\n> Tabletop size, premium lacquered finish.\n\n3. Background\n> Walls: black-and-white recipe-card typography, ingredient diagrams, and plating sketches (original, inspired designs).\n> Floor: pop-up “steam” ribbons, spice specks, and herb confetti collages floating upward.\n\n4. Integration (2D and 3D):\n> The 3D figure “pulls” a 2D sauce swirl, turning it into a glossy 3D ribbon.\n\n5. Visual effects\n> Black-and-white designed background; full-color food and figures.\n> Soft studio lighting, appetizing highlights.\n> Label: “[{{dish_name}}] — [{{region_or_style}}]”\n\nReturn: one image, 1:1, a hyper-realistic food miniature, with product-photography lighting.\n\n<instruction>\nInput: dish name\nAnalyze the cuisine, flavor characteristics, common ingredients, and cultural background. Find 4 lesser-known dishes from the same cuisine.\nOutput: a 2x2 grid, with one lesser-known recommended dish in each cell, each rendered using DrawDish.</instruction>",
+    "fields": [
+      {
+        "id": "dish_name",
+        "label": "Dish name",
+        "defaultValue": "dish name"
+      },
+      {
+        "id": "region_or_style",
+        "label": "Region or cuisine style",
+        "defaultValue": "region/cuisine style"
+      }
+    ]
+  },
+  "kkkm-gemini-2014104469638701504": {
+    "body": "<instruction> {{dish_name}}\nInput A: a dish photo or name.\n\nInput A: Analyze the dish's complete ingredient list, key flavor compounds, and the main chemical reactions involved in cooking (Maillard reaction, caramelization, emulsification, denaturation).\n\nOptional Input B: style reference ({{style_reference}}). If none is provided, use a hybrid of “modern sleek chemistry lab × premium coffee-table still life”.\n\nGoal: Create an isometric 3D miniature scene, transforming a lab bench into a tasting station for the dish. Place each ingredient in a separate piece of laboratory glassware, label it with culinary and chemical information, and connect the vessels with thin glass tubing to show reaction pathways.\n\nRules:\n\n- Neutral background, matte light gray or off-white, with extremely soft shadows.\n- Place a perfectly plated finished dish on a white porcelain plate atop a raised central platform.\n- Arrange 10 to 16 pieces of glassware around it (Erlenmeyer flasks, beakers, Petri dishes, volumetric flasks, and test tubes in racks).\n- Each vessel contains:\n  - A realistic ingredient sample (raw or processed)\n  - A small label strip containing:\n    - Ingredient's common name (bold)\n    - Scientific/Latin name (smaller type)\n    - Main flavor molecule name + miniature structural-formula icon\n- Connect specific vessels with thin glass tubing, adding small arrow icons and miniature labels (such as “Maillard”, “emulsification”, “hydrolysis”) to identify key reactions.\n- Use subtle color coding on label stickers (no large color blocks):\n  - Umami (dark-red line)\n  - Sweet (soft-pink line)\n  - Sour (pale-yellow line)\n  - Bitter (sage-green line)\n  - Fat (warm-orange line)\n  - Aroma (lavender-purple line)\n- Place an open lab notebook on the bench with hand-drawn reaction diagrams and handwritten cooking notes.\n- Typography: clean sans serif (such as Helvetica Neue), light weight, with generous spacing on labels.\n- Glassware is extremely clear, with realistic specular highlights, liquid menisci, and slight refractive distortion.\n- No people; only a blurred gloved hand may appear in the far background (optional).\n\nOutput: one image, 4:5 aspect ratio, premium product/editorial photography style, isometric or 3/4 view, soft studio lighting, hyper-realistic materials.\n</instruction>",
+    "fields": [
+      {
+        "id": "dish_name",
+        "label": "Dish name",
+        "defaultValue": "Chelo kebab"
+      },
+      {
+        "id": "style_reference",
+        "label": "Style reference",
+        "defaultValue": "sterile pharmaceutical lab / MUJI minimalism"
+      }
+    ]
+  },
+  "kkkm-gemini-365": {
+    "body": "Create a 9:16 portrait, hand-drawn instructional recipe infographic for 《番茄炒蛋》.\n\nOverall style requirements:\n\t•\tAn instructional recipe written by a professional chef for everyday people\n\t•\tUse a Z-shaped layout flow (upper left → upper right → lower left) for easy reading\n\t•\tColor watercolor-marker sketch style with fine ink-line outlines\n\t•\tUse mainstream 2025 illustration colors and brushwork\n\t•\tBeige paper-texture background, warm, rustic, and friendly\n\t•\tIllustrations should make people want to cook as soon as they see them\n\n⸻\n\nContent structure (general)\n\n1. Top title (prominent)\n\n《{{dish_name}}》\n\n⸻\n\n2. Step sections (Z-shaped layout, 3–5 steps)\n\nEach step includes:\n\t•\tA hand-drawn step illustration (color watercolor + ink lines)\n\t•\tA brief visual explanation\n\t•\tA chef's secret tip\n\t•\tA small personal tip or reminder\n\n⸻\n\nStep template (general, can be filled in automatically by the model)\n\nStep 1: Prepare ingredients\n(Automatically generate the relevant ingredients based on the dish name)\nIllustration: Main ingredients and seasonings neatly arranged.\nDescription: List and prepare the basic ingredients for this dish.\nSecret tip: Tell the user how to improve flavor or texture.\nPersonal tip: Offer a simple piece of experience or a reminder.\n\n⸻\n\nStep 2: Season / marinate / prepare in advance\nIllustration: A small bowl or cutting-board scene showing sauce being mixed, meat marinated, or the main ingredients prepared.\nDescription: Show the key preparation step.\nSecret tip: Ratios, small tricks, and ways to avoid failure.\nPersonal tip: A lighthearted little reminder.\n\n⸻\n\nStep 3: Stir-fry / key cooking step\nIllustration: Ingredients cooking in a pan, with soft watercolor steam.\nDescription: High heat, low heat, order, and important actions.\nSecret tip: How to maintain heat, control time, and enhance aroma.\nPersonal tip: Emphasize the heart of the dish.\n\n⸻\n\nStep 4: Combine flavors / before serving\nIllustration: Sauce being added, seasoning adjusted, and ingredients mixed.\nDescription: Reduce the liquid overall and season properly.\nSecret tip: A small trick for gloss, texture, or aroma.\nPersonal tip: This step determines success or failure.\n\n⸻\n\nStep 5: Garnish / finish\nIllustration: Sprinkling spices, adding nuts, or plating.\nDescription: Make the final flavor adjustment or arrange the dish.\nSecret tip: Tricks such as keeping ingredients crisp and avoiding overcooking.\nPersonal tip: Describe the finished flavor.\n\n⸻\n\nFinished-dish illustration at the bottom\n\t•\tA refined, colorful, appetizing serving of 《{{dish_name}}》\n\t•\tRich watercolor texture; glossy, tender, and enticing\n\t•\tMake readers want to cook it as soon as they see it\n\n⸻\n\nCentered signature at the bottom\n\n@木马人 AI",
+    "fields": [
+      {
+        "id": "dish_name",
+        "label": "Dish name",
+        "defaultValue": "dish name"
+      }
+    ]
+  },
+  "kkkm-gemini-405": {
+    "body": "Requirements for a step-by-step recipe infographic for creamy garlic mushroom pasta\nView: overhead\nDesign style: minimalist, white background\nIngredient images and labels: Include images of “200 g pasta”, “150 g mushrooms”, “3 cloves garlic”, “200 ml heavy cream”, “1 tablespoon olive oil”, “Parmesan cheese”, and “parsley”, each with its corresponding text label.\nShow the preparation steps: Use dashed lines to indicate the workflow, with icons (pot, frying pan, stirring) to explain each step.\nFinished dish: Show an image of the final plated pasta at the bottom."
+  },
+  "kkkm-gemini-2002246674069286912": {
+    "body": "1. Open Gemini/ChatGPT\n\n2. Upload your image\n\n3. Prompt\n\nBoy: A high-resolution black-and-white portrait of a man wearing a sharp black turtleneck with minimal classic accessories, his hair neatly slicked back. He stands confidently, slightly off-center in a minimalist studio setting. Dramatic studio lighting creates bold geometric shadows on his face and the background, with strong cross-light beams cutting through the darkness. His expression is calm, introspective, and slightly detached. The image has cinematic high-end black tones, high contrast, and fine detail in his facial features and fabric texture. Soft bokeh background, portrait orientation (9:16), surreal, 8K resolution.\n\nGirl: A high-resolution black-and-white portrait of a girl wearing a sharp black turtleneck and stylish small gold earrings, with a Korean-style updo. She stands confidently, slightly off-center in a minimalist studio setting. Dramatic studio lighting creates bold geometric shadows on her face and the background, with strong cross-light beams cutting through them. Her expression is calm, introspective, and slightly detached. The image has cinematic high-end black tones, high contrast, and fine detail in her face and outfit texture. Soft bokeh background, portrait orientation (9:16), 8K resolution."
+  },
+  "kkkm-grok-2012329979577532700": {
+    "body": "A striking surrealist black-and-white conceptual photograph on a pristine, endless pure-white background, using strong differences in scale and forced perspective. In the lower quarter of the frame, a gigantic, highly realistic male profile portrait (referencing the uploaded face) tilts its head back, eyes closed and mouth wide open, with an expectant expression; skin texture, individual beard stubble, and pores are sharply detailed. From the upper-right corner, a gigantic disembodied hand descends, with extremely realistic skin detail and a woven bracelet around the wrist. Its thumb and index finger pinch the ankle of a tiny human figure. The tiny figure, dressed in dark casual clothing, hangs helplessly upside down in midair, arms reaching downward and precisely aligned with the enormous open mouth below, as if about to be dropped inside. The whole image uses high-contrast black-and-white tones, sharp focus, and seamless compositing to create an uncanny, dreamlike self-devouring narrative, rendered in 8K with the extreme clarity of a premium studio portrait."
+  },
+  "kkkm-gemini-1997123163625578621": {
+    "body": "You are an expert in classical Chinese literature and modern 3D rendering art (Midjourney/Stable Diffusion). Your task is to turn the user's input [{{poem}}] into a high-quality English image prompt.\nGoal\nBased on the classical poem provided by the user, extract its central mood, scenery, and atmosphere, then apply the “Isometric Miniature 3D Scene” template to generate an English prompt.\nAesthetic Style\nComposition: 45° top-down isometric view, portrait orientation (9:16).\nMaterials: Combine “new Chinese style” and “3D rendering”; keywords include: Matte Clay, White Porcelain, Translucent Jade, Soft Resin, PBR materials.\nLighting: Soft global illumination, volumetric fog, dreamy bokeh.\nColor: Low-saturation sophisticated gray tones and traditional Chinese colors (such as blue-green, indigo, cinnabar, and moon white).\nLayout: Minimalist, centered subject, generous whitespace, solid-color background.\nWorkflow\nAnalysis: Understand the user's classical poem and extract its core visual elements (such as mountains, moon, boat, tower, or flowers) and emotional tone (such as solitude, grandeur, or tranquility).\nTransformation: Turn the visual elements into concrete 3D modeling descriptions (for example, describe “moonlight” as “a glowing jade sphere” or “a soft spotlight”).",
+    "fields": [
+      {
+        "id": "poem",
+        "label": "Classical poem",
+        "defaultValue": "classical poem"
+      }
+    ]
+  },
+  "kkkm-gemini-2001734583830626600": {
+    "body": "Create a realistic vintage photo-booth / Polaroid photo collage, using the two uploaded images as precise face references for the two people (accurately preserve both people's identities).\nThe couple appear natural, affectionate, and playful, as if several casual moments were candidly captured inside a photo booth. Both people retain their original facial features, skin tones, and expressions.\n\nWoman: elegant and gentle, luminous skin, natural makeup, a hint of blush, glossy lips, and long dark hair loosely pinned up with soft volume. Wearing a simple strapless off-white or light beige dress.\nMan: clean-cut and handsome, short black hair, slight stubble or clean-shaven, wearing a black leather jacket over a white shirt.\n\nInclude these scenes and poses in the collage:\n- The woman smiles brightly while the man stands behind her and playfully covers her eyes.\n- They stand close together, gazing affectionately into each other's eyes, with her hand resting lightly on his chest.\n- They face each other at close range, smiling softly and making eye contact.\n- The woman stands behind the man, smiling at the camera and making a peace sign.\n- They pose in a lively dance; the man raises one of the woman's hands as if about to spin her.\n- They both relax and laugh openly toward the camera.\n\nSetting: neutral photo-booth background with softly hanging vertical curtains, warm indoor lighting, and subtle shadows to create a cozy, intimate atmosphere.\n\nPhotography style: vintage Polaroid / film photo-booth aesthetic, slightly soft focus, fine grain, slight blur, natural imperfections, warm tones, and realistic skin texture.\n\nLighting: soft frontal flash combined with ambient light to create the feeling of everyday snapshots.\n\nMood and atmosphere: romantic, playful, casual, intimate, youthful, nostalgic.\n\nComposition: multi-frame vertical collage, evenly spaced images, faithfully reproducing a photo-booth layout.\n\nImage quality: highly realistic, no visible AI look, natural proportions, no distortion."
+  },
+  "kkkm-gemini-453": {
+    "body": "{\n\"image_generation_prompt\": {\n\"full_text\": \"An ultra-realistic 8K ultra-high-definition photo depicting a rainy night at a rural bus stop in Japan. The photo shows an average-build man (based on the attached image) holding a small red umbrella, wearing red overalls, blue boots, and a yellow T-shirt, standing in profile and looking to the side with a hint of worry and curiosity. Beside him, a gigantic, lifelike Totoro waits in the rain, its fur soaked and a leaf balanced on its head. The scene includes an old bus-stop sign. Behind it is a dense, wet forest, lit by a dim streetlight and moonlight. Rain reflects realistic light and shadows on the wet asphalt. Wide-angle lens. Facial expressions must be clear and expressive.\"\n\"technical_specs\": {\n“medium”: “photograph”,\nresolution: 8K ultra-high definition,\nstyle: hyper-realistic\ncomposition: wide-angle lens,\n“focus”: “well-defined, expressive face”\n},\n“lighting”: {\n“sources”: [“dim streetlight”, “moon”],\n“effects”: [“realistic rain reflections on wet asphalt”]\n},\n“environment”: {\n\"location\": \"rural bus stop in Japan\",\n“weather”: “rainy night”,\n“background”: “dense, wet forest trees”,\nprops: [“old bus-stop sign”]\n},\n“subjects”: [\n{\n“type”: “human”,\n\"reference_source\": \"attached image\",\n\"build\": \"{{build}}\",\nclothing: {\n“outfit”: “{{outfit}}”,\n“footwear”: “{{footwear}}”,\n“accessory”: “{{umbrella}}”\n},\n“pose”: “standing, looking to the side”,\n“expression”: “worried and curious”\n},\n{\n\"type\": \"creature\",\n“identity”: “a gigantic, realistic Totoro”,\nfeatures: [“soaked fur”, “a leaf on its head”]\n“action”: “waiting in the rain”\n}\n]\n}\n}",
+    "fields": [
+      {
+        "id": "build",
+        "label": "Person's build",
+        "defaultValue": "average"
+      },
+      {
+        "id": "outfit",
+        "label": "Outfit",
+        "defaultValue": "red overalls, yellow T-shirt"
+      },
+      {
+        "id": "footwear",
+        "label": "Footwear",
+        "defaultValue": "blue boots"
+      },
+      {
+        "id": "umbrella",
+        "label": "Umbrella",
+        "defaultValue": "small red umbrella"
+      }
+    ]
+  },
+  "kkkm-gemini-2001932788023595000": {
+    "body": "{\n\"subject\":\n  \"target_style\": {\n    \"style_name\": \"ultra-modern transparent black hyperrealism\",\n    \"visual_language\": [\n      \"fluid\",\n      \"futuristic\",\n      \"minimalist\",\n      \"floating design\",\n      \"high-gloss transparency\"\n    ],\n    \"material_appearance\": {\n      \"base_material\": \"transparent black glass or polymer\",\n      \"texture\": \"smooth with curved surfaces\",\n      \"finish\": \"glossy with partial internal reflections\"\n    },\n    \"lighting_style\": {\n      \"light_source_type\": \"rim light and directional top light\",\n      \"intensity\": \"high\",\n      \"shadow\": \"soft diffused glow underneath\",\n      \"highlights\": \"sharp specular highlights and reflections on transparent surfaces\"\n    },\n    \"color_scheme\": {\n      \"primary_colors\": [\"#000000\", \"#0d0d0d\", \"#1a1a1a\"],\n      \"accent_colors\": [\"#ffffff\", \"#333333\"],\n      \"contrast\": \"extremely high\",\n      \"overall_tone\": \"deep, glossy, and lustrous.\"\n    },\n    \"rendering_style\": {\n      \"dimension\": \"3D hyper-realism\",\n      \"resolution_quality\": \"ultra-high\",\n      \"depth_of_field\": \"floating volumetric space with layered reflections\"\n    }\n  },\n  \"output_settings\": {\n    \"aspect_ratio\": \"1:1\",\n    \"background_treatment\": \"pure black void\",\n    \"object_focus\": \"centered floating form, emphasizing transparency and lighting effects\"\n  }\n}"
+  },
+  "kkkm-gemini-2022199501168038032": {
+    "body": "A set of high-quality professional product photographs showcasing a creative, structured package designed for [{{fruit}}]. The package is carefully crafted from premium corrugated cardboard, in the overall form of a giant stylized [{{shape}}][{{fruit}}].\n\nThe outer surface is printed with vivid, refined minimalist patterns (such as geometric hexagons, organic waves, dotted textures, botanical line illustrations, or horizontal stripes), using a two-tone combination of [{{color_1}}] and [{{color_2}}] to imitate the natural skin texture of the fruit.\n\nThe package has a clever die-cut window that clearly reveals the real product [{{product_inside}}] stored inside. The side features minimalist modern typography printed with “[{{brand}}]”. Eco-friendly details include a small recycling symbol and an added [{{corrugated_detail}}] detail at the top.\n\nUse soft studio lighting that casts delicate shadows, on a clean, consistent, light-colored solid [{{background_color}}] background. 8K resolution, photorealistic, cinematic composition, industrial-design aesthetic.",
+    "fields": [
+      {
+        "id": "fruit",
+        "label": "Fruit",
+        "defaultValue": "fruit name"
+      },
+      {
+        "id": "shape",
+        "label": "Fruit shape",
+        "defaultValue": "shape, e.g. spherical, curved, or elongated"
+      },
+      {
+        "id": "color_1",
+        "label": "Color 1",
+        "defaultValue": "color 1"
+      },
+      {
+        "id": "color_2",
+        "label": "Color 2",
+        "defaultValue": "color 2"
+      },
+      {
+        "id": "product_inside",
+        "label": "Product inside",
+        "defaultValue": "actual product"
+      },
+      {
+        "id": "brand",
+        "label": "Brand name",
+        "defaultValue": "brand name"
+      },
+      {
+        "id": "corrugated_detail",
+        "label": "Top cardboard detail",
+        "defaultValue": "3D corrugated-paper detail: fruit stem/leaves/crown"
+      },
+      {
+        "id": "background_color",
+        "label": "Background color",
+        "defaultValue": "background color"
+      }
+    ]
+  },
+  "kkkm-chatgpt-15514": {
+    "body": "Design a clean, inviting, single-page menu for the cozy Italian café \"Café Roma.\" Feature the restaurant name at the top in an elegant, friendly typeface. List five dishes, each with a clear, appealing, consistently styled hand-drawn or watercolor illustration: Margherita pizza, carbonara, Caprese salad, tiramisu, and affogato. Use a traditional Italian vine or patterned border across the page, with a cream and olive-green palette accented by reddish brown. Keep the typographic hierarchy clear and render prices in small type."
+  },
+  "kkkm-gemini-1997504385761329400": {
+    "body": "A 45-degree top-down view of an isometric miniature 3D cartoon scene: a porcelain coffee cup filled with cappuccino foam dominates the frame, with an exquisite miniature cityscape of [{{city}}] floating on the foam. Place the city's most iconic landmark at the center, clearly detailed and softly glowing, while tiny cars move naturally along miniature streets. Use cinematic lighting, shallow depth-of-field blur, and a dreamy atmosphere. Combine the realistic texture of a close-up coffee photograph with the finely modeled detail of an 8K miniature. The default city is {{city}}; aspect ratio 1:1.",
+    "fields": [
+      {
+        "id": "city",
+        "label": "City",
+        "defaultValue": "Chicago"
+      }
+    ]
+  },
+  "kkkm-chatgpt-2026002358": {
+    "body": "Create a hyperrealistic commercial ad that combines an energy drink with sports-brand visuals: a dynamic female athlete leaps through the air in modern sportswear as red strawberry liquid bursts around her, with flying ice cubes and fresh strawberries. In the foreground, place a chilled, metallic strawberry-flavored energy drink can covered in condensation on a glossy reflective surface. Use bright cinematic lighting, strong highlights, motion effects, and an orange gradient background. Make it a high-contrast, sharp, refreshing, powerful 8K advertising poster. Aspect ratio 3:4."
+  },
+  "kkkm-gemini-2001653710745739500": {
+    "body": "Create a 2x2 lifestyle photo collage featuring the same woman in all four photos, with consistent facial features, hairstyle, and overall presence. In the first image, she is outdoors at night, holding a cake with a playful expression; in the second, she leans out from beside a black luxury car in an upscale neighborhood during the day and looks toward the camera; in the third, she takes a full-body mirror selfie in an indoor hallway, wearing a dark-brown two-piece outfit with gold accessories; in the fourth, she takes a close-up selfie in a car or outdoors at golden hour, wearing a light-pink top and a beige fuzzy jacket. The overall look is luxurious, trendy, influencer-style lifestyle photography, with realistic lighting and polished detail."
+  },
+  "kkkm-chatgpt-2026002377": {
+    "body": "Use the reference image to preserve the same person's identity, face shape, and features. Do not change her age, ethnicity, or facial structure. Show a young adult woman in a full-body outdoor lifestyle portrait on a flower-shop street. She is seated on a wooden chair, her body turned 45 to 70 degrees to the side, legs crossed naturally, upper body leaning slightly forward, and head turned sideways rather than looking directly at the camera. Her hands hold a drink with a straw. She wears a light-pink varsity jacket, a soft-pink top, a knee-length pleated skirt, and white sneakers, with a beret or newsboy cap, a pink shoulder bag, and small earrings. Bright natural daylight, low angle, 50mm lens, shallow depth of field, pink and cream tones, vertical 9:16."
+  },
+  "kkkm-gemini-2008913659582681255": {
+    "body": "Create a high-end Japanese-style photo-book scan page with a 3x3 grid of photographs, printed on textured matte art paper with a wide white margin at the bottom for a title. Keep the same person from the reference consistent in all nine photos. Choose clothing such as an oversized white shirt, a beige knit cardigan, or a white lace camisole dress. The story begins outdoors with wind and sunlight, moves into indoor scenes on tatami and reading on a sofa, includes close-up details of hands or hair, then ends with private, high-key scenes in a steamy bathroom, bathtub, and misted mirror. Use the look of Fujifilm Pro 400H, with cyan shadows, airy highlights, slight vignetting, and paper texture."
+  },
+  "kkkm-chatgpt-2026002273": {
+    "body": "Create a cinematic minimalist portrait: a lone man stands in an environment with a strong orange-to-red gradient, rendered as a silhouette. Powerful rim lighting traces his body, while deep shadows and high contrast create dramatic tension. The floor has a smooth reflective surface. Use a centered, symmetrical composition and a minimalist background, with only the color atmosphere, a little spatial depth, and clean layers of light and shadow. The overall look is a high-end film poster or album cover, with a quiet, restrained, lonely mood."
+  },
+  "kkkm-chatgpt-2026002357": {
+    "body": "Create a close-up portrait in a retro café based on the reference photo: the person is close to the camera, drinking from a teal coffee cup, with an intimate fisheye-lens distortion. This can be shot through a round mirror or from close to one. The background is a retro café interior with glossy teal subway tiles, vintage equipment, pendant lights, and warm, moody lighting. The person wears a black T-shirt and may wear round yellow-frame glasses. Warm, nostalgic, cinematic color, shallow depth of field, realistic photographic texture."
+  },
+  "kkkm-gemini-2000858454580404700": {
+    "body": "Create a hyperrealistic, cinematic studio portrait. Strictly preserve the person's identity, facial features, hairstyle, and overall proportions from the reference image. A woman in her twenties stands in front of a deep charcoal-black background with her arms crossed and a calm, confident expression. Everyday objects float around her in a perfect orbit: a vintage camera, a leather-bound book, a steaming cup of coffee, geometric concrete blocks, a brass compass, dried flowers, black ink drops, a pocket watch, and crumpled paper. Arrange them in concentric spirals at different heights and distances; some objects are sharp, while others have slight motion blur. Use an 85mm medium-format look, sculptural side lighting, gold accents, and complex shadows to create an elegant, mysterious sense of controlled chaos and magical realism."
+  },
+  "kkkm-chatgpt-2026002322": {
+    "body": "Create a professional commercial photograph: a 30-year-old male model stands on a street, facing the camera and leaning toward it, shot with a low-angle wide lens. He presents a drink bottle close to the camera, holding it near the foreground; keep the bottle label straight and clearly readable. A white sneaker also enters the foreground to intensify the perspective. The ground is wet asphalt, with splashing water along the bottom edge. Use vivid colors, cinematic lighting, and a back rim light for a striking street-ad campaign look. Aspect ratio 3:4."
+  },
+  "kkkm-gemini-2000553282767597800": {
+    "body": "Create an exquisitely detailed origami version of [{{character}}], folded from high-quality colored paper with crisp edges and realistic paper texture. The folds should accurately capture the character's iconic features, clothing, and silhouette in a simplified geometric form. Place the subject on a clean studio tabletop with soft shadows and sharp focus. Minimalist collectible-art style, photorealistic detail, 1080x1080 square composition.",
+    "fields": [
+      {
+        "id": "character",
+        "label": "Character",
+        "defaultValue": "character"
+      }
+    ]
+  },
+  "kkkm-chatgpt-127": {
+    "body": "Create a large die-cut vinyl brand sticker featuring the [{{brand}}] logo, with a thick white border around the outside. Center the sticker perfectly on a soft light-blue background. Use a straight overhead view and a realistic cast shadow beneath the sticker. Keep the design clean and flat, with subtle 3D thickness and realistic material texture. Preserve the brand's original colors, and let the sticker occupy most of the frame. Output in a 1080x1080 square format.",
+    "fields": [
+      {
+        "id": "brand",
+        "label": "Brand",
+        "defaultValue": "brand"
+      }
+    ]
+  },
+  "kkkm-chatgpt-1555": {
+    "body": "Create an advertising image for a home Bluetooth speaker. Place the product on a minimalist shelf at the center of a Japanese minimalist interior, with a concrete wall in the background. Add greenery and other stylish accessories to create the atmosphere of high-end interior photography. Discreetly add the text \"agi.fm\" in small, light sans-serif type, in a Helvetica Light style, at the lower right. Include no other text, graphic elements, or watermarks."
+  },
+  "kkkm-chatgpt-1556": {
+    "body": "I'm designing a sneaker, and you're my design partner. Reimagine this sneaker as made from [{{material}}]. Do not worry about whether it would be practical to wear; focus on exploring how the material could create new forms, textures, structures, and visual impact. The image should look like a professional product-concept poster, highlighting the shoe's silhouette, material details, lighting, and design inspiration to suggest bold directions for future shoe development.",
+    "fields": [
+      {
+        "id": "material",
+        "label": "Material",
+        "defaultValue": "material"
+      }
+    ]
+  },
+  "kkkm-chatgpt-2026002365": {
+    "body": "Create a collectible-toy launch visual board in a 2x2 grid, designing a premium art toy or designer figure for each of four famous historical scientists. Each panel presents the hero figure with interchangeable accessories, alternate expressions, packaging design, a scale reference, sticker details, rarity markers, and material close-ups. The overall look sits between designer art toys and a high-end product-launch ad, with tidy arrangements and a strong unboxing feel. Use soft commercial lighting, refined highlights, a clean premium background, crisp shadows, and razor-sharp detail."
+  },
+  "kkkm-gemini-1997636224555639000": {
+    "body": "Create a horizontal workflow-poster diagram showing the complete creative process from a hand-drawn sketch to a finished 3D character. The workflow has four clear steps: first, draw a character sketch on paper; next, apply the specified 3D style; then build the complete 3D character model; finally, import the character into animation software to create motion. The image should look like a professional creative-workflow presentation board, with sketch paper, a 3D preview, a modeling interface, an animation timeline, and connecting arrows. Keep the layout clear and the visuals consistent, suitable for teaching or showcasing a case study."
+  },
+  "kkkm-chatgpt-2026002362": {
+    "body": "Create a premium matcha-brand touchpoint-system board for the modern lifestyle brand \"MATCHA MODE,\" not a single product image. The hero image is a hyperrealistic matcha drink on a natural tabletop, with vivid green matcha foam and microbubbles in a ceramic cup, alongside a bamboo whisk and a light scatter of matcha powder. Also show paper cups, glass bottles, boxes, tote bags, labels, stickers, sealing stickers, a menu card with prices, matcha lattes, iced matcha, desserts, and bundled sets. Use minimalist Japanese typography, a soft green palette, natural light, and the polished presentation-board feel of a high-end design studio."
+  },
+  "youmind-37011": {
+    "body": "Goal: Create a vertical, infographic-style palm-reading guide titled [{{title}}].\nCanvas: Use a clean, modern layout with black text on a white background, divided into three main columns. Keep the overall style minimalist and educational, like the interface of a premium wellness or self-improvement app.\nLayout:\n- Left column: At the top, show the title \"{{title}}\" in large bold type, followed immediately by the subtitle \"认识自己 · 专注成长 · 持续进化\". Below that, show a realistic photo of an open right hand, palm facing forward. Under it, arrange the \"你的手\" section with details such as dominant hand, element, hand shape, and finger characteristics; a \"快速总结\" section; an \"优势\" section shown as a bulleted list; and a \"关键关注点\" section, also shown as a bulleted list.\n- Middle column: At the top, show a detailed black-and-white fingerprint scan labeled \"掌印图\". Below it, show a hand-line diagram labeled \"主要掌纹图\", with numbered lines (1-5) corresponding to specific palm lines. Beneath that, include a \"手型类型\" bar chart showing the proportions of the four elements: fire, air, earth, and water. At the bottom, add a legend about the \"掌丘\" explaining what each means.\n- Right column: Include five separate cards that interpret specific palm lines: 1. 感情线, 2. 智慧线, 3. 生命线, 4. 命运线, 5. 太阳线. Each card includes a description and interpretation. Beneath these cards, add a \"最终建议\" callout and a \"备注\" area.\nVisual style: Use fine black borders around the cards. Icons should be simple line drawings, such as a heart, brain, or shield. Use a clear sans-serif Chinese typeface. The fingerprint image should have high contrast and clearly visible ridges.\nText content: Ensure every Chinese label matches the provided image exactly, including headings such as \"手相解读\" and \"掌印图\", and the specific interpretations of each palm line.",
+    "fields": [
+      {
+        "id": "title",
+        "label": "Guide title",
+        "defaultValue": "你的个人指南"
+      }
+    ]
+  },
+  "youmind-36846": {
+    "body": "Create a vertical diptych composition divided into two sharply contrasting sections. The top section is a high-definition, photorealistic photograph of a humpback whale's tail fluke rising vertically out of the deep-blue ocean. White foam and splashing droplets surround the base of the fluke. In the background, blue mountains appear softly out of focus beneath a bright sky dotted with white clouds. The bottom section is a minimalist illustration on a light blue-gray paper-textured background. Its subject is a stylized black-ink drawing of the same whale fluke, rendered entirely with stippling or dot engraving (made of thousands of tiny circles). Add Chinese typography to the lower section: place the small label \"No. 027\" in the upper-left corner, with the large title \"走向远海的尾鳍\" below it and the smaller subtitle \"遥望远方的尾鳍\" beneath that. At the very bottom center, set the scientific name \"Megaptera novaeangliae · 海洋哺乳动物\" in a serif typeface."
+  },
+  "youmind-36839": {
+    "body": "Based on the reference image, create a charming transition from realism to watercolor. In the image, a cute toddler wearing a yellow sun hat, a light-blue checked romper, yellow socks, and dark sandals crouches curiously on a quiet country path and interacts with three white ducks. Lush green grass borders the path, homes are visible in the distance, and soft daylight creates a peaceful rural atmosphere. In the lower half, transform the same scene into a delicate hand-painted watercolor on textured beige paper. Preserve the toddler's pose and outfit, the ducks' positions, and the original composition. Use soft watercolor washes, fine pencil outlines, touches of pale pink-blue and sage green, loose brushstrokes, and minimal hand-drawn grass details. Elegant minimalist storybook aesthetic, warm paper texture, generous negative space, cozy and soothing mood, high detail, vertical 4:5 composition.\n\nBased on the reference image, create a beautiful transition from realism to watercolor. In the image, a fluffy, adorable golden retriever sits on a lush green lawn, looking directly at the camera with bright, lively brown eyes. It happily has its mouth open with a little pink tongue out. Capture its soft, fluffy fur, rounded ears, furry tail, and friendly nature in warm natural sunlight, with a softly blurred, beautiful rural landscape in the background. In the lower half, transform the dog into a delicate watercolor painting on textured beige paper. Preserve its facial features, coat color, expression, and overall silhouette. Use loose golden-beige watercolor washes, fine pencil outlines, soft paint splashes, sage-green strokes for the grass, and light-blue brush accents. Minimalist hand-drawn illustration, charming children's-storybook style, natural paper texture, soft pastel palette, generous negative space, cozy and comforting mood, vertical 4:5 composition."
   }
 }
