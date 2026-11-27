@@ -66,6 +66,7 @@ describe('Prompt Library language and fields', () => {
       if (!entry) continue
       expect(lineLayout(entry.body), id).toEqual(lineLayout(sources.get(id)!))
       const fields = entry.fields ?? []
+      expect(fields.map((field) => field.id), id).not.toContain('resolution')
       const declared = fields.map((field) => field.id).sort()
       const tokens = new Set(Array.from(entry.body.matchAll(/\{\{([a-z][a-z0-9_]*)\}\}/g), (match) => match[1]))
       expect(declared, id).toEqual([...tokens].sort())
@@ -74,6 +75,24 @@ describe('Prompt Library language and fields', () => {
         expect(field.defaultValue.trim(), id).toBeTruthy()
         expect(field.defaultValue, id).not.toMatch(/[\r\n]/)
       }
+    }
+  })
+
+  it('offers useful ad copy and specifications for the wireless earbud poster', async () => {
+    const { default: catalog } = await vi.importActual<{ default: typeof ENGLISH_PROMPT_BODIES }>('./promptTemplateEnglishBodies.json')
+    const entry = catalog['gallery-evo-ad-creative_case189']!
+    expect(entry.fields?.map((field) => field.id)).toEqual(['aspect_ratio', 'brand_name', 'product_name', 'ad_copy', 'specifications'])
+    expect(entry.body).toContain('copy “{{ad_copy}}”')
+    expect(entry.body).toContain('specifications “{{specifications}}”')
+    expect(entry.body).toContain('hyper-realistic 8K commercial photography')
+  })
+
+  it('uses customizable recipe and portrait details in their main descriptions', async () => {
+    const { default: catalog } = await vi.importActual<{ default: typeof ENGLISH_PROMPT_BODIES }>('./promptTemplateEnglishBodies.json')
+    expect(catalog['kkkm-gemini-365']!.body.split('\n')[0]).toContain('{{dish_name}}')
+    const portrait = catalog['kkkm-gemini-453']!.body.split('\n').find((line) => line.includes('"full_text"'))!
+    for (const id of ['build', 'outfit', 'footwear', 'umbrella']) {
+      expect(portrait).toContain(`{{${id}}}`)
     }
   })
 
