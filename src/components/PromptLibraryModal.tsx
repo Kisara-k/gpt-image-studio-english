@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BUILT_IN_PROMPT_TEMPLATES,
@@ -70,6 +70,18 @@ function AppendIcon() {
       <path d="M12 5v14" />
       <path d="M5 12h14" />
     </svg>
+  )
+}
+
+function SecondaryPromptAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-2 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 max-[359px]:[&>svg]:hidden sm:px-3 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+    >
+      {children}
+    </button>
   )
 }
 
@@ -200,7 +212,7 @@ function TemplateDetailPanel({
         </div>
       )}
 
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1.5 sm:gap-2">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => onApply(text)}
@@ -209,22 +221,16 @@ function TemplateDetailPanel({
           <ApplyIcon />
           Use prompt
         </button>
-        <button
-          type="button"
-          onClick={() => onAppend(text)}
-          className="flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-2 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 max-[359px]:[&>svg]:hidden sm:px-3 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
-        >
-          <AppendIcon />
-          Append
-        </button>
-        <button
-          type="button"
-          onClick={() => onCopy(text)}
-          className="flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-2 py-3 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 max-[359px]:[&>svg]:hidden sm:px-3 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-        >
-          <CopyIcon className="h-4 w-4" />
-          Copy
-        </button>
+        <div className="grid grid-flow-col auto-cols-fr gap-1.5 sm:gap-2">
+          <SecondaryPromptAction onClick={() => onAppend(text)}>
+            <AppendIcon />
+            Append
+          </SecondaryPromptAction>
+          <SecondaryPromptAction onClick={() => onCopy(text)}>
+            <CopyIcon className="h-4 w-4" />
+            Copy
+          </SecondaryPromptAction>
+        </div>
       </div>
 
       {fields.length > 0 && (
