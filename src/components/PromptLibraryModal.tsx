@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BUILT_IN_PROMPT_TEMPLATES,
@@ -243,18 +243,23 @@ function TemplateDetailPanel({
       {fields.length > 0 && (
         <fieldset className="mt-5 min-w-0 space-y-2">
           <legend className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Customize prompt</legend>
-          {fields.map((field) => (
-            <label key={field.id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-              {field.label}
-              <input
-                type="text"
-                value={fieldValues?.[field.id] ?? field.defaultValue}
-                placeholder={field.defaultValue}
-                onChange={(event) => onFieldChange(field.id, event.target.value)}
-                className="mt-1 block min-h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base font-normal text-zinc-900 outline-none focus:border-emerald-500 dark:border-white/[0.12] dark:bg-zinc-950/70 dark:text-zinc-100 sm:text-sm"
-              />
-            </label>
-          ))}
+          {fields.map((field) => {
+            const wrapValue = field.defaultValue.length > 44
+            const controlProps = {
+              value: fieldValues?.[field.id] ?? field.defaultValue,
+              placeholder: field.defaultValue,
+              onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                onFieldChange(field.id, event.target.value.replace(/[\r\n]+/g, ' '))
+              },
+              className: 'mt-1 block min-h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base font-normal text-zinc-900 outline-none focus:border-emerald-500 dark:border-white/[0.12] dark:bg-zinc-950/70 dark:text-zinc-100 sm:text-sm',
+            }
+            return (
+              <label key={field.id} className="block text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                {field.label}
+                {wrapValue ? <textarea rows={2} {...controlProps} /> : <input type="text" {...controlProps} />}
+              </label>
+            )
+          })}
         </fieldset>
       )}
 
@@ -373,6 +378,7 @@ export default function PromptLibraryModal() {
     if (!showPromptLibrary || filteredTemplates.length === 0) return
     if (!filteredTemplates.some((template) => template.id === selectedId)) {
       setSelectedId(filteredTemplates[0].id)
+      setFieldDraft(null)
     }
   }, [filteredTemplates, selectedId, showPromptLibrary])
 

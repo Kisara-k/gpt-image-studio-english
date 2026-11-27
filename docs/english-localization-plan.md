@@ -8,6 +8,7 @@ This plan tracks English localization in GPT Image Studio from the v0.9.9 baseli
 - [x] **Desktop, web entry, and provider setup** (`92982b6`). Windows installer and native messages, CLI help and errors, bundled announcements, the PWA manifest, and page metadata are English. The custom-provider instructions copied from Settings match the English guide and bundled examples.
 - [x] **Source and maintainer resources** (`70d476e`). Source comments, `AGENTS.md`, bundled Skill references, issue forms, preset copy, deployment messages, and the current release notes are English. The release heading keeps the fullwidth parentheses required by the publishing workflow.
 - [x] **Prompt library browsing** (`bd5381c`). English metadata covers all 947 templates, including titles, descriptions, tags, tips, attribution, and preview alt text. Search matches English and Chinese. All canonical records and original prompt payloads match the baseline.
+- [x] **Prompt library language and form.** The library remembers the language preference. English entries with editable fields show labels and prefilled defaults. Preview, Use, Append, and Copy share the same resolved text.
 - [x] **Build and browser verification**. The production build, 1,494 frontend tests, and 96 Rust tests passed for the localization branch. An unsigned NSIS installer built successfully. The browser smoke test covered the shared interface at desktop and mobile widths, including the catalog and its prompt actions.
 
 ## High-value follow-up
@@ -16,7 +17,7 @@ This plan tracks English localization in GPT Image Studio from the v0.9.9 baseli
 - [ ] **Windows lifecycle verification.** In an isolated Windows environment, exercise fresh install, upgrade, silent or in-app update, and uninstall. Check the PATH choice, save folder, data retention, first-run messages, and bundled Skill install and removal. Include a signed update once release signing is available. [Installer](../src-tauri/windows/installer.nsi) · [Skill installer](../src-tauri/src/cli/skill.rs)
 - [ ] **Compatibility and layout pass.** Use an existing Chinese-era backup to verify profile import, favorites, Agent history, and legacy image mentions through the English UI. Inspect generation, batch input, editing and masks, and data transfer states on desktop and mobile. Include narrow layouts, long names, dark mode, and keyboard navigation.
 - [ ] **English publishing imagery.** Replace the Chinese social preview and confirm that a deployed page serves it correctly. Verify English release notes on the next published release and in the app's update view. GitHub release bodies appear as published, so historical releases may still show Chinese. [Social preview](../public/social-preview.png) · [Release workflow](../.github/workflows/tauri-release.yml)
-- [ ] **English prompt bodies and language preference.** Start with 20–30 representative templates across sources and prompt styles. Review placeholders and any text meant to appear in the image. Add the preference once the pilot is ready, verify all prompt actions and fallback, then expand in reviewed batches. The original Chinese bodies are available today. [Prompt language design](#future-prompt-language-setting)
+- [ ] **English prompt bodies.** Directly author and review all 947 English bodies in Codex, starting with a representative batch and continuing through the full catalog. The English body catalog starts empty. [Prompt language and fields](#prompt-language-setting)
 
 A selectable bilingual interface is a separate product decision. The current app uses English UI copy and can add a prompt language preference independently.
 
@@ -25,6 +26,8 @@ A selectable bilingual interface is a separate product decision. The current app
 Save screenshots of each inspected view in `.localization-screenshots/YYYY-MM-DD-<test>/`. Name each image by view and viewport and record the checks and any limits here. Keep the directory local with `/.localization-screenshots/` in the checkout's `.git/info/exclude`.
 
 **2026-11-26 browser smoke test.** A fresh Chromium profile with a Chinese browser locale passed at 1280 × 900 and 390 × 844. The run captured 20 PNGs of Gallery, Help, six Settings tabs, and the Prompt Library search and detail views. English and Chinese search found the same template. Copy, Use, and Append preserved its original prompt. The remote preview image was unavailable in the test environment. Clipboard writes were intercepted in the browser to check their payload.
+
+**2026-11-27 template form smoke test.** Headless Edge passed at 1280 × 900 and 390 × 844 with a browser-only synthetic body. Checked prefilled fields, long-value wrapping, in-place substitutions, blank defaults, draft resets, language persistence, original fallback, Copy, Use, and Append. Screenshots show the detail panel with remote sample images unavailable. Clipboard writes were intercepted to check the payload.
 
 ## Repository workflow
 
@@ -38,15 +41,16 @@ The library uses English titles, descriptions, tags, tips, source labels, and ex
 
 For metadata updates, export only `id`, `title`, `description`, `tags`, `tips`, `source`, and `imageAlt` from `BUILT_IN_PROMPT_TEMPLATES`. Leave `prompt` out of the translation input. Check for unmatched IDs, accidental duplicates, missing fields, and labels that diverge from their examples. Run the build and tests, then check English and Chinese search and a template's detail view on desktop and mobile.
 
-### Future prompt language setting
+### Prompt language setting
 
-The metadata pass used only the exported metadata, so body translation is deferred. Keep the original Chinese prompt alongside an English variant keyed by the same template ID. When English variants are available, add a persisted Prompt Library preference for Chinese or English. Default existing installations to Chinese to preserve the payload they already receive. Resolve the selection in one place for preview, Use prompt, Append prompt, and Copy template. If English is unavailable for a template, use the Chinese payload and show that language in the preview. Preserve placeholders and any literal text the generated image should contain. A bilingual interface and a prompt language preference can be shipped independently.
+The Prompt Library offers Original and English. Settings without a saved preference use Original. Each English variant is keyed by the same stable ID as its original. If English is unavailable for an entry, the preview identifies and uses the original. Use prompt, Append prompt, and Copy template each use the preview's exact text. [English body catalog](../src/lib/promptTemplateEnglishBodies.json) · [Variant resolver](../src/lib/promptTemplateVariants.ts)
 
 ### English prompt bodies and editable fields
 
-1. Add the persisted language choice to the existing Prompt Library and keep the original available for every entry. For each English body with clear substitutions, store stable field names, visible English labels, and example defaults beside its text, keyed by the catalog ID. Keep source data and attribution intact.
-2. Show those fields directly above the live prompt preview on desktop and mobile. Use the same rendered text for Preview, Use, Append, and Copy. Use defaults for empty inputs and reset field edits when switching templates. A translation with no fields still uses the same preview and actions.
-3. Verify an initial batch with short creative prompts, rendered text, and structured input. Then translate and review the rest of the catalog in source batches. Validate English coverage against the normalized catalog IDs, preserve explicit image text and structured syntax, and review the fields against the default output. Check persistence, language fallback, all three actions, and field editing at wide and narrow widths.
+1. Translate directly from `BUILT_IN_PROMPT_TEMPLATES`. Keep the original wording as close as natural English permits and preserve the exact source structure. Retain the order, line breaks, blank lines, headings, list structure, syntax, numeric specifications, literal image text, and the strength of each instruction or prohibition. Leave source data and attribution intact.
+2. Identify genuinely reusable source values while translating. Place `{{field_id}}` at the exact location of the translated value or source placeholder, including at the end only if the source places it there. Reuse the ID for repeated references to the same value. Include a visible English `label` and a single-line `defaultValue` that reconstructs the intended English text in place. Omit `fields` when the prompt has no clear substitutions. Preserve machine-facing tokens and syntax where the source requires them.
+3. The detail panel shows those fields above the live preview. Empty values use the defaults. Switching templates resets the draft. The catalog test checks populated IDs, line layout, and declarations against tokens. Review source placement and meaning by reading the original and default-rendered text side by side for each entry. Check exact ID coverage once all 947 are translated.
+4. Work in reviewed source batches with meaningful commits. Codex authors the translations directly. Scripts can inventory IDs, assemble authored entries, and validate structure. Keep local-model drafts and translation workflows out of this work.
 
 The figures below describe the original localization workload. Refer to the checklist above for current status.
 

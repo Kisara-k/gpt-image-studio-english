@@ -24,7 +24,10 @@ export function resolvePromptTemplate(
   if (!variant) return { text: template.prompt, isEnglish: false, fields: [] }
 
   const fields = variant.fields ?? []
-  const fieldValues = new Map(fields.map(({ id, defaultValue }) => [id, values[id]?.trim() || defaultValue]))
+  const fieldValues = new Map(fields.map(({ id, defaultValue }) => [
+    id,
+    values[id]?.replace(/[\r\n]+/g, ' ').trim() || defaultValue,
+  ]))
   const text = fields.length
     ? variant.body.replace(/\{\{([a-z][a-z0-9_]*)\}\}/g, (token, id: string) => fieldValues.get(id) ?? token)
     : variant.body
