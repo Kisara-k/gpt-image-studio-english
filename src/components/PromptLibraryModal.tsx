@@ -265,7 +265,7 @@ function TemplateDetailPanel({
 
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{isEnglish ? 'English prompt' : hasChinesePrompt ? 'Original prompt (Chinese)' : 'Original prompt'}</div>
+          <div className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{isEnglish ? 'English prompt' : hasChinesePrompt ? 'Chinese prompt' : 'Source prompt'}</div>
           <span className="text-xs text-zinc-400 dark:text-zinc-500">{text.length} characters</span>
         </div>
         <div
@@ -499,8 +499,8 @@ export default function PromptLibraryModal() {
                 onChange={(event) => setSettings({ promptLibraryLanguage: event.target.value === 'en' ? 'en' : 'original' })}
                 className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-base text-zinc-700 outline-none focus:border-emerald-500 dark:border-white/[0.08] dark:bg-zinc-900 dark:text-zinc-200 sm:text-sm"
               >
-                <option value="original">Original</option>
                 <option value="en">English</option>
+                <option value="original">Chinese</option>
               </select>
             </label>
 

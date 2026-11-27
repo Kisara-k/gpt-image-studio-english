@@ -77,9 +77,10 @@ describe('Prompt Library language and fields', () => {
     }
   })
 
-  it('loads legacy and invalid settings with the original prompt language', () => {
-    expect(normalizeSettings({}).promptLibraryLanguage).toBe('original')
-    expect(normalizeSettings({ promptLibraryLanguage: 'invalid' }).promptLibraryLanguage).toBe('original')
+  it('defaults to English and preserves saved prompt language choices', () => {
+    expect(normalizeSettings({}).promptLibraryLanguage).toBe('en')
+    expect(normalizeSettings({ promptLibraryLanguage: 'invalid' }).promptLibraryLanguage).toBe('en')
     expect(normalizeSettings({ promptLibraryLanguage: 'en' }).promptLibraryLanguage).toBe('en')
+    expect(normalizeSettings({ promptLibraryLanguage: 'original' }).promptLibraryLanguage).toBe('original')
   })
 })

@@ -66,5 +66,5 @@ At the 659-, 779-, and 947-entry checkpoints, `npm run build` passed before `npm
 
 - The normalized catalog is the source for coverage. Raw input can contain duplicate records.
 - A normalized prompt can differ materially from its raw seed, including paragraph structure and wording. Translate and review the runtime `BUILT_IN_PROMPT_TEMPLATES` value; the line-layout test caught this for the initial gallery drafts.
-- The Original preference is the default. With an empty English catalog, English selection falls back to the original prompt and shows no editable fields. The previous pilot and machine draft are excluded from the starting catalog.
+- English is the default for the Prompt Library. Existing saved choices are preserved, and the source prompt option is labeled Chinese. If an English variant is missing, the library shows the source prompt without editable fields.
 - Layout tests can catch misplaced line breaks. Source comparison is required to catch mistranslation or a field that replaces the wrong phrase on the same line.

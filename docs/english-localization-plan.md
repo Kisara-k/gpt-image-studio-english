@@ -29,6 +29,8 @@ Save screenshots of each inspected view in `.localization-screenshots/YYYY-MM-DD
 
 **2026-11-27 template form smoke test.** Headless Edge passed at 1280 × 900 and 390 × 844 with a browser-only synthetic body. Checked prefilled fields, long-value wrapping, in-place substitutions, blank defaults, draft resets, language persistence, original fallback, Copy, Use, and Append. Screenshots show the detail panel with remote sample images unavailable. Clipboard writes were intercepted to check the payload.
 
+**2026-11-27 prompt language smoke test.** Headless Edge showed English selected by default and English and Chinese in the selector at 1280 × 900 and 390 × 844. The wide view showed the English preview for Bichon shop app icon, switched to the Chinese preview, and retained Chinese after reload. The Windows debug build also opened the updated selector with Vite stopped. Captures are in `.localization-screenshots/2026-11-27-prompt-language/`.
+
 ## Repository workflow
 
 - Keep durable conventions in [AGENTS.md](../AGENTS.md). Run `$english-localization` from this repository for follow-up translation and review. The [project skill](../.agents/skills/english-localization/SKILL.md) records the glossary, strings coupled to runtime behavior, and verification steps. [Codex repository instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Repository skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
@@ -43,7 +45,7 @@ For metadata updates, export only `id`, `title`, `description`, `tags`, `tips`, 
 
 ### Prompt language setting
 
-The Prompt Library offers Original and English. Settings without a saved preference use Original. Each English variant is keyed by the same stable ID as its original. If English is unavailable for an entry, the preview identifies and uses the original. Use prompt, Append prompt, and Copy template each use the preview's exact text. [English body catalog](../src/lib/promptTemplateEnglishBodies.json) · [Variant resolver](../src/lib/promptTemplateVariants.ts)
+The Prompt Library offers English and Chinese. English is the default when there is no saved preference. Existing choices are preserved. Each English variant is keyed by the same stable ID as its source. If English is unavailable for an entry, the preview identifies and uses the source prompt. Use prompt, Append prompt, and Copy template each use the preview's exact text. [English body catalog](../src/lib/promptTemplateEnglishBodies.json) · [Variant resolver](../src/lib/promptTemplateVariants.ts)
 
 ### English prompt bodies and editable fields
 
