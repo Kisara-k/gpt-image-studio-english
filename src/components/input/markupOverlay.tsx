@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ensureImageCached, getCachedImage } from '../../lib/imageCache'
 
-/** 叠加在参考图上的 markup 标注层；className 需与底图使用相同的裁切方式和圆角 */
+/** Overlay annotations on the reference image using its clipping and border radius. */
 export default function MarkupOverlay({ imageId, className = 'object-cover' }: { imageId: string, className?: string }) {
   const [src, setSrc] = useState(() => getCachedImage(imageId))
 

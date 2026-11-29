@@ -8,7 +8,7 @@ import { CHIP_BASE_CLASS, CHIP_IDLE_CLASS } from './paramPopoverChip'
 import ViewportTooltip from '../ViewportTooltip'
 
 const PANEL_MAX_WIDTH = 340
-// 模型列表比参数下拉框更需要一屏看全，最大高度放宽到常见视口的一半左右
+// Give the model list about half the viewport height so more choices fit than in a parameter dropdown.
 const PANEL_MAX_HEIGHT = 340
 const PANEL_MIN_HEIGHT = 160
 
@@ -16,13 +16,13 @@ interface ModelPickerProps {
   value: string
   groups: ApiProfileModelGroup[]
   activeProfileId: string
-  /** 选择其他配置时一并切换当前配置；为 false 时只切换模型 */
+  /** Switch both profile and model if enabled. Otherwise change only the model. */
   canSwitchProfile: boolean
   onChange: (profileId: string, model: string) => void
   onOpenSettings: () => void
 }
 
-/** 首页输入框模型列表：当前配置和勾选了展示在列表中的配置按配置分组，可搜索，选择其他配置时同时切换配置 */
+/** Group the current and opted-in profiles in the searchable Gallery model picker. */
 export default function ModelPicker({ value, groups, activeProfileId, canSwitchProfile, onChange, onOpenSettings }: ModelPickerProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -48,7 +48,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
   const visibleGroups = useMemo(() => {
     const keyword = query.trim().toLowerCase()
     if (!keyword) return groups
-    // 配置名称或服务商命中时列出该配置的全部模型，否则只列命中的模型
+    // Show a profile's whole list if its name or provider matches. Otherwise show only matching models.
     return groups.flatMap((group) => {
       const groupMatched = group.name.toLowerCase().includes(keyword) || group.providerLabel.toLowerCase().includes(keyword)
       const models = groupMatched ? group.models : group.models.filter((model) => model.toLowerCase().includes(keyword))
@@ -77,10 +77,10 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
       const rect = trigger.getBoundingClientRect()
       const rootRect = root.getBoundingClientRect()
       const space = getDropdownSpace(trigger)
-      // 先决定上下：下方放不下最小高度时改为向上
+      // Open upward if there is too little space below for the minimum height.
       const nextOpenUp = space.below < PANEL_MIN_HEIGHT && space.above > space.below
       setOpenUp(nextOpenUp)
-      // 面板比胶囊宽，靠近窗口边时向内收，左右都留出间距
+      // Inset the wider popup near either window edge.
       const viewportPadding = 12
       const panelWidth = Math.max(0, Math.min(PANEL_MAX_WIDTH, window.innerWidth - viewportPadding * 2))
       const panelLeft = Math.min(
@@ -89,7 +89,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
       )
       setOffsetLeft(panelLeft - rootRect.left)
       setPanelWidth(panelWidth)
-      // 高度只受展开方向那一侧的空间限制，搜索框和底部入口用 flex 分配，不预留估算值
+      // Limit height to the available space on the chosen side. Flexbox allocates the search and footer heights.
       const available = nextOpenUp ? space.above : space.below
       setMaxHeight(Math.max(0, Math.min(PANEL_MAX_HEIGHT, Math.floor(available))))
     }
@@ -116,7 +116,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
             setOpen((current) => !current)
           }}
           aria-expanded={open}
-          aria-label={`模型 ${value}`}
+          aria-label={`Model ${value}`}
           className={`flex w-full items-center gap-1 min-w-0 ${CHIP_BASE_CLASS} ${CHIP_IDLE_CLASS} ${open ? '!bg-black/[0.07] dark:!bg-white/[0.1]' : ''}`}
         >
           <span className="min-w-0 truncate">{value}</span>
@@ -144,14 +144,14 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                   ref={inputRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="搜索模型"
+                  placeholder="Search models"
                   className="min-w-0 flex-1 bg-transparent text-xs text-gray-700 outline-none placeholder:text-gray-400 dark:text-gray-200 dark:placeholder:text-gray-500"
                 />
               </div>
             </div>
             <div className={`${DROPDOWN_SCROLL_CLASS} flex-1 rounded-none`}>
               {visibleGroups.length === 0 && (
-                <div className="px-3 py-6 text-center text-xs text-gray-400 dark:text-gray-500">没有匹配的模型</div>
+                <div className="px-3 py-6 text-center text-xs text-gray-400 dark:text-gray-500">No matching models</div>
               )}
               {visibleGroups.map((group) => (
                 <div key={group.profileId}>
@@ -169,7 +169,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                         onPointerDown={() => { longPressTriggeredRef.current = false }}
                         onClick={() => {
                           clearTooltipTimer()
-                          // 触摸事件可能是被动监听，长按后的兼容点击也在这里拦截
+                          // Touch listeners may be passive, so also intercept the synthetic click after a long press.
                           if (longPressTriggeredRef.current) {
                             longPressTriggeredRef.current = false
                             return
@@ -229,7 +229,7 @@ export default function ModelPicker({ value, groups, activeProfileId, canSwitchP
                 className="flex w-full items-center gap-1.5 border-t border-black/5 px-3 py-2 text-left text-[11px] text-gray-500 transition-colors hover:bg-gray-50 dark:border-white/[0.06] dark:text-gray-400 dark:hover:bg-white/[0.06]"
               >
                 <SettingsIcon className="h-3.5 w-3.5 flex-shrink-0" />
-                在设置中把其他配置加入此列表
+                Add more profiles to this list in Settings
               </button>
             )}
           </div>

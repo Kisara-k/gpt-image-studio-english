@@ -1,6 +1,6 @@
 [[permission]]
 identifier = "storage"
-description = "允许主窗口读写本地数据库与图片文件，并经 Rust 侧的目录选择框更改数据目录"
+description = "Allow the main window to read and write the local database and image files and choose a data folder through the native picker."
 commands.allow = [
   "tasks_get_all",
   "task_put",

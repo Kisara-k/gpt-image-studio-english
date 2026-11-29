@@ -9,11 +9,11 @@ import { useStore } from '../store'
 interface ClientUpdateState {
   status: 'idle' | 'downloading' | 'ready' | 'installing'
   progress: UpdateProgress | null
-  // 本地有效安装包的版本，可能低于弹窗中的最新版本
+  // Verified local installer version, which may be older than the latest available release.
   readyVersion: string
 }
 
-/** 客户端应用内更新的状态；放在模块级 store 中，关闭弹窗后下载继续，再次打开仍能看到进度 */
+/** Keep update state in a module store so downloading continues when the dialog closes. */
 export const useClientUpdate = create<ClientUpdateState>(() => ({
   status: 'idle',
   progress: null,
@@ -31,16 +31,16 @@ async function readReady() {
   try {
     return await getReadyUpdate()
   } catch (err) {
-    console.warn('检查本地更新包失败：', err)
+    console.warn('Could not check the local update package:', err)
     return null
   }
 }
 
-/** 打开弹窗时检查本地是否已有校验通过的安装包，有则直接显示“安装” */
+/** On open, offer Install if a verified local package exists. */
 export async function refreshClientUpdate() {
   if (isBusy()) return
   const version = await readReady()
-  // 校验期间可能已开始下载或安装，此时不能用旧结果覆盖状态
+  // Discard stale validation results if download or installation has already started.
   if (isBusy()) return
   useClientUpdate.setState({ status: version ? 'ready' : 'idle', readyVersion: version ?? '' })
 }
@@ -51,8 +51,8 @@ export async function startClientUpdateDownload(version: string) {
     await downloadUpdate(version, (progress) => useClientUpdate.setState({ progress }))
     useClientUpdate.setState({ status: 'ready', readyVersion: version })
   } catch (err) {
-    console.warn('下载客户端更新失败：', err)
-    // 保存失败时原有安装包可能已被删除，也可能仍在，按磁盘上的实际情况显示“安装”或“下载”
+    console.warn('Could not download the update:', err)
+    // After a save failure, check the actual local package before choosing between Install and Download.
     const ready = await readReady()
     useClientUpdate.setState({ status: ready ? 'ready' : 'idle', readyVersion: ready ?? '' })
     useStore.getState().showToast(errorMessage(err), 'error')
@@ -62,13 +62,13 @@ export async function startClientUpdateDownload(version: string) {
 export async function startClientUpdateInstall() {
   useClientUpdate.setState({ status: 'installing' })
   try {
-    // 安装程序启动后应用直接退出，不经过关闭窗口时的写入，先写入尚未保存的设置
+    // Flush settings before installation because starting the installer bypasses the window's close handler.
     await flushTauriStorageBeforeExit()
-    // 成功时应用会退出并由安装程序重新打开，不会返回
+    // A successful install exits and relaunches the app without returning.
     await installUpdate()
   } catch (err) {
-    console.warn('安装客户端更新失败：', err)
-    // 安装包可能已在 Rust 侧校验失败并被删除，重新确认后决定显示“安装”还是“下载”
+    console.warn('Could not install the update:', err)
+    // Recheck the disk after an install failure because Rust may have deleted an invalid package.
     const version = await readReady()
     useClientUpdate.setState({ status: version ? 'ready' : 'idle', readyVersion: version ?? '' })
     useStore.getState().showToast(errorMessage(err), 'error')
@@ -76,8 +76,8 @@ export async function startClientUpdateInstall() {
 }
 
 /**
- * 点击“安装”：安装会关闭客户端，有关闭后无法恢复的操作时先确认；
- * 已下载的版本低于最新版本时一并询问，可改为下载最新版本（覆盖已下载的安装包），取消时保留安装包
+ * Confirm before installation when shutdown would interrupt work that cannot resume.
+ * If a newer package is available, offer to replace the downloaded version. Canceling keeps the existing installer.
  */
 export function requestClientUpdateInstall(latestVersion: string) {
   const state = useStore.getState()
@@ -85,24 +85,24 @@ export function requestClientUpdateInstall(latestVersion: string) {
   const busy = hasInterruptibleOperations(state.tasks, state.agentConversations, state.batchProgress)
   const outdated = compareVersions(readyVersion, latestVersion) < 0
   if (!busy && !outdated) return void startClientUpdateInstall()
-  const warning = '当前有任务或数据操作正在进行。\n\n安装更新会关闭客户端，并中断这些操作。'
+  const warning = 'Tasks or data operations are in progress.\n\nInstalling the update will close the app and interrupt these operations.'
   if (!outdated) {
     state.setConfirmDialog({
-      title: '安装更新',
+      title: 'Install update',
       message: warning,
-      confirmText: '安装',
+      confirmText: 'Install',
       tone: 'warning',
       action: () => void startClientUpdateInstall(),
     })
     return
   }
   state.setConfirmDialog({
-    title: '发现更新的版本',
-    message: `最新版本为 v${latestVersion}，已下载的是 v${readyVersion}。${busy ? `\n\n${warning}` : ''}`,
+    title: 'A newer version is available',
+    message: `The latest version is v${latestVersion}. The downloaded update is v${readyVersion}.${busy ? `\n\n${warning}` : ''}`,
     buttons: [
-      { label: '取消', tone: 'secondary', action: () => {} },
-      { label: '下载新版本', tone: 'secondary', action: () => void startClientUpdateDownload(latestVersion) },
-      { label: '继续安装', tone: busy ? 'warning' : 'primary', action: () => void startClientUpdateInstall() },
+      { label: 'Cancel', tone: 'secondary', action: () => {} },
+      { label: 'Download newer version', tone: 'secondary', action: () => void startClientUpdateDownload(latestVersion) },
+      { label: 'Install downloaded version', tone: busy ? 'warning' : 'primary', action: () => void startClientUpdateInstall() },
     ],
   })
 }

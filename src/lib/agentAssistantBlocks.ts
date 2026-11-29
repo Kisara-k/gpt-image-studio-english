@@ -1,7 +1,6 @@
 import type { AgentRound, ResponsesOutputItem, TaskRecord } from '../types'
 import { collectWebSearchCalls, getAgentRoundOutputItems, getWebSearchStatusForCalls, type AgentWebSearchStatus } from './agentWebSearch'
-
-const AGENT_STOPPED_MESSAGE = '已停止生成。'
+import { isGenerationStopped } from './taskState'
 
 export type AgentAssistantBlock =
   | { type: 'web-search'; status: AgentWebSearchStatus; key: string }
@@ -16,12 +15,12 @@ export interface AgentRoundTaskSlot {
 }
 
 function isAgentRoundInterrupted(round: AgentRound | null) {
-  return round?.status === 'error' && round.error === AGENT_STOPPED_MESSAGE
+  return round?.status === 'error' && isGenerationStopped(round.error)
 }
 
-function markToolStatusStopped(status: AgentWebSearchStatus): AgentWebSearchStatus {
+function markToolStatusStopped(status: AgentWebSearchStatus, text: string): AgentWebSearchStatus {
   if (status.completed) return status
-  return { text: status.text.replace(/^正在/, '已停止'), completed: true }
+  return { text, completed: true }
 }
 
 function taskMatchesImageOutputItem(task: TaskRecord, item: ResponsesOutputItem) {
@@ -150,7 +149,7 @@ export function getAgentAssistantBlocks(round: AgentRound | null, taskSlots: Age
   }
 
   const projectedTaskIds = new Set(imageCallProjections.flatMap((projection) => projection.slots.map((slot) => slot.taskId)))
-  // 被清洗的内置调用已无精确位置：中间和尾部槽贴前一调用，首段槽贴下一调用。
+  // The scrubbed tool calls have no exact index. Attach middle and trailing tasks to the preceding call, and leading tasks to the following one.
   for (const [slotIndex, slot] of uniqueTaskSlots.entries()) {
     if (slot.task || projectedTaskIds.has(slot.taskId)) continue
     let previous: (typeof imageCallProjections)[number] | undefined
@@ -178,7 +177,7 @@ export function getAgentAssistantBlocks(round: AgentRound | null, taskSlots: Age
   const flushWebSearchGroup = () => {
     if (webSearchGroup.length === 0) return
     const status = getWebSearchStatusForCalls(collectWebSearchCalls(webSearchGroup))
-    if (status) blocks.push({ type: 'web-search', status: roundInterrupted ? markToolStatusStopped(status) : status, key: `web-search:${webSearchGroupStart}` })
+    if (status) blocks.push({ type: 'web-search', status: roundInterrupted ? markToolStatusStopped(status, 'Web search stopped') : status, key: `web-search:${webSearchGroupStart}` })
     webSearchGroup = []
     webSearchGroupStart = -1
   }
@@ -207,8 +206,8 @@ export function getAgentAssistantBlocks(round: AgentRound | null, taskSlots: Age
       blocks.push({
         type: 'batch-params',
         status: roundInterrupted
-          ? markToolStatusStopped({ text: '正在填写并发图像生成参数', completed: false })
-          : { text: '正在填写并发图像生成参数', completed: false },
+          ? { text: 'Image generation setup stopped', completed: true }
+          : { text: 'Preparing parallel image generation', completed: false },
         key: `batch-params:${item.call_id ?? item.id ?? outputIndex}:${outputIndex}`,
       })
       continue

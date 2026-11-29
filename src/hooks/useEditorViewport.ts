@@ -24,9 +24,9 @@ interface PanGesture {
 const DEFAULT_VIEW_TRANSFORM: ViewTransform = { scale: 1, x: 0, y: 0 }
 
 /**
- * 编辑器画布的缩放与平移：Alt / Ctrl + 滚轮缩放，Alt + 拖动平移，触屏双指捏合缩放和平移。
- * frameRef 为画布未缩放时的布局框，viewportRef 为整个可见区域；放大后画布可铺满整个可见区域。
- * 指针事件需先交给 pointerDown / pointerMove / pointerUp，返回值表示是否已被视口手势接管。
+ * Alt or Ctrl with the wheel zooms, Alt-drag pans, and a two-finger gesture pans and zooms on touch screens.
+ * frameRef is the unscaled canvas frame. viewportRef is the visible region that an enlarged canvas can fill.
+ * Forward pointer events first. A handled result means the viewport owns the gesture.
  */
 export function useEditorViewport(
   frameRef: RefObject<HTMLElement | null>,
@@ -42,7 +42,7 @@ export function useEditorViewport(
   const [isPanning, setIsPanning] = useState(false)
   const [frameWidth, setFrameWidth] = useState(0)
 
-  /** 可见区域相对于画布布局框左上角的位置 */
+  /** Visible bounds relative to the top-left corner of the canvas frame. */
   function getBounds(): ViewBounds {
     const frameRect = frameRef.current!.getBoundingClientRect()
     const viewRect = viewportRef.current!.getBoundingClientRect()
@@ -98,7 +98,7 @@ export function useEditorViewport(
     const frame = frameRef.current!
     const view = viewportRef.current!
 
-    // React 的 wheel 监听是被动的，无法阻止浏览器缩放，这里改用原生监听
+    // Use a native wheel listener because React's passive handler cannot prevent browser zoom.
     const handleWheel = (event: WheelEvent) => {
       if (!event.altKey && !event.ctrlKey) return
       event.preventDefault()
@@ -175,7 +175,7 @@ export function useEditorViewport(
     pointersRef.current.delete(event.pointerId)
     if (pinchRef.current) {
       if (pointersRef.current.size >= 2) beginPinch()
-      // 双指抬起一根后，剩下的手指不再作画，直到全部抬起
+      // Wait for every finger to lift before allowing drawing after a pinch.
       else if (pointersRef.current.size === 0) pinchRef.current = null
     }
     if (panRef.current?.pointerId === event.pointerId) {
@@ -192,11 +192,11 @@ export function useEditorViewport(
     isZoomed,
     isAltPressed,
     isPanning,
-    /** 画布布局框（未缩放）的宽度 */
+    /** Width of the unscaled canvas frame. */
     frameWidth,
-    /** 是否处于双指手势中（包括刚抬起一根手指的余下阶段） */
+    /** Pinch state includes the time when one finger has already lifted. */
     isPinching: () => pinchRef.current != null,
-    /** 可见区域中心对应的内容坐标（contentScale 为内容像素与布局框像素之比） */
+    /** Visible center in content coordinates. contentScale is the ratio of content pixels to layout pixels. */
     getVisibleCenter: (contentScale: number): Point => {
       const b = getBounds()
       const t = transformRef.current

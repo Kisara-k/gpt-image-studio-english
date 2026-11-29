@@ -45,14 +45,14 @@ export default function CustomProviderModal({
       <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/50 bg-white/95 p-5 shadow-2xl ring-1 ring-black/5 animate-modal-in dark:border-white/[0.08] dark:bg-gray-900/95 dark:ring-white/10 flex flex-col h-[85vh] sm:h-[680px] max-h-[90vh] overflow-hidden">
         <div className="mb-5 flex items-center justify-between gap-4 shrink-0">
           <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">
-            {editing ? '编辑自定义服务商' : '创建自定义服务商'}
+            {editing ? 'Edit custom provider' : 'Create custom provider'}
           </h3>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onClose}
               className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
-              aria-label="关闭"
+              aria-label="Close"
             >
               <CloseIcon className="h-5 w-5" />
             </button>
@@ -65,17 +65,17 @@ export default function CustomProviderModal({
               <svg className="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
-              AI 一键生成与导入
+              Generate and import with AI
             </div>
             <div data-selectable-text className="mb-4 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-              复制提示词发给 LLM，可根据 API 文档自动生成完整的配置（包含服务商、模型、URL 等）。复制 LLM 输出的 JSON 后，点击“从剪贴板粘贴并导入”即可一键生效。
+              Give the prompt and API documentation to an LLM to generate the provider, model, and endpoint settings. Copy the resulting JSON and choose Paste and import.
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="relative inline-flex">
                 <button
                   type="button"
                   onClick={onCopyLlmPrompt}
-                  aria-label="复制用于生成完整导入 JSON 的 LLM 提示词"
+                  aria-label="Copy a prompt for generating importable JSON with an LLM"
                   onMouseEnter={() => setLlmPromptTooltipVisible(true)}
                   onMouseLeave={() => setLlmPromptTooltipVisible(false)}
                   onFocus={() => setLlmPromptTooltipVisible(true)}
@@ -92,10 +92,10 @@ export default function CustomProviderModal({
                   className="flex items-center gap-1.5 rounded-xl bg-black/[0.04] px-3 py-2 text-xs font-medium text-gray-700 border border-transparent transition hover:bg-black/[0.07] hover:text-gray-900 dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-white/[0.1] dark:hover:text-white"
                 >
                   <LinkIcon className="h-3.5 w-3.5" />
-                  复制生成提示词
+                  Copy configuration prompt
                 </button>
                 <ViewportTooltip visible={llmPromptTooltipVisible} className="w-56 whitespace-normal text-center">
-                  生成完整的服务商和配置信息，包含模型和接口地址，导入后只需填入 API Key。
+                  Generate provider and API settings, including models and endpoints. Enter your API key after importing.
                 </ViewportTooltip>
               </span>
               <button
@@ -110,10 +110,10 @@ export default function CustomProviderModal({
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    导入中...
+                    Importing…
                   </>
                 ) : (
-                  '从剪贴板粘贴并导入'
+                  'Paste and import'
                 )}
               </button>
             </div>
@@ -121,7 +121,7 @@ export default function CustomProviderModal({
 
           <div className="flex-1 flex flex-col min-h-0">
             <label className="flex-1 flex flex-col min-h-0">
-              <span className="mb-1 shrink-0 block text-xs text-gray-500 dark:text-gray-400">手动编辑 (仅接口映射 Manifest)</span>
+              <span className="mb-1 shrink-0 block text-xs text-gray-500 dark:text-gray-400">Edit mapping manifest</span>
               <textarea
                 value={json}
                 onChange={(e) => onJsonChange(e.target.value)}
@@ -143,14 +143,14 @@ export default function CustomProviderModal({
             onClick={onClose}
             className="rounded-xl bg-gray-100 px-4 py-2 text-sm text-gray-600 transition hover:bg-gray-200 dark:bg-white/[0.06] dark:text-gray-300 dark:hover:bg-white/[0.1]"
           >
-            取消
+            Cancel
           </button>
           <button
             type="button"
             onClick={onSave}
             className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600"
           >
-            {editing ? '保存修改' : '创建并使用'}
+            {editing ? 'Save changes' : 'Create and use'}
           </button>
         </div>
       </div>

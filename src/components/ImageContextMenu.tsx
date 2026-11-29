@@ -21,16 +21,16 @@ export default function ImageContextMenu() {
       const target = e.target as HTMLElement
       if (target && target.tagName === 'IMG') {
         const imgTarget = target as HTMLImageElement
-        // 忽略没有 src 或空的 img
+        // Ignore images with a missing or empty src.
         if (!imgTarget.src) return
 
-        // iOS 触控设备上，放行原生长按菜单（以支持原生保存图片）
+        // Keep the iOS long-press menu so users can save images with system controls.
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
         const isTouch = window.matchMedia('(pointer: coarse)').matches
         if (isIOS && isTouch) return
 
         const canCopyImage = canCopyImageToClipboard()
-        // 非安全上下文没有图片剪贴板 API；原图区域放行原生菜单，缩略图仍保留下载/编辑能力。
+        // Without a secure clipboard context, preserve the original image's native menu. Keep custom download and edit actions for thumbnails.
         if (!canCopyImage && imgTarget.classList.contains('object-contain')) return
 
         e.preventDefault()
@@ -45,14 +45,14 @@ export default function ImageContextMenu() {
       }
     }
 
-    // 监听全局 contextmenu，兼容桌面端右键和大部分移动端长按
+    // Listen for contextmenu globally to handle desktop right-click and most mobile long presses.
     window.addEventListener('contextmenu', onContextMenu)
     return () => {
       window.removeEventListener('contextmenu', onContextMenu)
     }
   }, [])
 
-  // 点击其他地方、滚动或缩放时关闭菜单
+  // Close on outside click, scroll, or zoom.
   useEffect(() => {
     if (!menuInfo) return
     const close = (e: Event) => {
@@ -91,10 +91,10 @@ export default function ImageContextMenu() {
     setMenuInfo(null)
     try {
       await copyImageSourceToClipboard(getOriginalImageSrc())
-      showToast('图片已复制', 'success')
+      showToast('Image copied', 'success')
     } catch (err) {
       console.error(err)
-      showToast(getClipboardFailureMessage('复制失败', err), 'error')
+      showToast(getClipboardFailureMessage('Could not copy', err), 'error')
     }
   }
 
@@ -124,7 +124,7 @@ export default function ImageContextMenu() {
       if (result.successCount === 0) {
         showToast(getDownloadErrorMessage(result.error), 'error')
       } else {
-        showToast(withSaveLocation('下载成功', result.location), 'success')
+        showToast(withSaveLocation('Download complete', result.location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -160,9 +160,9 @@ export default function ImageContextMenu() {
       if (result.successCount === 0) {
         showToast(getDownloadErrorMessage(result.error), 'error')
       } else if (result.failCount > 0) {
-        showToast(`部分下载失败：成功 ${result.successCount}，失败 ${result.failCount}`, 'error')
+        showToast(`Downloaded: ${result.successCount}. Failed: ${result.failCount}.`, 'error')
       } else {
-        showToast(withSaveLocation(result.successCount > 1 ? `下载成功：${result.successCount} 张图片` : '下载成功', result.location), 'success')
+        showToast(withSaveLocation(result.successCount > 1 ? `Images downloaded: ${result.successCount}` : 'Download complete', result.location), 'success')
       }
     } catch (err) {
       console.error(err)
@@ -180,14 +180,14 @@ export default function ImageContextMenu() {
       setDetailTaskId(null)
       setLightboxImageId(null)
       setMaskEditorImageId(null)
-      showToast('已加入参考图', 'success')
+      showToast('Reference image added', 'success')
     } catch (err) {
       console.error(err)
-      showToast(`加入参考图失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+      showToast(`Could not add reference image: ${err instanceof Error ? err.message : String(err)}`, 'error')
     }
   }
 
-  // 保证菜单在视口内
+  // Clamp the menu to the viewport.
   let left = menuInfo.x
   let top = menuInfo.y
   const MENU_WIDTH = 120
@@ -215,7 +215,7 @@ export default function ImageContextMenu() {
           className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
         >
           <CopyIcon className="w-4 h-4 flex-shrink-0" />
-          复制
+          Copy
         </button>
       )}
       <button
@@ -223,7 +223,7 @@ export default function ImageContextMenu() {
         className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
       >
         <DownloadIcon className="w-4 h-4 flex-shrink-0" />
-        下载
+        Download
       </button>
       {showDownloadAll && (
         <button
@@ -231,7 +231,7 @@ export default function ImageContextMenu() {
           className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
         >
           <DownloadIcon className="w-4 h-4 flex-shrink-0" />
-          下载全部
+          Download all
         </button>
       )}
       <button
@@ -239,7 +239,7 @@ export default function ImageContextMenu() {
         className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2 transition-colors"
       >
         <EditIcon className="w-4 h-4 flex-shrink-0" />
-        编辑
+        Edit
       </button>
     </div>
   )

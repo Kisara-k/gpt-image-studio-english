@@ -8,10 +8,10 @@ import { useTooltip } from '../hooks/useTooltip'
 export interface SelectOption {
   label: string
   value: string | number
-  /** 选项文字的样式，如用对应字体渲染字体名 */
+  /** Text styling for an option, such as using its own font family. */
   style?: CSSProperties
   variant?: 'action' | 'danger'
-  /** 不可选的原因；设置后选项置灰，悬停或点击时显示原因 */
+  /** Disable the option and show this reason on hover or click. */
   disabledReason?: string
   draggable?: boolean
   actions?: Array<{
@@ -30,9 +30,9 @@ interface SelectProps {
   className?: string
   onOpenChange?: (isOpen: boolean) => void
   showValueTooltips?: boolean
-  /** 触发器中显示在当前值之前的内容 */
+  /** Content before the selected value in the trigger. */
   prefix?: ReactNode
-  /** 追加到下拉菜单的类名，如 min-w-max 让菜单宽于触发器 */
+  /** Classes for the menu, such as min-w-max to make it wider than the trigger. */
   menuClassName?: string
 }
 
@@ -142,7 +142,7 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
     if (disabled) return
     e.preventDefault()
     e.stopPropagation()
-    // 动画和位置的计算在 useEffect 中进行，这里可以先假设一个默认值或保留当前状态
+    // The effect computes the transition and position. Preserve the existing state or use a default until then.
     setIsOpen(!isOpen)
   }
 
@@ -420,7 +420,7 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
                       data-drag-handle
                       className="flex cursor-grab active:cursor-grabbing items-center justify-center text-gray-400 opacity-60 transition-opacity hover:opacity-100 dark:text-gray-500"
                       style={{ touchAction: 'none' }}
-                      title="拖拽排序"
+                      title="Drag to reorder"
                     >
                       <DragHandleIcon className="h-3.5 w-3.5" />
                     </div>
@@ -447,9 +447,9 @@ export default function Select({ value, onChange, onReorder, options, disabled, 
                           ? 'text-red-600 hover:bg-red-500/[0.1] dark:text-red-400/90 dark:hover:bg-red-500/[0.16]'
                           : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.08] dark:hover:text-gray-200'}`}
                       >
-                        {action.label === '编辑' ? (
+                        {action.label === 'Edit' ? (
                           <EditIcon className="w-3.5 h-3.5" />
-                        ) : action.label === '删除' ? (
+                        ) : action.label === 'Delete' ? (
                           <TrashIcon className="w-3.5 h-3.5" />
                         ) : (
                           action.label

@@ -1,4 +1,4 @@
-// ===== 设置 =====
+// ===== Settings =====
 
 export type ApiMode = 'images' | 'responses'
 export const REASONING_EFFORT_VALUES = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
@@ -20,7 +20,7 @@ export type ApiProvider = BuiltInApiProvider | string
 export type CustomProviderTemplate = 'http-image'
 export const DEFAULT_STREAM_PARTIAL_IMAGES = 1
 export const DEFAULT_AGENT_MAX_TOOL_ROUNDS = 15
-/** 未配置更低模型限制时的应用参考图数量上限 */
+/** Application reference limit when the model has no lower configured limit. */
 export const MAX_INPUT_IMAGES = 16
 
 export type CustomProviderRequestMethod = 'GET' | 'POST'
@@ -76,7 +76,7 @@ export interface CustomProviderDefinition {
   submit: CustomProviderSubmitMapping
   editSubmit?: CustomProviderSubmitMapping
   poll?: CustomProviderPollMapping
-  /** 按顺序匹配模型 ID，支持 * 通配符；匹配后使用整套接口映射 */
+  /** Match model IDs in order, with * wildcards, and use the entire endpoint mapping for the first match. */
   modelOverrides?: Array<{
     models: string[]
     imageSize?: CustomProviderImageSize
@@ -88,19 +88,19 @@ export interface CustomProviderDefinition {
 
 export interface ApiProfile {
   id: string
-  /** 当前部署指定的默认预置配置。 */
+  /** Default preset profile for this deployment. */
   isDefault?: boolean
   name: string
-  /** 预置配置的 Markdown 说明。 */
+  /** Markdown description for the preset profile. */
   description?: string
   provider: ApiProvider
   baseUrl: string
   apiKey: string
-  /** 模型 ID 列表，多个模型以 `, ` 分隔 */
+  /** Comma-and-space separated model IDs. */
   model: string
-  /** 首页选中的模型；不在列表中时回退到第一个 */
+  /** Model selected on the home screen. Fall back to the first model if it is absent from the list. */
   selectedModel?: string
-  /** 在首页输入框的模型列表中展示此配置 */
+  /** Show this profile in the home composer's model picker. */
   showInModelList?: boolean
   imageGenerationModel?: string
   timeout: number
@@ -112,7 +112,7 @@ export interface ApiProfile {
   streamImages?: boolean
   streamPartialImages?: number
   transparentBackgroundMethod: 'api' | 'local'
-  /** 生成 SVG 时负责编写 SVG 的文本模型，留空使用默认值 */
+  /** Text model that writes SVG output. Leave empty to use the default. */
   svgModel?: string
   svgReasoningEffort?: ReasoningEffort
   providerDrafts?: Partial<Record<ApiProvider, Partial<Pick<ApiProfile, 'baseUrl' | 'model' | 'imageGenerationModel' | 'apiMode' | 'reasoningEffort' | 'codexCli' | 'apiProxy' | 'responseFormatB64Json' | 'streamImages' | 'streamPartialImages' | 'transparentBackgroundMethod'>>>>
@@ -130,37 +130,37 @@ export interface PresetConfig {
   agent?: PresetAgentConfig
 }
 
-/** 参考图预览中“编辑图片”按钮的默认行为 */
+/** Default action for Edit Image in a reference preview. */
 export type ReferenceImageEditAction = 'ask' | 'sketch' | 'mask'
 
-/** 仅客户端：下载和导出时每次询问保存位置，还是直接保存到默认保存地址 */
+/** Desktop save preference. Ask for a location for each download or export, or save to the default folder. */
 export type SaveLocationMode = 'ask' | 'default'
 
-/** 重试任务时新建任务，还是覆盖原任务 */
+/** Whether retrying creates a task or replaces the original. */
 export type RetryMode = 'new' | 'overwriteFailed' | 'overwriteAll'
 
-/** 字体选择：default 表示使用部署默认（VITE_DEFAULT_UI_FONT / VITE_DEFAULT_MONO_FONT）；builtin 为内置字体，加载来源由 VITE_BUILTIN_FONT_SOURCE 决定 */
+/** default uses VITE_DEFAULT_UI_FONT or VITE_DEFAULT_MONO_FONT. builtin uses the font source specified by VITE_BUILTIN_FONT_SOURCE. */
 export type FontMode = 'default' | 'builtin' | 'system' | 'custom'
 export type ColorMode = 'system' | 'light' | 'dark'
 
-/** 打开画板的请求：baseImageSrc 为空时是空白画板，replaceImageId 表示完成后替换该参考图 */
+/** Sketch request. An empty baseImageSrc starts a blank sketch. replaceImageId identifies the reference to replace on completion. */
 export interface SketchBoardRequest {
   baseImageSrc: string | null
   replaceImageId?: string
 }
 
-/** 正在进行的批量提交进度 */
+/** Progress for the active batch. */
 export interface BatchProgress {
   total: number
   started: number
   finished: number
 }
 
-/** 批量提交模式：排队逐条执行，或按并发数同时执行 */
+/** Run batch prompts sequentially or concurrently up to the configured limit. */
 export type BatchPromptMode = 'queue' | 'concurrent'
 
 export interface AppSettings {
-  /** 旧版单配置字段：保留用于导入/查询参数兼容，实际请求以 active profile 为准 */
+  /** Legacy single-profile fields for imports and URL parameters. Requests use the active profile. */
   baseUrl: string
   apiKey: string
   model: string
@@ -174,39 +174,40 @@ export interface AppSettings {
   providerOrder?: string[]
   clearInputAfterSubmit: boolean
   persistInputOnRestart: boolean
+  promptLibraryLanguage: 'original' | 'en'
   reuseTaskApiProfileTemporarily: boolean
   alwaysShowRetryButton: boolean
-  /** 在收藏夹页新建的任务自动加入当前收藏夹 */
+  /** Add new tasks to the active favorites collection when created on its page. */
   saveTasksToActiveFavoriteCollection: boolean
   retryMode: RetryMode
   allowPromptRewrite: boolean
   imagePromptHints: boolean
   taskCompletionNotification: boolean
-  /** 启动时检查 GitHub 上的新版本 */
+  /** Check GitHub for updates on startup. */
   autoCheckUpdate: boolean
-  /** 仅客户端：把警告和错误写入日志文件 */
+  /** Desktop only. Write warnings and errors to the log file. */
   writeLogFile: boolean
   enterSubmit: boolean
-  /** 切换隐私模式的快捷键，如 Ctrl+Shift+H；空字符串表示禁用 */
+  /** Shortcut for toggling Privacy Mode, such as Ctrl+Shift+H. Empty disables it. */
   privacyModeShortcut: string
   colorMode: ColorMode
   uiFont: FontMode
-  /** uiFont 为 custom 时使用的本机字体名称 */
+  /** Local font family used when uiFont is custom. */
   uiFontName: string
   monoFont: FontMode
-  /** monoFont 为 custom 时使用的本机字体名称 */
+  /** Local font family used when monoFont is custom. */
   monoFontName: string
-  /** 偏好设置：是否在首页提供多提示词批量提交 */
+  /** Whether to offer multi-prompt batch submission on the home screen. */
   showBatchPrompt: boolean
-  /** 多提示词批量提交，提示词之间空两行分隔 */
+  /** Separate prompts with two blank lines in a batch. */
   batchPromptEnabled: boolean
   batchPromptMode: BatchPromptMode
-  /** 并发模式下是否限制并发数（默认开启），关闭时全部同时提交 */
+  /** Limit concurrency by default. Disabling the limit submits all prompts at once. */
   batchPromptConcurrencyLimited: boolean
   batchPromptConcurrency: number
   referenceImageEditAction: ReferenceImageEditAction
   zipDownloadRoutes: ZipDownloadRoute[]
-  /** 仅客户端：默认保存地址本身由 Rust 侧保存，不在设置中 */
+  /** Rust stores the desktop save folder separately from settings. */
   saveLocationMode: SaveLocationMode
   agentScrollToBottomAfterSubmit: boolean
   agentMaxToolRounds: number
@@ -219,14 +220,14 @@ export interface AppSettings {
   activeProfileId: string
 }
 
-// ===== 任务参数 =====
+// ===== Task parameters =====
 
 export const OUTPUT_FORMATS = ['png', 'jpeg', 'webp', 'svg', 'gif'] as const
 export const IMAGE_COMPLEXITIES = ['auto', 'low', 'medium', 'high'] as const
 export const GIF_FRAME_COUNT_RANGE = { min: 2, max: 16 }
 export const GIF_FRAME_DURATION_RANGE = { min: 20, max: 2000 }
 
-/** 参数面板中不可选的项及原因，undefined 表示可选 */
+/** Disabled choices and their reasons in the parameters panel. Undefined means available. */
 export interface ParamDisabledReasons {
   outputFormat?: string
   moderation?: string
@@ -246,7 +247,7 @@ export interface TaskParams {
   image_search?: boolean
   thinking_level?: 'auto' | 'minimal' | 'low' | 'medium' | 'high'
   quality: 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
-  /** auto 表示不发送，由模型使用默认值 */
+  /** With auto, omit the parameter so the model uses its default. */
   complexity: typeof IMAGE_COMPLEXITIES[number]
   output_format: typeof OUTPUT_FORMATS[number]
   output_compression: number | null
@@ -255,7 +256,7 @@ export interface TaskParams {
   transparent_output: boolean
   background?: 'auto' | 'transparent' | 'opaque'
   watermark?: boolean
-  /** 仅 GIF 输出 */
+  /** GIF output only. */
   frame_count: number
   frame_duration_ms: number
 }
@@ -285,18 +286,18 @@ export const DEFAULT_PARAMS: TaskParams = {
   frame_duration_ms: 200,
 }
 
-// ===== 输入图片（UI 层面） =====
+// ===== Input images (UI) =====
 
 export interface InputImage {
-  /** IndexedDB image store 的 id（SHA-256 hash） */
+  /** IndexedDB image store ID, a SHA-256 hash. */
   id: string
-  /** data URL，用于预览 */
+  /** Preview data URL. */
   dataUrl: string
-  /** 草图板画在这张图上的透明标注层（image store id），尺寸与原图一致 */
+  /** Transparent sketch markup layer with the same dimensions as the original, referenced by image store ID. */
   markupImageId?: string
 }
 
-/** 参考图上的评论标注，x / y 为相对原图宽高的比例（0~1） */
+/** Reference image comment. x and y are fractions of the original image width and height from 0 to 1. */
 export interface ImageComment {
   x: number
   y: number
@@ -317,7 +318,7 @@ export interface AgentInputDraft {
   updatedAt?: number
 }
 
-// ===== 任务记录 =====
+// ===== Task records =====
 
 export type TaskStatus = 'running' | 'done' | 'error'
 
@@ -328,88 +329,88 @@ export interface ImageSearchGrounding {
 
 export interface TaskRecord {
   searchGrounding?: ImageSearchGrounding[]
-  /** 请求中附加的图像生成和搜索提示词 */
+  /** Image generation and search instructions added to the request. */
   promptHints?: { prefix: string; suffix: string }
   id: string
   prompt: string
   params: TaskParams
-  /** 请求配置支持的可选参数，用于展示默认值 */
+  /** Optional parameters available to this request profile, used to display defaults. */
   paramSupport?: { thinking: boolean; complexity: boolean }
-  /** 生成时使用的 Provider 类型 */
+  /** Provider type used for generation. */
   apiProvider?: ApiProvider
-  /** 生成时使用的 API 配置 ID */
+  /** API profile ID used for generation. */
   apiProfileId?: string
-  /** 生成时使用的 Provider 名称 */
+  /** Provider name used for generation. */
   apiProfileName?: string
-  /** 生成时使用的 API 模式 */
+  /** API mode used for generation. */
   apiMode?: ApiMode
-  /** 生成时使用的模型 ID */
+  /** Model ID used for generation. */
   apiModel?: string
-  /** fal.ai 队列请求 ID，用于连接断开后的结果恢复 */
+  /** fal.ai queue request ID for retrieving results after a disconnect. */
   falRequestId?: string
-  /** fal.ai 队列 endpoint，用于连接断开后的状态和结果查询 */
+  /** fal.ai queue endpoint for checking status and results after a disconnect. */
   falEndpoint?: string
-  /** fal.ai 任务连接断开后是否等待自动恢复 */
+  /** Whether fal.ai generation is waiting for automatic recovery after a disconnect. */
   falRecoverable?: boolean
-  /** 自定义异步服务商任务 ID，用于重启后继续查询结果 */
+  /** Custom async provider's task ID for resuming result polling after restart. */
   customTaskId?: string
-  /** 自定义异步任务是否等待自动恢复 */
+  /** Whether a custom async task is waiting for automatic recovery. */
   customRecoverable?: boolean
-  /** API 返回的实际生效参数，用于标记与请求值不一致的情况 */
+  /** Effective parameters reported by the API for showing differences from the request. */
   actualParams?: Partial<TaskParams>
-  /** 输出图片对应的实际生效参数，key 为 outputImages 中的图片 id */
+  /** Effective parameters by output image ID in outputImages. */
   actualParamsByImage?: Record<string, Partial<TaskParams>>
-  /** 输出图片对应的 API 改写提示词，key 为 outputImages 中的图片 id */
+  /** API-rewritten prompt by output image ID in outputImages. */
   revisedPromptByImage?: Record<string, string>
-  /** 是否启用透明背景后处理 */
+  /** Whether transparent background post-processing is enabled. */
   transparentOutput?: boolean
-  /** 实际发送给 API 的透明背景辅助提示词 */
+  /** Auxiliary transparency prompt sent to the API. */
   transparentPrompt?: string
-  /** 透明背景后处理前的原始输出图片 id，顺序对应 outputImages */
+  /** Original output image IDs before transparency processing, in outputImages order. */
   transparentOriginalImages?: string[]
-  /** 输入图片的 image store id 列表 */
+  /** Image store IDs of the inputs. */
   inputImageIds: string[]
   maskTargetImageId?: string | null
   maskImageId?: string | null
-  /** 随第一张参考图发送的 markup 标注层 image store id */
+  /** Image store ID of the markup layer sent with the first reference image. */
   markupImageId?: string | null
-  /** 输出图片的 image store id 列表 */
+  /** Image store IDs of the outputs. */
   outputImages: string[]
-  /** 并发多图中失败的输出槽位，requestIndex 为从 0 开始的请求序号 */
+  /** Failed output slots in a concurrent request. requestIndex is zero-based. */
   outputErrors?: Array<{ requestIndex: number; error: string }>
-  /** 流式生成的中间步骤图片 id 列表，仅失败时保留供排查/下载 */
+  /** Streamed intermediate image IDs kept only for troubleshooting or downloading on failure. */
   streamPartialImageIds?: string[]
-  /** API 返回的原始图片 HTTP URL（非 base64 时记录） */
+  /** Original HTTP image URLs from the API when it returns URLs instead of base64. */
   rawImageUrls?: string[]
-  /** 发生解析错误时的原始响应 JSON */
+  /** Raw response JSON kept on parsing failure. */
   rawResponsePayload?: string
   status: TaskStatus
   error: string | null
   createdAt: number
-  /** 本次生成开始时间，重试时不改变原始创建时间 */
+  /** Start time of this generation attempt. Retries keep the original creation time. */
   startedAt?: number
   finishedAt: number | null
-  /** 总耗时毫秒 */
+  /** Total elapsed time in milliseconds. */
   elapsed: number | null
-  /** 是否收藏 */
+  /** Whether the task is a favorite. */
   isFavorite?: boolean
-  /** 所属收藏夹 ID 列表 */
+  /** IDs of the favorites collections containing the task. */
   favoriteCollectionIds?: string[]
-  /** 来源模式：画廊 / Agent */
+  /** Origin mode, Gallery or Agent. */
   sourceMode?: AppMode
-  /** Agent 对话 ID */
+  /** Agent conversation ID. */
   agentConversationId?: string
-  /** Agent 轮次 ID */
+  /** Agent turn ID. */
   agentRoundId?: string
-  /** Agent 消息 ID */
+  /** Agent message ID. */
   agentMessageId?: string
-  /** Agent 图像工具调用 ID */
+  /** Agent image tool call ID. */
   agentToolCallId?: string
-  /** Agent 批量图像工具调用 ID */
+  /** Agent batch image tool call ID. */
   agentBatchCallId?: string
-  /** Agent 批量图像工具中的稳定条目 ID */
+  /** Stable item ID within the Agent batch image tool call. */
   agentBatchItemId?: string
-  /** Agent 图像工具实际动作 */
+  /** Action performed by the Agent image tool. */
   agentToolAction?: 'generate' | 'edit' | 'auto' | string
 }
 
@@ -420,7 +421,7 @@ export interface FavoriteCollection {
   updatedAt: number
 }
 
-// ===== Agent 模式 =====
+// ===== Agent mode =====
 
 export type AgentMessageRole = 'user' | 'assistant'
 export type AgentRoundStatus = 'running' | 'done' | 'error'
@@ -472,34 +473,34 @@ export interface AgentConversation {
   messages: AgentMessage[]
 }
 
-// ===== IndexedDB 存储的图片 =====
+// ===== Images stored in IndexedDB =====
 
 export interface StoredImage {
   id: string
   dataUrl: string
-  /** 图片首次存储时间（ms） */
+  /** Time when the image was first saved, in milliseconds. */
   createdAt?: number
-  /** 图片来源：用户上传 / API 生成 / 遮罩 */
+  /** Image origin, either upload, API output, or mask. */
   source?: 'upload' | 'generated' | 'mask'
-  /** 原图宽度 */
+  /** Original width. */
   width?: number
-  /** 原图高度 */
+  /** Original height. */
   height?: number
 }
 
 export interface StoredImageThumbnail {
   id: string
-  /** 列表缩略图，用于避免卡片页解码完整 4K 原图 */
+  /** List thumbnail to avoid decoding full 4K images on task cards. */
   thumbnailDataUrl: string
-  /** 原图宽度 */
+  /** Original width. */
   width?: number
-  /** 原图高度 */
+  /** Original height. */
   height?: number
-  /** 缩略图生成参数版本 */
+  /** Thumbnail generation parameter version. */
   thumbnailVersion?: number
 }
 
-// ===== API 响应 =====
+// ===== API response =====
 
 export interface ImageResponseItem {
   b64_json?: string
@@ -612,9 +613,9 @@ export interface FalApiResponse {
   seed?: number
 }
 
-// ===== 导出数据 =====
+// ===== Exported data =====
 
-/** ZIP manifest.json 格式 */
+/** ZIP manifest.json format. */
 export interface ExportData {
   version: number
   exportedAt: string
@@ -628,17 +629,17 @@ export interface ExportData {
   favoriteCollections?: FavoriteCollection[]
   defaultFavoriteCollectionId?: string | null
   agentConversations?: AgentConversation[]
-  /** imageId → 图片信息 */
+  /** Map image IDs to image details. */
   imageFiles?: Record<string, {
     path: string
     createdAt?: number
     source?: 'upload' | 'generated' | 'mask'
     width?: number
     height?: number
-    /** 通过链接添加时的原链接 */
+    /** Original URL for an image added by link. */
     sourceUrl?: string
   }>
-  /** imageId → 缩略图信息 */
+  /** Map image IDs to thumbnail details. */
   thumbnailFiles?: Record<string, {
     path: string
     width?: number
@@ -647,16 +648,16 @@ export interface ExportData {
   }>
 }
 
-// ===== Skill（仅客户端） =====
+// ===== Skill (desktop only) =====
 
-/** 对应 Rust `src-tauri/src/cli/skill.rs` 的 `SkillTarget`：`~/.claude/skills` 或 `~/.agents/skills` */
+/** Matches SkillTarget in src-tauri/src/cli/skill.rs: ~/.claude/skills or ~/.agents/skills. */
 export type SkillTarget = 'claude' | 'agents'
-/** 对应 Rust `State`：找不到用户文件夹、未安装、已安装、已安装但与当前版本不同、同名文件夹不是本应用的 Skill */
+/** Matches Rust State: home folder unavailable, absent, installed, differs from the bundled version, or occupied by another skill. */
 export type SkillState = 'notFound' | 'absent' | 'added' | 'outdated' | 'invalid'
 
 export interface SkillInfo {
-  /** 随安装包附带的 Skill 文件夹 */
+  /** Skill folder bundled in the installer. */
   skillDir: string
-  /** `path` 为安装后的 Skill 文件夹 */
+  /** path points to the installed skill folder. */
   skills: { id: SkillTarget; path: string; state: SkillState }[]
 }

@@ -7,19 +7,19 @@ export function hasActiveDataOperations(tasks: TaskRecord[], agentConversations:
     || agentConversations.some((conversation) => conversation.rounds.some((round) => round.status === 'running'))
 }
 
-/** 启动时会继续查询结果的 fal 队列任务 */
+/** fal queue tasks that resume polling on startup. */
 export function isFalRecoverableTask(task: TaskRecord) {
   return task.apiProvider === 'fal' && Boolean(task.falRequestId && task.falEndpoint) && (task.status === 'running' || Boolean(task.falRecoverable))
 }
 
-/** 启动时会继续查询结果的自定义异步任务 */
+/** Custom async tasks that resume polling on startup. */
 export function isCustomRecoverableTask(task: TaskRecord) {
   return Boolean(task.customTaskId) && (task.status === 'running' || Boolean(task.customRecoverable))
 }
 
 /**
- * 关闭客户端会中断、且重启后无法恢复的操作：无法恢复的运行中任务、运行中的 Agent 轮次、数据操作，
- * 以及批量中尚未开始的提示词（运行中的任务可恢复，但剩余提示词只在内存中，关闭后会丢失）
+ * Closing interrupts active tasks without recovery, running Agent turns, and data operations.
+ * Unsubmitted batch prompts are also lost because the remaining queue is kept only in memory.
  */
 export function hasInterruptibleOperations(tasks: TaskRecord[], agentConversations: AgentConversation[], batchProgress: BatchProgress | null) {
   return dataTransfers > 0
@@ -28,7 +28,7 @@ export function hasInterruptibleOperations(tasks: TaskRecord[], agentConversatio
     || agentConversations.some((conversation) => conversation.rounds.some((round) => round.status === 'running'))
 }
 
-/** 记录进行中的数据导入导出、清空、ZIP 打包和图片保存，客户端关闭窗口时据此提示 */
+/** Track imports, exports, data clearing, ZIP creation, and image writes so desktop can warn on close. */
 export async function trackDataTransfer<T>(run: () => Promise<T>) {
   dataTransfers++
   try {

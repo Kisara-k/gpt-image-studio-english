@@ -43,7 +43,7 @@ async function embedDefaultConfig(value: string) {
 }
 
 export default defineConfig(async ({ command, mode }) => {
-  // 客户端构建只读取 src-tauri/ 下的 env 文件，与网页版部署配置隔离
+  // Desktop builds read env files only from src-tauri/ to stay separate from web deployment settings.
   const envDir = process.env.TAURI_ENV_PLATFORM ? resolve('src-tauri') : process.cwd()
   const env = loadEnv(mode, envDir, '')
   const defaultApiUrl = await embedDefaultConfig(process.env.VITE_DEFAULT_API_URL ?? env.VITE_DEFAULT_API_URL ?? '')
@@ -59,13 +59,13 @@ export default defineConfig(async ({ command, mode }) => {
       __DEV_PROXY_CONFIG__: JSON.stringify(devProxyConfig),
     },
     test: {
-      // 关闭 Node 原生存储，让 jsdom 提供 localStorage。
+      // Disable Node's built-in storage so jsdom provides localStorage.
       execArgv: process.allowedNodeEnvironmentFlags.has('--no-webstorage') ? ['--no-webstorage']
         : process.allowedNodeEnvironmentFlags.has('--no-experimental-webstorage') ? ['--no-experimental-webstorage'] : [],
     },
     server: {
       host: true,
-      // Tauri 开发模式的 devUrl 固定为 5173，端口被占用时直接报错而不是换端口
+      // Tauri devUrl uses port 5173. Fail if it is busy so Vite cannot switch ports silently.
       strictPort: Boolean(process.env.TAURI_ENV_PLATFORM),
       watch: { ignored: ['**/src-tauri/**'] },
       proxy:

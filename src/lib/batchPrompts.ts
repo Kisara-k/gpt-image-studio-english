@@ -1,6 +1,6 @@
 export const DEFAULT_BATCH_PROMPT_CONCURRENCY = 10
 
-/** 批量模式下提示词之间以至少两个空行分隔；单个空行属于提示词内部（如评论段） */
+/** Split batch prompts on at least two blank lines. A single blank line can occur inside a prompt, including image comments. */
 export function splitBatchPrompts(text: string) {
   return text
     .split(/\r?\n[ \t]*\r?\n[ \t]*\r?\n/)
@@ -13,7 +13,7 @@ export function normalizeBatchPromptConcurrency(value: unknown) {
   return Math.max(1, Math.round(value))
 }
 
-/** 以最多 limit 个并发依次处理 items，shouldStop 返回 true 后不再启动新的项 */
+/** Start at most limit concurrent items. Stop starting new work after shouldStop becomes true. */
 export async function runWithConcurrency<T>(
   items: T[],
   limit: number,

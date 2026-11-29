@@ -48,7 +48,7 @@ describe('agent image references', () => {
       round({ index: 2, outputTaskIds: ['task-b'] }),
     ]
 
-    expect(resolveAgentPromptImageReferences('参考 @第1轮图2 和 @2轮图1', rounds, [
+    expect(resolveAgentPromptImageReferences('参考 @第1轮图2 和 @Round2Image1', rounds, [
       task('task-a', ['image-a1', 'image-a2']),
       task('task-b', ['image-b1']),
     ])).toEqual(['image-a2', 'image-b1'])
@@ -90,7 +90,7 @@ describe('agent image references', () => {
     const currentRound = round({ index: 2, inputImageIds: ['image-a2'] })
 
     expect(replaceAgentPromptImageReferencesForApi(
-      `参考 ${getSelectedTextMentionLabel('@第1轮图2')} 生成`,
+      `参考 ${getSelectedTextMentionLabel('@Round1Image2')} 生成`,
       currentRound,
       [firstRound, currentRound],
       [task('task-a', ['image-a1', 'image-a2'])],

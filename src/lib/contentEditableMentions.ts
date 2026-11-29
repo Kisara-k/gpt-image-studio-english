@@ -52,7 +52,7 @@ function getBoundaryOffsetInMention(tag: Element, container: Node, offset: numbe
     range.setEnd(container, offset)
     return range.toString().length
   } catch {
-    // contenteditable=false 的内部 Range 边界存在浏览器兼容差异
+    // Range boundaries inside noneditable children vary across browsers.
     return getMentionTagTextLength(tag)
   }
 }
@@ -73,12 +73,12 @@ function getContentEditableBoundaryOffset(
   }
 
   if (!root.contains(container)) {
-    // 处理输入框外的选区边界（如 Ctrl+A）
+    // Handle selection endpoints outside the editor, such as after Ctrl+A.
     const position = root.compareDocumentPosition(container)
     if (position & Node.DOCUMENT_POSITION_PRECEDING) return 0
     if (position & Node.DOCUMENT_POSITION_FOLLOWING) return root.textContent?.length ?? 0
 
-    // 根据父容器偏移量判断在输入框前后
+    // Compare the parent offset to determine whether the endpoint comes before or after the editor.
     if (container.contains(root)) {
       const children = Array.from(container.childNodes)
       const rootIndex = children.indexOf(root)
@@ -112,7 +112,7 @@ function getContentEditableBoundaryOffset(
   return root.textContent?.length ?? 0
 }
 
-/** 获取 contentEditable 中光标的纯文本偏移量 */
+/** Get the caret's plain-text offset in contentEditable. */
 export function getContentEditableCursor(el: HTMLElement): number {
   const sel = window.getSelection()
   if (!sel || sel.rangeCount === 0) return el.textContent?.length ?? 0
@@ -160,7 +160,7 @@ function escapeHtml(text: string) {
     .replace(/"/g, '&quot;')
 }
 
-/** mentionText 可能来自导入的备份等外部数据，必须与显示文本一样转义 */
+/** Escape mentionText like display text because imported backups can supply it. */
 export function getMentionTagHtml(text: string, mentionText = getSelectedTextMentionLabel(text)) {
   return `<span contenteditable="false" class="mention-tag" data-mention-text="${escapeHtml(mentionText)}">${escapeHtml(text)}</span>`
 }
@@ -184,14 +184,14 @@ export function syncMentionTagSelection(el: HTMLElement) {
     try {
       isSelected = range.intersectsNode(tag)
     } catch {
-      // 分离节点等 Range 边界状态在不同浏览器中可能抛出异常
+      // Browsers can throw for a Range with detached endpoints.
       isSelected = false
     }
     tag.classList.toggle('selected', isSelected)
   })
 }
 
-/** 在 contentEditable 中设置光标到指定纯文本偏移量 */
+/** Place the contentEditable caret at a plain-text offset. */
 export function setContentEditableCursor(el: HTMLElement, offset: number) {
   const sel = window.getSelection()
   if (!sel) return
@@ -227,7 +227,7 @@ export function setContentEditableCursor(el: HTMLElement, offset: number) {
     }
     remaining -= node.length
   }
-  // 偏移超出则放至末尾
+  // Clamp an offset past the text to the end.
   if (node) {
     const range = document.createRange()
     range.setStart(node, node.length)

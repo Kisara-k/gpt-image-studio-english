@@ -311,7 +311,7 @@ function getStreamEventErrorMessage(event: Record<string, unknown>): string | nu
   if (typeof error === 'string' && error.trim()) return error
 
   const type = getStringValue(event, 'type')
-  if (type?.endsWith('.failed')) return getStringValue(event, 'message') ?? 'Agent 流式请求失败'
+  if (type?.endsWith('.failed')) return getStringValue(event, 'message') ?? 'Agent streaming request failed'
   return null
 }
 
@@ -335,7 +335,7 @@ function getImageToolFailureFromOutputItem(event: Record<string, unknown>, item?
   const error = getErrorMessageFromValue(itemRecord?.error)
     ?? getErrorMessageFromValue(event.error)
     ?? getStringValue(event, 'message')
-    ?? '内置 image_generation 工具调用失败'
+    ?? 'Built-in image_generation tool call failed'
 
   return {
     toolCallId,
@@ -582,7 +582,7 @@ async function parseAgentStreamResponse(
 
   throwIfAborted(signal, callerSignal)
   const payload: ResponsesApiResponse | null = completedPayload ?? (outputItems.length ? { output: outputItems } : null)
-  if (!payload) throw new Error('Agent 流式接口未返回最终响应数据')
+  if (!payload) throw new Error('The Agent stream did not return a final response')
 
   const text = extractText(payload) || streamedText.trim()
   return {
@@ -650,7 +650,7 @@ export async function callAgentResponsesApi(opts: {
 
     const rawPayload = await response.json() as unknown
     const payload = normalizeResponsePayload(rawPayload)
-    if (!payload) throw new Error('Agent 接口返回格式无效')
+    if (!payload) throw new Error('Invalid Agent API response')
     throwIfAborted(controller.signal, signal)
     return {
       responseId: payload.id,
@@ -709,7 +709,7 @@ export async function callAgentConversationTitleApi(opts: {
     }
 
     const payload = normalizeResponsePayload(await response.json())
-    if (!payload) throw new Error('Agent 标题接口返回格式无效')
+    if (!payload) throw new Error('Invalid response from the Agent title API')
     return parseAgentConversationTitleXml(extractText(payload))
   } finally {
     clearTimeout(timeoutId)
@@ -877,26 +877,26 @@ export async function callBatchImageSingle(opts: {
       return {
         batchItemId,
         image: completedImage,
-        error: completedImage ? null : '流式响应未返回图片',
+        error: completedImage ? null : 'The stream did not return an image',
         rawResponsePayload: rawPayload,
       }
     }
 
     // Non-streaming
     const payload = normalizeResponsePayload(await response.json())
-    if (!payload) throw new Error('图像接口返回格式无效')
+    if (!payload) throw new Error('Invalid image API response')
     const images = extractImages(payload, mime)
     const image = images[0] ?? null
     if (image) await onImageToolCompleted?.(image)
     return {
       batchItemId,
       image,
-      error: image ? null : '接口未返回图片数据',
+      error: image ? null : 'The API did not return image data',
       rawResponsePayload: JSON.stringify(payload, null, 2),
     }
   } catch (err) {
     if (controller.signal.aborted || signal?.aborted) {
-      return { batchItemId, image: null, error: '请求已取消' }
+      return { batchItemId, image: null, error: 'Request canceled' }
     }
     return { batchItemId, image: null, error: err instanceof Error ? err.message : String(err) }
   } finally {

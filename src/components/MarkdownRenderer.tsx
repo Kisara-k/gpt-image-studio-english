@@ -26,11 +26,11 @@ type MarkdownRendererState =
 
 const allowedUrlProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 
-// streamdown 2.5 的图片组件自带下载按钮且没有关闭选项，这里渲染为普通图片；src 已经过 urlTransform 与 sanitize 处理
+// streamdown 2.5 always adds a download control. Render a plain image using the transformed and sanitized src.
 function MarkdownImage({ node: _node, src, onError, ...props }: ComponentProps<'img'> & ExtraProps) {
   const [failedSrc, setFailedSrc] = useState<typeof src>()
   if (!src) return null
-  if (failedSrc === src) return <span className="text-muted-foreground text-xs italic">图片不可用</span>
+  if (failedSrc === src) return <span className="text-muted-foreground text-xs italic">Image unavailable</span>
   return (
     <img
       {...props}
@@ -87,26 +87,26 @@ const legacyMarkdownComponents: ReactMarkdownComponents = {
 }
 
 const translations: Partial<StreamdownTranslations> = {
-  copied: '已复制',
-  copyCode: '复制代码',
-  copyLink: '复制链接',
-  copyTable: '复制表格',
-  copyTableAsCsv: '复制为 CSV',
-  copyTableAsMarkdown: '复制为 Markdown',
-  copyTableAsTsv: '复制为 TSV',
-  downloadFile: '下载文件',
-  downloadImage: '下载图片',
-  downloadTable: '下载表格',
-  downloadTableAsCsv: '下载为 CSV',
-  downloadTableAsMarkdown: '下载为 Markdown',
-  externalLinkWarning: '即将打开外部链接',
-  imageNotAvailable: '图片不可用',
-  openExternalLink: '打开外部链接',
-  openLink: '打开链接',
+  copied: 'Copied',
+  copyCode: 'Copy code',
+  copyLink: 'Copy link',
+  copyTable: 'Copy table',
+  copyTableAsCsv: 'Copy as CSV',
+  copyTableAsMarkdown: 'Copy as Markdown',
+  copyTableAsTsv: 'Copy as TSV',
+  downloadFile: 'Download file',
+  downloadImage: 'Download image',
+  downloadTable: 'Download table',
+  downloadTableAsCsv: 'Download as CSV',
+  downloadTableAsMarkdown: 'Download as Markdown',
+  externalLinkWarning: 'Open an external link?',
+  imageNotAvailable: 'Image unavailable',
+  openExternalLink: 'Open external link',
+  openLink: 'Open link',
   tableFormatCsv: 'CSV',
   tableFormatMarkdown: 'Markdown',
   tableFormatTsv: 'TSV',
-  viewFullscreen: '全屏查看',
+  viewFullscreen: 'View full screen',
 }
 
 const canLoadStreamdown = (() => {
@@ -120,7 +120,7 @@ const canLoadStreamdown = (() => {
 
 let streamdownPromise: Promise<MarkdownRendererState> | null = null
 let legacyMarkdownPromise: Promise<MarkdownRendererState> | null = null
-// 加载完成后新挂载的组件直接用它渲染，不再先显示一帧原文
+// Once loaded, newly mounted renderers can skip the raw-text fallback.
 let loadedRenderer: MarkdownRendererState | null = null
 
 function loadLegacyMarkdown() {
@@ -144,7 +144,7 @@ function loadMarkdownRenderer() {
   return (canLoadStreamdown ? loadStreamdown() : loadLegacyMarkdown()).then((next) => (loadedRenderer = next))
 }
 
-/** 渲染库较大，不放进首屏；页面空闲时预加载，打开公告、更新日志或 Agent 对话时可以直接渲染 */
+/** Keep the large renderer out of the initial bundle. Preload it on idle for announcements, releases, and Agent. */
 export function preloadMarkdownRenderer() {
   void loadMarkdownRenderer()
 }
@@ -195,7 +195,7 @@ const MarkdownRenderer = memo(function MarkdownRenderer({
   useEffect(() => {
     if (renderer.type !== 'loading') return
     let disposed = false
-    // 渲染库通常很快就能加载完，先隐藏原文并保留占位，加载较慢时再显示原文
+    // Start with a placeholder while the renderer loads. Show raw text only when loading takes longer.
     const timer = setTimeout(() => setShowRawText(true), 300)
 
     loadMarkdownRenderer().then((nextRenderer) => {
@@ -229,8 +229,8 @@ const MarkdownRenderer = memo(function MarkdownRenderer({
 
   const StreamdownComponent = renderer.Component
 
-  // 原始 HTML 由 streamdown 默认的 rehype 链（raw → sanitize → harden）清洗，skipHtml 对已解析的 HTML 不起作用。
-  // 不要传入自定义 rehypePlugins（会替换默认链，sanitize 随之失效）或 allowedTags（会放宽 sanitize 白名单）。
+  // streamdown sanitizes raw HTML through its default rehype chain: raw, sanitize, then harden. skipHtml cannot remove HTML already parsed by that chain.
+  // Retain the default rehypePlugins and allowedTags so sanitization stays active and its allowlist stays narrow.
   return (
     <StreamdownComponent
       className={`markdown-renderer ${className}`.trim()}

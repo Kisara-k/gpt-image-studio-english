@@ -2,7 +2,8 @@ import type { FavoriteCollection, TaskRecord } from '../types'
 
 export const ALL_FAVORITES_COLLECTION_ID = '__all_favorites__'
 export const DEFAULT_FAVORITE_COLLECTION_ID = '__default_favorites__'
-export const DEFAULT_FAVORITE_COLLECTION_NAME = '默认'
+export const DEFAULT_FAVORITE_COLLECTION_NAME = 'Default'
+const LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME = '默认'
 
 export function normalizeFavoriteCollectionName(value: string) {
   return value.trim().replace(/\s+/g, ' ')
@@ -31,7 +32,9 @@ export function normalizeFavoriteCollections(value: unknown, now = Date.now()): 
     ids.add(collection.id)
     normalized.push({
       id: collection.id,
-      name: name.slice(0, 60),
+      name: collection.id === DEFAULT_FAVORITE_COLLECTION_ID && name === LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME
+        ? DEFAULT_FAVORITE_COLLECTION_NAME
+        : name.slice(0, 60),
       createdAt: typeof collection.createdAt === 'number' ? collection.createdAt : now,
       updatedAt: typeof collection.updatedAt === 'number' ? collection.updatedAt : now,
     })
@@ -46,6 +49,7 @@ export function ensureDefaultFavoriteCollection(collections: FavoriteCollection[
 
 function getDefaultNamedFavoriteCollectionId(collections: FavoriteCollection[]) {
   return collections.find((collection) => collection.id === DEFAULT_FAVORITE_COLLECTION_ID)?.id
+    ?? collections.find((collection) => collection.name === LEGACY_DEFAULT_FAVORITE_COLLECTION_NAME)?.id
     ?? collections.find((collection) => collection.name === DEFAULT_FAVORITE_COLLECTION_NAME)?.id
     ?? null
 }
@@ -102,8 +106,8 @@ type FavoriteViewState = {
 }
 
 /**
- * 在收藏夹页新建任务时应加入的收藏夹：当前收藏夹，加上重试时原任务所在的收藏夹。
- * 总览和“全部收藏”没有对应收藏夹，两者都没有时加入默认收藏夹。
+ * Add new tasks to the current collection. Retried tasks also inherit the original task's collections.
+ * The overview and All view do not name a collection. Use the default when no collection applies.
  */
 export function getNewTaskFavoritePatch(view: FavoriteViewState, sourceCollectionIds: string[] = []): Pick<TaskRecord, 'favoriteCollectionIds' | 'isFavorite'> | null {
   if (!view.filterFavorite) return null
@@ -128,7 +132,7 @@ export function normalizeLoadedFavoriteState(tasks: TaskRecord[], collections: u
   const fallbackId = needsLegacyFallback ? getDefaultNamedFavoriteCollectionId(normalizedCollections) : null
   const normalizedTasks = tasks.map((task) => {
     const normalizedIds = normalizeFavoriteCollectionIds(task.favoriteCollectionIds).filter((id) => collectionIds.has(id))
-    // 旧版本只有 isFavorite，孤立收藏统一迁移到名为“默认”的收藏夹。
+    // Migrate legacy isFavorite records without a collection to the default collection.
     const ids = normalizedIds.length > 0 ? normalizedIds : task.isFavorite && fallbackId ? [fallbackId] : []
     const isFavorite = ids.length > 0 || Boolean(task.isFavorite)
     const currentIds = Array.isArray(task.favoriteCollectionIds) ? task.favoriteCollectionIds : []

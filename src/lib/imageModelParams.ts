@@ -54,7 +54,7 @@ export function getSeedreamSize(profile: ApiProfile, params: TaskParams) {
   return getSeedreamRatioSize(modelParams.resolution!, modelParams.aspect_ratio)
 }
 
-/** 尺寸弹窗选中的结果：档位写回分辨率并交给模型定比例，宽高则固定为自定义尺寸 */
+/** A resolution tier leaves the ratio to the model. Explicit width and height become a custom size. */
 export function getSeedreamSizeParams(size: string): Partial<TaskParams> {
   return (SEEDREAM_RESOLUTIONS as readonly string[]).includes(size) ? { size, aspect_ratio: 'auto', resolution: size } : { size, aspect_ratio: 'custom', resolution: undefined }
 }

@@ -1,5 +1,5 @@
-; 基于 tauri-cli 2.12.1 内置的 NSIS 模板，由 tauri.conf.json 的 bundle.windows.nsis.template 引用。
-; 改动处均以“GPT Image Studio：”注释标出，升级 Tauri CLI 时需对照新版内置模板同步。
+; Based on the Tauri CLI 2.12.1 NSIS template referenced by bundle.windows.nsis.template in tauri.conf.json.
+; Comments marked "GPT Image Studio:" identify local changes to check when upgrading Tauri CLI.
 Unicode true
 ManifestDPIAware true
 ; Add in `dpiAwareness` `PerMonitorV2` to manifest for Windows 10 1607+ (note this should not affect lower versions since they should be able to ignore this and pick up `dpiAware` `true` set by `ManifestDPIAware true`)
@@ -78,15 +78,15 @@ Var UpdateMode
 Var NoShortcutMode
 Var WixMode
 Var OldMainBinaryName
-; GPT Image Studio：“添加到 PATH”的选择（1 添加，0 不添加）及安装目录页上的复选框
+; GPT Image Studio: Add to PATH checkbox and state (1 to add, 0 to leave it out).
 Var AddToPath
 Var AddToPathCheckbox
 
-; GPT Image Studio：结束正在运行的命令行程序，不询问。它只是等待主程序回复，主程序已由 CheckIfAppIsRunning 询问后结束，
-; 这时还在运行的只有正在启动或读取输入的进程
+; GPT Image Studio: Stop the CLI without prompting. CheckIfAppIsRunning already asked before stopping the desktop app.
+; Remaining CLI processes may be starting up or waiting for input.
 !macro KillCliProcesses
   !insertmacro RestartManager_ShutdownFile "$INSTDIR\bin\gpt-image-studio.exe" $0
-  ${IfThen} $0 <> 0 ${|} DetailPrint "无法结束 ${PRODUCTNAME} CLI（错误码 $0）。" ${|}
+  ${IfThen} $0 <> 0 ${|} DetailPrint "Could not stop the ${PRODUCTNAME} CLI (error code $0)." ${|}
 !macroend
 
 Name "${PRODUCTNAME}"
@@ -399,14 +399,14 @@ FunctionEnd
 
 ; 5. Choose install directory page
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-; GPT Image Studio：所选目录下已有不属于本应用的 data 文件夹（非空，且没有 data.db、download-dir.txt 和 webview）时阻止继续。
-; 应用数据固定在 <安装目录>\data，误用用户自己的 data 文件夹会混入应用数据，卸载勾选删除数据时也会把它删掉。
-; 本页另加“添加到 PATH”复选框
+; GPT Image Studio: Reject a nonempty data folder without this app's data.db, download-dir.txt, or webview markers.
+; The app owns <install-dir>\data. Reusing an unrelated data folder could mix its files with app data and remove them on uninstall.
+; Add the PATH checkbox to the same page.
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW InstallDirPageShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE InstallDirPageLeave
 !insertmacro MUI_PAGE_DIRECTORY
 Function InstallDirPageShow
-  ; 放在“目标文件夹”分组框（1020）正上方，说明文字下面的空白处；位置按分组框和窗口 DPI 计算
+  ; Place the checkbox just above the destination group box (1020), beneath the description. Calculate its position from the box and DPI.
   FindWindow $1 "#32770" "" $HWNDPARENT
   System::Call "user32::GetDpiForWindow(p r1) i .r2"
   GetDlgItem $3 $1 1020
@@ -421,10 +421,10 @@ Function InstallDirPageShow
   IntOp $8 $8 / 96
   IntOp $5 $5 - $7
   IntOp $5 $5 - $8
-  ; 说明文字（1006）的区域原本一直延伸到分组框，收短到复选框上方，避免重叠时互相覆盖
+  ; Shorten the description control (1006) so it ends above the checkbox without overlap.
   GetDlgItem $0 $1 1006
   System::Call "user32::SetWindowPos(p r0, p 0, i 0, i 0, i r6, i r5, i 0x16)"
-  System::Call 'user32::CreateWindowEx(i ${__NSD_CheckBox_EXSTYLE}, w "${__NSD_CheckBox_CLASS}", w "添加到 PATH（可在命令行中直接运行 gpt-image-studio）", i ${__NSD_CheckBox_STYLE}, i 0, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
+  System::Call 'user32::CreateWindowEx(i ${__NSD_CheckBox_EXSTYLE}, w "${__NSD_CheckBox_CLASS}", w "Add gpt-image-studio to PATH", i ${__NSD_CheckBox_STYLE}, i 0, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
   Pop $AddToPathCheckbox
   SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $0
   SendMessage $AddToPathCheckbox ${WM_SETFONT} $0 1
@@ -439,14 +439,14 @@ Function InstallDirPageLeave
   ${OrIf} ${FileExists} "$INSTDIR\data\webview\*.*"
     Return
   ${EndIf}
-  ; *.* 也匹配 . 和 ..，跳过它们才能判断是否为空
+  ; The *.* pattern also matches "." and "..". Skip them when checking emptiness.
   ClearErrors
   FindFirst $0 $1 "$INSTDIR\data\*.*"
   ${DoUntil} ${Errors}
     ${If} $1 != "."
     ${AndIf} $1 != ".."
       FindClose $0
-      MessageBox MB_ICONEXCLAMATION "所选文件夹中已有一个不属于 ${PRODUCTNAME} 的 data 文件夹，请改选其他文件夹。"
+      MessageBox MB_ICONEXCLAMATION "The selected folder contains a data folder that does not belong to ${PRODUCTNAME}. Choose a different folder."
       Abort
     ${EndIf}
     FindNext $0 $1
@@ -454,24 +454,24 @@ Function InstallDirPageLeave
   FindClose $0
 FunctionEnd
 
-; GPT Image Studio：把 <安装目录>\bin 加入当前用户的 PATH（$AddToPath 为 1），或移除之前加入的条目（为 0）。
-; 只改 HKCU\Environment 的 Path，保持原有类型（通常为 REG_EXPAND_SZ，不展开其中的 %变量%），
-; 其他条目原样保留；条目与该目录逐条比较（不区分大小写），已有时不重复添加。
-; NSIS 字符串最长 ${NSIS_MAX_STRLEN} 个字符，Path 再长读出来会被截断，这时不修改，避免写回残缺的 Path
+; GPT Image Studio: Add <install-dir>\bin to the current user's PATH when $AddToPath is 1. Remove its entry when it is 0.
+; Update only Path in HKCU\Environment and retain its type, including unexpanded variables in REG_EXPAND_SZ.
+; Compare entries case-insensitively so existing entries remain untouched and duplicates are avoided.
+; If Path exceeds NSIS_MAX_STRLEN, leave it unchanged to avoid writing a truncated value.
 !macro UpdateUserPathFunction un
 Function ${un}UpdateUserPath
-  ; $R0 类型，$R1 字节数（含结尾的 NUL）；RRF_RT_ANY | RRF_NOEXPAND
+  ; $R0 is the value type. $R1 is its byte length including NUL. Use RRF_RT_ANY | RRF_NOEXPAND.
   System::Call 'advapi32::RegGetValueW(p 0x80000001, w "Environment", w "Path", i 0x1000ffff, *i .R0, p 0, *i .R1) i .R2'
   StrCpy $R3 ""
   ${If} $R2 = 2
-    ; 没有 Path 时新建，类型与系统默认一致
+    ; Create a missing Path using the default registry type.
     StrCpy $R0 2
   ${ElseIf} $R2 <> 0
-    DetailPrint "无法读取 PATH（错误码 $R2），未修改。"
+    DetailPrint "Could not read PATH (error code $R2). Keeping the current value."
     Return
   ${ElseIf} $R0 <> 1
   ${AndIf} $R0 <> 2
-    DetailPrint "PATH 不是字符串类型，未修改。"
+    DetailPrint "PATH is not a string. Keeping the current value."
     Return
   ${Else}
     StrLen $R4 "$INSTDIR\bin"
@@ -479,13 +479,13 @@ Function ${un}UpdateUserPath
     IntOp $R5 $R5 + $R4
     IntOp $R5 $R5 + 2
     ${If} $R5 > ${NSIS_MAX_STRLEN}
-      DetailPrint "PATH 过长，未修改。"
+      DetailPrint "PATH is too long. Keeping the current value."
       Return
     ${EndIf}
     ReadRegStr $R3 HKCU "Environment" "Path"
   ${EndIf}
 
-  ; $R4 去掉该目录后的 Path，$R5 是否找到，$R6 未处理的部分，$R9 $R4 中是否已有条目
+  ; $R4 is Path without this folder, $R5 indicates a match, $R6 holds remaining text, and $R9 marks an entry in $R4.
   StrCpy $R4 ""
   StrCpy $R5 0
   StrCpy $R6 $R3
@@ -516,7 +516,7 @@ Function ${un}UpdateUserPath
 
   ${If} $AddToPath = 1
     ${IfThen} $R5 = 1 ${|} Return ${|}
-    ; 原 Path 以分号结尾时新条目后也加分号，移除时才能恢复成原样
+    ; Preserve a trailing semicolon so removing the new entry restores the original format.
     StrCpy $R8 $R3 1 -1
     ${If} $R3 == ""
       StrCpy $R4 "$INSTDIR\bin"
@@ -536,7 +536,7 @@ Function ${un}UpdateUserPath
   ${Else}
     WriteRegExpandStr HKCU "Environment" "Path" $R4
   ${EndIf}
-  ; 通知资源管理器等重新读取环境变量；SMTO_ABORTIFHUNG 跳过无响应的窗口
+  ; Notify Explorer to reload the environment and skip hung windows with SMTO_ABORTIFHUNG.
   System::Call 'user32::SendMessageTimeoutW(p ${HWND_BROADCAST}, i ${WM_SETTINGCHANGE}, p 0, w "Environment", i 0x2, i 5000, *p .s)'
   Pop $R9
 FunctionEnd
@@ -544,10 +544,10 @@ FunctionEnd
 !insertmacro UpdateUserPathFunction ""
 !insertmacro UpdateUserPathFunction "un."
 
-; GPT Image Studio：默认保存地址页。
-; 客户端“文件保存位置”为“默认地址”时使用该目录，安装时写入 <安装目录>\data\download-dir.txt。
-; 被动（/P，应用内更新使用）、更新（/UPDATE）和静默安装不显示；安装目录中已有数据或该文件、
-; 或数据目录已在客户端中改到别处（存在 data-dir）时也不显示，不写入，保留用户之前的选择
+; GPT Image Studio: Default save folder page.
+; When File save location is Default folder, the app reads <install-dir>\data\download-dir.txt.
+; Hide this page during passive (/P), update (/UPDATE), and silent installs.
+; Preserve the existing choice when data or download-dir.txt exists, or data-dir points somewhere else.
 Var DownloadDir
 Var DownloadDirDefault
 Var DownloadDirInput
@@ -561,29 +561,29 @@ Function DownloadDirPageShow
     StrCpy $DownloadDir ""
     Abort
   ${EndIf}
-  ; 返回上一步更换安装目录后，未改动过的默认值跟随新的安装目录
+  ; Update the displayed default after the user changes the installation location, unless they already chose a save folder.
   ${If} $DownloadDir == ""
   ${OrIf} $DownloadDir == $DownloadDirDefault
     StrCpy $DownloadDir "$INSTDIR\downloads"
   ${EndIf}
   StrCpy $DownloadDirDefault "$INSTDIR\downloads"
 
-  !insertmacro MUI_HEADER_TEXT "选择默认保存地址" "选择图片和备份默认保存到的文件夹。"
+  !insertmacro MUI_HEADER_TEXT "Choose default save folder" "Choose where the app saves images and backups by default."
   nsDialogs::Create 1018
   Pop $0
   ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
-  ${NSD_CreateLabel} 0 0 100% 40u "客户端的“文件保存位置”为“默认地址”时，下载的图片和导出的备份会直接保存到下面的文件夹。安装后也可以在客户端的设置中修改。$\r$\n$\r$\n卸载时不会删除该文件夹。"
+  ${NSD_CreateLabel} 0 0 100% 40u "When File save location is set to Default folder, the app saves downloaded images and exported backups here. You can change this in Settings after installing.$\r$\n$\r$\nThe folder will be kept if you uninstall."
   Pop $0
   ${NSD_CreateDirRequest} 0 48u -62u 13u $DownloadDir
   Pop $DownloadDirInput
-  ${NSD_CreateBrowseButton} -57u 47u 57u 15u "浏览(&R)..."
+  ${NSD_CreateBrowseButton} -57u 47u 57u 15u "B&rowse..."
   Pop $0
   ${NSD_OnClick} $0 DownloadDirPageBrowse
   nsDialogs::Show
 FunctionEnd
 Function DownloadDirPageBrowse
   ${NSD_GetText} $DownloadDirInput $0
-  nsDialogs::SelectFolderDialog "选择默认保存地址" $0
+  nsDialogs::SelectFolderDialog "Choose default save folder" $0
   Pop $0
   ${If} $0 != error
     ${NSD_SetText} $DownloadDirInput $0
@@ -591,20 +591,20 @@ Function DownloadDirPageBrowse
 FunctionEnd
 Function DownloadDirPageLeave
   ${NSD_GetText} $DownloadDirInput $0
-  ; 只接受带盘符或 UNC 的绝对路径，相对路径会被客户端忽略
+  ; Require an absolute drive or UNC path. The app ignores relative paths.
   StrCpy $1 $0 1 1
   StrCpy $2 $0 1 2
   StrCpy $3 $0 2
   ${IfThen} $2 == "/" ${|} StrCpy $2 "\" ${|}
   ${If} "$1$2" != ":\"
   ${AndIf} $3 != "\\"
-    MessageBox MB_ICONEXCLAMATION "请填写完整的文件夹路径，例如 D:\Pictures。"
+    MessageBox MB_ICONEXCLAMATION "Enter a full folder path, for example D:\Pictures."
     Abort
   ${EndIf}
-  ; 规范化 /、. 和 ..，并去掉末尾的反斜杠后再比较
+  ; Normalize slashes, "." and "..", and strip trailing backslashes before comparing.
   System::Call 'kernel32::GetFullPathNameW(w r0, i ${NSIS_MAX_STRLEN}, w .r1, p 0) i .r2'
   ${If} $2 = 0
-    MessageBox MB_ICONEXCLAMATION "文件夹路径无效，请重新选择。"
+    MessageBox MB_ICONEXCLAMATION "Invalid folder path. Select a different folder."
     Abort
   ${EndIf}
   StrCpy $3 $1 1 -1
@@ -616,10 +616,10 @@ Function DownloadDirPageLeave
   ${EndIf}
   ${If} ${FileExists} $1
   ${AndIfNot} ${FileExists} "$1\*.*"
-    MessageBox MB_ICONEXCLAMATION "所选路径是一个文件，请选择文件夹。"
+    MessageBox MB_ICONEXCLAMATION "This path points to a file. Select a folder."
     Abort
   ${EndIf}
-  ; 不能落在应用数据目录及其子目录中（客户端同样会忽略），比较不区分大小写
+  ; Reject the app data folder and its children using a case-insensitive comparison.
   StrCpy $5 "$INSTDIR\data"
   System::Call 'kernel32::GetFullPathNameW(w r5, i ${NSIS_MAX_STRLEN}, w .r5, p 0)'
   StrLen $4 $5
@@ -628,7 +628,7 @@ Function DownloadDirPageLeave
   ${If} $6 == $5
     ${If} $7 == ""
     ${OrIf} $7 == "\"
-      MessageBox MB_ICONEXCLAMATION "不能选择 ${PRODUCTNAME} 的 data 文件夹或其中的文件夹，请改选其他文件夹。"
+      MessageBox MB_ICONEXCLAMATION "Choose a location outside the ${PRODUCTNAME} data folder."
       Abort
     ${EndIf}
   ${EndIf}
@@ -697,7 +697,7 @@ Function un.ConfirmShow ; Add add a `Delete app data` check box
   IntOp $5 $5 / 96
   IntOp $6 $6 / 96
   IntOp $7 $7 / 96
-  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "删除应用数据（不会删除已保存的图片和备份）", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
+  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "Delete app data (keep saved images and backups)", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
   Pop $DeleteAppDataCheckbox
   SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
   SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $1 1
@@ -769,7 +769,7 @@ Function .onInit
     !insertmacro MULTIUSER_INIT
   !endif
 
-  ; GPT Image Studio：“添加到 PATH”默认勾选；已安装过时沿用上次的选择，应用内更新与静默覆盖安装都保持不变
+  ; GPT Image Studio: Select Add to PATH on a fresh install. Preserve the setting for reinstall, update, and silent install.
   StrCpy $AddToPath 1
   ClearErrors
   ReadRegDWORD $0 SHCTX "${UNINSTKEY}" "AddToPath"
@@ -916,8 +916,8 @@ Section Install
     File /a "/oname={{this}}" "{{no-escape @key}}"
   {{/each}}
 
-  ; GPT Image Studio：上面装到安装目录的命令行程序 gpt-image-studio-cli.exe（Cargo.toml 中的 [[bin]]）
-  ; 移到 bin\gpt-image-studio.exe：与主程序同名，所以单独放在 bin 中，加入 PATH 的也是 bin
+  ; GPT Image Studio: Cargo.toml declares the CLI as gpt-image-studio-cli.exe.
+  ; Install it as bin\gpt-image-studio.exe so the main executable keeps its name and only bin is added to PATH.
   CreateDirectory "$INSTDIR\bin"
   Delete "$INSTDIR\bin\gpt-image-studio.exe"
   Rename "$INSTDIR\gpt-image-studio-cli.exe" "$INSTDIR\bin\gpt-image-studio.exe"
@@ -959,7 +959,7 @@ Section Install
   ; Save current MAINBINARYNAME for future updates
   WriteRegStr SHCTX "${UNINSTKEY}" "MainBinaryName" "${MAINBINARYNAME}.exe"
 
-  ; GPT Image Studio：不卸载直接装到别的目录时，先从 PATH 中移除旧安装目录的条目，再按本次的选择处理新目录
+  ; GPT Image Studio: When moving an existing installation, remove the previous entry from PATH before handling the new directory.
   ReadRegStr $1 SHCTX "${UNINSTKEY}" "InstallLocation"
   StrCpy $2 $1 1
   ${If} $2 == '"'
@@ -986,7 +986,7 @@ Section Install
   WriteRegDWORD SHCTX "${UNINSTKEY}" "NoModify" "1"
   WriteRegDWORD SHCTX "${UNINSTKEY}" "NoRepair" "1"
 
-  ; GPT Image Studio：按选择把 bin 加入 PATH，取消勾选时移除之前添加的条目；记下选择，以后更新时沿用
+  ; GPT Image Studio: Add or remove bin in PATH according to the checkbox. Save the choice for future updates.
   Call UpdateUserPath
   WriteRegDWORD SHCTX "${UNINSTKEY}" "AddToPath" $AddToPath
 
@@ -1013,21 +1013,21 @@ Section Install
     Call CreateOrUpdateDesktopShortcut
   ${EndIf}
 
-  ; GPT Image Studio：写入默认保存地址页选择的目录，一行绝对路径，UTF-8 无 BOM。
-  ; NSIS 的 FileWrite 只能写系统 ANSI 编码，中文路径需先转为 UTF-8 再写入
+  ; GPT Image Studio: Write the default save folder as an absolute path on one UTF-8 line without a BOM.
+  ; NSIS FileWrite uses the system ANSI encoding. Encode paths in UTF-8 first to preserve non-ASCII characters.
   ${If} $DownloadDir != ""
     CreateDirectory "$INSTDIR\data"
     ClearErrors
     FileOpen $0 "$INSTDIR\data\download-dir.txt" w
     ${If} ${Errors}
-      DetailPrint "无法写入默认保存地址：$INSTDIR\data\download-dir.txt"
+      DetailPrint "Could not save the default folder setting: $INSTDIR\data\download-dir.txt"
     ${Else}
       StrCpy $4 $DownloadDir
       System::Call 'kernel32::WideCharToMultiByte(i 65001, i 0, w r4, i -1, p 0, i 0, p 0, p 0) i .r1'
       System::Alloc $1
       Pop $2
       System::Call 'kernel32::WideCharToMultiByte(i 65001, i 0, w r4, i -1, p r2, i r1, p 0, p 0)'
-      ; 不写入结尾的 NUL
+      ; Omit the final NUL.
       IntOp $1 $1 - 1
       System::Call 'kernel32::WriteFile(p r0, p r2, i r1, *i .r3, p 0)'
       System::Free $2
@@ -1078,7 +1078,7 @@ Function un.onInit
   ${EndIf}
 FunctionEnd
 
-; GPT Image Studio：递归删除目录，遇到目录联接、符号链接只删除链接本身；RMDir /r 会进入目录联接删除目标中的文件
+; GPT Image Studio: Recursively remove the directory and treat junctions and symlinks as leaves. RMDir /r follows junctions.
 Function un.RmDirSafe
   Exch $R0
   Push $R1
@@ -1145,7 +1145,7 @@ Section Uninstall
     Delete "$INSTDIR\\{{this}}"
   {{/each}}
 
-  ; GPT Image Studio：命令行程序
+  ; GPT Image Studio: CLI executable.
   Delete "$INSTDIR\bin\gpt-image-studio.exe"
   RMDir "$INSTDIR\bin"
 
@@ -1175,7 +1175,7 @@ Section Uninstall
 
   ; Remove shortcuts if not updating
   ${If} $UpdateMode <> 1
-    ; GPT Image Studio：从 PATH 中移除 bin；更新时保留，由新版安装程序按上次的选择处理
+    ; GPT Image Studio: Remove bin from PATH. During updates the new installer applies the saved choice.
     StrCpy $AddToPath 0
     Call un.UpdateUserPath
 
@@ -1237,20 +1237,20 @@ Section Uninstall
     DeleteRegKey /ifempty HKCU "${MANUKEY}"
 
     SetShellVarContext current
-    ; GPT Image Studio：应用数据都在数据目录中，只删除它；
-    ; downloads 和另选的保存目录中是用户保存的图片与备份，任何情况下都不删除。
-    ; 更改过数据目录时，<安装目录>\data-dir 的第一行是新位置，读法与 data_dir.rs 一致；省略盘符时补上
-    ; 安装目录的盘符。该目录中可能还有别的东西，只在其中有 data.db 和 webview 时删除本应用的文件，
-    ; 最后只删除空的目录本身。不勾选删除数据或更新时保留 data-dir
+    ; GPT Image Studio: Limit data removal to the app data directory.
+    ; Preserve downloads and custom save folders because they contain user images and backups.
+    ; When the data folder was moved, read the first line of <install directory>\data-dir as in data_dir.rs. If no drive letter is supplied,
+    ; use the installation drive. Remove app files only if both data.db and webview exist, since the folder can contain other files.
+    ; Remove the folder only if empty. Keep data-dir during updates or when the user keeps their data.
     ClearErrors
     FileOpen $0 "$INSTDIR\data-dir" r
     ${IfNot} ${Errors}
-      ; 缓冲区比读入上限多几个字节且已清零，内容后总有结尾的 NUL
+      ; The zero-filled buffer is larger than the read limit so the content always ends in NUL.
       System::Alloc 4098
       Pop $1
       System::Call 'kernel32::ReadFile(p r0, p r1, i 4095, *i .r2, p 0)'
       FileClose $0
-      ; 在转换前按字节跳过 BOM：NSIS 的字符串比较会忽略 U+FEFF
+      ; Skip BOM bytes before conversion because NSIS string comparison ignores U+FEFF.
       StrCpy $2 $1
       ${Do}
         System::Call '*$2(&i1 .r5, &i1 .r6, &i1 .r7)'
@@ -1267,7 +1267,7 @@ Section Uninstall
       StrCpy $3 ""
       System::Call 'kernel32::MultiByteToWideChar(i 65001, i 0, p r2, i -1, w .r3, i ${NSIS_MAX_STRLEN})'
       System::Free $1
-      ; 只取第一行；循环按长度结束，与空串比较对控制字符不可靠
+      ; Read the first line and stop by length. Comparing to an empty string is unreliable for control characters.
       StrLen $6 $3
       StrCpy $4 0
       ${DoWhile} $4 < $6
@@ -1276,7 +1276,7 @@ Section Uninstall
         IntOp $4 $4 + 1
       ${Loop}
       StrCpy $3 $3 $6
-      ; 去掉首尾的空格、\t、\r、\v、\f
+      ; Trim spaces, \t, \r, \v, and \f.
       IntFmt $8 "%c" 11
       IntFmt $9 "%c" 12
       ${DoWhile} $6 > 0
@@ -1306,13 +1306,13 @@ Section Uninstall
       StrCpy $5 $3 1
       StrCpy $6 $3 1 1
       ${If} $5 == "\"
-        ; 省略了盘符时补上安装目录的盘符
+        ; Use the installation drive if the drive letter is omitted.
         ${If} $6 != "\"
           StrCpy $5 $INSTDIR 2
           StrCpy $3 "$5$3"
         ${EndIf}
       ${Else}
-        ; 只接受 X:\ 开头；PathGetDriveNumberW 在不以“盘符:”开头时返回 -1
+        ; Require an X:\ prefix. PathGetDriveNumberW returns -1 when the drive letter and colon are missing.
         System::Call 'shlwapi::PathGetDriveNumberW(w r3) i .r5'
         StrCpy $6 $3 1 2
         ${If} $5 < 0
@@ -1337,14 +1337,14 @@ Section Uninstall
           !insertmacro RmDirSafe "$3\updates"
           RMDir "$3"
         ${Else}
-          DetailPrint "数据目录 $3 中没有本应用的数据（data.db 和 webview 文件夹），未删除。"
+          DetailPrint "Kept $3 because it has no app data (data.db and the webview folder)."
         ${EndIf}
       ${EndIf}
       Delete "$INSTDIR\data-dir"
     ${EndIf}
     !insertmacro RmDirSafe "$INSTDIR\data"
     RMDir "$INSTDIR"
-    ; 窗口状态等插件数据写在下面两个目录；安装目录位于其中时不删除，避免连同用户文件一起删掉
+    ; These folders hold plugin data such as window state. Keep them if they contain the installation to protect user files.
     StrCpy $0 "$APPDATA\${BUNDLEID}\"
     StrLen $1 $0
     StrCpy $2 "$INSTDIR\" $1

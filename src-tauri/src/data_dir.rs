@@ -1,10 +1,10 @@
-//! 数据目录的位置：默认为安装目录下的 data/（开发版为 src-tauri/dev-data/），可在设置中更改。
-//! 更改后的位置写在安装目录的 data-dir 文件中：一行路径，UTF-8；
-//! 安装在可移动设备上且与安装目录同盘时省略盘符（以 \ 开头），U 盘换了盘符也能找到；其他情况写完整路径。
-//! 更改流程：设置页选好新目录并确认后，写入 data-dir.pending 并重启；下次启动时在初始化日志、存储和窗口之前，
-//! 把原目录完整复制到新目录、逐个核对大小并写入磁盘，全部成功后才改写 data-dir、删除原目录。
-//! WebView2 的数据目录只能在创建时指定，运行中 SQLite 和 WebView2 也锁着各自的文件，所以只在启动时迁移。
-//! 任何一步失败都删除新目录中本次复制的内容、继续使用原目录，并在启动后提示原因
+//! The default data folder is data/ under the installation, or src-tauri/dev-data/ for development.
+//! A custom data folder is stored as one UTF-8 path line in the installation's data-dir pointer file.
+//! For a removable installation and same-drive data, omit the drive letter so it survives reassignment. Otherwise store the full path.
+//! After the user confirms a new folder, write data-dir.pending and restart before initializing logging, storage, and the window.
+//! Copy the old directory, verify file sizes, and flush the files. Update data-dir and remove the old directory only after success.
+//! Data migration runs at startup because WebView2's folder is set on creation and SQLite and WebView2 lock files while running.
+//! If a step fails, remove this attempt's copies, keep using the old folder, and report the reason after startup.
 use std::fs;
 use std::io::{self, ErrorKind, Write};
 use std::path::{Component, Path, PathBuf, Prefix};
@@ -19,35 +19,36 @@ use crate::files::{self, SystemDirs};
 use crate::migrate;
 
 const POINTER: &str = "data-dir";
-/// 已确认、待下次启动迁移：原目录、新目录、发起更改的进程号、迁移完成后要写入的指向文件内容
-/// （新目录是默认位置时为空行，表示删除指向文件），各占一行
+/// Pending migration, one line each: old folder, new folder, initiating process ID, and the pointer content to commit.
+/// An empty fourth line means the destination is the default folder and the pointer must be deleted.
 const PENDING: &str = "data-dir.pending";
-/// 迁移开始前由 PENDING 改名而来，迁移结束后删除；启动时仍存在说明上次迁移中途程序意外退出
+/// Rename PENDING to this marker before migration and delete it after completion. A leftover marker means migration was interrupted.
 const RUNNING: &str = "data-dir.migrating";
-/// 迁移期间独占打开，防止同时启动的第二个实例也去迁移
+/// Open exclusively during migration so a second app instance cannot migrate the same data.
 const LOCK: &str = "data-dir.lock";
 
-const NETWORK: &str = "不支持网络位置。";
-const ROOT: &str = "不能使用磁盘根目录。";
-const PROTECTED: &str = "不能使用用户文件夹或 AppData。";
-const KNOWN: &str = "不能直接使用下载、图片、文档等系统文件夹，可以在里面新建一个。";
-const SYSTEM: &str = "不能使用 Windows、Program Files 等系统位置。";
-const CLOUD: &str = "不能使用 OneDrive 等云同步文件夹。";
-const IN_INSTALL: &str = "不能使用安装目录，卸载时可能被删除。";
-const SAME: &str = "与当前数据目录相同。";
-const NESTED: &str = "不能与当前数据目录互相包含。";
-const NOT_EMPTY: &str = "请选择一个空文件夹。";
-const CANCELLED: &str = "已取消";
+const NETWORK: &str = "Network locations are unsupported.";
+const ROOT: &str = "Choose a folder below the drive root.";
+const PROTECTED: &str = "Choose a folder other than the user folder or AppData.";
+const KNOWN: &str = "Choose or create a subfolder inside Downloads, Pictures, or Documents.";
+const SYSTEM: &str = "Choose a folder outside system locations such as Windows and Program Files.";
+const CLOUD: &str = "Choose a folder outside cloud storage such as OneDrive.";
+const IN_INSTALL: &str =
+    "Choose a folder outside the installation folder to keep it during uninstall.";
+const SAME: &str = "This is the current data folder.";
+const NESTED: &str = "Choose a folder that is neither inside nor contains the current data folder.";
+const NOT_EMPTY: &str = "Choose an empty folder.";
+const CANCELLED: &str = "Canceled";
 
-/// Progress::cancel 的取值：0 进行中，1 已取消，2 已开始切换、不能再取消
+/// Progress::cancel values: 0 running, 1 canceled, 2 committing and no longer cancelable.
 const COMMITTED: i32 = 2;
 
 static CURRENT: OnceLock<PathBuf> = OnceLock::new();
 static CUSTOM: AtomicBool = AtomicBool::new(false);
 static NOTICES: Mutex<Vec<Notice>> = Mutex::new(Vec::new());
 
-/// 启动时确定数据目录的结果，前端加载后取走并提示。kind 为 success 或 warning；
-/// message 是一句话结论（可含 **加粗**），paths 为 [标签, 路径]，details 为原因或补充说明，每项一段
+/// The frontend consumes and displays the startup data folder result. kind is success or warning.
+/// message is a short conclusion and can include bold markup. paths has label and path pairs. Each details entry is a paragraph.
 #[derive(Debug, Clone, Serialize)]
 pub struct Notice {
     kind: &'static str,
@@ -76,7 +77,7 @@ fn notice(
     })
 }
 
-/// 发布版为 exe 所在目录；debug 构建（含 tauri dev）为 src-tauri/
+/// Release builds use the executable directory. Debug builds including tauri dev use src-tauri/.
 pub fn base_dir() -> io::Result<PathBuf> {
     if cfg!(debug_assertions) {
         return Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
@@ -84,7 +85,7 @@ pub fn base_dir() -> io::Result<PathBuf> {
     let exe = std::env::current_exe()?;
     exe.parent()
         .map(Path::to_path_buf)
-        .ok_or_else(|| io::Error::other("无法确定程序所在目录"))
+        .ok_or_else(|| io::Error::other("Could not locate the app folder"))
 }
 
 fn default_dir(base: &Path) -> PathBuf {
@@ -95,7 +96,7 @@ fn default_dir(base: &Path) -> PathBuf {
     })
 }
 
-/// 本次运行使用的数据目录：prepare 之后固定不变；之前（或单元测试中）为默认位置
+/// prepare fixes the folder for this process. Before prepare, including during tests, use the default.
 pub fn current() -> io::Result<PathBuf> {
     if let Some(dir) = CURRENT.get() {
         return Ok(dir.clone());
@@ -115,7 +116,7 @@ fn disk(path: &Path) -> Option<u8> {
     }
 }
 
-/// UNC 路径、映射的网络驱动器等网络位置：SQLite 在网络文件系统上容易损坏
+/// UNC paths and mapped network drives are excluded because SQLite can be corrupted on network file systems.
 fn is_network(path: &Path) -> bool {
     let Some(Component::Prefix(prefix)) = path.components().next() else {
         return false;
@@ -140,14 +141,14 @@ fn is_remote_drive(_letter: u8) -> bool {
     false
 }
 
-/// 规范化后忽略大小写比较完整路径
+/// Compare normalized absolute paths case-insensitively.
 fn same_path(a: &Path, b: &Path) -> bool {
     let full = |path: &Path| files::normalize(path).to_string_lossy().to_lowercase();
     full(a) == full(b)
 }
 
-/// 盘符对应的设备是否为可移动设备：GetDriveTypeW 为 DRIVE_REMOVABLE（U 盘），或者总线类型为 USB
-/// （报告为固定磁盘的 USB 移动硬盘、移动固态硬盘）。查询失败一律按不可移动处理
+/// Detect removable drives with DRIVE_REMOVABLE or a USB bus type.
+/// This includes USB HDDs and SSDs that report as fixed disks. An unsuccessful query is treated as non-removable.
 #[cfg(windows)]
 fn is_removable_drive(letter: u8) -> bool {
     use std::ffi::c_void;
@@ -166,7 +167,7 @@ fn is_removable_drive(letter: u8) -> bool {
     if unsafe { GetDriveTypeW(root.as_ptr()) } == 2 {
         return true;
     }
-    // 打开卷设备只为查询属性，不需要读写权限
+    // Open the volume for property queries without read or write access.
     let volume = migrate::wide(Path::new(&format!("\\\\.\\{}:", letter as char)));
     let handle = unsafe {
         CreateFileW(
@@ -187,7 +188,7 @@ fn is_removable_drive(letter: u8) -> bool {
         QueryType: PropertyStandardQuery,
         AdditionalParameters: [0],
     };
-    // 描述符后面跟着厂商、型号等字符串，留足空间；这里只读取固定部分的 BusType
+    // Reserve room for vendor and model strings after the descriptor. Only the fixed BusType field is read.
     #[repr(C)]
     struct Output {
         desc: STORAGE_DEVICE_DESCRIPTOR,
@@ -217,14 +218,14 @@ fn is_removable_drive(_letter: u8) -> bool {
     false
 }
 
-/// 安装目录是否在可移动设备上
+/// Whether the installation is on a removable device.
 fn removable_base(base: &Path) -> bool {
     disk(base).is_some_and(is_removable_drive)
 }
 
-/// 指向文件中记录的文本：新目录是默认位置时为 None（删除指向文件）。
-/// 只有安装在可移动设备上、且新目录与安装目录同盘时才省略盘符，U 盘换了盘符也能找到；
-/// 普通安装写完整路径，整个安装文件夹挪到别的盘后数据目录仍然有效
+/// Pointer text for the new folder. None removes the pointer when switching to the default folder.
+/// Omit the drive letter only when a removable installation and the data folder share a volume.
+/// Use a full path for ordinary installations so moving the executable to another drive keeps its data path valid.
 fn pointer_text(base: &Path, to: &Path, removable: bool) -> Option<String> {
     if files::normalize(to) == files::normalize(&default_dir(base)) {
         return None;
@@ -238,7 +239,7 @@ fn pointer_text(base: &Path, to: &Path, removable: bool) -> Option<String> {
     }
 }
 
-/// 省略了盘符的路径补上安装目录的盘符
+/// Resolve drive-relative paths using the installation's drive letter.
 fn parse_pointer(base: &Path, line: &str) -> PathBuf {
     if line.starts_with('\\') && !line.starts_with("\\\\") {
         if let Some(Component::Prefix(prefix)) = base.components().next() {
@@ -250,7 +251,7 @@ fn parse_pointer(base: &Path, line: &str) -> PathBuf {
     PathBuf::from(line)
 }
 
-/// 指向文件的第一行；不存在时为 None
+/// First line of the pointer file. Return None when the file is absent.
 fn read_pointer(base: &Path) -> io::Result<Option<String>> {
     match fs::read_to_string(base.join(POINTER)) {
         Ok(text) => Ok(Some(
@@ -266,12 +267,12 @@ fn read_pointer(base: &Path) -> io::Result<Option<String>> {
     }
 }
 
-/// 指向文件指向的目录无法使用的原因
+/// Why the folder referenced by the pointer is unusable.
 #[derive(Debug, PartialEq)]
 enum Problem {
-    /// 目录不存在或无法访问，例如存储设备未连接
+    /// Folder missing or inaccessible, for instance on a disconnected drive.
     Missing(PathBuf),
-    /// 指向文件损坏，或指向的位置不能用作数据目录；label、path 说明涉及的文件或目录
+    /// Pointer file damaged or target disallowed. label and path identify the affected file or folder.
     Invalid {
         reason: String,
         label: &'static str,
@@ -279,7 +280,7 @@ enum Problem {
     },
 }
 
-/// 读取 data-dir 确定数据目录；不存在时为默认位置
+/// Use data-dir to locate data. Fall back to the default when the pointer is absent.
 fn resolve(base: &Path, dirs: &SystemDirs) -> Result<PathBuf, Problem> {
     let pointer = base.join(POINTER);
     let invalid = |reason: String, label, path: &Path| Problem::Invalid {
@@ -292,8 +293,8 @@ fn resolve(base: &Path, dirs: &SystemDirs) -> Result<PathBuf, Problem> {
         Ok(Some(line)) => line,
         Err(err) => {
             return Err(invalid(
-                format!("无法读取数据目录设置：{err}"),
-                "设置文件",
+                format!("Could not read the data folder setting: {err}"),
+                "Settings file",
                 &pointer,
             ))
         }
@@ -301,15 +302,15 @@ fn resolve(base: &Path, dirs: &SystemDirs) -> Result<PathBuf, Problem> {
     let dir = parse_pointer(base, &line);
     if !dir.is_absolute() {
         return Err(invalid(
-            "数据目录设置中记录的不是有效的文件夹路径。".into(),
-            "设置文件",
+            "The data folder setting is not a valid folder path.".into(),
+            "Settings file",
             &pointer,
         ));
     }
     if is_network(&dir) {
         return Err(invalid(
-            "数据目录位于网络位置，不支持。".into(),
-            "数据目录",
+            "A network location cannot be used as the data folder.".into(),
+            "Data folder",
             &dir,
         ));
     }
@@ -319,15 +320,15 @@ fn resolve(base: &Path, dirs: &SystemDirs) -> Result<PathBuf, Problem> {
     let real = files::normalize(&dir);
     if let Some(reason) = location_block(&real, &files::normalize(base), dirs) {
         return Err(invalid(
-            format!("数据目录位于不支持的位置。{reason}"),
-            "数据目录",
+            format!("The data folder is in an unsupported location. {reason}"),
+            "Data folder",
             &dir,
         ));
     }
     Ok(dir)
 }
 
-/// 写入并落盘后再改名，避免断电留下损坏或空的文件
+/// Flush a temporary file before renaming it to avoid a corrupt or empty pointer after a power loss.
 fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
@@ -338,7 +339,7 @@ fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-/// 写入指向文件；text 为 None 时删除（新目录是默认位置）
+/// Write the pointer. None deletes it and selects the default folder.
 fn write_pointer(base: &Path, text: Option<&str>) -> io::Result<()> {
     let pointer = base.join(POINTER);
     match text {
@@ -350,7 +351,7 @@ fn write_pointer(base: &Path, text: Option<&str>) -> io::Result<()> {
     }
 }
 
-/// 位置本身不能作为数据目录的原因，参数均已规范化；不检查是否为空，也不涉及当前数据目录
+/// Check location restrictions on normalized paths. This does not test emptiness or overlap with the current data folder.
 fn location_block(dir: &Path, base: &Path, dirs: &SystemDirs) -> Option<&'static str> {
     if is_network(dir) {
         return Some(NETWORK);
@@ -376,23 +377,23 @@ fn location_block(dir: &Path, base: &Path, dirs: &SystemDirs) -> Option<&'static
     None
 }
 
-/// 不能作为新数据目录的原因，参数均已规范化
+/// Check a normalized path against the restrictions for a new data folder.
 fn target_block(to: &Path, current: &Path, base: &Path, dirs: &SystemDirs) -> Option<&'static str> {
     if to == current {
         return Some(SAME);
     }
-    // 当前数据目录可能在安装目录下（默认位置），这时优先说明包含关系
+    // If current data is in the installation's default folder, report overlap first.
     match location_block(to, base, dirs) {
         Some(IN_INSTALL) | None if migrate::is_nested(to, current) => Some(NESTED),
         other => other,
     }
 }
 
-/// 新数据目录必须是绝对路径、为空或不存在，且不违反 target_block 中的规则
+/// The destination must be absolute, empty or absent, and allowed by target_block.
 fn check_target(to: &Path, current: &Path, base: &Path, dirs: &SystemDirs) -> Result<(), String> {
     let real = files::normalize(to);
     if !to.is_absolute() || real.components().any(|c| c == Component::ParentDir) {
-        return Err("请选择一个文件夹。".into());
+        return Err("Choose a folder.".into());
     }
     if is_network(to) {
         return Err(NETWORK.into());
@@ -402,13 +403,13 @@ fn check_target(to: &Path, current: &Path, base: &Path, dirs: &SystemDirs) -> Re
         return Err(reason.into());
     }
     if to.exists() && !to.is_dir() {
-        return Err("请选择一个文件夹。".into());
+        return Err("Choose a folder.".into());
     }
     match fs::read_dir(to).map(|mut entries| entries.next().is_none()) {
         Ok(true) => Ok(()),
         Ok(false) => Err(NOT_EMPTY.into()),
         Err(err) if err.kind() == ErrorKind::NotFound => Ok(()),
-        Err(err) => Err(format!("无法读取所选文件夹：{err}")),
+        Err(err) => Err(format!("Could not read the selected folder: {err}")),
     }
 }
 
@@ -416,7 +417,7 @@ fn check_target(to: &Path, current: &Path, base: &Path, dirs: &SystemDirs) -> Re
 struct Progress {
     done: AtomicU64,
     total: AtomicU64,
-    /// Windows 的 BOOL，直接交给 CopyFileExW 轮询，大文件复制到一半也能取消；取值见 COMMITTED
+    /// Pass a Windows BOOL to CopyFileExW so users can cancel a large file mid-copy. See COMMITTED for values.
     cancel: AtomicI32,
     finished: AtomicBool,
 }
@@ -431,7 +432,7 @@ fn cancelled() -> io::Error {
     io::Error::new(ErrorKind::Interrupted, CANCELLED)
 }
 
-/// 提示中去掉规范化带来的 \\?\ 前缀，便于用户查找
+/// Omit the \\?\ prefix in messages so users can recognize the path.
 pub(crate) fn shown(path: &Path) -> String {
     let raw = path.display().to_string();
     match raw.strip_prefix(r"\\?\UNC\") {
@@ -440,7 +441,7 @@ pub(crate) fn shown(path: &Path) -> String {
     }
 }
 
-/// 复制单个文件，目标已存在时报错；复制过程中按字节更新进度，单个大文件也不会长时间停在同一进度
+/// Fail if a destination file exists. Report bytes during the copy so progress advances even for a single large file.
 #[cfg(windows)]
 fn copy_file(src: &Path, dst: &Path, progress: &Progress) -> io::Result<()> {
     use std::ffi::c_void;
@@ -491,7 +492,7 @@ fn copy_file(src: &Path, dst: &Path, progress: &Progress) -> io::Result<()> {
         return Ok(());
     }
     let err = io::Error::last_os_error();
-    // ERROR_REQUEST_ABORTED：已取消，CopyFileExW 会删除未复制完的目标文件
+    // CopyFileExW removes a partial destination on ERROR_REQUEST_ABORTED.
     if err.raw_os_error() == Some(1235) {
         return Err(cancelled());
     }
@@ -503,7 +504,7 @@ fn copy_file(src: &Path, dst: &Path, _progress: &Progress) -> io::Result<()> {
     migrate::copy_file(src, dst)
 }
 
-/// 把文件内容写入磁盘（FlushFileBuffers 需要写权限）；只读文件临时去掉只读属性
+/// FlushFileBuffers needs a writable handle. Temporarily clear a file's read-only attribute as needed.
 fn sync_file(path: &Path) -> io::Result<()> {
     let err = match fs::OpenOptions::new().write(true).open(path) {
         Ok(file) => return file.sync_all(),
@@ -525,7 +526,7 @@ fn sync_file(path: &Path) -> io::Result<()> {
     result
 }
 
-/// 逐个复制文件、核对大小并写入磁盘；遇到链接、复制失败或用户取消时立即返回错误
+/// Copy each file, verify its size, and flush it. Abort on a symlink, copy failure, or cancellation.
 fn copy_tree(from: &Path, to: &Path, progress: &Progress) -> io::Result<()> {
     for entry in fs::read_dir(from)? {
         let entry = entry?;
@@ -536,7 +537,7 @@ fn copy_tree(from: &Path, to: &Path, progress: &Progress) -> io::Result<()> {
         let meta = fs::symlink_metadata(&src)?;
         if meta.file_type().is_symlink() {
             return Err(io::Error::other(format!(
-                "数据目录中有符号链接，无法复制：{}",
+                "The data folder contains a symbolic link and cannot be copied: {}",
                 shown(&src)
             )));
         }
@@ -548,24 +549,27 @@ fn copy_tree(from: &Path, to: &Path, progress: &Progress) -> io::Result<()> {
         let start = progress.done.load(Ordering::Relaxed);
         copy_file(&src, &dst, progress).map_err(|err| match err.kind() {
             ErrorKind::Interrupted => err,
-            kind => io::Error::new(kind, format!("复制 {} 失败：{err}", shown(&src))),
+            kind => io::Error::new(kind, format!("Could not copy {}: {err}", shown(&src))),
         })?;
         if fs::metadata(&dst)?.len() != meta.len() {
             return Err(io::Error::other(format!(
-                "{} 复制后大小不一致",
+                "File size changed after copying {}",
                 shown(&src)
             )));
         }
         sync_file(&dst).map_err(|err| {
-            io::Error::new(err.kind(), format!("{} 写入磁盘失败：{err}", shown(&dst)))
+            io::Error::new(
+                err.kind(),
+                format!("Could not write {} to disk: {err}", shown(&dst)),
+            )
         })?;
         progress.done.store(start + meta.len(), Ordering::Relaxed);
     }
     Ok(())
 }
 
-/// 删除新目录中本次复制的内容。created 为本次新建的目录（由深到浅，第一个是新目录本身），为空表示新目录原本就有：
-/// 本次新建的整个删除，上级只删空目录；原本就有的空目录只清空。删不干净时返回给用户的说明
+/// Remove the files copied by this attempt. created lists newly created directories deepest first, starting at the destination.
+/// Remove empty new parent directories and clear a preexisting destination without deleting it. Report any leftovers.
 fn discard(to: &Path, created: &[PathBuf]) -> Option<String> {
     let result = if created.is_empty() {
         fs::read_dir(to).and_then(|entries| {
@@ -580,12 +584,12 @@ fn discard(to: &Path, created: &[PathBuf]) -> Option<String> {
         let _ = fs::remove_dir(dir);
     }
     result.err().map(|err| {
-        log::warn!("新目录中未复制完的文件未能删除：{err}");
-        "新目录中有未复制完的文件，可以删除。".to_string()
+        log::warn!("Could not remove the partial copy in the new folder: {err}");
+        "The new folder contains an incomplete copy. You can remove it.".to_string()
     })
 }
 
-/// 迁移失败：reason 为 None 表示用户取消；leftover 为新目录中未能删除的副本的说明
+/// A missing reason means cancellation. leftover describes any copies that could not be removed.
 #[derive(Debug, PartialEq)]
 struct Failure {
     reason: Option<String>,
@@ -613,7 +617,7 @@ impl Failure {
     }
 }
 
-/// 复制并校验，返回本次新建的目录；失败时已删除本次复制的内容
+/// Copy and verify the files, then return the directories created. On failure, clean up this attempt's copies.
 fn copy_verified(
     from: &Path,
     to: &Path,
@@ -629,13 +633,16 @@ fn copy_verified(
         .map(Path::to_path_buf)
         .collect();
     if let Err(err) = fs::create_dir_all(to) {
-        return Err(Failure::new(format!("无法创建新目录：{err}")).discarding(to, &created));
+        return Err(
+            Failure::new(format!("Could not create the new folder: {err}"))
+                .discarding(to, &created),
+        );
     }
-    // 规范化为带 \\?\ 前缀的绝对路径，支持超过 260 个字符的长路径
+    // Normalize to absolute \\?\ paths to support paths longer than 260 characters.
     let result = from.canonicalize().and_then(|src| {
         copy_tree(&src, &to.canonicalize()?, progress)?;
         if migrate::dir_stats(to, false) != stats {
-            return Err(io::Error::other("复制结果与原目录不一致"));
+            return Err(io::Error::other("The copy differs from the original"));
         }
         Ok(())
     });
@@ -648,8 +655,8 @@ fn copy_verified(
     }
 }
 
-/// 复制、校验、写入指向文件（内容为确认时记下的 pointer，保证与标记第 4 行一致），最后删除原目录。
-/// 返回原目录未能完全删除时的说明
+/// Copy and verify the data, commit the pointer saved on confirmation to match marker line four, and remove the old directory last.
+/// Return a notice if the old directory could not be fully removed.
 fn change(
     base: &Path,
     from: &Path,
@@ -658,7 +665,7 @@ fn change(
     progress: &Progress,
 ) -> Result<Option<String>, Failure> {
     let created = copy_verified(from, to, base, progress)?;
-    // 之后不能再取消；取消标志已设置时按取消处理，保证进度框显示的状态与结果一致
+    // Honor cancellation before committing the new pointer. Once committed, neither progress nor storage can return to the canceled state.
     if progress
         .cancel
         .compare_exchange(0, COMMITTED, Ordering::AcqRel, Ordering::Relaxed)
@@ -667,13 +674,13 @@ fn change(
         return Err(Failure::cancelled().discarding(to, &created));
     }
     if let Err(err) = write_pointer(base, pointer) {
-        let failure = Failure::new(format!("无法写入数据目录设置：{err}"));
+        let failure = Failure::new(format!("Could not write the data folder setting: {err}"));
         return Err(failure.discarding(to, &created));
     }
     Ok(fs::remove_dir_all(from).err().map(|err| err.to_string()))
 }
 
-/// 等待发起更改的旧进程退出，以及 WebView2 的浏览器进程释放 lockfile（它们在主程序退出后才陆续退出）
+/// Wait for the initiating process to exit and for WebView2 to release its lockfile after shutdown.
 #[cfg(windows)]
 fn wait_previous(pid: Option<u32>, from: &Path, progress: &Progress) -> Result<(), Failure> {
     use std::os::windows::fs::OpenOptionsExt;
@@ -682,7 +689,7 @@ fn wait_previous(pid: Option<u32>, from: &Path, progress: &Progress) -> Result<(
         OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE,
     };
 
-    // 打不开说明进程已经退出
+    // Failure to open the process means it has already exited.
     let handle = pid.map_or(std::ptr::null_mut(), |pid| unsafe {
         OpenProcess(PROCESS_SYNCHRONIZE, 0, pid)
     });
@@ -702,8 +709,8 @@ fn wait_previous(pid: Option<u32>, from: &Path, progress: &Progress) -> Result<(
             return Err(Failure::cancelled());
         }
         if !exited {
-            log::warn!("原来的客户端进程 30 秒内没有退出");
-            return Err(Failure::new("客户端未能及时退出"));
+            log::warn!("The old app process did not exit within 30 seconds");
+            return Err(Failure::new("The app did not exit in time"));
         }
     }
     let lockfile = from.join("webview").join("EBWebView").join("lockfile");
@@ -723,8 +730,8 @@ fn wait_previous(pid: Option<u32>, from: &Path, progress: &Progress) -> Result<(
             _ => return Ok(()),
         }
     }
-    log::warn!("WebView2 15 秒内没有释放原数据目录");
-    Err(Failure::new("原数据目录仍被占用"))
+    log::warn!("WebView2 did not release the old data folder within 15 seconds");
+    Err(Failure::new("The previous data folder is still in use"))
 }
 
 #[cfg(not(windows))]
@@ -732,7 +739,7 @@ fn wait_previous(_pid: Option<u32>, _from: &Path, _progress: &Progress) -> Resul
     Ok(())
 }
 
-/// 在后台线程迁移；超过半秒未完成时在主线程显示进度框（此时还没有创建任何窗口）
+/// Migrate in a background thread. If it takes more than half a second, show progress on the main thread before creating the window.
 fn with_progress(
     progress: &Progress,
     work: impl FnOnce() -> Result<Option<String>, Failure> + Send,
@@ -755,38 +762,47 @@ fn with_progress(
         }
         worker
             .join()
-            .unwrap_or_else(|_| Err(Failure::new("迁移线程异常结束")))
+            .unwrap_or_else(|_| Err(Failure::new("The migration thread ended unexpectedly")))
     })
 }
 
 fn run_pending(base: &Path, current: &Path) -> (PathBuf, Option<Notice>) {
     let failed = |failure: Failure, to: &Path| {
         let (title, mut details) = match failure.reason {
-            None => ("已取消更改数据目录", vec![]),
-            Some(reason) => ("更改数据目录失败", vec![format!("原因：{reason}")]),
+            None => ("Data folder change canceled", vec![]),
+            Some(reason) => (
+                "Could not change the data folder",
+                vec![format!("Reason: {reason}")],
+            ),
         };
         details.extend(failure.leftover);
-        let mut rows = vec![("原目录", current)];
+        let mut rows = vec![("Previous folder", current)];
         if !to.as_os_str().is_empty() {
-            rows.push(("新目录", to));
+            rows.push(("New folder", to));
         }
-        let notice = notice("warning", title, "数据仍在原目录。", &rows, details);
+        let notice = notice(
+            "warning",
+            title,
+            "Your data is still in the previous folder.",
+            &rows,
+            details,
+        );
         (current.to_path_buf(), notice)
     };
     let (pending, running) = (base.join(PENDING), base.join(RUNNING));
-    // 先改名再迁移：中途程序意外退出时，下次启动不会重复迁移，而是提示上次未完成
+    // Rename the pending marker first so a crash leaves an interrupted-migration notice instead of retrying the copy.
     if let Err(err) = fs::rename(&pending, &running) {
         let _ = fs::remove_file(&pending);
         return failed(Failure::new(err.to_string()), Path::new(""));
     }
     let text = fs::read_to_string(&running).unwrap_or_default();
-    // 用 split 而不是 lines：第 4 行为空（迁到默认目录）时也要读出来
+    // Use split instead of lines so a blank fourth line is read when migrating to the default folder.
     let mut lines = text.split('\n').map(|line| line.trim_end_matches('\r'));
     let from = PathBuf::from(lines.next().unwrap_or_default());
     let to = PathBuf::from(lines.next().unwrap_or_default());
     let pid = lines.next().and_then(|line| line.trim().parse().ok());
-    // 第 4 行是确认时算好的指向文件内容（空行表示删除）；旧格式没有这一行时现算
-    // 空行只在新目录确实是默认目录时才表示删除；3 行旧格式以换行结尾时 split 也会读出空的第 4 行
+    // Line four contains the pointer computed at confirmation. A blank line removes the pointer. Compute it for legacy records with no fourth line.
+    // A blank fourth line only means deletion for the default folder. An old three-line marker may also end in a newline.
     let pointer = match lines.next() {
         Some(line) if !line.is_empty() || same_path(&to, &default_dir(base)) => {
             (!line.is_empty()).then(|| line.to_string())
@@ -797,7 +813,7 @@ fn run_pending(base: &Path, current: &Path) -> (PathBuf, Option<Notice>) {
         || to.as_os_str().is_empty()
         || files::normalize(&from) != files::normalize(current)
     {
-        Err(Failure::new("数据目录在确认更改后发生了变化"))
+        Err(Failure::new("The data folder changed after confirmation"))
     } else {
         let progress = Progress::default();
         with_progress(&progress, || {
@@ -808,16 +824,22 @@ fn run_pending(base: &Path, current: &Path) -> (PathBuf, Option<Notice>) {
     let _ = fs::remove_file(&running);
     match result {
         Ok(None) => {
-            let notice = notice("success", "数据目录已更改", "数据目录已更改", &[], vec![]);
+            let notice = notice(
+                "success",
+                "Data folder changed",
+                "Data folder changed",
+                &[],
+                vec![],
+            );
             (to, notice)
         }
         Ok(Some(detail)) => {
-            log::warn!("原数据目录未能完全删除：{detail}");
+            log::warn!("Could not fully remove the previous data folder: {detail}");
             let notice = notice(
                 "warning",
-                "数据目录已更改",
-                "原目录未能清理完成，可以手动删除。",
-                &[("新目录", &to), ("原目录", &from)],
+                "Data folder changed",
+                "The old folder could not be fully cleared. You can remove it manually.",
+                &[("New folder", &to), ("Previous folder", &from)],
                 vec![],
             );
             (to, notice)
@@ -826,26 +848,26 @@ fn run_pending(base: &Path, current: &Path) -> (PathBuf, Option<Notice>) {
     }
 }
 
-/// 上次迁移中途意外退出时的提示。写指向文件是最后一步：启动时读到的指向文件原始内容（询问“改用默认目录”之前记下）
-/// 与标记第 4 行完全相同，才说明已经写好；不能按路径推断，同名换盘、省略盘符时都无法区分原目录和新目录
+/// An interrupted-migration notice checks whether the final pointer write completed. Use the original pointer from before asking about fallback.
+/// Compare its raw content with line four. Paths alone cannot distinguish same-name folders on different drives or drive-relative paths.
 fn interrupted(
     base: &Path,
     dir: &Path,
     pointer: &io::Result<Option<String>>,
     text: &str,
 ) -> Option<Notice> {
-    // 用 split 而不是 lines：第 4 行为空（迁到默认目录）时也要读出来，与没有第 4 行的旧格式区分
+    // Use split instead of lines to distinguish a blank fourth line from a legacy marker without one.
     let mut lines = text.split('\n').map(|line| line.trim_end_matches('\r'));
     let from = Path::new(lines.next().unwrap_or_default());
     let to = Path::new(lines.next().unwrap_or_default());
     let expected = lines.nth(1);
-    let rows = [("原目录", from), ("新目录", to)];
-    let title = "上次更改数据目录未完成";
+    let rows = [("Previous folder", from), ("New folder", to)];
+    let title = "The last data folder change did not finish";
     let (Some(expected), Ok(raw)) = (expected, pointer) else {
         return notice(
             "warning",
             title,
-            "无法确定是否已复制完成。请比较两个目录中的文件，确认新目录完整后再删除原目录。",
+            "The app could not verify that all files were copied. Compare the folders and verify the new one before deleting the old one.",
             &rows,
             vec![],
         );
@@ -858,12 +880,12 @@ fn interrupted(
         return notice(
             "warning",
             title,
-            "数据仍在原目录，新目录可以删除。",
+            "Your data is still in the previous folder. You can remove the new folder.",
             &rows,
             vec![],
         );
     }
-    // 已写好：本次实际用上了指向文件记录的目录，才能提示原目录可以删除（唯一的入口）
+    // If the pointer was committed and the app is using that directory, the old directory can be removed.
     let recorded = match raw {
         None => default_dir(base),
         Some(line) => parse_pointer(base, line),
@@ -871,8 +893,8 @@ fn interrupted(
     if same_path(dir, &recorded) {
         return notice(
             "warning",
-            "数据目录已更改",
-            "已切换到新目录，原目录可以删除。",
+            "Data folder changed",
+            "The app switched to the new folder. You can remove the previous folder.",
             &rows,
             vec![],
         );
@@ -880,24 +902,24 @@ fn interrupted(
     notice(
         "warning",
         title,
-        "数据已复制到新目录，但新目录现在无法访问。请勿删除原目录。",
+        "The data was copied to the new folder, but that folder cannot be accessed. Keep the previous folder.",
         &rows,
         vec![],
     )
 }
 
-/// 指向的目录无法使用时的选择
+/// Options when the referenced folder is unavailable.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Choice {
     Retry,
-    /// 删除指向文件，改用默认目录
+    /// Delete the pointer and use the default data folder.
     UseDefault,
-    /// 无法弹出对话框时：本次使用默认目录，指向文件保持不动
+    /// If the dialog cannot open, use the default for this session and keep the pointer.
     Skip,
     Exit,
 }
 
-/// 迁移期间独占打开锁文件，关闭时自动删除
+/// Open the migration lock exclusively. It is deleted when closed.
 fn lock(base: &Path) -> io::Result<fs::File> {
     let mut opts = fs::OpenOptions::new();
     opts.write(true).create(true);
@@ -910,24 +932,24 @@ fn lock(base: &Path) -> io::Result<fs::File> {
     opts.open(base.join(LOCK))
 }
 
-/// 确定数据目录，有待迁移的更改时先完成迁移。指向的目录无法使用时由 ask 询问用户
+/// Resolve the data folder after completing pending migrations. Call ask when the referenced location is unusable.
 fn startup(
     base: &Path,
     dirs: &SystemDirs,
     ask: &mut dyn FnMut(&Problem) -> Choice,
 ) -> (PathBuf, Vec<Notice>) {
-    // 询问中可能删除指向文件，先记下原始内容供判断上次中断的迁移
+    // Read the original pointer before prompting, since the user may choose to delete it and interrupted migration still needs its content.
     let pointer = read_pointer(base);
     let default = default_dir(base);
     let mut notices = Vec::new();
-    // 原来指向的目录，改用默认目录后写进提示，方便用户找回
+    // Include the previous path in the notice so the user can recover their data.
     let recorded = match &pointer {
         Ok(Some(line)) => parse_pointer(base, line),
         _ => PathBuf::new(),
     };
     let rows: Vec<(&str, &Path)> = [
-        ("原数据目录", recorded.as_path()),
-        ("默认目录", default.as_path()),
+        ("Previous data folder", recorded.as_path()),
+        ("Default folder", default.as_path()),
     ]
     .into_iter()
     .filter(|(_, path)| !path.as_os_str().is_empty())
@@ -941,8 +963,8 @@ fn startup(
                     let _ = fs::remove_file(base.join(POINTER));
                     notices.extend(notice(
                         "warning",
-                        "已改用默认数据目录",
-                        "原目录中的图片和设置不会转移。",
+                        "Switched to the default data folder",
+                        "Images and settings will stay in the previous folder.",
                         &rows,
                         vec![],
                     ));
@@ -951,12 +973,12 @@ fn startup(
                 Choice::Skip => {
                     notices.extend(notice(
                         "warning",
-                        "本次使用默认数据目录",
+                        "Using the default data folder for this session",
                         match problem {
                             Problem::Missing(_) => {
-                                "找不到原数据目录，本次使用默认目录。重新连接存储设备后，重启即可恢复。"
+                                "The old data folder could not be found. The app is using the default folder. Reconnect the drive and restart to restore access."
                             }
-                            Problem::Invalid { .. } => "原数据目录设置无效，本次使用默认目录。",
+                            Problem::Invalid { .. } => "The previous data folder setting is invalid. The app is using the default folder for this session.",
                         },
                         &rows,
                         vec![],
@@ -972,16 +994,18 @@ fn startup(
         return (dir, notices);
     }
     match lock(base) {
-        // ERROR_SHARING_VIOLATION：同时启动的另一个实例正在迁移并显示进度，本实例直接退出
+        // ERROR_SHARING_VIOLATION means another instance is already migrating and showing progress. Exit this instance.
         Err(err) if err.raw_os_error() == Some(32) => std::process::exit(0),
         Err(err) => {
             let _ = fs::remove_file(base.join(PENDING));
             notices.extend(notice(
                 "warning",
-                "更改数据目录失败",
-                "数据仍在原目录。",
-                &[("原目录", &dir)],
-                vec![format!("原因：无法写入安装目录（{err}）")],
+                "Could not change the data folder",
+                "Your data is still in the previous folder.",
+                &[("Previous folder", &dir)],
+                vec![format!(
+                    "Reason: The installation folder is not writable ({err})"
+                )],
             ));
         }
         Ok(_lock) => {
@@ -999,7 +1023,7 @@ fn startup(
     (dir, notices)
 }
 
-/// 启动时最先调用
+/// Run first during startup.
 pub fn prepare() {
     let Ok(base) = base_dir() else {
         return;
@@ -1021,12 +1045,12 @@ pub fn prepare() {
     *NOTICES.lock().unwrap_or_else(|err| err.into_inner()) = notices;
 }
 
-/// 启动后记入日志（prepare 时日志尚未初始化）
+/// Log after startup since prepare runs before logging is initialized.
 pub fn log_notice() {
     for notice in NOTICES.lock().unwrap_or_else(|err| err.into_inner()).iter() {
         if notice.kind == "warning" {
             log::warn!(
-                "{}：{} {}",
+                "{}: {} {}",
                 notice.title,
                 notice.message,
                 notice.details.join(" ")
@@ -1038,11 +1062,11 @@ pub fn log_notice() {
 #[derive(Serialize)]
 pub struct Startup {
     notices: Vec<Notice>,
-    /// 数据目录不是默认位置：存储不可用时前端只建议更改数据目录，不建议重装
+    /// When a custom data folder is unavailable, suggest choosing a new location rather than reinstalling.
     custom: bool,
 }
 
-/// 启动时确定数据目录的提示，只返回一次
+/// Startup data folder notice, returned once.
 #[tauri::command]
 pub fn data_dir_notice() -> Startup {
     Startup {
@@ -1051,7 +1075,7 @@ pub fn data_dir_notice() -> Startup {
     }
 }
 
-/// 已选择、待确认的新数据目录，前端无法指定其他目录
+/// Selected and unconfirmed target. The frontend cannot pass a different folder when confirming.
 #[derive(Default)]
 pub struct PickedDir(Mutex<Option<PathBuf>>);
 
@@ -1062,11 +1086,11 @@ pub struct DataDirChange {
     to: String,
     files: u64,
     bytes: u64,
-    /// 不能使用所选目录的原因
+    /// Why the selected directory cannot be used.
     blocked: Option<String>,
 }
 
-/// 弹出目录选择框选择新数据目录，校验通过后返回原目录、新目录与数据大小；用户取消时返回 None
+/// Pick and validate a destination, then return both paths and the data size. Canceling returns None.
 #[tauri::command]
 pub async fn data_dir_pick(
     window: WebviewWindow,
@@ -1077,13 +1101,14 @@ pub async fn data_dir_pick(
         .lock()
         .unwrap_or_else(|err| err.into_inner())
         .take();
-    let base = base_dir().map_err(|err| format!("无法定位安装目录：{err}"))?;
-    let from = current().map_err(|err| format!("无法定位数据目录：{err}"))?;
+    let base =
+        base_dir().map_err(|err| format!("Could not locate the installation folder: {err}"))?;
+    let from = current().map_err(|err| format!("Could not locate the data folder: {err}"))?;
     let dirs = files::system_dirs(window.app_handle());
     let start = from.parent().map(Path::to_path_buf);
     let chosen = tauri::async_runtime::spawn_blocking(move || files::pick_folder(window, start))
         .await
-        .map_err(|err| format!("目录选择框异常结束：{err}"))??;
+        .map_err(|err| format!("The folder picker closed unexpectedly: {err}"))??;
     let Some(to) = chosen else {
         return Ok(None);
     };
@@ -1106,7 +1131,7 @@ pub async fn data_dir_pick(
     }))
 }
 
-/// 确认更改：记下待迁移的新目录并重启，由下次启动完成迁移
+/// Record the pending change and restart to migrate on the next launch.
 #[tauri::command]
 pub async fn data_dir_change(app: AppHandle, picked: State<'_, PickedDir>) -> Result<(), String> {
     let to = picked
@@ -1114,9 +1139,10 @@ pub async fn data_dir_change(app: AppHandle, picked: State<'_, PickedDir>) -> Re
         .lock()
         .unwrap_or_else(|err| err.into_inner())
         .take()
-        .ok_or("没有待确认的新数据目录，请重新选择。")?;
-    let base = base_dir().map_err(|err| format!("无法定位安装目录：{err}"))?;
-    let from = current().map_err(|err| format!("无法定位数据目录：{err}"))?;
+        .ok_or("No new data folder is pending. Select it again.")?;
+    let base =
+        base_dir().map_err(|err| format!("Could not locate the installation folder: {err}"))?;
+    let from = current().map_err(|err| format!("Could not locate the data folder: {err}"))?;
     let dirs = files::system_dirs(&app);
     tokio::task::block_in_place(|| {
         check_target(&to, &from, &base, &dirs)?;
@@ -1128,14 +1154,14 @@ pub async fn data_dir_change(app: AppHandle, picked: State<'_, PickedDir>) -> Re
             pointer_text(&base, &to, removable_base(&base)).unwrap_or_default()
         );
         write_atomic(&base.join(PENDING), &text)
-            .map_err(|err| format!("无法开始更改数据目录，请确认安装目录可以写入后重试。（{err}）"))
+            .map_err(|err| format!("Could not start moving the data folder. Check write access to the installation folder and try again. ({err})"))
     })?;
-    // 触发正常退出流程（单实例锁、未完成的保存等在 Exit 事件中清理），随后启动新进程
+    // Request a normal exit so the Exit handler releases the instance lock and finishes saving, then start the new process.
     app.request_restart();
     Ok(())
 }
 
-/// 启动时（还没有窗口）使用的系统 TaskDialog
+/// Native TaskDialog used before creating the main window.
 #[cfg(windows)]
 mod dialog {
     use std::path::Path;
@@ -1178,8 +1204,8 @@ mod dialog {
         *mut windows_sys::core::BOOL,
     ) -> HRESULT;
 
-    /// TaskDialogIndirect 只在 6.0 版通用控件中提供（应用的清单已声明），动态查找：
-    /// 静态导入时，没有清单的程序（例如单元测试）会因找不到入口点而无法启动
+    /// Load TaskDialogIndirect dynamically. It requires common controls v6, which the application manifest enables.
+    /// A static import would prevent programs without the manifest, such as test binaries, from starting.
     fn task_dialog() -> Option<TaskDialogIndirect> {
         let proc = unsafe {
             let lib = LoadLibraryW(wide("comctl32.dll").as_ptr());
@@ -1188,7 +1214,7 @@ mod dialog {
             }
             GetProcAddress(lib, c"TaskDialogIndirect".as_ptr().cast())
         }?;
-        // 窗口尚未创建，tao 还没设置 DPI 感知；先设置，避免对话框在高 DPI 屏幕上模糊
+        // Set DPI awareness before tao creates the window so the startup dialog stays sharp on high-DPI displays.
         unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
         Some(unsafe {
             std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogIndirect>(proc)
@@ -1216,7 +1242,7 @@ mod dialog {
     ) -> HRESULT {
         let progress = unsafe { &*(data as *const Progress) };
         match msg as i32 {
-            // 进度按千分比显示
+            // Report progress on a scale of 0 to 1,000.
             TDN_CREATED => unsafe {
                 SendMessageW(hwnd, TDM_SET_PROGRESS_BAR_RANGE as u32, 0, 1000 << 16);
             },
@@ -1239,7 +1265,7 @@ mod dialog {
                 let permille = (done.min(total) * 1000 / total) as usize;
                 unsafe { SendMessageW(hwnd, TDM_SET_PROGRESS_BAR_POS as u32, permille, 0) };
                 let text = format!(
-                    "已复制 {} / {}（{}%）",
+                    "Copied {} of {} ({}%)",
                     size(done),
                     size(total),
                     permille / 10
@@ -1250,14 +1276,14 @@ mod dialog {
                 if progress.finished.load(Ordering::Acquire) {
                     return S_OK;
                 }
-                // 已开始切换时不能再取消；否则等迁移线程删除已复制的内容，结束后再关闭
+                // Once committing, ignore cancellation. Otherwise wait for the worker to remove partial copies before closing.
                 unsafe { SendMessageW(hwnd, TDM_ENABLE_BUTTON as u32, IDCANCEL as usize, 0) };
                 if progress
                     .cancel
                     .compare_exchange(0, 1, Ordering::AcqRel, Ordering::Relaxed)
                     .is_ok()
                 {
-                    set_content(hwnd, "正在取消…");
+                    set_content(hwnd, "Canceling…");
                 }
                 return S_FALSE;
             }
@@ -1271,9 +1297,9 @@ mod dialog {
             return;
         };
         let title = wide(TITLE);
-        let heading = wide("正在更改数据目录");
-        let content = wide("正在准备…");
-        let footer = wide("完成后自动打开。");
+        let heading = wide("Moving data folder");
+        let content = wide("Preparing…");
+        let footer = wide("The app opens when the move is complete.");
         let config = TASKDIALOGCONFIG {
             cbSize: size_of::<TASKDIALOGCONFIG>() as u32,
             dwFlags: TDF_SHOW_PROGRESS_BAR | TDF_CALLBACK_TIMER,
@@ -1295,11 +1321,11 @@ mod dialog {
             )
         };
         if result != S_OK {
-            eprintln!("[data-dir] 无法显示进度框：0x{result:08X}");
+            eprintln!("[data-dir] Could not show the progress dialog: 0x{result:08X}");
         }
     }
 
-    /// 显示带自定义按钮的提示，返回所点按钮的序号（从 0 开始）；关闭对话框时返回 None
+    /// Return the zero-based index of a custom button, or None if the dialog is closed.
     fn choose(heading: &str, content: &str, footer: &str, buttons: &[&str]) -> Option<usize> {
         let task_dialog = task_dialog()?;
         let (title, heading, content, footer) =
@@ -1342,22 +1368,22 @@ mod dialog {
             .filter(|idx| *idx < buttons.len())
     }
 
-    /// 指向的目录无法使用：重试、改用默认目录（再确认一次）或退出
+    /// For an unavailable data folder, offer retry, a confirmed switch to the default, or exit.
     pub fn ask(problem: &Problem, default: &Path) -> Choice {
         let (heading, content, footer) = match problem {
             Problem::Missing(dir) => (
-                "找不到数据目录",
-                "存储设备可能未连接。".to_string(),
-                format!("数据目录：{}", dir.display()),
+                "Data folder not found",
+                "The storage device may be disconnected.".to_string(),
+                format!("Data folder: {}", dir.display()),
             ),
             Problem::Invalid {
                 reason,
                 label,
                 path,
             } => (
-                "数据目录设置无效",
+                "Invalid data folder setting",
                 reason.clone(),
-                format!("{label}：{}", path.display()),
+                format!("{label}: {}", path.display()),
             ),
         };
         loop {
@@ -1365,16 +1391,16 @@ mod dialog {
                 heading,
                 &content,
                 &footer,
-                &["重试", "改用默认目录", "退出"],
+                &["Retry", "Use default folder", "Exit"],
             ) {
-                // 无法显示对话框：本次使用默认目录，指向文件不动
+                // If the dialog cannot open, use the default for this session and keep the pointer.
                 None if task_dialog().is_none() => return Choice::Skip,
                 Some(0) => return Choice::Retry,
                 Some(1) => {
                     let old = match problem {
                         Problem::Missing(dir) => Some(dir),
                         Problem::Invalid {
-                            label: "数据目录",
+                            label: "Data folder",
                             path,
                             ..
                         } => Some(path),
@@ -1382,17 +1408,17 @@ mod dialog {
                     };
                     let footer = match old {
                         Some(old) => format!(
-                            "原数据目录：{}\n默认目录：{}",
+                            "Previous data folder: {}\nDefault folder: {}",
                             old.display(),
                             default.display()
                         ),
-                        None => format!("默认目录：{}", default.display()),
+                        None => format!("Default folder: {}", default.display()),
                     };
                     let confirm = choose(
-                        "改用默认目录？",
-                        "原目录中的图片和设置不会转移。",
+                        "Use the default folder?",
+                        "Images and settings will stay in the previous folder.",
                         &footer,
-                        &["改用默认目录", "返回"],
+                        &["Use default folder", "Back"],
                     );
                     if confirm == Some(0) {
                         return Choice::UseDefault;
@@ -1444,11 +1470,11 @@ mod tests {
         )
         .unwrap();
         assert_eq!(resolve(base, &none()), Ok(other.clone()));
-        // 指向的目录不存在
+        // Referenced folder is missing.
         let missing = other.join("missing");
         fs::write(base.join(POINTER), missing.display().to_string()).unwrap();
         assert_eq!(resolve(base, &none()), Err(Problem::Missing(missing)));
-        // 损坏（相对路径、空文件、乱码）
+        // Damaged pointer: relative path, empty file, or invalid encoding.
         for text in ["relative\\dir", "", "\u{fffd}\u{fffd}"] {
             fs::write(base.join(POINTER), text).unwrap();
             assert!(
@@ -1461,7 +1487,7 @@ mod tests {
             resolve(base, &none()),
             Err(Problem::Invalid { .. })
         ));
-        // 指向安装目录中的其他位置、或云同步文件夹：不合规
+        // Targets inside the installation or a cloud sync folder are disallowed.
         let inside = base.join("inside");
         fs::create_dir_all(&inside).unwrap();
         fs::write(base.join(POINTER), inside.display().to_string()).unwrap();
@@ -1478,12 +1504,12 @@ mod tests {
         );
     }
 
-    /// 与安装目录同盘时指向文件省略盘符，读取时补上安装目录的盘符
+    /// For a same-drive target, resolve a pointer without a drive letter using the installation drive.
     #[cfg(windows)]
     #[test]
     fn pointer_omits_drive_on_same_disk() {
         let base = Path::new(r"E:\Apps\GIP");
-        // 可移动设备：与安装目录同盘时省略盘符
+        // Omit the drive letter for a removable installation and same-drive data.
         assert_eq!(
             pointer_text(base, Path::new(r"E:\GIP 数据"), true).as_deref(),
             Some(r"\GIP 数据")
@@ -1492,14 +1518,14 @@ mod tests {
             pointer_text(base, Path::new(r"D:\GIP 数据"), true).as_deref(),
             Some(r"D:\GIP 数据")
         );
-        // 普通安装：一律写完整路径
+        // Store a full path for a regular installation.
         assert_eq!(
             pointer_text(base, Path::new(r"E:\GIP 数据"), false).as_deref(),
             Some(r"E:\GIP 数据")
         );
         assert_eq!(pointer_text(base, &default_dir(base), true), None);
         assert_eq!(pointer_text(base, &default_dir(base), false), None);
-        // 读取时继续兼容省略盘符的写法
+        // Continue to support pointers without a drive letter when reading.
         assert_eq!(
             parse_pointer(Path::new(r"F:\Apps\GIP"), r"\GIP 数据"),
             PathBuf::from(r"F:\GIP 数据")
@@ -1512,7 +1538,7 @@ mod tests {
             parse_pointer(base, r"\\server\share"),
             PathBuf::from(r"\\server\share")
         );
-        // 实际读写一遍（临时目录与测试用的安装目录在同一个盘）
+        // Round-trip the pointer using a temporary directory on the test installation drive.
         let (root, _) = base_with_data();
         let new = root.path().with_extension("同盘");
         fs::create_dir_all(&new).unwrap();
@@ -1527,7 +1553,7 @@ mod tests {
         fs::remove_dir(&new).unwrap();
     }
 
-    /// C、D 盘（存在时）通常是固定磁盘，判为不可移动
+    /// Treat the usual fixed C: and D: drives as non-removable when present.
     #[cfg(windows)]
     #[test]
     fn local_disks_are_not_removable() {
@@ -1536,7 +1562,7 @@ mod tests {
                 assert!(!is_removable_drive(letter), "{}:", letter as char);
             }
         }
-        // 不存在的盘符查询失败，按不可移动处理
+        // Treat a nonexistent drive as non-removable if its query fails.
         if !Path::new("Q:\\").exists() {
             assert!(!is_removable_drive(b'Q'));
         }
@@ -1582,7 +1608,7 @@ mod tests {
         );
         assert_eq!(
             check_target(&new.join("a.txt"), &data, base, &none()).unwrap_err(),
-            "请选择一个文件夹。"
+            "Choose a folder."
         );
         assert!(check_target(Path::new("relative"), &data, base, &none()).is_err());
         assert_eq!(check_target(&data, &data, base, &none()).unwrap_err(), SAME);
@@ -1592,7 +1618,7 @@ mod tests {
                 NESTED
             );
         }
-        // 安装目录及其中除默认数据目录外的位置
+        // Reject the installation directory and everything under it except the default data folder.
         let other = outside.path().join("cur");
         fs::create_dir_all(&other).unwrap();
         assert_eq!(
@@ -1603,7 +1629,7 @@ mod tests {
             check_target(&base.join("other"), &other, base, &none()).unwrap_err(),
             IN_INSTALL
         );
-        // 当前在其他位置时可以改回默认位置（为空或不存在）
+        // Switching back to an empty or absent default folder is allowed from a custom location.
         fs::remove_dir_all(&data).unwrap();
         assert_eq!(check_target(&data, &other, base, &none()), Ok(()));
     }
@@ -1680,7 +1706,7 @@ mod tests {
         assert_eq!(progress.done.load(Ordering::Relaxed), 5);
         assert_eq!(progress.cancel.load(Ordering::Relaxed), COMMITTED);
         assert_eq!(resolve(base, &none()), Ok(new.clone()));
-        // 改回默认位置时删除指向文件
+        // Remove the pointer when switching to the default data folder.
         assert_eq!(
             change(base, &new, &data, None, &Progress::default()),
             Ok(None)
@@ -1691,7 +1717,7 @@ mod tests {
         assert_eq!(fs::read(data.join("data.db")).unwrap(), b"db");
     }
 
-    /// 只读文件也能写入磁盘，复制后仍为只读
+    /// Flush read-only files and preserve their read-only attribute after copying.
     #[test]
     fn syncs_readonly_files() {
         let dir = tempfile::tempdir().unwrap();
@@ -1707,7 +1733,7 @@ mod tests {
         perms.set_readonly(false);
         fs::set_permissions(&path, perms).unwrap();
         assert!(sync_file(&dir.path().join("missing")).is_err());
-        // 写指向文件：落盘后改名，不留临时文件
+        // Flush the pointer before renaming it and leave no temporary file.
         write_atomic(&dir.path().join("p"), "abc").unwrap();
         assert_eq!(fs::read_to_string(dir.path().join("p")).unwrap(), "abc");
         assert!(!dir.path().join("p.tmp").exists());
@@ -1736,7 +1762,7 @@ mod tests {
     fn cancel_discards_copy_and_keeps_old() {
         let (root, data) = base_with_data();
         let outside = tempfile::tempdir().unwrap();
-        // 已存在的空目录只清空，不删除
+        // Clear the contents of a preexisting empty folder without deleting it.
         let progress = Progress::default();
         progress.cancel.store(1, Ordering::Relaxed);
         let err = change(root.path(), &data, outside.path(), Some("x"), &progress).unwrap_err();
@@ -1745,7 +1771,7 @@ mod tests {
         assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
         assert!(data.join("images").join("ab").join("x.png").exists());
         assert!(!root.path().join(POINTER).exists());
-        // 本次新建的多层目录全部删除，原本就有的上级保留
+        // Remove newly created parent folders up to the first preexisting parent.
         let progress = Progress::default();
         progress.cancel.store(1, Ordering::Relaxed);
         let deep = outside.path().join("a").join("b").join("新数据");
@@ -1757,7 +1783,7 @@ mod tests {
         assert!(outside.path().is_dir());
     }
 
-    /// 某个文件被独占打开无法读取：删除已复制的内容，原目录和指向文件保持不动
+    /// If a source file is held exclusively, remove partial copies and leave the source and pointer untouched.
     #[cfg(windows)]
     #[test]
     fn copy_failure_keeps_old_data() {
@@ -1789,20 +1815,20 @@ mod tests {
         assert!(data.exists());
     }
 
-    /// 等待旧进程时取消、旧进程不存在时直接继续
+    /// Cancel while waiting for the old process. Continue immediately if it is already gone.
     #[cfg(windows)]
     #[test]
     fn wait_previous_honors_cancel() {
         let dir = tempfile::tempdir().unwrap();
         let progress = Progress::default();
         assert_eq!(wait_previous(None, dir.path(), &progress), Ok(()));
-        // 当前进程不会退出：取消后立即返回
+        // The current process is still running, so cancellation must return immediately.
         progress.cancel.store(1, Ordering::Relaxed);
         assert_eq!(
             wait_previous(Some(std::process::id()), dir.path(), &progress),
             Err(Failure::cancelled())
         );
-        // lockfile 被占用且已取消
+        // The lockfile is in use and the operation has been canceled.
         use std::os::windows::fs::OpenOptionsExt;
         let lockfile = dir.path().join("webview").join("EBWebView");
         fs::create_dir_all(&lockfile).unwrap();
@@ -1824,7 +1850,7 @@ mod tests {
         );
     }
 
-    /// 上次迁移中途意外退出：按启动时指向文件的原始内容判断是否已完成，不重复迁移，标记清理
+    /// On an interrupted migration, inspect the original pointer to determine whether the move committed, then clear the marker without recopying.
     #[test]
     fn startup_reports_interrupted_migration() {
         let (root, data) = base_with_data();
@@ -1837,28 +1863,28 @@ mod tests {
             new.display(),
             pointer_text(base, &new, false).unwrap()
         );
-        let mut never = |_: &Problem| -> Choice { panic!("不应询问") };
+        let mut never = |_: &Problem| -> Choice { panic!("Unexpected confirmation") };
 
-        // 指向文件还没写：副本可以删除
+        // If the pointer was never written, the copy can be removed.
         fs::write(base.join(RUNNING), &running).unwrap();
         let (dir, notices) = startup(base, &none(), &mut never);
         let notice = notices.into_iter().last();
         assert_eq!(dir, data);
-        assert!(all_text(&notice.unwrap()).contains("可以删除"));
+        assert!(all_text(&notice.unwrap()).contains("You can remove"));
         assert!(!base.join(RUNNING).exists());
 
-        // 指向文件已写好、新目录可用：迁移已完成
+        // A committed pointer to an accessible destination indicates a completed migration.
         fs::create_dir_all(&new).unwrap();
         write_pointer(base, pointer_text(base, &new, false).as_deref()).unwrap();
         fs::write(base.join(RUNNING), &running).unwrap();
         let (dir, notices) = startup(base, &none(), &mut never);
         let notice = notices.into_iter().last();
         assert_eq!(dir, new);
-        assert!(all_text(&notice.unwrap()).contains("已切换到新目录"));
+        assert!(all_text(&notice.unwrap()).contains("switched to the new folder"));
         assert!(data.join("data.db").exists());
         assert!(!base.join(RUNNING).exists() && !base.join(LOCK).exists());
 
-        // 指向文件已写好但新目录无法访问：用户选择改用默认目录后，仍按原始内容判断为已完成，不能提示删除
+        // If the committed destination is inaccessible, still use the original pointer to detect completion after fallback. Keep the old folder.
         fs::remove_dir(&new).unwrap();
         fs::write(base.join(RUNNING), &running).unwrap();
         let mut asked = 0;
@@ -1872,7 +1898,7 @@ mod tests {
             }
         };
         let (dir, notices) = startup(base, &none(), &mut use_default);
-        assert_eq!(notices[0].title, "已改用默认数据目录");
+        assert_eq!(notices[0].title, "Switched to the default data folder");
         assert_eq!(notices[0].paths[0].1, new.display().to_string());
         let notice = notices.into_iter().last();
         assert_eq!(asked, 2);
@@ -1880,7 +1906,7 @@ mod tests {
         assert!(!base.join(POINTER).exists());
         let msg = all_text(&notice.unwrap());
         assert!(
-            msg.contains("无法访问") && !msg.contains("可以删除"),
+            msg.contains("cannot be accessed") && !msg.contains("You can remove"),
             "{msg}"
         );
     }
@@ -1890,57 +1916,57 @@ mod tests {
         all_text(&interrupted(base, Path::new(dir), &pointer, marker).unwrap())
     }
 
-    /// 是否已写好只看指向文件原文与标记第 4 行是否完全相同
+    /// Compare the raw pointer with the exact fourth marker line to detect completion.
     #[test]
     fn interrupted_compares_pointer_text() {
-        // 同名换盘，原指向文件记录完整路径，复制中途崩溃
+        // Copy interrupted during a move to a different drive with the same folder name. The old pointer stores a full path.
         let base = Path::new(r"C:\Apps\GIP");
         let marker = "D:\\GIP 数据\nE:\\GIP 数据\n1\nE:\\GIP 数据";
         let msg = interrupted_text(base, r"D:\GIP 数据", Some(r"D:\GIP 数据"), marker);
         assert!(
-            msg.contains("数据仍在原目录") && !msg.contains("已切换到新目录"),
+            msg.contains("data is still in the previous folder") && !msg.contains("switched to the new folder"),
             "{msg}"
         );
         let msg = interrupted_text(base, r"E:\GIP 数据", Some(r"E:\GIP 数据"), marker);
-        assert!(msg.contains("已切换到新目录"), "{msg}");
+        assert!(msg.contains("switched to the new folder"), "{msg}");
 
-        // 同名换盘，原目录与安装目录同盘、指向文件省略盘符，复制中途崩溃
+        // The old folder is on the installation drive and its pointer omits the drive letter when the copy is interrupted.
         let base = Path::new(r"D:\Apps\GIP");
         let msg = interrupted_text(base, r"D:\GIP 数据", Some(r"\GIP 数据"), marker);
         assert!(
-            msg.contains("数据仍在原目录") && !msg.contains("已切换到新目录"),
+            msg.contains("data is still in the previous folder") && !msg.contains("switched to the new folder"),
             "{msg}"
         );
 
-        // U 盘：迁移时是 E:，指向文件省略盘符；完成后再启动时 U 盘变成 F:
+        // A removable drive is E: during migration and F: after restarting. The pointer omits the drive letter.
         let marker = "E:\\old\nE:\\GIP 数据\n1\n\\GIP 数据";
         let base = Path::new(r"F:\Apps\GIP");
         let msg = interrupted_text(base, r"F:\GIP 数据", Some(r"\GIP 数据"), marker);
-        assert!(msg.contains("已切换到新目录"), "{msg}");
-        // 已写好但这次没用上新目录（例如选了改用默认目录）：不能提示删除原目录
+        assert!(msg.contains("switched to the new folder"), "{msg}");
+        // If the app falls back to the default after a move, keep the old folder even though the new pointer was saved.
         let msg = interrupted_text(base, r"F:\Apps\GIP\data", Some(r"\GIP 数据"), marker);
         assert!(
-            msg.contains("无法访问") && !msg.contains("可以删除"),
+            msg.contains("cannot be accessed") && !msg.contains("You can remove"),
             "{msg}"
         );
 
-        // 迁到默认目录：完成后指向文件已删除；未完成时指向文件仍是原目录
+        // Migrating to the default removes the pointer on success. An unfinished move still points to the old folder.
         let default = default_dir(base).display().to_string();
         let marker = "F:\\old\n".to_string() + &default + "\n1\n";
         let msg = interrupted_text(base, &default, None, &marker);
-        assert!(msg.contains("已切换到新目录"), "{msg}");
+        assert!(msg.contains("switched to the new folder"), "{msg}");
         let msg = interrupted_text(base, r"F:\old", Some(r"\old"), &marker);
-        assert!(msg.contains("数据仍在原目录"), "{msg}");
+        assert!(msg.contains("data is still in the previous folder"), "{msg}");
 
-        // 旧格式（没有第 4 行）和指向文件读取失败：无法确定
+        // A legacy marker without a fourth line and an unreadable pointer are inconclusive.
         let msg = interrupted_text(base, r"F:\old", Some(r"\old"), "F:\\old\nE:\\new\n1");
-        assert!(msg.contains("无法确定"), "{msg}");
+        assert!(msg.contains("could not verify"), "{msg}");
         let failed: io::Result<Option<String>> = Err(io::Error::other("x"));
         let notice = interrupted(base, Path::new(r"F:\old"), &failed, &marker).unwrap();
-        assert!(all_text(&notice).contains("无法确定"));
+        assert!(all_text(&notice).contains("could not verify"));
     }
 
-    /// 指向文件读取失败时，提示中不显示空的原数据目录
+    /// When the pointer cannot be read, leave the unknown original path out of the notice.
     #[test]
     fn startup_hides_empty_recorded_dir() {
         let (root, data) = base_with_data();
@@ -1949,10 +1975,10 @@ mod tests {
         let (dir, notices) = startup(base, &none(), &mut |_: &Problem| Choice::Skip);
         assert_eq!(dir, data);
         assert_eq!(notices[0].paths.len(), 1);
-        assert_eq!(notices[0].paths[0].0, "默认目录");
+        assert_eq!(notices[0].paths[0].0, "Default folder");
     }
 
-    /// 指向的目录无法使用时：Skip 本次用默认目录但保留指向文件
+    /// Skip uses the default for this session and keeps the pointer.
     #[test]
     fn startup_skip_keeps_pointer() {
         let (root, data) = base_with_data();
@@ -1965,11 +1991,11 @@ mod tests {
         let (dir, notices) = startup(base, &none(), &mut |_: &Problem| Choice::Skip);
         assert_eq!(dir, data);
         assert_eq!(notices.len(), 1);
-        assert_eq!(notices[0].title, "本次使用默认数据目录");
+        assert_eq!(notices[0].title, "Using the default data folder for this session");
         assert!(base.join(POINTER).exists());
     }
 
-    /// 3 行旧格式以换行结尾：空的第 4 行不能当作删除指向文件，迁移后指向文件必须指向新目录
+    /// A trailing newline in a legacy three-line marker cannot indicate deletion. The new pointer must name the new directory.
     #[test]
     fn run_pending_old_marker_with_trailing_newline() {
         let (root, data) = base_with_data();
@@ -1983,13 +2009,13 @@ mod tests {
         assert_eq!(notice.unwrap().kind, "success");
         assert!(base.join(POINTER).exists());
         assert_eq!(resolve(base, &none()), Ok(new.clone()));
-        // 中断判断：空的第 4 行而新目录不是默认目录，指向文件不存在时不能判为已写好
+        // A blank fourth line and missing pointer do not imply completion if the destination is not the default.
         let pointer: io::Result<Option<String>> = Ok(None);
         let notice = interrupted(base, &data, &pointer, &marker).unwrap();
-        assert!(all_text(&notice).contains("数据仍在原目录"));
+        assert!(all_text(&notice).contains("data is still in the previous folder"));
     }
 
-    /// 启动时执行待迁移的更改：成功后切换；原目录与标记不符时取消；标记文件都会清理
+    /// On startup, migrate pending data. Switch on success and cancel if the source differs from the marker. Clear markers either way.
     #[test]
     fn run_pending_switches_or_keeps() {
         let (root, data) = base_with_data();
@@ -2005,7 +2031,7 @@ mod tests {
         let (dir, notice) = run_pending(base, &data);
         assert_eq!(dir, data);
         let notice = notice.unwrap();
-        assert!(all_text(&notice).contains("数据仍在原目录"));
+        assert!(all_text(&notice).contains("data is still in the previous folder"));
         assert_eq!(notice.paths.len(), 2);
         assert!(!new.exists());
         assert!(!base.join(PENDING).exists() && !base.join(RUNNING).exists());

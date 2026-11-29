@@ -1,6 +1,6 @@
 [[permission]]
 identifier = "network-proxy"
-description = "允许主窗口读取和更改客户端的网络代理设置"
+description = "Allow the main window to read and change the desktop network proxy."
 commands.allow = [
   "proxy_get",
   "proxy_set",

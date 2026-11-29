@@ -75,7 +75,7 @@ export default function SearchBar() {
   const privacyMode = useStore((s) => Boolean(s.privacyMode))
   const inCollectionOverview = filterFavorite && !activeFavoriteCollectionId
   const isFailedFilter = filterStatus === 'error'
-  const favoriteTooltip = activeFavoriteCollectionId ? '返回收藏夹' : filterFavorite ? '退出收藏夹' : '收藏夹'
+  const favoriteTooltip = activeFavoriteCollectionId ? 'Back to collections' : filterFavorite ? 'Exit collections' : 'Collections'
 
   useEffect(() => {
     const handleDocumentMouseDown = (event: MouseEvent) => {
@@ -119,10 +119,10 @@ export default function SearchBar() {
     if (failedTaskCount === 0) return
 
     setConfirmDialog({
-      title: '清除失败记录',
-      message: `确定清除筛选范围内的失败记录吗？\n纯失败任务会被删除；部分失败任务只会清除失败标记，保留已成功图片。共 ${failedTaskCount} 条记录。`,
-      confirmText: '清除',
-      cancelText: '取消',
+      title: 'Clear failed results',
+      message: `Clear failed results in this view?\nTasks that failed completely will be removed. Successful images from partially failed tasks will be kept. Affected records: ${failedTaskCount}.`,
+      confirmText: 'Clear',
+      cancelText: 'Cancel',
       tone: 'danger',
       action: () => clearFailedTasks(failedTaskIds),
     })
@@ -153,7 +153,7 @@ export default function SearchBar() {
         )}
         {inCollectionOverview && (
           <SearchActionButton
-            tooltip="管理收藏夹"
+            tooltip="Manage collections"
             onClick={openManageCollectionsModal}
             className="p-2.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] text-gray-400 hover:bg-black/[0.07] dark:hover:bg-white/[0.1] transition-all"
           >
@@ -167,10 +167,10 @@ export default function SearchBar() {
                 value={filterStatus}
                 onChange={handleStatusChange}
                 options={[
-                  { label: '全部', value: 'all' },
-                  { label: '已完成', value: 'done' },
-                  { label: '生成中', value: 'running' },
-                  { label: '失败', value: 'error' },
+                  { label: 'All', value: 'all' },
+                  { label: 'Completed', value: 'done' },
+                  { label: 'Generating', value: 'running' },
+                  { label: 'Failed', value: 'error' },
                 ]}
                 className="px-3 py-2.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
               />
@@ -180,8 +180,8 @@ export default function SearchBar() {
                 type="button"
                 onClick={handleClearFailed}
                 disabled={failedCount === 0}
-                title={failedCount > 0 ? `清除 ${failedCount} 条失败记录` : '没有失败记录'}
-                aria-label={failedCount > 0 ? `清除 ${failedCount} 条失败记录` : '没有失败记录'}
+                title={failedCount > 0 ? `Clear failed results (${failedCount})` : 'No failed results'}
+                aria-label={failedCount > 0 ? `Clear failed results (${failedCount})` : 'No failed results'}
                 className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-transparent bg-black/[0.04] text-gray-400 transition-all hover:bg-black/[0.07] hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-black/[0.07] disabled:hover:text-gray-400 dark:bg-white/[0.06] dark:text-gray-500 dark:hover:bg-white/[0.1] dark:hover:text-gray-300 dark:disabled:hover:bg-gray-900 dark:disabled:hover:text-gray-500"
               >
                 <TrashIcon className="h-[18px] w-[18px]" />
@@ -209,15 +209,15 @@ export default function SearchBar() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           type="text"
-          placeholder={inCollectionOverview ? '搜索收藏夹名称...' : '搜索提示词、参数...'}
-          aria-label="搜索任务"
+          placeholder={inCollectionOverview ? 'Search collections…' : 'Search prompts or settings…'}
+          aria-label="Search tasks"
           className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            aria-label="清空搜索"
+            aria-label="Clear search"
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-white/[0.08] dark:hover:text-gray-200 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">

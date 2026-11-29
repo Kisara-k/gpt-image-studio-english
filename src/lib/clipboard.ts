@@ -2,7 +2,7 @@ import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { apiFetch, isTauri } from './platform'
 
 export async function copyTextToClipboard(text: string) {
-  // 客户端由插件在 Rust 侧写入：navigator.clipboard 在用户激活失效（例如复制前有耗时操作）时会弹出 WebView2 的剪贴板权限框
+  // Use the native clipboard plugin on desktop because WebView2 prompts for permission when browser activation has expired.
   if (isTauri) return await writeText(text)
 
   let asyncClipboardError: unknown = null
@@ -26,22 +26,22 @@ export async function copyImageSourceToClipboard(src: string | Promise<string | 
     throw new Error('Clipboard image API is not available')
   }
   if (!isClipboardTypeSupported('image/png')) {
-    throw new Error('当前浏览器不支持图像剪贴板写入')
+    throw new Error('This browser does not support copying images to the clipboard')
   }
 
-  // write() 之前不能有 await：Chromium 在调用 write() 时检查用户激活，取图耗时过长会弹出剪贴板权限框并挂起，
-  // 所以把取图和转码放进 ClipboardItem 的 Promise（Safari 也要求这种写法）。
-  // 不写 web image/* 自定义格式：它需要事先知道 MIME，而且客户端写入时会弹出 WebView2 的剪贴板权限框
+  // Call write() before awaiting any work because Chromium checks user activation immediately.
+  // Fetch and convert the image within the ClipboardItem promise, which Safari also requires.
+  // Skip custom web image formats because they require the MIME type up front and trigger a WebView2 permission prompt.
   const png = (async () => {
     const resolvedSrc = await src
     if (!resolvedSrc) throw new Error('Image source is not available')
-    // Agent Markdown 中可能是远程图片，由 apiFetch 按协议分流
+    // Agent Markdown can contain remote images. Route them through apiFetch by scheme.
     const res = await apiFetch(resolvedSrc)
     const blob = await res.blob()
     if (!blob.type.startsWith('image/')) throw new Error('Clipboard item is not an image')
     return blob.type === 'image/png' ? blob : await imageBlobToPngBlob(blob)
   })()
-  // write() 先因权限等原因失败时，png 的失败没人接收，避免多出一条 unhandledrejection；错误仍由 write() 抛给调用方
+  // If write() fails before reading the PNG promise, handle the unused rejection. The caller still receives write()'s error.
   png.catch(() => {})
   await navigator.clipboard.write([
     new ClipboardItem({ 'image/png': png }),
@@ -54,11 +54,11 @@ export function canCopyImageToClipboard() {
 
 export function getClipboardFailureMessage(fallback: string, err: unknown) {
   if (isEmbeddedPage() && isClipboardPermissionError(err)) {
-    return '复制失败：内嵌页面未授予剪贴板权限'
+    return 'Copy failed: Clipboard access is blocked in this embedded page'
   }
 
-  if (err instanceof Error && err.message.startsWith('当前浏览器不支持')) {
-    return `复制失败：${err.message}`
+  if (err instanceof Error && err.message.startsWith('This browser does not support')) {
+    return `Copy failed: ${err.message}`
   }
 
   return fallback

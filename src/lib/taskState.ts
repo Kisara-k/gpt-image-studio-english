@@ -1,5 +1,11 @@
 import type { ApiProvider, TaskParams, TaskRecord } from '../types'
 
+export const GENERATION_STOPPED_MESSAGE = 'Generation stopped.'
+
+export function isGenerationStopped(error: string | null | undefined) {
+  return error === GENERATION_STOPPED_MESSAGE || error === '已停止生成。'
+}
+
 type TaskLifecyclePatch = Pick<TaskRecord, 'status' | 'error' | 'finishedAt' | 'elapsed'>
 type ActualParams = Partial<TaskParams>
 
@@ -41,7 +47,7 @@ export function markInterruptedOpenAIRunningTasks(tasks: TaskRecord[], now: numb
 
     const updated: TaskRecord = {
       ...task,
-      ...createTaskErrorPatch(task, '请求中断', now),
+      ...createTaskErrorPatch(task, 'Request interrupted', now),
       falRecoverable: false,
       elapsed: Math.max(0, now - (task.startedAt ?? task.createdAt)),
     }
@@ -70,7 +76,7 @@ export function mapActualParamsByImage(outputIds: string[], paramsList: Array<Ac
   return mapped && Object.keys(mapped).length > 0 ? mapped : undefined
 }
 
-/** 尺寸类属性由图片宽高推算，响应参数只保留其他属性。 */
+/** Derive size fields from the output dimensions. Retain the other response parameters. */
 export function normalizeActualParams(params: ActualParams | undefined): ActualParams | undefined {
   if (!params) return undefined
   if (!('size' in params) && !('aspect_ratio' in params) && !('resolution' in params)) return hasActualParams(params) ? params : undefined

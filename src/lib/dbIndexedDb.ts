@@ -2,8 +2,8 @@ import type { AgentConversation, TaskRecord, StoredImage, StoredImageThumbnail }
 import { dbTransaction, openDB, STORE_AGENT_CONVERSATIONS, STORE_IMAGES, STORE_TASKS, STORE_THUMBNAILS } from './idb'
 import { disableBlobStorage, fromImageRecord, fromThumbnailRecord, getStoredImageRecord, getStoredThumbnailRecord, toImageRecord, toThumbnailRecord, type StoredImageRecord } from './imageBlob'
 
-// 浏览器拒绝保存 Blob 时（旧版 Safari 报 UnknownError，部分隐私模式报 DataCloneError）改存原始字符串，之后本次会话都存字符串；
-// 其他错误（空间不足、连接关闭等）与 Blob 无关，照常抛出
+// If saving a Blob fails with UnknownError in older Safari or DataCloneError in some private modes, keep strings for the session.
+// Re-throw storage errors unrelated to Blob support, such as quota or a closed connection.
 const BLOB_REJECTED_ERRORS = new Set(['DataCloneError', 'UnknownError'])
 
 async function putWithBlobFallback(storeName: string, original: object, record: object): Promise<IDBValidKey> {
@@ -86,7 +86,7 @@ export function getImage(id: string): Promise<StoredImage | undefined> {
   return getStoredImageRecord(id).then(fromImageRecord)
 }
 
-/** 只取元数据（宽高等），不读出图片内容 */
+/** Read metadata without loading the image bytes. */
 export async function getImageMeta(id: string): Promise<Omit<StoredImage, 'dataUrl'> | undefined> {
   const rec = await getStoredImageRecord(id)
   if (!rec) return undefined

@@ -8,6 +8,7 @@ import { getImageActualParams } from '../lib/imageActualParams'
 import { getParamDisplay, ActualValueBadge } from '../lib/paramDisplay'
 import { DEFAULT_FAL_MODEL, DEFAULT_IMAGES_MODEL } from '../lib/apiProfiles'
 import { isAgentTaskPromptPending } from '../lib/taskPromptDisplay'
+import { isGenerationStopped } from '../lib/taskState'
 import { getTaskPromptText } from '../lib/promptImageMentions'
 import { CodeIcon, TransparentBgIcon } from './icons'
 import ViewportTooltip from './ViewportTooltip'
@@ -91,7 +92,7 @@ export default function TaskCard({
   const swipeDirectionRef = useRef<-1 | 0 | 1>(0)
   const swipeActionActiveRef = useRef(false)
   const cardRef = useRef<HTMLDivElement>(null)
-  // 虚拟列表会多渲染上下各一屏；仍等卡片接近可视区域再读缩略图，快速拖动滚动条时一闪而过的卡片不必读取
+  // The virtual list renders one extra screen in each direction. Delay loading thumbnails until their cards approach the viewport.
   const nearViewport = useNearViewport(cardRef)
   const swipeOffsetRef = useRef(0)
   const pendingSwipeOffsetRef = useRef(0)
@@ -169,11 +170,11 @@ export default function TaskCard({
     const deltaX = e.touches[0].clientX - touchStartRef.current.x
     const deltaY = e.touches[0].clientY - touchStartRef.current.y
     
-    // 如果主要是水平滑动
+    // Check whether the swipe is mainly horizontal.
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
       horizontalSwipeRef.current = true
       e.preventDefault()
-      // 限制滑动距离，例如最大 60px
+      // Cap the swipe distance, for example at 60 px.
       const boundedOffset = Math.max(-60, Math.min(60, deltaX))
       const nextDirection = boundedOffset > 0 ? 1 : boundedOffset < 0 ? -1 : 0
       const nextActionActive = Math.abs(deltaX) >= 40
@@ -209,7 +210,7 @@ export default function TaskCard({
       swipeResetTimerRef.current = null
     }, 220)
 
-    // 如果是水平滑动，且垂直偏移较小，认为是滑动选择
+    // A horizontal swipe selects only if vertical movement stays small.
     if (isSwipeAction) {
       suppressClickUntilRef.current = Date.now() + 350
       e.preventDefault()
@@ -244,7 +245,7 @@ export default function TaskCard({
     setStreamPreviewLoaded(false)
   }, [streamPreviewSrc, task.id])
 
-  // 定时更新运行中任务的计时
+  // Tick elapsed time for active tasks.
   useEffect(() => {
     if (task.status !== 'running' && !(task.status === 'error' && (task.falRecoverable || task.customRecoverable))) return
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -252,7 +253,7 @@ export default function TaskCard({
     return () => clearInterval(id)
   }, [task.customRecoverable, task.falRecoverable, task.status])
 
-  // 加载缩略图
+  // Load the thumbnail.
   useEffect(() => {
     if (!nearViewport) return
     setCoverRatio('')
@@ -313,7 +314,7 @@ export default function TaskCard({
 
   const qualityDisplay = getParamDisplay(task, 'quality')
   const showQuality = task.params.quality !== 'auto' || qualityDisplay.isMismatch
-  // 接口不回传 complexity，只显示设置的值
+  // Responses do not include complexity, so show the requested value.
   const showComplexity = task.params.complexity !== 'auto'
 
   const coverActualParams = getImageActualParams(task, coverSize, task.actualParamsByImage?.[task.outputImages[0]] ?? task.actualParams)
@@ -337,11 +338,11 @@ export default function TaskCard({
 
   const defaultModelForProvider = task.apiProvider === 'fal' ? DEFAULT_FAL_MODEL : DEFAULT_IMAGES_MODEL
   const showModel = task.apiModel && task.apiModel !== defaultModelForProvider
-  const isInterrupted = task.status === 'error' && task.error === '已停止生成。'
+  const isInterrupted = task.status === 'error' && isGenerationStopped(task.error)
 
   return (
     <div className="relative rounded-xl">
-      {/* 侧滑底图 */}
+      {/* Swipe background. */}
       <div
         className={`absolute inset-0 rounded-xl flex items-center transition-opacity duration-200 pointer-events-none ${
           isSwiping || swipeDirection !== 0 || swipeActionActive ? 'opacity-100' : 'opacity-0'
@@ -403,7 +404,7 @@ export default function TaskCard({
           }
         }}
       >
-        {/* 选中时的角标 */}
+        {/* Selection badge. */}
       {isSelected && (
         <div className="absolute top-2 right-2 z-10 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
           <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -412,7 +413,7 @@ export default function TaskCard({
         </div>
       )}
       <div className="flex h-40">
-        {/* 左侧图片区域 */}
+        {/* Image area. */}
         <div className="w-40 min-w-[10rem] h-full bg-gray-100 dark:bg-black/20 relative flex items-center justify-center overflow-hidden flex-shrink-0">
           {task.status === 'running' && streamPreviewSrc && (
             <>
@@ -425,7 +426,7 @@ export default function TaskCard({
               />
               {streamPreviewLoaded && (
                 <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded bg-blue-500 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm sm:text-xs">
-                  预览
+                  Preview
                 </span>
               )}
             </>
@@ -451,7 +452,7 @@ export default function TaskCard({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
               </svg>
-              <span className="text-xs text-gray-400 dark:text-gray-500">生成中...</span>
+              <span className="text-xs text-gray-400 dark:text-gray-500">Generating…</span>
             </div>
           )}
           {task.status === 'error' && isFalReconnecting && (
@@ -470,7 +471,7 @@ export default function TaskCard({
                 />
               </svg>
               <span className="text-xs text-yellow-500 text-center leading-tight">
-                重连中
+                Reconnecting
               </span>
             </div>
           )}
@@ -490,7 +491,7 @@ export default function TaskCard({
                 />
               </svg>
               <span className={`text-xs text-center leading-tight ${isInterrupted ? 'text-yellow-500' : 'text-red-400'}`}>
-                {isInterrupted ? '已停止' : '失败'}
+                {isInterrupted ? 'Stopped' : 'Failed'}
               </span>
             </div>
           )}
@@ -526,7 +527,7 @@ export default function TaskCard({
               />
             </svg>
           )}
-          {/* 运行中显示耗时，完成后显示封面图比例与分辨率标签 */}
+          {/* Show elapsed time while running and the cover image's ratio and resolution once complete. */}
           <div className="absolute top-1.5 left-1.5 flex items-center gap-1">
             {showRunningTimer || task.status !== 'done' || !coverRatio || !coverSize ? (
               <span className="flex items-center gap-1 bg-black/50 text-white text-[10px] sm:text-xs px-1.5 py-0.5 rounded backdrop-blur-sm font-mono">
@@ -548,22 +549,22 @@ export default function TaskCard({
           </div>
         </div>
 
-        {/* 右侧信息区域 */}
+        {/* Task information. */}
         <div className="flex-1 p-3 flex flex-col min-w-0">
           <div className="flex-1 min-h-0 mb-2 overflow-hidden">
             {showPendingPrompt ? (
               <div className="leading-relaxed">
-                <p className="text-sm text-gray-700 dark:text-gray-300">正在生成……</p>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">输入内容将在响应完成时接收</p>
+                <p className="text-sm text-gray-700 dark:text-gray-300">Generating…</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Input details will appear when the response is complete</p>
               </div>
             ) : (
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed line-clamp-3">
-                {getTaskPromptText(task.prompt, task.inputImageIds.length) || '(无提示词)'}
+                {getTaskPromptText(task.prompt, task.inputImageIds.length) || '(No prompt)'}
               </p>
             )}
           </div>
           <div className="mt-auto flex flex-col gap-1.5">
-            {/* 参数与信息：横向滚动 */}
+            {/* Scroll parameters and task information horizontally. */}
             <div 
               data-tag-scroll-area
               className="flex overflow-x-auto hide-scrollbar pt-0.5 gap-1.5 whitespace-nowrap mask-edge-r min-w-0 pr-2"
@@ -604,7 +605,7 @@ export default function TaskCard({
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
-                  局部重绘
+                  Inpainting
                 </span>
               )}
               {task.markupImageId && (
@@ -612,38 +613,38 @@ export default function TaskCard({
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="8" strokeWidth={2} />
                   </svg>
-                  标注编辑
+                  Annotated edit
                 </span>
               )}
               {/* Transparent background */}
               {showTransparentOutput && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs flex-shrink-0">
                   <TransparentBgIcon className="w-3 h-3 flex-shrink-0" />
-                  透明背景
+                  Transparent background
                 </span>
               )}
               {/* Params: only show if not default or mismatch */}
               {task.params.aspect_ratio && task.params.aspect_ratio !== 'auto' && task.params.aspect_ratio !== 'custom' && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">比例</span>
-                  {ratioDisplay.isMismatch ? <ActualValueBadge value={ratioDisplay.displayValue} className="px-1 rounded-sm" tooltip="图片实际值" /> : <span className="text-gray-600 dark:text-gray-300">{ratioDisplay.displayValue}</span>}
+                  <span className="text-gray-400 dark:text-gray-500">Aspect ratio</span>
+                  {ratioDisplay.isMismatch ? <ActualValueBadge value={ratioDisplay.displayValue} className="px-1 rounded-sm" tooltip="Actual image value" /> : <span className="text-gray-600 dark:text-gray-300">{ratioDisplay.displayValue}</span>}
                 </span>
               )}
               {task.params.resolution && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">分辨率</span>
-                  {resolutionDisplay.isMismatch ? <ActualValueBadge value={resolutionDisplay.displayValue} className="px-1 rounded-sm" tooltip="图片实际值" /> : <span className="text-gray-600 dark:text-gray-300">{resolutionDisplay.displayValue}</span>}
+                  <span className="text-gray-400 dark:text-gray-500">Resolution</span>
+                  {resolutionDisplay.isMismatch ? <ActualValueBadge value={resolutionDisplay.displayValue} className="px-1 rounded-sm" tooltip="Actual image value" /> : <span className="text-gray-600 dark:text-gray-300">{resolutionDisplay.displayValue}</span>}
                 </span>
               )}
               {task.params.thinking_level && task.params.thinking_level !== 'auto' && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">思考等级</span>
+                  <span className="text-gray-400 dark:text-gray-500">Thinking level</span>
                   <span className="text-gray-600 dark:text-gray-300">{task.params.thinking_level}</span>
                 </span>
               )}
               {(task.params.google_search || task.params.image_search) && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">搜索</span>
+                  <span className="text-gray-400 dark:text-gray-500">Search</span>
                   <span className="text-gray-600 dark:text-gray-300">
                     {[task.params.google_search ? 'Google Search' : null, task.params.image_search ? 'Image Search' : null].filter(Boolean).join(' · ')}
                   </span>
@@ -651,36 +652,36 @@ export default function TaskCard({
               )}
               {showQuality && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">质量</span>
+                  <span className="text-gray-400 dark:text-gray-500">Quality</span>
                   {qualityDisplay.isMismatch ? <ActualValueBadge value={qualityDisplay.displayValue} className="px-1 rounded-sm" /> : <span className="text-gray-600 dark:text-gray-300">{qualityDisplay.displayValue}</span>}
                 </span>
               )}
               {showComplexity && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">复杂度</span>
+                  <span className="text-gray-400 dark:text-gray-500">Complexity</span>
                   <span className="text-gray-600 dark:text-gray-300">{task.params.complexity}</span>
                 </span>
               )}
               {showSize && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">尺寸</span>
-                  {sizeDisplay.isMismatch ? <ActualValueBadge value={sizeDisplay.displayValue} className="px-1 rounded-sm" tooltip="图片实际值" /> : <span className="text-gray-600 dark:text-gray-300">{sizeDisplay.displayValue}</span>}
+                  <span className="text-gray-400 dark:text-gray-500">Size</span>
+                  {sizeDisplay.isMismatch ? <ActualValueBadge value={sizeDisplay.displayValue} className="px-1 rounded-sm" tooltip="Actual image value" /> : <span className="text-gray-600 dark:text-gray-300">{sizeDisplay.displayValue}</span>}
                 </span>
               )}
               {showFormat && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">格式</span>
+                  <span className="text-gray-400 dark:text-gray-500">Format</span>
                   {formatDisplay.isMismatch ? <ActualValueBadge value={formatDisplay.displayValue} className="px-1 rounded-sm" /> : <span className="text-gray-600 dark:text-gray-300">{formatDisplay.displayValue}</span>}
                 </span>
               )}
               {showN && (
                 <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/[0.04] text-xs flex-shrink-0">
-                  <span className="text-gray-400 dark:text-gray-500">数量</span>
+                  <span className="text-gray-400 dark:text-gray-500">Count</span>
                   {nDisplay.isMismatch ? <ActualValueBadge value={nDisplay.displayValue} className="px-1 rounded-sm" /> : <span className="text-gray-600 dark:text-gray-300">{nDisplay.displayValue}</span>}
                 </span>
               )}
             </div>
-            {/* 操作按钮 */}
+            {/* Task actions. */}
             <div
               data-tag-scroll-area
               className="flex items-center gap-1 flex-shrink-0 mt-0.5 ml-auto max-w-full overflow-x-auto hide-scrollbar mask-edge-r pr-2"
@@ -692,7 +693,7 @@ export default function TaskCard({
             >
               {((task.status === 'error' && !isFalReconnecting && !isCustomReconnecting) || (task.status === 'done' && settings.alwaysShowRetryButton)) && (
                 <TaskActionButton
-                  tooltip="重试任务"
+                  tooltip="Retry task"
                   onClick={() => retryTask(task)}
                   className="p-1.5 rounded-md hover:bg-blue-50 dark:hover:bg-blue-950/30 text-gray-400 hover:text-blue-500 transition"
                 >
@@ -703,7 +704,7 @@ export default function TaskCard({
               )}
               {!privacyMode && (
                 <TaskActionButton
-                  tooltip={task.isFavorite ? '编辑收藏夹' : '收藏任务'}
+                  tooltip={task.isFavorite ? 'Edit collections' : 'Save to collection'}
                   onClick={() => openFavoritePicker([task.id])}
                   className={`p-1.5 rounded-md transition ${
                     task.isFavorite
@@ -727,7 +728,7 @@ export default function TaskCard({
                 </TaskActionButton>
               )}
               <TaskActionButton
-                tooltip="复用配置"
+                tooltip="Reuse settings"
                 onClick={onReuse}
                 className="p-1.5 rounded-md hover:bg-blue-50 dark:hover:bg-blue-950/30 text-gray-400 hover:text-blue-500 transition"
               >
@@ -746,7 +747,7 @@ export default function TaskCard({
                 </svg>
               </TaskActionButton>
               <TaskActionButton
-                tooltip="编辑输出"
+                tooltip="Edit output"
                 onClick={onEditOutputs}
                 className="p-1.5 rounded-md hover:bg-green-50 dark:hover:bg-green-950/30 text-gray-400 hover:text-green-500 transition disabled:opacity-30"
                 disabled={!task.outputImages?.length}
@@ -766,7 +767,7 @@ export default function TaskCard({
                 </svg>
               </TaskActionButton>
               <TaskActionButton
-                tooltip="删除任务"
+                tooltip="Delete task"
                 onClick={onDelete}
                 className="p-1.5 rounded-md hover:bg-red-500/[0.1] dark:hover:bg-red-500/[0.16] text-gray-400 hover:text-red-600 transition"
               >

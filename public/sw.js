@@ -27,7 +27,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // 只缓存顶层页面；公告卡片中的 iframe 也是导航请求，不能写进 index.html 的缓存
+  // Cache only top-level documents so an announcement iframe cannot overwrite the app shell.
   if (request.mode === 'navigate' && request.destination === 'document') {
     event.respondWith(
       fetch(request)

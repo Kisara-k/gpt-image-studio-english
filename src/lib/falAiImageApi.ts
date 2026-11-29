@@ -45,7 +45,7 @@ async function mapFalImageSize(size: string): Promise<{ width: number; height: n
 }
 
 function mapFalQuality(quality: TaskParams['quality'], model: string): 'low' | 'medium' | 'high' | 'xhigh' | 'max' {
-  // fal.ai 的 2.6 端点质量只到 high
+  // fal.ai's GPT Image 2.6 endpoint supports quality up to high.
   if (isGptImage25PlusModel(model) && !isGptImage26PlusModel(model) && (quality === 'xhigh' || quality === 'max')) return quality
   return quality === 'low' || quality === 'medium' ? quality : 'high'
 }
@@ -55,7 +55,7 @@ function configureFal(profile: ApiProfile) {
   const config: Parameters<typeof fal.config>[0] = {
     credentials: profile.apiKey,
     suppressLocalCredentialsWarning: true,
-    // fal 的类型要求接受 RequestInfo，但 SDK 内部只传字符串 URL
+    // The fal SDK types accept RequestInfo but pass only string URLs.
     fetch: apiFetch as typeof fetch,
   }
   if (baseUrl !== DEFAULT_FAL_BASE_URL) config.proxyUrl = baseUrl
@@ -66,7 +66,7 @@ async function createFalRequestInput(opts: CallApiOptions, profile: ApiProfile):
   const isEdit = opts.inputImageDataUrls.length > 0
   const family = getImageModelFamily(profile)
   if (family) {
-    if (opts.maskDataUrl) throw new Error('此模型不支持遮罩编辑，请使用参考图和提示词描述修改内容')
+    if (opts.maskDataUrl) throw new Error('This model does not support masks. Use a reference image and describe the changes in your prompt')
     const params = getImageModelParams(profile, opts.params)
     const input: Record<string, unknown> = {
       prompt: opts.prompt,
@@ -103,7 +103,7 @@ async function createFalRequestInput(opts: CallApiOptions, profile: ApiProfile):
 
   input.background = getRequestBackground(opts.params, opts.nativeTransparentBackground)
 
-  // fal.ai 把 complexity 叫作 reasoning_effort；实测只接受 low / medium / high
+  // fal.ai calls complexity reasoning_effort and accepts low, medium, or high.
   if (opts.params.complexity !== 'auto') input.reasoning_effort = opts.params.complexity
   if (opts.params.output_format === 'gif') {
     input.frame_count = opts.params.frame_count
@@ -182,8 +182,8 @@ async function parseFalImageResults(payload: FalApiResponse, fallbackMime: strin
   if (!results.length) {
     const err = new Error(
       customBaseUrlLabel
-        ? `${customBaseUrlLabel} 没有返回可识别的图片数据，请查看原始响应内容确认实际返回的数据结构。如果当前接口与 fal.ai 格式不兼容，建议创建并使用「自定义服务商」配置。`
-        : 'fal.ai 未返回可用图片数据',
+        ? `${customBaseUrlLabel} returned no recognizable image data. Inspect the raw response for the data format. If the endpoint uses a different format from fal.ai, configure a custom provider.`
+        : 'fal.ai returned no usable image data',
     )
     if (customBaseUrlLabel) {
       ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
@@ -260,8 +260,8 @@ export async function callFalAiImageApi(opts: CallApiOptions, profile: ApiProfil
   assertInputImageLimit(profile, opts.inputImageDataUrls.length)
   try {
     if (opts.maskDataUrl) {
-      assertMaskEditFileSize('遮罩主图文件', getDataUrlDecodedByteSize(opts.inputImageDataUrls[0] ?? ''))
-      assertMaskEditFileSize('遮罩文件', getDataUrlDecodedByteSize(opts.maskDataUrl))
+      assertMaskEditFileSize('Source image file', getDataUrlDecodedByteSize(opts.inputImageDataUrls[0] ?? ''))
+      assertMaskEditFileSize('Mask file', getDataUrlDecodedByteSize(opts.maskDataUrl))
     }
     assertImageInputPayloadSize(
       opts.inputImageDataUrls.reduce((sum, dataUrl) => sum + getDataUrlEncodedByteSize(dataUrl), 0) +
@@ -269,7 +269,7 @@ export async function callFalAiImageApi(opts: CallApiOptions, profile: ApiProfil
         (opts.markupDataUrl ? getDataUrlEncodedByteSize(opts.markupDataUrl) : 0),
     )
 
-    // 使用当前配置保存的 API Key，避免 fal SDK 额外输出前端凭据警告。
+    // Use the configured key so the fal SDK does not emit its own browser credential warning.
     configureFal(profile)
 
     const isEdit = opts.inputImageDataUrls.length > 0

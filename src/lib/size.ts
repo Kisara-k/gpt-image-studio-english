@@ -11,9 +11,9 @@ const MAX_1K_PIXELS = 1_572_864
 
 export type SizeTier = '1K' | '2K' | '4K'
 export const SIZE_TIERS: SizeTier[] = ['1K', '2K', '4K']
-export const SIZE_LIMIT_TEXT = '由于模型限制，不符合要求的分辨率会被自动规整：\n宽高均为 16 的倍数，最大边长 3840px，宽高比不超过 3:1，总像素限制为 655360-8294400。'
-export const CODEX_CLI_SIZE_LIMIT_TEXT = '由于模型和 Codex CLI 限制，不符合要求的分辨率会被自动规整：\n宽高均为 16 的倍数，宽高比不超过 3:1，分辨率不超过 1K。'
-export const SEEDREAM_SIZE_LIMIT_TEXT = '由于模型限制，不符合要求的分辨率会被自动规整：\n宽高比不超过 16:1，总像素限制为 921600-4624220。'
+export const SIZE_LIMIT_TEXT = 'Sizes are adjusted to fit the model limits:\nDimensions must be multiples of 16, the longest side must be at most 3840 px, the aspect ratio must be at most 3:1, and the total must be 655,360–8,294,400 pixels.'
+export const CODEX_CLI_SIZE_LIMIT_TEXT = 'Sizes are adjusted to fit the model and Codex CLI limits:\nDimensions must be multiples of 16, the aspect ratio must be at most 3:1, and resolution must be 1K or less.'
+export const SEEDREAM_SIZE_LIMIT_TEXT = 'Sizes are adjusted to fit the model limits:\nThe aspect ratio must be at most 16:1, and the total must be 921,600–4,624,220 pixels.'
 export const SIZE_RATIOS = [
   { label: '1:1', value: '1:1' },
   { label: '3:2', value: '3:2' },
@@ -25,7 +25,7 @@ export const SIZE_RATIOS = [
   { label: '21:9', value: '21:9' },
 ]
 
-/** Seedream 5.5 的分辨率档位，每档对应基准边长 1K=1024、1.5K=1536、2K=2048 */
+/** Seedream 5.5 resolution tiers use side lengths of 1024 (1K), 1536 (1.5K), and 2048 (2K). */
 export const SEEDREAM_RESOLUTIONS = ['1K', '1.5K', '2K'] as const
 type PresetRatio = '1:1' | '3:2' | '2:3' | '16:9' | '9:16' | '4:3' | '3:4' | '21:9'
 
@@ -110,7 +110,7 @@ export function normalizeSeedreamImageSize(size: string) {
   return `${width}x${height}`
 }
 
-// 按档位基准边长算出指定比例的宽高，再按模型限制规整，保证预览与实际发送的尺寸一致。
+// Derive dimensions from the tier's base length and ratio, then apply model constraints so the preview matches the request.
 export function getSeedreamRatioSize(resolution: string, ratio: string) {
   const parsed = parseRatio(ratio)
   if (!parsed) return ''
@@ -226,7 +226,7 @@ export function formatImageRatio(width: number, height: number) {
         return {
           label: `${friendlyWidth}:${friendlyHeight}`,
           delta,
-          // 在误差接近时偏向更短、更好读的比例，例如 7:6 优于 8:7。
+          // When errors are close, prefer the simpler ratio, such as 7:6 over 8:7.
           score: delta + (friendlyWidth + friendlyHeight) * 0.002,
         }
       }),
@@ -237,13 +237,13 @@ export function formatImageRatio(width: number, height: number) {
   return friendlyNearest && friendlyNearest.delta <= 0.04 ? `≈${friendlyNearest.label}` : simplified
 }
 
-/** 各模型可选比例的并集，用于给实际像素对应比例名 */
+/** Use the union of supported model ratios to name actual output dimensions. */
 const MODEL_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9', '1:2', '2:1', '5:2', '1:4', '4:1', '1:8', '8:1', '1:16', '16:1', '9:19.5', '19.5:9', '9:20', '20:9'].map((label) => {
   const [width, height] = label.split(':').map(Number)
   return { label, value: width / height }
 })
 
-/** 分辨率档位的基准边长，档位按总像素的平方根划分 */
+/** The square root of the pixel count determines the tier's base length. */
 const RESOLUTION_TIERS = [
   { label: '512', side: 512 },
   { label: '1K', side: 1024 },
@@ -253,12 +253,12 @@ const RESOLUTION_TIERS = [
   { label: '4K', side: 4096 },
 ]
 
-// 容差按对数差计，覆盖各家取整（Gemini 的 4:3 实际为 1184x864，约差 3%）。
+// Use a logarithmic tolerance to account for provider rounding. For example, Gemini's actual 4:3 output is 1184×864, about 3% off.
 const RATIO_TOLERANCE = 0.04
 
 /**
- * 由实际像素推算比例和分辨率档位，供按比例和分辨率出图的模型与请求值对比，这类接口一般不回传这两项。
- * 比例在取整误差内沿用请求值，档位由像素决定。
+ * Providers that take a ratio and resolution often omit both from the response. Infer them from the output dimensions for comparison.
+ * Keep the requested ratio within rounding tolerance and determine the tier from the returned pixels.
  */
 export function getActualRatioAndResolution(size: string | undefined, requested: Pick<TaskParams, 'aspect_ratio' | 'resolution'>): Pick<TaskParams, 'aspect_ratio' | 'resolution'> {
   const match = size?.match(SIZE_PATTERN)
@@ -267,7 +267,7 @@ export function getActualRatioAndResolution(size: string | undefined, requested:
   const height = Number(match[2])
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) return {}
 
-  // 按对数比较，放大和缩小相同倍数算作相同差距
+  // Compare logarithmically so reciprocal scale factors have the same error.
   const distance = (a: number, b: number) => Math.abs(Math.log(a / b))
   const ratio = width / height
   const side = Math.sqrt(width * height)
@@ -284,8 +284,8 @@ export function getActualRatioAndResolution(size: string | undefined, requested:
 }
 
 /**
- * 每个档位的像素预算上限。
- * 在该预算内、满足所有 OpenAI 约束的前提下，选取总像素最大的候选尺寸。
+ * Maximum pixel count for each tier.
+ * Choose the candidate with the most pixels that fits the budget and OpenAI's constraints.
  */
 const TIER_PIXEL_BUDGET: Record<SizeTier, number> = {
   '1K': MAX_1K_PIXELS, // 1024 × 1536
@@ -294,8 +294,8 @@ const TIER_PIXEL_BUDGET: Record<SizeTier, number> = {
 }
 
 /**
- * 常用比例优先使用官方示例或通用显示标准，避免按像素预算计算出不常见尺寸。
- * 其中 21:9 的常见显示器尺寸会按 16 倍数约束做轻微规整。
+ * Use official examples or common display sizes for popular ratios so pixel budgets don't produce unusual dimensions.
+ * Round common 21:9 display sizes slightly to meet the multiple-of-16 constraint.
  */
 const COMMON_SIZE_PRESETS: Record<SizeTier, Record<PresetRatio, string>> = {
   '1K': {
@@ -359,7 +359,7 @@ export function calculateImageSize(tier: SizeTier, ratio: string) {
 
   for (let w = SIZE_MULTIPLE; w <= MAX_EDGE; w += SIZE_MULTIPLE) {
     const idealH = w / targetRatio
-    // 尝试 floor 和 ceil 对齐到 16 的倍数，取像素更大且合法的那个
+    // Try rounding down and up to multiples of 16, then take the valid result with the most pixels.
     const candidates = [
       Math.floor(idealH / SIZE_MULTIPLE) * SIZE_MULTIPLE,
       Math.ceil(idealH / SIZE_MULTIPLE) * SIZE_MULTIPLE,

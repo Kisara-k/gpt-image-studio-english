@@ -33,7 +33,7 @@ describe('saveFile（客户端）', () => {
     expect(chunks.map((c) => c.byteLength)).toEqual([8 * MB, 8 * MB, 3])
     const joined = new Uint8Array(data.byteLength)
     chunks.reduce((offset, c) => (joined.set(c, offset), offset + c.byteLength), 0)
-    // 逐字节比较，toEqual 比较两个 16 MB 数组过慢
+    // Compare bytes directly because toEqual is too slow on two 16 MB arrays.
     expect(joined.every((v, i) => v === data[i])).toBe(true)
     expect(invoke.mock.calls[invoke.mock.calls.length - 1]).toEqual(['save_commit', { id: 7 }])
   })

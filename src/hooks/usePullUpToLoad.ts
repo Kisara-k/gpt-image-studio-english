@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
-// 阻尼后的拉出距离上限与触发阈值（px）；阈值对应实际拉动约 92px
+// Damped pull limit and trigger threshold in pixels. The threshold takes about 92 px of actual movement.
 const PULL_MAX = 160
 export const PULL_THRESHOLD = 58
-// 滚轮事件间隔超过该值视为一次手势结束；需容纳普通鼠标逐格滚动的间隔
+// A wheel gap beyond this interval ends the gesture. Allow time between ordinary wheel notches.
 export const WHEEL_IDLE_MS = 450
-// 单个滚轮事件最多计入的距离：Chrome 一格约 100、Firefox 一格约 48，限制后两格都能跨过阈值、一格都不会
+// Clamp each wheel event so two notches cross the threshold in Chrome and Firefox while one does not.
 const WHEEL_STEP_MAX = 60
 
-/** 拉得越远越难拉动，距离趋近 PULL_MAX */
+/** Resistance increases as the pull approaches PULL_MAX. */
 function damp(raw: number) {
   return raw / (1 + raw / PULL_MAX)
 }
 
 /**
- * 滚动到底部后继续上滑（触屏）或向下滚动（滚轮、触控板），有阻尼地拉出一段距离；
- * 触屏松手时、滚轮累计时超过阈值即调用 onTrigger。
- * 滚轮只在手势开始时已在底部才计入，避免一路滚到底的同一次滚动或惯性直接触发加载。
+ * Past the bottom, continued touch, wheel, or trackpad movement pulls the content with resistance.
+ * Trigger at the threshold on touch release or as wheel movement accumulates.
+ * Count a wheel gesture only if it starts at the bottom so scrolling there or inertia cannot trigger loading.
  */
 export function usePullUpToLoad(ref: RefObject<HTMLElement | null>, onTrigger: () => void) {
   const [pull, setPull] = useState(0)
@@ -60,7 +60,7 @@ export function usePullUpToLoad(ref: RefObject<HTMLElement | null>, onTrigger: (
       e.preventDefault()
       move(dy)
       if (damp(raw) < PULL_THRESHOLD) return
-      // 本次手势剩余的滚动（含惯性）不再计入
+      // Ignore the rest of the current gesture, including momentum.
       wheelFromBottom = false
       release(true)
     }

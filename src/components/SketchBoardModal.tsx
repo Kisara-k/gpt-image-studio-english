@@ -99,18 +99,18 @@ type Gesture =
     }
 
 const PALETTE = [
-  { value: '#6b7280', label: '灰色' },
-  { value: '#92400e', label: '棕色' },
-  { value: '#dc2626', label: '红色' },
-  { value: '#f97316', label: '橙色' },
-  { value: '#f59e0b', label: '琥珀色' },
-  { value: '#16a34a', label: '绿色' },
-  { value: '#0d9488', label: '青绿色' },
-  { value: '#06b6d4', label: '青色' },
-  { value: '#2563eb', label: '蓝色' },
-  { value: '#4f46e5', label: '靛蓝色' },
-  { value: '#9333ea', label: '紫色' },
-  { value: '#db2777', label: '粉色' },
+  { value: '#6b7280', label: 'Gray' },
+  { value: '#92400e', label: 'Brown' },
+  { value: '#dc2626', label: 'Red' },
+  { value: '#f97316', label: 'Orange' },
+  { value: '#f59e0b', label: 'Amber' },
+  { value: '#16a34a', label: 'Green' },
+  { value: '#0d9488', label: 'Teal' },
+  { value: '#06b6d4', label: 'Cyan' },
+  { value: '#2563eb', label: 'Blue' },
+  { value: '#4f46e5', label: 'Indigo' },
+  { value: '#9333ea', label: 'Purple' },
+  { value: '#db2777', label: 'Pink' },
 ]
 const MAX_HISTORY = 100
 const HANDLE_CURSORS: Record<SketchHandle, string> = {
@@ -124,14 +124,14 @@ const HANDLE_CURSORS: Record<SketchHandle, string> = {
   w: 'ew-resize',
 }
 const SHAPE_LABELS: Record<SketchShapeKind, string> = {
-  line: '直线',
-  arrow: '箭头',
-  rect: '矩形',
-  ellipse: '椭圆',
-  triangle: '三角形',
-  diamond: '菱形',
-  star: '星形',
-  heart: '心形',
+  line: 'Line',
+  arrow: 'Arrow',
+  rect: 'Rectangle',
+  ellipse: 'Ellipse',
+  triangle: 'Triangle',
+  diamond: 'Diamond',
+  star: 'Star',
+  heart: 'Heart',
 }
 
 function ShapeIcon({ shape }: { shape: SketchShapeKind }) {
@@ -168,28 +168,28 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
   const swatchesRef = useRef<HTMLDivElement>(null)
   const shapeMenuRef = useRef<HTMLDivElement>(null)
   const gestureRef = useRef<Gesture | null>(null)
-  // 撤销历史同时记录笔画与评论，只在本次打开期间保留
+  // Keep both strokes and comments in the undo history for this editor session.
   const undoRef = useRef<HistoryEntry[]>([])
   const redoRef = useRef<HistoryEntry[]>([])
   const editingRef = useRef<SketchTextElement | null>(null)
   const widthBeforeRef = useRef<SketchElement[] | null>(null)
   const colorBeforeRef = useRef<SketchElement[] | null>(null)
   const colorInputRef = useRef<HTMLInputElement>(null)
-  // 离屏画布：笔画层、单个元素擦除用的临时层（底图不参与擦除），以及判断擦除后是否还有像素的探测层
+  // Offscreen layers hold strokes, a per-element erase buffer, and a probe for remaining pixels. Never erase the base image.
   const [inkCanvas] = useState(() => document.createElement('canvas'))
   const [scratchCanvas] = useState(() => document.createElement('canvas'))
   const [probeCanvas] = useState(() => document.createElement('canvas'))
-  // 文字测量不依赖具体画布，复用临时层的上下文
+  // Measuring text does not depend on a canvas size. Reuse the temporary context.
   const measureCtx = scratchCanvas.getContext('2d')!
 
-  // 画板背景跟随打开时的颜色模式，导出的草图保持所见即所得
+  // Capture the current color mode on open so a saved sketch matches the preview.
   const [isDark] = useState(() => document.documentElement.classList.contains('dark'))
   const inkColor = isDark ? '#ffffff' : '#18181b'
   const paperColor = isDark ? '#232326' : '#ffffff'
 
   const [docSize, setDocSize] = useState(() => baseImageSrc ? null : getSketchCanvasSize(useStore.getState().params.size))
   const [baseImage, setBaseImage] = useState<HTMLImageElement | null>(null)
-  // 参考图上已有的标注层：作为底图的一部分显示，完成时与新笔画合并成新的标注层
+  // Display existing annotations over the base image and merge new strokes into the saved annotation layer.
   const [existingMarkupId] = useState(() => replaceImageId ? useStore.getState().inputImages.find((img) => img.id === replaceImageId)?.markupImageId : undefined)
   const [markupImage, setMarkupImage] = useState<HTMLImageElement | null>(null)
   const [markupCleared, setMarkupCleared] = useState(false)
@@ -201,7 +201,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
   const [tool, setTool] = useState<SketchTool>('pen')
   const [shape, setShape] = useState<SketchShapeKind>('rect')
   const [color, setColor] = useState(inkColor)
-  // 最近一次自定义颜色，切换到预设色后仍保留在自定义色块上，便于切回
+  // Keep the last custom color available after selecting a preset color.
   const [customColor, setCustomColor] = useState<string | null>(null)
   const [strokeWidth, setStrokeWidth] = useState(12)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -230,9 +230,9 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
   const viewport = useEditorViewport(frameRef, viewRef, Boolean(docSize))
   const customColorTooltip = useTooltip()
   editingRef.current = editingText
-  // 布局像素与文档像素之比（未含缩放）
+  // Ratio of layout pixels to document pixels before zoom.
   const cssScale = docSize ? viewport.frameWidth / docSize.width : 0
-  // 屏幕像素与文档像素的换算比例，包含缩放
+  // Ratio of screen pixels to document pixels after zoom.
   const viewScale = cssScale * viewport.transform.scale
   const isReady = Boolean(docSize)
   const selected = elements.find((el) => el.id === selectedId) ?? null
@@ -261,9 +261,9 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       return
     }
     setConfirmDialog({
-      title: '关闭画板',
-      message: '当前草图尚未保存，确定要放弃吗？',
-      confirmText: '放弃',
+      title: 'Close sketch board',
+      message: 'Discard the unsaved sketch?',
+      confirmText: 'Discard',
       tone: 'danger',
       action: closeNow,
     })
@@ -283,7 +283,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       })
       .catch((err) => {
         if (cancelled) return
-        showToast(`底图加载失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+        showToast(`Could not load the base image: ${err instanceof Error ? err.message : String(err)}`, 'error')
         setSketchBoard(null)
       })
     return () => {
@@ -299,7 +299,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       .then((image) => {
         if (!cancelled) setMarkupImage(image)
       })
-      .catch((err) => console.warn('标注层加载失败', err))
+      .catch((err) => console.warn('Could not load the annotation layer', err))
     return () => {
       cancelled = true
     }
@@ -315,7 +315,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     return () => document.removeEventListener('pointerdown', closeMenu, true)
   }, [showShapeMenu])
 
-  /** 把笔画画到透明的笔画层上 */
+  /** Draw strokes into the transparent stroke layer. */
   function renderInk(items: SketchElement[], erase?: SketchEraseStroke | null) {
     const size = docSize!
     if (inkCanvas.width !== size.width || inkCanvas.height !== size.height) {
@@ -345,7 +345,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     return { x: b.x - pad, y: b.y - pad, width: b.width + pad * 2, height: b.height + pad * 2 }
   }
 
-  /** 直线和箭头只显示两端控制点，其余元素显示包围盒的 8 个控制点 */
+  /** Lines and arrows have two endpoints. Other shapes use eight bounding-box handles. */
   function getHandleAt(el: SketchElement, point: SketchPoint): SketchHandle | EndpointHandle | null {
     const reach = 10 / viewScale
     const near = (p: SketchPoint) => Math.abs(p.x - point.x) <= reach && Math.abs(p.y - point.y) <= reach
@@ -361,7 +361,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     drawScene(ctx, draft ? [...visible, draft] : visible, liveErase)
   }, [elements, draft, liveErase, editingText, baseImage, markupImage, markupCleared, docSize])
 
-  // 选中框单独画在叠加层上，缩放时只需重绘这一层
+  // Draw selection outlines in a separate layer so zoom needs to redraw only that layer.
   useEffect(() => {
     if (!docSize) return
     const ctx = overlayRef.current!.getContext('2d')!
@@ -445,9 +445,9 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // 只在文字输入时让出快捷键；取色器关闭后焦点仍停在颜色输入框上，不能拦截撤销
+      // While editing text, leave shortcuts to the input. A closed color picker may retain focus and should still allow undo.
       if (event.target instanceof Element && event.target.closest('input:not([type="color"]), textarea, [contenteditable="true"]')) return
-      // 调节粗细期间不响应快捷键，否则松手时记下的调节前快照会打乱撤销顺序
+      // Ignore shortcuts during width adjustment so its pre-adjustment snapshot enters history in order when the gesture ends.
       if (isSaving || widthBeforeRef.current || useStore.getState().confirmDialog) return
       const mod = event.ctrlKey || event.metaKey
       const key = event.key.toLowerCase()
@@ -493,7 +493,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     flushSync(() => setEditingText(el))
     const textarea = textareaRef.current
     if (!textarea) return
-    // 必须在用户手势内同步聚焦，移动端才会弹出软键盘
+    // Focus synchronously within the user gesture to open the mobile keyboard.
     textarea.focus()
     textarea.setSelectionRange(textarea.value.length, textarea.value.length)
   }
@@ -515,12 +515,12 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       commit([...elements, next])
       return
     }
-    // 编辑中可能只调了字号或颜色，内容相同也要比较，否则调整会被丢弃
+    // Compare font size and color too, since editing can leave the text itself unchanged.
     if (existing.type === 'text' && existing.text === text && existing.fontSize === next.fontSize && existing.color === next.color) return
     commit(elements.map((el) => el.id === next.id ? next : el))
   }
 
-  /** 双指手势开始时撤销正在进行的单指操作 */
+  /** Cancel the active one-finger gesture when a pinch starts. */
   function cancelGesture() {
     const gesture = gestureRef.current
     gestureRef.current = null
@@ -529,7 +529,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     if (gesture && 'before' in gesture) setElements(gesture.before)
   }
 
-  /** 把擦除笔迹挂到所有被擦到的元素上，完全擦掉的元素直接移除 */
+  /** Apply erasing strokes to all affected elements and discard elements with no pixels left. */
   function applyErase(stroke: SketchEraseStroke) {
     let changed = false
     const next: SketchElement[] = []
@@ -562,7 +562,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       return
     }
     if (viewport.isPinching() || gestureRef.current) return
-    // 评论输入框打开时，点击画布只负责收起它（输入框不会失焦，需手动结束）
+    // With a comment editor open, a canvas tap only closes it. Handle this explicitly because focus does not leave the editor.
     if (activeCommentId) {
       finishComment()
       return
@@ -576,7 +576,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     if (tool === 'text') {
       if (point.x < 0 || point.y < 0 || point.x > docSize.width || point.y > docSize.height) return
       const hit = findTopElementAt(elements.filter((el) => el.type === 'text'), point, tolerance, measureCtx)
-      // 编辑已有文字时滑块和色块会直接作用于它，需先同步为这段文字的字号和颜色
+      // Set the controls to the existing text's size and color so later adjustments apply to that element.
       if (hit?.type === 'text') {
         selectElement(hit)
         startEditing(hit)
@@ -597,7 +597,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     }
     if (tool === 'comment') {
       if (point.x < 0 || point.y < 0 || point.x > docSize.width || point.y > docSize.height) return
-      // 抬起时才新建评论，开始双指捏合时手势被取消，不会误建评论
+      // Create comments on release so a gesture canceled by a pinch cannot add one.
       gestureRef.current = { kind: 'comment', pointerId, point }
       return
     }
@@ -662,7 +662,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     }
     if (gesture.pointerId !== event.pointerId) return
 
-    // 进行中的笔迹保存在手势对象里，避免快速抬起时读到过期的渲染状态
+    // Keep an active stroke in the gesture object so fast release cannot read outdated render state.
     if (gesture.kind === 'draw') {
       const last = gesture.el.points[gesture.el.points.length - 1]
       if (Math.hypot(point.x - last.x, point.y - last.y) < 1) return
@@ -671,7 +671,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       return
     }
     if (gesture.kind === 'erase') {
-      // 按笔宽插值，保证快速划过时也能擦到中间经过的笔画
+      // Interpolate by brush width so fast movement erases the strokes it crosses.
       const points = gesture.stroke.points
       const last = points[points.length - 1]
       const steps = Math.ceil(Math.hypot(point.x - last.x, point.y - last.y) / Math.max(1, gesture.stroke.width / 3))
@@ -714,7 +714,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       return
     }
 
-    // Shift：封闭图形缩放为等宽高，手绘笔迹保持原比例
+    // With Shift held, use equal width and height for closed shapes. Preserve the ratio of freehand strokes.
     const target = gesture.target
     const aspect = !event.shiftKey || target.type === 'text'
       ? undefined
@@ -734,7 +734,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
 
     if (gesture.kind === 'comment') {
       if (event.type !== 'pointerup') return
-      // 同步渲染输入框，使其在用户手势内获得焦点，移动端才会弹出软键盘
+      // Render the input synchronously so it can receive focus within the gesture that opens the mobile keyboard.
       flushSync(() => createComment(gesture.point.x / docSize!.width, gesture.point.y / docSize!.height))
       return
     }
@@ -751,7 +751,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     if (gesture.kind === 'shape') {
       setDraft(null)
       const el = gesture.el
-      // 过小的图形视为误触
+      // Ignore tiny shapes as accidental taps.
       if (Math.hypot(el.end.x - el.start.x, el.end.y - el.start.y) < 4 / viewScale) return
       commit([...elements, el])
       setTool('select')
@@ -767,7 +767,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     if (hit?.type === 'text') startEditing(hit)
   }
 
-  // 取色器拖动时只实时预览，关闭取色器（原生 change 事件）后才合并记一条撤销记录
+  // Preview picker changes while dragging. Commit one undo entry on the native change event.
   const previewCustomColor = (next: string) => {
     setCustomColor(next)
     setColor(next)
@@ -787,7 +787,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     if (before) pushHistory(before)
   }
 
-  // 原生 change 监听只注册一次，通过 ref 调用最新的 commitCustomColor，撤销记录里的评论才是当前值
+  // Register the listener once and call the latest commitCustomColor through a ref so the undo snapshot has current comments.
   const commitCustomColorRef = useRef(commitCustomColor)
   commitCustomColorRef.current = commitCustomColor
   useEffect(() => {
@@ -799,7 +799,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
 
   const applyColor = (next: string) => {
     setColor(next)
-    // 正在输入的文字直接换色，提交文字时一并记入历史
+    // Apply color to text being entered and save it in history when the text is committed.
     const editing = editingRef.current
     if (editing) {
       setEditingText({ ...editing, color: next })
@@ -810,11 +810,11 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     }
   }
 
-  // 只在滑块调节期间调用，松手或松开按键后由 onAdjustEnd 统一记一条历史
+  // During adjustment, preview changes only. onAdjustEnd records one history entry after pointer or key release.
   const applyStrokeWidth = (next: number) => {
     if (next === strokeWidth) return
     setStrokeWidth(next)
-    // 正在输入的文字直接改字号，提交文字时一并记入历史
+    // Apply font size to the text being entered and save it in history when the text is committed.
     const editing = editingRef.current
     if (editing) {
       setEditingText({ ...editing, width: next, fontSize: getSketchFontSize(next) })
@@ -841,17 +841,17 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
 
     if (replaceIdx >= 0 && elements.length === 0 && !markupCleared) {
       saveComments(replaceIdx)
-      showToast('评论已更新', 'success')
+      showToast('Comment updated', 'success')
       closeNow()
       return
     }
 
-    // 支持独立标注的接口保留透明图层；其他模式保存合成图。
+    // Save a transparent layer when the API supports separate annotations. Otherwise save the composite.
     const keepMarkup = state.appMode === 'gallery' && supportsImageMarkup(getInputImageProfile(state)) && !state.maskDraft
     if (replaceIdx >= 0 && baseImage && replaceImageId && keepMarkup) {
       try {
         setIsSaving(true)
-        // 旧标注可能还没加载完，保存时直接从图片库读取，避免丢掉它
+        // Read the old annotation from image storage during save in case it is still loading in the editor.
         const existingMarkup = existingMarkupId && !markupCleared
           ? markupImage ?? await ensureImageCached(existingMarkupId).then((dataUrl) => dataUrl ? loadImage(dataUrl) : null)
           : null
@@ -870,11 +870,11 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
         }
         useStore.getState().setInputImageMarkup(replaceImageId, markupImageId)
         if (commentsChanged) saveComments(replaceIdx)
-        showToast(markupImageId ? '标注已保存，原图保持不变' : '标注已清除', 'success')
+        showToast(markupImageId ? 'Annotations saved. The original image was kept' : 'Annotations cleared', 'success')
         closeNow()
       } catch (err) {
         console.error(err)
-        showToast(`标注保存失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+        showToast(`Could not save annotations: ${err instanceof Error ? err.message : String(err)}`, 'error')
         setIsSaving(false)
       }
       return
@@ -900,11 +900,11 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
       const dataUrl = await blobToDataUrl(await canvasToBlob(canvas, 'image/png'))
       const id = await storeImage(dataUrl, 'upload')
       cacheImage(id, dataUrl)
-      // 参考图按内容哈希去重：导出结果与另一张参考图完全相同时不重复添加，评论合并到那张图上
+      // Deduplicate by content hash. If the export matches another reference, merge comments into that reference.
       const existingIdx = useStore.getState().inputImages.findIndex((img) => img.id === id)
       if (existingIdx >= 0 && existingIdx !== replaceIdx) {
         if (commentData.length) saveComments(existingIdx, true)
-        showToast(commentData.length ? `参考图中已有相同的图片，评论已合并到图${existingIdx + 1}` : '参考图中已有相同的图片', 'info')
+        showToast(commentData.length ? `Duplicate reference image. Comments were merged into image ${existingIdx + 1}` : 'This image is already in your references', 'info')
         closeNow()
         return
       }
@@ -914,21 +914,21 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
         } else {
           useStore.getState().replaceInputImage(replaceIdx, { id, dataUrl })
         }
-        showToast('参考图已更新', 'success')
+        showToast('Reference image updated', 'success')
       } else {
         useStore.getState().addInputImage({ id, dataUrl })
-        showToast('草图已添加到参考图', 'success')
+        showToast('Sketch added to reference images', 'success')
       }
       if (commentsChanged) saveComments(useStore.getState().inputImages.findIndex((img) => img.id === id))
       closeNow()
     } catch (err) {
       console.error(err)
-      showToast(`草图保存失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+      showToast(`Could not save the sketch: ${err instanceof Error ? err.message : String(err)}`, 'error')
       setIsSaving(false)
     }
   }
 
-  // 画笔 / 橡皮的覆盖范围预览；调节粗细且指针不在画布上时显示在可见区域中心，放大后也能看到
+  // Preview the brush or eraser at the visible center when changing width with the pointer off the canvas.
   const showsBrush = tool === 'pen' || tool === 'eraser' || tool === 'shape'
   const brushRingPoint = !showsBrush || !docSize || viewport.isAltPressed
     ? null
@@ -946,7 +946,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     : brushRingPoint ? 'none' : 'crosshair'
 
   const editingSize = editingText ? measureTextElement(measureCtx, editingText) : null
-  // 评论输入框可放置的区域：视口去掉内边距（避开左侧粗细滑块），换算到画布布局框坐标
+  // Convert the padded visible viewport to canvas coordinates and exclude the width slider on the left.
   const getCommentEditorBounds = () => {
     const view = viewRef.current!
     const viewRect = view.getBoundingClientRect()
@@ -967,28 +967,28 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
     <EditorShell onBackdropClick={close}>
       <EditorTopBar
         left={
-          <TooltipButton tooltip="关闭" className={EDITOR_ICON_BUTTON_CLASS} disabled={isSaving} onClick={close}>
+          <TooltipButton tooltip="Close" className={EDITOR_ICON_BUTTON_CLASS} disabled={isSaving} onClick={close}>
             <CloseIcon className="h-5 w-5" />
           </TooltipButton>
         }
         center={
           <>
-            <TooltipButton tooltip="选择" className={getEditorToolButtonClass(tool === 'select')} disabled={!isReady} onClick={() => selectTool('select')}>
+            <TooltipButton tooltip="With" className={getEditorToolButtonClass(tool === 'select')} disabled={!isReady} onClick={() => selectTool('select')}>
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 4.5 19 11l-6.2 1.8L10 19z" />
               </svg>
             </TooltipButton>
-            <TooltipButton tooltip="画笔" className={getEditorToolButtonClass(tool === 'pen')} disabled={!isReady} onClick={() => selectTool('pen')}>
+            <TooltipButton tooltip="Brush" className={getEditorToolButtonClass(tool === 'pen')} disabled={!isReady} onClick={() => selectTool('pen')}>
               <PenIcon />
             </TooltipButton>
-            <TooltipButton tooltip="文字" className={getEditorToolButtonClass(tool === 'text')} disabled={!isReady} onClick={() => selectTool('text')}>
+            <TooltipButton tooltip="Text" className={getEditorToolButtonClass(tool === 'text')} disabled={!isReady} onClick={() => selectTool('text')}>
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6" />
               </svg>
             </TooltipButton>
             <div ref={shapeMenuRef} className="relative inline-flex">
               <TooltipButton
-                tooltip={`图形：${SHAPE_LABELS[shape]}`}
+                tooltip={`Shape: ${SHAPE_LABELS[shape]}`}
                 className={getEditorToolButtonClass(tool === 'shape')}
                 disabled={!isReady}
                 onClick={() => {
@@ -1026,10 +1026,10 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
                 </div>
               )}
             </div>
-            <TooltipButton tooltip="橡皮擦" className={getEditorToolButtonClass(tool === 'eraser')} disabled={!isReady} onClick={() => selectTool('eraser')}>
+            <TooltipButton tooltip="Eraser" className={getEditorToolButtonClass(tool === 'eraser')} disabled={!isReady} onClick={() => selectTool('eraser')}>
               <EraserIcon />
             </TooltipButton>
-            <TooltipButton tooltip="评论" className={getEditorToolButtonClass(tool === 'comment')} disabled={!isReady} onClick={() => selectTool('comment')}>
+            <TooltipButton tooltip="Comment" className={getEditorToolButtonClass(tool === 'comment')} disabled={!isReady} onClick={() => selectTool('comment')}>
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8.5a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.5v-3.5h-2A1.5 1.5 0 0 1 4 15V6.5A1.5 1.5 0 0 1 5.5 5zM8.5 9.5h7M8.5 12.5h4" />
               </svg>
@@ -1038,27 +1038,27 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
         }
         right={
           <>
-            <TooltipButton tooltip="撤销" className={EDITOR_ICON_BUTTON_CLASS} disabled={!canUndo} onClick={undo}>
+            <TooltipButton tooltip="Undo" className={EDITOR_ICON_BUTTON_CLASS} disabled={!canUndo} onClick={undo}>
               <UndoIcon />
             </TooltipButton>
-            <TooltipButton tooltip="重做" className={EDITOR_ICON_BUTTON_CLASS} disabled={!canRedo} onClick={redo}>
+            <TooltipButton tooltip="Redo" className={EDITOR_ICON_BUTTON_CLASS} disabled={!canRedo} onClick={redo}>
               <RedoIcon />
             </TooltipButton>
-            <TooltipButton tooltip="清空画布" wrapperClassName="relative hidden sm:inline-flex" className={EDITOR_ICON_BUTTON_CLASS} disabled={(elements.length === 0 && !hasVisibleMarkup) || isSaving} onClick={clearAll}>
+            <TooltipButton tooltip="Clear canvas" wrapperClassName="relative hidden sm:inline-flex" className={EDITOR_ICON_BUTTON_CLASS} disabled={(elements.length === 0 && !hasVisibleMarkup) || isSaving} onClick={clearAll}>
               <ClearIcon />
             </TooltipButton>
           </>
         }
       />
 
-      {/* 画布区域：整个区域都是缩放视口，放大后画布可铺满 */}
+      {/* Let the canvas fill the zoom viewport when enlarged. */}
       <div className="relative min-h-0 flex-1 bg-gray-100/70 dark:bg-black/25">
         <div
           ref={viewRef}
           className="absolute inset-0 flex touch-none select-none items-center justify-center overflow-hidden py-4 pl-16 pr-4 sm:px-20 sm:py-6"
           style={{ containerType: 'size', cursor: canvasCursor }}
           onMouseDown={(e) => {
-            // 不让点击画布抢走文字或评论输入框的焦点
+            // Keep text or comment focus when clicking the canvas.
             if (!(e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)) e.preventDefault()
           }}
           onPointerDown={handlePointerDown}
@@ -1154,7 +1154,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
         </div>
         {!isReady && (
           <div className="absolute inset-0 z-20 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-            正在载入底图...
+            Loading base image…
           </div>
         )}
 
@@ -1162,7 +1162,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
           value={strokeWidth}
           min={SKETCH_MIN_STROKE}
           max={SKETCH_MAX_STROKE}
-          label={tool === 'text' ? '字号' : '粗细'}
+          label={tool === 'text' ? 'Font size' : 'Stroke width'}
           displayValue={tool === 'text' ? getSketchFontSize(strokeWidth) : strokeWidth}
           disabled={!isReady}
           onChange={applyStrokeWidth}
@@ -1181,16 +1181,16 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
         {viewport.isZoomed && <EditorResetViewButton onClick={() => viewport.commit()} />}
       </div>
 
-      {/* 底部颜色与确认 */}
+      {/* Color controls and confirmation. */}
       <div className="flex flex-none items-center gap-3 px-3 py-3 sm:px-4">
-        {/* 点按色块不抢焦点，输入文字时可以直接换色 */}
+        {/* Keep the input focused while selecting a swatch so its color can change during typing. */}
         <div ref={swatchesRef} onMouseDown={(e) => e.preventDefault()} className="flex min-w-0 flex-1 items-center gap-2.5 overflow-x-auto px-2 py-1.5 sm:justify-center [scrollbar-width:none]">
           <span
             className="relative inline-flex flex-none"
             {...customColorTooltip.handlers}
             onClick={() => {
               customColorTooltip.dismiss()
-              // 点击时先切回上次的自定义颜色，同时打开取色器便于继续调整
+              // Restore the last custom color and open the picker for further adjustment.
               if (customColor) applyColor(customColor)
             }}
           >
@@ -1206,12 +1206,12 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
                 onChange={(e) => previewCustomColor(e.target.value)}
                 onBlur={commitCustomColor}
                 className="absolute inset-0 cursor-pointer opacity-0"
-                aria-label="自定义颜色"
+                aria-label="Custom color"
               />
             </label>
-            <ViewportTooltip visible={customColorTooltip.visible} className="whitespace-nowrap">自定义颜色</ViewportTooltip>
+            <ViewportTooltip visible={customColorTooltip.visible} className="whitespace-nowrap">Custom color</ViewportTooltip>
           </span>
-          {[{ value: inkColor, label: isDark ? '白色' : '黑色' }, ...PALETTE].map((item) => (
+          {[{ value: inkColor, label: isDark ? 'White' : 'Black' }, ...PALETTE].map((item) => (
             <TooltipButton
               key={item.value}
               tooltip={item.label}
@@ -1229,7 +1229,7 @@ function SketchBoardEditor({ baseImageSrc, replaceImageId }: SketchBoardRequest)
           className="flex h-10 flex-none items-center gap-1.5 rounded-xl bg-blue-500 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50"
         >
           <CheckIcon />
-          {isSaving ? '保存中...' : '完成'}
+          {isSaving ? 'Saving…' : 'Done'}
         </button>
       </div>
     </EditorShell>

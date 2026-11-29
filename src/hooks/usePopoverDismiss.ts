@@ -2,8 +2,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 import { dismissAllTooltips } from '../lib/tooltipDismiss'
 
 /**
- * 弹层的关闭逻辑：点击弹层和触发按钮以外的位置或按 ESC 时关闭。
- * 打开弹层的那一次点击早于弹层挂载，不会命中这里的监听。
+ * Close when Escape is pressed or the user clicks outside both the popup and its trigger.
+ * The opening click happens before the popup mounts, so it cannot hit this listener.
  */
 export function usePopoverDismiss(
   open: boolean,
@@ -17,7 +17,7 @@ export function usePopoverDismiss(
     if (!open) return
 
     const close = () => {
-      // 弹层里的提示随弹层一起关闭
+      // Dismiss hints when closing the popup.
       dismissAllTooltips()
       closeRef.current()
     }

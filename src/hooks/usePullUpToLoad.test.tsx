@@ -18,7 +18,7 @@ function Harness() {
   return <div ref={ref} data-testid="scroll" />
 }
 
-// jsdom 中 scrollTop、clientHeight、scrollHeight 都是 0，元素始终处于底部
+// jsdom has zero scroll dimensions and always appears to be at the bottom.
 function wheel(deltaY: number, deltaMode = 0) {
   const el = container.querySelector('[data-testid="scroll"]')!
   act(() => {

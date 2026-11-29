@@ -1,8 +1,8 @@
-// 生成第三方许可清单 src/assets/third-party-notices.txt（npm run notices），由「设置 → 关于 → 第三方许可」弹窗显示。
-// 生成结果提交进仓库，Web 版构建不需要 cargo-about；Rust 或前端依赖变化后重新运行并提交。
-// 内容：third-party-licenses/ 中的字体许可，cargo-about 汇总的 Rust 依赖（配置见 src-tauri/about.toml，Windows 目标的普通与构建依赖），
-// 以及 npm ls --omit=dev 列出的前端依赖。
-// 需要 cargo-about：cargo install cargo-about --version 0.9.2 --locked --features cli
+// npm run notices generates src/assets/third-party-notices.txt for Settings → About → Third-party licenses.
+// Commit the generated file so web builds need no cargo-about installation. Regenerate it when Rust or frontend dependencies change.
+// Include bundled font licenses and Windows runtime and build dependencies from cargo-about using src-tauri/about.toml.
+// Include production frontend dependencies from npm ls --omit=dev.
+// Requires cargo-about: cargo install cargo-about --version 0.9.2 --locked --features cli
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -44,12 +44,12 @@ section('Lobe Icons（设置中 Claude Code、Codex 的图标）', [
   read('third-party-licenses/LobeIcons-LICENSE.txt'),
 ].join('\n'))
 
-// Rust：按许可原文分组，每组列出使用它的包；本项目自己的包（没有 source）不列出
+// Group Rust dependencies by license text. Omit this project's package, which has no source field.
 let about
 const tempDir = mkdtempSync(join(tmpdir(), 'gpt-image-studio-notices-'))
 try {
   const output = join(tempDir, 'rust.json')
-  // cargo-about 在 PowerShell 进程树中拒绝通过 stdout 输出，使用文件保持 UTF-8 编码。
+  // Write to a file to preserve UTF-8. cargo-about refuses to write to stdout under PowerShell.
   execFileSync('cargo', ['about', 'generate', '--format', 'json', '--manifest-path', 'src-tauri/Cargo.toml', '--config', 'src-tauri/about.toml', '--locked', '--fail', '--output-file', output], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
   about = JSON.parse(readFileSync(output, 'utf8'))
 } catch (err) {
@@ -65,7 +65,7 @@ for (const lic of about.licenses) {
   if (!users.length) continue
   const names = [...new Set(users.map((c) => `${c.name} ${c.version}`))].sort()
   for (const name of names) rustSeen.add(name)
-  // MPL-2.0 要求说明源码获取方式；这些包都未经修改
+  // MPL-2.0 requires a source location. The packages here are unmodified.
   const source = lic.id === 'MPL-2.0'
     ? `\n以上包未经修改，源码见：\n${[...new Set(users.map((c) => c.name))].sort().map((n) => `  https://crates.io/crates/${n}`).join('\n')}`
     : ''
@@ -73,21 +73,21 @@ for (const lic of about.licenses) {
 }
 section(`Rust 依赖（共 ${rustSeen.size} 个包）`, rust.join('\n\n'))
 
-// 前端：生产依赖，同名同版本只列一次；许可原文取包目录中的全部许可文件（如 LICENSE-MIT 与 LICENSE-APACHE-2.0），不含 .spdx。
-// 包中没有许可文件时取 third-party-licenses/npm/<包名>.txt（@ 去掉，/ 换成 __），两处都没有则生成失败。
+// Include each production package version once and copy all its license texts. Exclude .spdx metadata.
+// If a package lacks license files, read third-party-licenses/npm/<package>.txt with @ removed and / replaced by __. Fail if neither source exists.
 const missing = []
 const tree = JSON.parse(execSync('npm ls --omit=dev --all --json --long', { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }))
 const npm = new Map()
 const walk = (deps) => {
   for (const [name, d] of Object.entries(deps ?? {})) {
-    // 未安装的可选 peer 依赖没有版本，不随程序分发
+    // Uninstalled optional peer dependencies have no resolved version and are excluded from distribution.
     if (!d.version || npm.has(`${name} ${d.version}`)) continue
     const files = d.path && existsSync(d.path)
       ? readdirSync(d.path).filter((f) => /^(licen[cs]e|copying)([-_.].*)?$/i.test(f) && !/\.spdx$/i.test(f)).sort()
       : []
     const license = typeof d.license === 'object' ? d.license?.type : d.license
     const extra = `third-party-licenses/npm/${name.replace(/^@/, '').replace(/\//g, '__')}.txt`
-    // 原文第一行为“来源：<包名> <版本>，<URL>”，版本不符时视同缺失
+    // Read the upstream source header on the first line. Treat a mismatched version as a missing license.
     if (!files.length && !(existsSync(extra) && read(extra).startsWith(`来源：${name} ${d.version}，`))) missing.push(`${name} ${d.version}（应放在 ${extra}，第一行注明该版本）`)
     const text = files.length ? files.map((f) => read(join(d.path, f))).join(`\n\n${THIN}\n\n`) : existsSync(extra) ? read(extra) : ''
     npm.set(`${name} ${d.version}`, `${THIN}\n${name} ${d.version}（${license ?? '未声明'}）\n${THIN}\n\n${text}`)

@@ -141,7 +141,7 @@ export function enforcePresetConfigPolicy(
     ? defaultPresetProfileId ?? presetProfiles[0]?.id ?? null
     : settings.agentImageProfileId
 
-  // 配置删除后的引用回退沿用归一化逻辑，不恢复已删除的配置。
+  // Use the normalization fallback for references to a deleted configuration so it stays deleted.
   const agentSettings = paramsLocked && presetAgent
     ? normalizeSettings({ ...settings, profiles, ...getPresetAgentSettings(presetAgent) })
     : null

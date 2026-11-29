@@ -1,5 +1,5 @@
 const DB_NAME = 'gpt-image-playground'
-// v4：缩略图 store 按 thumbnailVersion 建索引，启动时不读取图片即可知道哪些缺少缩略图
+// v4 indexes thumbnailVersion to find missing thumbnails without reading image data.
 const DB_VERSION = 4
 export const STORE_TASKS = 'tasks'
 export const STORE_IMAGES = 'images'
@@ -17,7 +17,7 @@ function setBlocked(value: boolean) {
   for (const listener of blockedListeners) listener()
 }
 
-/** 打开数据库是否被其他标签页的旧连接阻塞（升级需等旧连接关闭），供界面提示；解除后打开请求自动继续 */
+/** An old connection in another tab can block upgrades. The open request resumes automatically when the connection closes. */
 export function isDbBlocked() {
   return blocked
 }
@@ -29,7 +29,7 @@ export function subscribeDbBlocked(listener: () => void) {
   }
 }
 
-/** 复用同一个连接；其他标签页升级数据库时主动关闭，避免阻塞升级，下次访问再重新打开 */
+/** Reuse a connection until another tab needs an upgrade. Close it then and open it on the next access. */
 export function openDB(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise
   dbPromise = new Promise((resolve, reject) => {
@@ -71,14 +71,14 @@ export function openDB(): Promise<IDBDatabase> {
       reject(req.error)
     }
     req.onblocked = () => {
-      console.warn('数据库升级等待其他标签页关闭旧连接')
+      console.warn('The database upgrade is waiting for other tabs to close their connections')
       setBlocked(true)
     }
   })
   return dbPromise
 }
 
-/** 读写事务等到提交完成才算成功：空间不足、写入 Blob 失败等错误可能在提交阶段才报出 */
+/** Wait for transaction commit because quota and Blob errors can happen after the write request succeeds. */
 export function dbTransaction<T>(
   storeName: string,
   mode: IDBTransactionMode,

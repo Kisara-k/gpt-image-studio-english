@@ -10,7 +10,7 @@ export function PromptTemplateImage({ src, alt, className, ...props }: ImgHTMLAt
   if (!currentSrc) {
     return (
       <div role="status" className={`flex min-h-24 items-center justify-center rounded-2xl bg-zinc-100 p-4 text-center text-xs text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400 ${className ?? ''}`}>
-        示例图暂时无法加载
+        Sample image unavailable
       </div>
     )
   }

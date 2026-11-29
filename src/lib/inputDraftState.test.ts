@@ -170,7 +170,7 @@ describe('input draft image and mention transforms', () => {
     }
 
     expect({ ...draft, ...updateInputDraftImages(draft, [imageB]) }).toEqual({
-      prompt: `保留 ${getSelectedImageMentionLabel(0)}，删除 @已移除图片`,
+      prompt: `保留 ${getSelectedImageMentionLabel(0)}，删除 @RemovedImage`,
       inputImages: [imageB],
       maskDraft: null,
       maskEditorImageId: null,

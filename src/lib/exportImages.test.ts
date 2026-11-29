@@ -29,13 +29,13 @@ import { getExportImageSizes, readExportImages } from './exportImages'
 import { buildExportZip, getExportFileEstimatedBytes, readExportZip } from './exportZip'
 import { getDataUrlDecodedByteSize } from './imageApiShared'
 
-// 按 dataUrl 解码后的字节数估算，作为只取文件大小估算的对照
+// Compare file-size estimation against the decoded data URL's byte length.
 const estimateFromDataUrl = (image: StoredImage, thumbnail?: StoredImageThumbnail) => getExportFileEstimatedBytes(
   getDataUrlDecodedByteSize(image.dataUrl),
   thumbnail?.thumbnailDataUrl ? getDataUrlDecodedByteSize(thumbnail.thumbnailDataUrl) : undefined,
 )
 
-// 模拟 Rust 侧：按 dataUrlToPayload 的结果保存，读取时返回原始二进制与元数据
+// Follow Rust storage: save dataUrlToPayload output and read raw bytes with metadata.
 function storeLikeRust(images: StoredImage[], thumbnails: StoredImageThumbnail[]) {
   const files = new Map(images.map((image) => {
     const payload = dataUrlToPayload(image.dataUrl)
@@ -79,7 +79,7 @@ describe('exportImages（客户端）', () => {
     const images: StoredImage[] = [
       { id: 'png', dataUrl: 'data:image/png;base64,iVBORw0KGgo=', source: 'generated', createdAt: 1700000000100, width: 10, height: 20 },
       { id: 'jpeg', dataUrl: 'data:image/jpeg;base64,/9j/4AAQ', source: 'upload' },
-      // 非 image/<单词> 的 mime 与按原文保存的 dataUrl 回退到 dataUrl，扩展名规则与网页版一致
+      // Other MIME types and verbatim data URLs use the data URL path so extensions match the web export rules.
       { id: 'svg', dataUrl: 'data:image/svg+xml;base64,PHN2Zy8+', source: 'upload' },
       { id: 'raw', dataUrl: 'data:image/png;base64,AAE', source: 'upload' },
       { id: 'stale', dataUrl: 'data:image/webp;base64,UklGRg==', source: 'generated' },
@@ -90,7 +90,7 @@ describe('exportImages（客户端）', () => {
       { id: 'svg', thumbnailDataUrl: 'data:image/webp;base64,UklGRiw=', thumbnailVersion: 2 },
     ]
     storeLikeRust(images, thumbnails)
-    // 过期缩略图在磁盘上是旧版本，导出时与网页版一样经 getImageThumbnail 重新生成
+    // Export regenerates outdated thumbnail files through getImageThumbnail.
     const staleFresh: StoredImageThumbnail = { id: 'stale', thumbnailDataUrl: 'data:image/webp;base64,UklGRjA=', width: 5, height: 5, thumbnailVersion: 2 }
     const files = new Map([['stale', { meta: { mime: 'image/webp', width: 5, height: 5, source: null, createdAt: null, thumbnailVersion: 1 }, bytes: new Uint8Array([1]) }]])
     const thumbFile = mocks.getThumbnailFile.getMockImplementation()!

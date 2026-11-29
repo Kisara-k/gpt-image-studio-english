@@ -2,11 +2,11 @@ import type { ImageComment, InputImage } from '../types'
 
 const MENTION_START = '\u2063'
 const MENTION_END = '\u2064'
-// 评论胶囊在显示文本后附带编码过的评论数据，数据段以该字符开头、不参与显示和光标计算
+// A comment chip appends encoded data after its visible text. This marker starts the hidden segment, which is skipped for display and caret offsets.
 const MENTION_DATA_START = '\u2065'
-const SELECTED_IMAGE_MENTION_RE = /\u2063@图(\d+)\u2064/g
-const IMAGE_COMMENT_MENTION_RE = /\u2063@图(\d+) 评论\u2065([^\u2064]*)\u2064/g
-const SELECTED_MENTION_RE = /\u2063(@图(\d+)(?: 评论)?|@(?:第)?\d+轮图\d+)(?:\u2065[^\u2064]*)?\u2064/g
+const SELECTED_IMAGE_MENTION_RE = /\u2063@(?:Image|图)(\d+)\u2064/g
+const IMAGE_COMMENT_MENTION_RE = /\u2063@(?:Image|图)(\d+) (?:Comments|评论)\u2065([^\u2064]*)\u2064/g
+const SELECTED_MENTION_RE = /\u2063(@(?:Image|图)(\d+)(?: Comments| 评论)?|@(?:Round\d+Image\d+|第?\d+轮图\d+))(?:\u2065[^\u2064]*)?\u2064/g
 
 export interface AtImageQuery {
   start: number
@@ -14,7 +14,7 @@ export interface AtImageQuery {
 }
 
 export function getImageMentionLabel(index: number) {
-  return `@图${index + 1}`
+  return `@Image${index + 1}`
 }
 
 export function getSelectedImageMentionLabel(index: number) {
@@ -37,7 +37,7 @@ export function getPromptIndexFromVisibleIndex(prompt: string, visibleIndex: num
       continue
     }
     if (prompt[i] === MENTION_END) continue
-    // 位置恰好在提及开头时返回其起始标记之前，避免把内容插进提及内部
+    // At the start of a mention, return the position before its opening marker so insertion leaves it intact.
     if (visible >= visibleIndex) return i
     if (prompt[i] === MENTION_START) continue
     visible++
@@ -72,8 +72,8 @@ export function imageMentionMatches(query: string, index: number) {
   if (!normalized) return true
 
   const oneBasedIndex = String(index + 1)
-  const label = `图${oneBasedIndex}`
-  return oneBasedIndex.includes(normalized) || label.toLowerCase().includes(normalized)
+  const label = `image${oneBasedIndex}`
+  return oneBasedIndex.includes(normalized) || label.includes(normalized) || `图${oneBasedIndex}`.includes(normalized)
 }
 
 export function insertImageMention(prompt: string, start: number, cursor: number, imageIndex: number) {
@@ -116,13 +116,14 @@ export function remapImageMentionsForOrder(
     .replace(IMAGE_COMMENT_MENTION_RE, (text, n, data) => {
       const nextIndex = getNextIndex(n)
       if (nextIndex == null) return text
-      // 图片被移除时评论随之失效
-      return nextIndex >= 0 ? `${MENTION_START}@图${nextIndex + 1} 评论${MENTION_DATA_START}${data}${MENTION_END}` : ''
+      // Removing an image invalidates its comments.
+      return nextIndex >= 0 ? `${MENTION_START}${text.includes('@图') ? `@图${nextIndex + 1} 评论` : `@Image${nextIndex + 1} Comments`}${MENTION_DATA_START}${data}${MENTION_END}` : ''
     })
     .replace(SELECTED_IMAGE_MENTION_RE, (text, n) => {
       const nextIndex = getNextIndex(n)
       if (nextIndex == null) return text
-      return nextIndex >= 0 ? getSelectedImageMentionLabel(nextIndex) : '@已移除图片'
+      if (!text.includes('@图')) return nextIndex >= 0 ? getSelectedImageMentionLabel(nextIndex) : '@RemovedImage'
+      return nextIndex >= 0 ? getSelectedTextMentionLabel(`@图${nextIndex + 1}`) : '@已移除图片'
     })
 }
 
@@ -169,7 +170,7 @@ function parseImageComments(data: string): ImageComment[] {
   try {
     const value: unknown = JSON.parse(decodeURIComponent(data))
     if (!Array.isArray(value)) return []
-    // 数据来自持久化的提示词，逐项校验
+    // Validate each field because this data comes from a persisted prompt.
     return value.flatMap((item) => {
       if (!item || typeof item !== 'object') return []
       const comment = item as Record<string, unknown>
@@ -181,14 +182,14 @@ function parseImageComments(data: string): ImageComment[] {
   }
 }
 
-/** 评论胶囊：显示为“@图N 评论”，评论数据经 URI 编码附在隐藏数据段中，不含引号等需要转义的字符 */
+/** Show a comment chip as "@Image N comment". URI-encode the data in its hidden segment so quotes and similar characters need no further escaping. */
 export function getImageCommentMention(index: number, comments: ImageComment[]) {
   const data = comments.map((comment) => ({
     x: Math.round(comment.x * 10000) / 10000,
     y: Math.round(comment.y * 10000) / 10000,
     text: comment.text.replace(/[\u2063-\u2065]/g, ''),
   }))
-  return `${MENTION_START}@图${index + 1} 评论${MENTION_DATA_START}${encodeURIComponent(JSON.stringify(data))}${MENTION_END}`
+  return `${MENTION_START}${getImageMentionLabel(index)} Comments${MENTION_DATA_START}${encodeURIComponent(JSON.stringify(data))}${MENTION_END}`
 }
 
 export function getImageComments(prompt: string, index: number): ImageComment[] {
@@ -199,8 +200,8 @@ export function getImageComments(prompt: string, index: number): ImageComment[] 
 }
 
 /**
- * 更新某张图片的评论胶囊：已有胶囊则原地替换，评论为空时移除；
- * 没有胶囊时替换可见文本区间 [visibleStart, visibleEnd)，即插入到光标处并覆盖选中内容（超出范围则追加到末尾）。
+ * Replace an existing image comment chip in place or remove it if the comment is empty.
+ * For a new chip, replace [visibleStart, visibleEnd) at the caret, including any selected text. Append if the range is out of bounds.
  */
 export function upsertImageCommentMention(prompt: string, index: number, comments: ImageComment[], visibleStart: number, visibleEnd = visibleStart) {
   let found = false
@@ -215,14 +216,14 @@ export function upsertImageCommentMention(prompt: string, index: number, comment
   const mention = getImageCommentMention(index, comments)
   return {
     prompt: `${prompt.slice(0, start)}${mention}${prompt.slice(end)}`,
-    // 新插入时返回胶囊之后的可见偏移，供调用方更新光标
+    // Return the visible offset after a new chip so the caller can move the caret there.
     cursor: stripImageMentionMarkers(prompt.slice(0, start) + mention).length,
   }
 }
 
-/** 把评论胶囊展开为普通图片提及加评论列表；任务中保存原始胶囊以便复用，发送请求和展示时再展开 */
+/** Expand chips to ordinary image mentions and a list of comments for requests and display. Store the original chips in tasks for reuse. */
 export function expandImageCommentMentions(prompt: string) {
-  // 评论段独占成段：与前后的普通文字、以及其他图片的评论段之间都空一行
+  // Leave a blank line between comment blocks and adjacent text or other image comments.
   const ensureBlankLine = (text: string, trailing: boolean) => {
     const newlines = (trailing ? /\n*$/ : /^\n*/).exec(text)![0].length
     return '\n'.repeat(Math.max(0, 2 - newlines))
@@ -231,7 +232,7 @@ export function expandImageCommentMentions(prompt: string) {
   let lastIndex = 0
   let afterBlock = false
   const appendText = (text: string) => {
-    // 紧贴评论段的行内空白没有意义，去掉后再补空行
+    // Trim inline whitespace next to each comment block before inserting blank lines.
     const trimmed = afterBlock ? text.replace(/^[ \t]+/, '') : text
     if (!trimmed) return
     if (afterBlock) result += ensureBlankLine(trimmed, false)
@@ -254,7 +255,7 @@ export function expandImageCommentMentions(prompt: string) {
   return result
 }
 
-/** 任务卡片、详情等直接展示实际发送给接口的提示词原文：图片提及换成 [image N]，评论胶囊展开 */
+/** Task cards and details display the prompt sent to the API, with mentions rendered as [image N] and comment chips expanded. */
 export function getTaskPromptText(prompt: string, imageCount: number) {
   return stripImageMentionMarkers(replaceImageMentionsForApi(prompt, imageCount))
 }

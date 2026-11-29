@@ -1,6 +1,6 @@
 [[permission]]
 identifier = "files"
-description = "允许主窗口弹出保存对话框或目录选择框并分块写入用户所选的位置，读取、更改（仅经目录选择框）、使用和打开默认保存地址，并在更改后把原地址中的内容迁移到新地址"
+description = "Allow the main window to write files in chunks to locations chosen in a save or folder dialog, manage the default save folder, and move its contents when it changes."
 commands.allow = [
   "save_file",
   "save_dir_pick",

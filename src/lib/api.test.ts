@@ -14,7 +14,7 @@ describe('API error hints', () => {
     const message = 'Transparent background is not supported for this model.'
 
     expect(maybeAppendStreamingHint(message, 400, streamImages)).toBe(
-      `${message}\n提示：当前使用的 API 不支持为该模型使用原生透明背景，请将「透明背景实现方式」切换为「本地后处理」。`,
+      `${message}\nTip: This API does not support native transparency for this model. Set “Transparency method” to “Local post-processing”.`,
     )
   })
 
@@ -202,7 +202,7 @@ describe('callImageApi', () => {
       prompt: 'prompt',
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: [],
-    })).rejects.toThrow(/^Tool choice 'required' must be specified with 'tools' parameter\.\n提示：当前使用的 API 可能未正确转发图像生成工具，请尝试更换支持该工具的接口或模型。$/)
+    })).rejects.toThrow(/^Tool choice 'required' must be specified with 'tools' parameter\.\nTip: This API may not forward image generation tool calls\. Try an endpoint or model that supports the tool\.$/)
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body)).tool_choice).toBe('required')
@@ -348,7 +348,7 @@ describe('callImageApi', () => {
       params: DEFAULT_PARAMS,
       inputImageDataUrls: [],
       maskDataUrl: 'data:image/png;base64,bWFzaw==',
-    })).rejects.toThrow('Codex CLI 不支持遮罩编辑')
+    })).rejects.toThrow('Codex CLI does not support mask editing')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -576,7 +576,7 @@ describe('callImageApi', () => {
       prompt: 'prompt',
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: [],
-    } as any)).rejects.toThrow('invalid character \':\' looking for beginning of value\n提示：当前使用的 API 可能不支持流式传输，请尝试关闭「流式传输」功能。')
+    } as any)).rejects.toThrow('invalid character \':\' looking for beginning of value\nTip: This API may not support streaming. Try turning off “Streaming”.')
   })
 
   it('preserves malformed stream event text when suggesting disabling streaming', async () => {
@@ -599,7 +599,7 @@ describe('callImageApi', () => {
       prompt: 'prompt',
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: [],
-    } as any)).rejects.toThrow('invalid character \':\' looking for beginning of value\n提示：API 返回了无法解析的流式数据格式，请尝试关闭「流式传输」功能。')
+    } as any)).rejects.toThrow('invalid character \':\' looking for beginning of value\nTip: The API returned unrecognized stream data. Try turning off “Streaming”.')
   })
 
   it('reports malformed event-stream responses without data events', async () => {
@@ -622,7 +622,7 @@ describe('callImageApi', () => {
       prompt: 'prompt',
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: [],
-    } as any)).rejects.toThrow('未从流式响应中解析到有效的 data 事件\n提示：API 返回了无法解析的流式数据格式，请尝试关闭「流式传输」功能。')
+    } as any)).rejects.toThrow('The stream contained no valid data events\nTip: The API returned unrecognized stream data. Try turning off “Streaming”.')
   })
 
   it('does not expect revised prompts on official Images API stream completed events', async () => {
@@ -1386,7 +1386,7 @@ describe('callImageApi', () => {
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: ['data:image/png;base64,aW1hZ2U=', 'data:image/png;base64,aW1hZ2Uy'],
       inputImageUrls: ['https://cdn.example.com/a.png', null],
-    })).rejects.toThrow('只接受链接参考图')
+    })).rejects.toThrow('requires reference image URLs')
 
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -1538,7 +1538,7 @@ describe('callImageApi', () => {
       params: { ...DEFAULT_PARAMS },
       nativeTransparentBackground: true,
       inputImageDataUrls: [],
-    })).rejects.toThrow('请将「透明背景实现方式」切换为「本地后处理」')
+    })).rejects.toThrow('Set “Transparency method” to “Local post-processing”')
   })
 
   it('rejects API proxy for async custom providers', async () => {
@@ -1586,7 +1586,7 @@ describe('callImageApi', () => {
       prompt: 'prompt',
       params: { ...DEFAULT_PARAMS },
       inputImageDataUrls: [],
-    })).rejects.toThrow('异步任务的自定义服务商')
+    })).rejects.toThrow('custom providers with async tasks')
 
     expect(fetchMock).not.toHaveBeenCalled()
   })

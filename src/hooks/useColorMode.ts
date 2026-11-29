@@ -9,7 +9,7 @@ export function useColorMode() {
     try {
       if (localStorage.getItem(COLOR_MODE_KEY) !== colorMode) localStorage.setItem(COLOR_MODE_KEY, colorMode)
     } catch (err) {
-      console.warn('缓存颜色模式失败：', err)
+      console.warn('Could not cache the color mode:', err)
     }
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
@@ -28,7 +28,7 @@ function subscribeDarkClass(onChange: () => void) {
   return () => observer.disconnect()
 }
 
-/** 当前是否为深色，随颜色模式设置和系统切换更新 */
+/** Track the current dark mode across settings changes and system theme changes. */
 export function useIsDarkMode() {
   return useSyncExternalStore(subscribeDarkClass, () => document.documentElement.classList.contains('dark'))
 }

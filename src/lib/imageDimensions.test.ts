@@ -81,7 +81,7 @@ describe('图片真实宽高', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     backend.updateImageDimensions.mockRejectedValueOnce(new Error('storage full'))
     expect(await getImageDimensions('image')).toEqual({ width: 2496, height: 1664 })
-    expect(warn).toHaveBeenCalledWith('保存图片尺寸失败', 'image', expect.any(Error))
+    expect(warn).toHaveBeenCalledWith('Could not save image dimensions', 'image', expect.any(Error))
     expect(await getImageDimensions('image')).toEqual({ width: 2496, height: 1664 })
     expect(backend.updateImageDimensions).toHaveBeenCalledTimes(2)
     warn.mockRestore()

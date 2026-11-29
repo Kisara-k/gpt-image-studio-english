@@ -1,4 +1,5 @@
 import { EXPANDED_PROMPT_TEMPLATES } from './promptTemplateData'
+import englishMetadata from './promptTemplateEnglishMetadata.json'
 
 export const PROMPT_TEMPLATE_CATEGORIES = [
   '运营',
@@ -96,6 +97,92 @@ export const PROMPT_TEMPLATE_SUBCATEGORIES = [
 ] as const
 
 export type PromptTemplateSubcategory = typeof PROMPT_TEMPLATE_SUBCATEGORIES[number]
+
+export const PROMPT_TEMPLATE_LABELS: Record<PromptTemplateCategory | PromptTemplateSubcategory, string> = {
+  '运营': 'Marketing',
+  'APP': 'Apps',
+  '海报': 'Posters',
+  '插画': 'Illustration',
+  '卡通IP': 'Mascots & characters',
+  'UI 与界面': 'UI design',
+  '图表与信息图': 'Charts & infographics',
+  '海报与排版': 'Posters & typography',
+  '商品与电商': 'Products & e-commerce',
+  '品牌与空间': 'Branding & spaces',
+  '人物写真': 'Portraiture',
+  '摄影与写实': 'Photography & realism',
+  '文档与教程': 'Documents & tutorials',
+  '3D海报': '3D posters',
+  'KV海报': 'Key visual posters',
+  'App 图标': 'App icons',
+  '金刚区图标': 'Home screen shortcut icons',
+  '空状态': 'Empty states',
+  '启动页': 'Splash screens',
+  '引导页': 'Onboarding screens',
+  '功能图': 'Feature graphics',
+  '应用截图': 'App screenshots',
+  '电影海报': 'Movie posters',
+  '拼贴海报': 'Collage posters',
+  '艺术海报': 'Art posters',
+  '渐变艺术': 'Gradient art',
+  '科技海报': 'Tech posters',
+  '黏土风格': 'Clay style',
+  '多巴胺': 'Dopamine color palette',
+  '夸张风格': 'Exaggerated style',
+  '扁平': 'Flat illustration',
+  '情景故事': 'Narrative scenes',
+  '3D': '3D',
+  '治愈': 'Cozy scenes',
+  '超现实叙事': 'Surreal storytelling',
+  '表现主义肖像': 'Expressionist portraits',
+  'AI Bot IP 角色设计': 'AI bot characters',
+  '软雕塑角色': 'Soft sculpture characters',
+  '毛绒角色': 'Plush characters',
+  '移动 App': 'Mobile apps',
+  '网页仪表盘': 'Web dashboards',
+  '社媒截图': 'Social media mockups',
+  'UI 系统': 'Design systems',
+  '屏幕样机': 'Screen mockups',
+  '信息图': 'Infographics',
+  '知识图谱': 'Knowledge graphs',
+  '数据可视化': 'Data visualization',
+  '技术拆解': 'Technical breakdowns',
+  '研究论文图': 'Research figures',
+  '地图时间线': 'Maps & timelines',
+  '活动海报': 'Event posters',
+  '字体排版': 'Typography',
+  '插画艺术': 'Illustration art',
+  '出版物': 'Publications',
+  '商品广告': 'Product ads',
+  '包装卖点': 'Packaging features',
+  '电商详情': 'E-commerce listings',
+  '品牌 VI': 'Visual identity',
+  '联名 Campaign': 'Co-branded campaigns',
+  '建筑空间': 'Architecture',
+  '室内场景': 'Interiors',
+  '人像写真': 'Portrait photography',
+  '情侣写真': 'Couples portraits',
+  '时尚写真': 'Fashion portraits',
+  '生活写真': 'Lifestyle portraits',
+  '写实摄影': 'Realistic photography',
+  '街拍摄影': 'Street photography',
+  '产品摄影': 'Product photography',
+  '美食摄影': 'Food photography',
+  '电影感摄影': 'Cinematic photography',
+  '风景摄影': 'Landscape photography',
+  '文档出版': 'Document publishing',
+  '说明文档': 'Instruction documents',
+  '报告模板': 'Report templates',
+  '教程步骤': 'Step-by-step tutorials',
+  '菜谱食谱': 'Recipes',
+  '手写笔记': 'Handwritten notes',
+  '手账素材': 'Journal assets',
+  '旅行城市': 'Travel & cities',
+  '流程图': 'Flowcharts',
+  '手绘风格': 'Hand-drawn style',
+  '卡通风格': 'Cartoon style',
+  '通用模板': 'General templates',
+}
 
 export interface PromptTemplate {
   id: string
@@ -989,6 +1076,18 @@ function dedupeTemplates(templates: PromptTemplateInput[]) {
 
 export const BUILT_IN_PROMPT_TEMPLATES: PromptTemplate[] = dedupeTemplates(EXPANDED_PROMPT_TEMPLATES)
 
+type PromptTemplateMetadata = Pick<PromptTemplate, 'title' | 'description' | 'tags' | 'source' | 'tips' | 'imageAlt'>
+const ENGLISH_METADATA: Partial<Record<string, PromptTemplateMetadata>> = englishMetadata
+
+export function getPromptTemplateEnglishMetadata(template: PromptTemplate): PromptTemplateMetadata {
+  return ENGLISH_METADATA[template.id] ?? template
+}
+
+export function getPromptTemplateExampleAlt(template: PromptTemplate) {
+  const metadata = getPromptTemplateEnglishMetadata(template)
+  return metadata.imageAlt ?? `Example: ${metadata.title}`
+}
+
 function normalizeQuery(query: string) {
   return query.trim().toLowerCase()
 }
@@ -1023,6 +1122,7 @@ export function searchPromptTemplates(query: string, templates = BUILT_IN_PROMPT
   if (!normalizedQuery) return templates
 
   return templates.filter((template) => {
+    const metadata = getPromptTemplateEnglishMetadata(template)
     const haystack = [
       template.title,
       template.category,
@@ -1030,6 +1130,13 @@ export function searchPromptTemplates(query: string, templates = BUILT_IN_PROMPT
       template.description,
       template.tags.join(' '),
       template.prompt,
+      metadata.title,
+      metadata.description,
+      metadata.tags.join(' '),
+      metadata.source,
+      ...metadata.tips,
+      PROMPT_TEMPLATE_LABELS[template.category],
+      PROMPT_TEMPLATE_LABELS[template.subcategory],
     ].join('\n').toLowerCase()
     return haystack.includes(normalizedQuery)
   })

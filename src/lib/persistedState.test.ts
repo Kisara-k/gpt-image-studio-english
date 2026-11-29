@@ -198,7 +198,7 @@ describe('persisted state codec', () => {
     expect(result.hasLegacyAgentConversations).toBe(true)
     expect(result.shouldMigrateAgentConversations).toBe(true)
     expect(result.state.activeAgentConversationId).toBe('conversation-a')
-    expect(result.state.agentConversations[0].rounds[0]).toMatchObject({ status: 'error', error: '上次请求已中断' })
+    expect(result.state.agentConversations[0].rounds[0]).toMatchObject({ status: 'error', error: 'The previous request was interrupted' })
     expect(result.state.agentInputDrafts['conversation-a']).toMatchObject({ prompt: '旧版 Agent 草稿', inputImages: [imageA] })
     expect(result.state.prompt).toBe('旧版 Agent 草稿')
   })

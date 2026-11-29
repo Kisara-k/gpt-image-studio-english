@@ -6,7 +6,7 @@ export function createSketchId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-/** 画板中的评论，坐标同样为相对画布宽高的比例，与原图一致 */
+/** Like the source image, sketch comments store coordinates as fractions of canvas width and height. */
 export interface SketchComment extends ImageComment {
   id: string
 }
@@ -25,7 +25,7 @@ export interface SketchBounds {
   height: number
 }
 
-/** 像素擦除笔迹，挂在被擦到的元素上，随元素一起移动和缩放 */
+/** Store erased strokes on the affected element so they move and scale with it. */
 export interface SketchEraseStroke {
   width: number
   points: SketchPoint[]
@@ -67,7 +67,7 @@ export const SKETCH_LINE_HEIGHT = 1.25
 export const SKETCH_MIN_STROKE = 2
 export const SKETCH_MAX_STROKE = 160
 
-/** 文字字号与粗细滑块共用一个数值，字号范围随粗细范围确定 */
+/** Text size shares the stroke width slider and derives its range from the stroke settings. */
 export function getSketchFontSize(strokeWidth: number) {
   return Math.round(16 + strokeWidth * 4)
 }
@@ -84,7 +84,7 @@ function getRawBounds(points: SketchPoint[]): SketchBounds {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
 }
 
-/** 将图形转换为折线组，绘制与命中检测共用同一份几何数据 */
+/** Convert shapes to polylines so rendering and hit testing use the same geometry. */
 export function getShapePolylines(el: SketchShapeElement): SketchPoint[][] {
   const { start, end } = el
   if (el.shape === 'line') return [[start, end]]
@@ -117,13 +117,13 @@ export function getShapePolylines(el: SketchShapeElement): SketchPoint[][] {
       return [Array.from({ length: 11 }, (_, i) => {
         const t = -Math.PI / 2 + (i * Math.PI) / 5
         const r = i % 2 === 0 ? 1 : 0.382
-        // 单位五角星外顶点范围为 x∈[-0.951, 0.951]、y∈[-1, 0.809]，映射到图形包围盒
+        // A unit five-pointed star has outer vertices in x ∈ [-0.951, 0.951] and y ∈ [-1, 0.809]. Map these to the bounding box.
         return at((r * Math.cos(t) + 0.951) / 1.902, (r * Math.sin(t) + 1) / 1.809)
       })]
     case 'heart':
       return [Array.from({ length: 97 }, (_, i) => {
         const t = (i / 96) * Math.PI * 2
-        // 经典心形参数方程，x ∈ [-16, 16]，y ∈ [-17, 12]
+        // The standard parametric heart spans x ∈ [-16, 16] and y ∈ [-17, 12].
         const hx = 16 * Math.sin(t) ** 3
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
         return { x: cx + (hx / 32) * b.width, y: b.y + ((hy + 12) / 29) * b.height }
@@ -170,8 +170,8 @@ function boundsContain(b: SketchBounds, p: SketchPoint, pad = 0) {
 }
 
 /**
- * 命中检测。选择时封闭图形内部也算命中，橡皮擦只检测笔画轮廓，
- * 避免擦过大矩形内部时把整个图形删掉。
+ * Selection includes the interior of closed shapes. The eraser only hits outlines
+ * so passing over the middle of a large rectangle leaves it intact.
  */
 export function hitTestElement(
   el: SketchElement,
@@ -209,8 +209,8 @@ export function getHandlePoint(bounds: SketchBounds, handle: SketchHandle): Sket
 }
 
 /**
- * 按拖动的控制点计算新包围盒，固定对边，不允许翻转。
- * 传入 aspect（宽 / 高）时锁定比例，用于 Shift 等比缩放。
+ * Resize from the dragged handle, keeping the opposite edge fixed and preventing flips.
+ * Use the supplied width-to-height ratio for proportional resizing, such as when Shift is held.
  */
 export function resizeBounds(bounds: SketchBounds, handle: SketchHandle, point: SketchPoint, minSize = 8, aspect?: number): SketchBounds {
   let left = bounds.x
@@ -237,7 +237,7 @@ export function resizeBounds(bounds: SketchBounds, handle: SketchHandle, point: 
   }
 }
 
-/** Shift 约束：以 origin 为起点，把 point 吸附到 45° 的整数倍方向 */
+/** When Shift is held, snap the angle from origin to point to a multiple of 45°. */
 export function snapToAngle(origin: SketchPoint, point: SketchPoint): SketchPoint {
   const step = Math.PI / 4
   const angle = Math.round(Math.atan2(point.y - origin.y, point.x - origin.x) / step) * step
@@ -261,10 +261,10 @@ export function moveElement(el: SketchElement, dx: number, dy: number): SketchEl
   return { ...el, erase, start: map(el.start), end: map(el.end) }
 }
 
-/** 将元素从旧包围盒线性映射到新包围盒；退化方向（如水平线的高度）只平移 */
+/** Map the element linearly between bounding boxes. An axis with zero extent, such as the height of a horizontal line, only translates. */
 export function transformElement(el: SketchElement, from: SketchBounds, to: SketchBounds, handle: SketchHandle): SketchElement {
   if (el.type === 'text') {
-    // 文字等比缩放，并固定被拖动控制点的对角；字号限制在滑块可表示的范围内
+    // Scale text proportionally, anchoring the corner opposite the dragged handle. Keep the font size within the slider range.
     const horizontal = handle === 'e' || handle === 'w'
     const raw = horizontal ? to.width / Math.max(1, from.width) : to.height / Math.max(1, from.height)
     const minScale = getSketchFontSize(SKETCH_MIN_STROKE) / el.fontSize
@@ -285,7 +285,7 @@ export function transformElement(el: SketchElement, from: SketchBounds, to: Sket
   return { ...el, erase, start: map(el.start), end: map(el.end) }
 }
 
-/** 包围盒包含了笔画宽度，变换前需要先去掉，以免笔画越缩越偏 */
+/** Subtract stroke width from the bounds before transforming so repeated resizes don't shift the stroke. */
 export function getTransformBounds(el: SketchElement, ctx: CanvasRenderingContext2D): SketchBounds {
   const b = getElementBounds(el, ctx)
   if (el.type === 'text') return b
@@ -303,8 +303,8 @@ export function drawSketchElement(ctx: CanvasRenderingContext2D, el: SketchEleme
 
   if (el.type === 'text') {
     ctx.font = `${el.fontSize}px ${SKETCH_FONT_FAMILY}`
-    // 按 CSS 行框规则放置基线（字体上下边界在行高内居中），与编辑时的 textarea 完全重合；
-    // textBaseline = 'middle' 取的是 em 框中线，中文会整体偏上
+    // Center the font metrics within the CSS line box to match the textarea baseline during editing.
+    // The 'middle' textBaseline uses the middle of the em box, which places Chinese text too high.
     const lineHeight = el.fontSize * SKETCH_LINE_HEIGHT
     const metrics = ctx.measureText(el.text)
     const ascent = metrics.fontBoundingBoxAscent
@@ -323,7 +323,7 @@ export function drawSketchElement(ctx: CanvasRenderingContext2D, el: SketchEleme
       ctx.restore()
       return
     }
-    // 用中点二次贝塞尔平滑手绘笔迹
+    // Smooth freehand strokes with quadratic Béziers through the midpoints.
     ctx.beginPath()
     ctx.moveTo(points[0].x, points[0].y)
     for (let i = 1; i < points.length - 1; i++) {
@@ -346,10 +346,10 @@ export function drawSketchElement(ctx: CanvasRenderingContext2D, el: SketchEleme
   ctx.restore()
 }
 
-/** 画板长边像素，空白画板和底图都缩放到这个尺寸，保证笔画粗细观感一致 */
+/** Give blank sketches and background images the same long-edge length for consistent stroke weights. */
 export const SKETCH_LONG_EDGE = 1536
 
-/** 根据当前尺寸参数推导画板比例 */
+/** Derive the sketch's aspect ratio from the current size parameters. */
 export function getSketchCanvasSize(size: string, longEdge = SKETCH_LONG_EDGE) {
   const match = /^\s*(\d+)\s*[xX×]\s*(\d+)\s*$/.exec(size)
   const width = match ? Number(match[1]) : 1
@@ -367,13 +367,13 @@ export function drawEraseStroke(ctx: CanvasRenderingContext2D, stroke: SketchEra
   ctx.restore()
 }
 
-/** 把带擦除痕迹的元素单独画到临时画布上，返回临时画布在文档中的左上角坐标 */
+/** Render an element with erased strokes to a scratch canvas and return its top-left position in the document. */
 function renderErasedElement(el: SketchElement, scratch: HTMLCanvasElement) {
   const sctx = scratch.getContext('2d')!
   const b = getElementBounds(el, sctx)
   const x = Math.floor(b.x) - 2
   const y = Math.floor(b.y) - 2
-  // 重设尺寸同时会清空画布
+  // Resizing the canvas clears it.
   scratch.width = Math.max(1, Math.ceil(b.width) + 4)
   scratch.height = Math.max(1, Math.ceil(b.height) + 4)
   sctx.setTransform(1, 0, 0, 1, -x, -y)
@@ -383,7 +383,7 @@ function renderErasedElement(el: SketchElement, scratch: HTMLCanvasElement) {
   return { x, y }
 }
 
-/** 带擦除痕迹的元素先画到临时画布再贴回，避免擦掉其他元素 */
+/** Composite elements with erased strokes from a scratch canvas so erasing them leaves other elements intact. */
 export function drawSketchElementWithErase(ctx: CanvasRenderingContext2D, el: SketchElement, scratch: HTMLCanvasElement) {
   if (!el.erase?.length) {
     drawSketchElement(ctx, el)
@@ -394,8 +394,8 @@ export function drawSketchElementWithErase(ctx: CanvasRenderingContext2D, el: Sk
 }
 
 /**
- * 擦除后元素是否还有可见像素；完全擦掉的元素应被移除，避免留下不可见却可选中的对象。
- * probe 需是专用画布：首次取上下文时声明 willReadFrequently，不能与绘制用的临时画布共用。
+ * Remove fully erased elements so invisible objects cannot be selected.
+ * Use a dedicated probe canvas with willReadFrequently on its first context request. The scratch canvas is for drawing.
  */
 export function isSketchElementVisible(el: SketchElement, probe: HTMLCanvasElement) {
   const pctx = probe.getContext('2d', { willReadFrequently: true })!

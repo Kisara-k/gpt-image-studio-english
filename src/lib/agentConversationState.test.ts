@@ -109,9 +109,9 @@ describe('agent conversation state', () => {
 
     expect(normalized).toHaveLength(1)
     expect(normalized[0]).toMatchObject({
-      title: '新对话',
+      title: 'New conversation',
       activeRoundId: 'round-a',
-      rounds: [{ id: 'round-a', parentRoundId: null, status: 'error', error: '上次请求已中断' }],
+      rounds: [{ id: 'round-a', parentRoundId: null, status: 'error', error: 'The previous request was interrupted' }],
     })
     expect(normalized[0].messages.map((message) => message.id)).toEqual(['user-round-a'])
   })

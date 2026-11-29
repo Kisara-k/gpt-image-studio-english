@@ -15,7 +15,7 @@ import ParamPopoverChip, { CHIP_BASE_CLASS, CHIP_IDLE_CLASS } from './paramPopov
 
 const CHIP_CLASS = `${CHIP_BASE_CLASS} ${CHIP_IDLE_CLASS}`
 const CHIP_DISABLED_CLASS = 'h-8 px-3.5 rounded-full bg-black/[0.03] dark:bg-white/[0.04] opacity-50 cursor-not-allowed text-xs text-gray-700 dark:text-gray-200'
-// 与下拉框同高，开关行和下拉框行的间距保持一致
+// Match the dropdown height so spacing stays consistent across control rows.
 const ROW_CLASS = 'relative flex min-h-[30px] items-center justify-between gap-3'
 const ROW_LABEL_CLASS = 'text-gray-500 dark:text-gray-400'
 const CONTROL_DISABLED_CLASS = 'px-3 py-1.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.04] opacity-50 cursor-not-allowed text-xs transition-all duration-200'
@@ -63,20 +63,20 @@ function Switch({ checked, disabled, label, onToggle }: { checked: boolean; disa
   )
 }
 
-/** 输入为空或无效时保留原值 */
+/** Keep the saved value if the input is empty or invalid. */
 function parseConcurrency(input: string, fallback: number) {
   const parsed = Number(input)
   return input.trim() && Number.isFinite(parsed) ? normalizeBatchPromptConcurrency(parsed) : fallback
 }
 
-/** 并发数输入框：随弹层挂载，打开时从已保存的值初始化，聚焦输入时实时提示过高的并发数 */
+/** Initialize the concurrency field on popup open and warn about high values while typing. */
 function ConcurrencyInput({ value, disabled, onCommit }: { value: number; disabled: boolean; onCommit: (value: number) => void }) {
   const [input, setInput] = useState(String(value))
   const [focused, setFocused] = useState(false)
   const latestRef = useRef({ input, value, onCommit })
   latestRef.current = { input, value, onCommit }
 
-  // 直接关闭弹层时输入框被卸载而不会触发 blur，卸载时补一次提交
+  // Commit on unmount because dismissing the popup does not blur its input first.
   useEffect(() => () => {
     const latest = latestRef.current
     const next = parseConcurrency(latest.input, latest.value)
@@ -111,13 +111,13 @@ function ConcurrencyInput({ value, disabled, onCommit }: { value: number; disabl
       />
       <ButtonTooltip
         visible={focused && Number(input) > DEFAULT_BATCH_PROMPT_CONCURRENCY}
-        text={`并发数超过 ${DEFAULT_BATCH_PROMPT_CONCURRENCY} 可能导致${isTauri ? '客户端' : '浏览器'}卡顿或触发服务商限流`}
+        text={`More than ${DEFAULT_BATCH_PROMPT_CONCURRENCY} simultaneous requests may slow down the ${isTauri ? 'desktop app' : 'browser'} or hit provider rate limits`}
       />
     </>
   )
 }
 
-/** GIF 帧参数输入框：超出范围时取边界值，清空或无效时保留原值 */
+/** Clamp GIF frame values to the limits and retain the saved value for empty or invalid input. */
 function GifParamInput({ value, range, onCommit }: {
   value: number
   range: { min: number; max: number }
@@ -133,7 +133,7 @@ function GifParamInput({ value, range, onCommit }: {
     return Math.min(range.max, Math.max(range.min, Math.round(parsed)))
   }
 
-  // 直接关闭弹层时输入框被卸载而不会触发 blur，卸载时补一次提交
+  // Commit on unmount because dismissing the popup does not blur its input first.
   useEffect(() => () => {
     const latest = latestRef.current
     const next = parse(latest.input, latest.value)
@@ -285,7 +285,7 @@ export default function InputParamsPanel({
   onBatchChange: (patch: BatchSettingsPatch) => void
   onStopBatch: () => void
 }) {
-  // 折叠时也展示弹层内每一项的当前值，不支持的参数不显示
+  // The collapsed summary includes current values for supported controls.
   const family = getImageModelFamily(activeProfile)
   const sizeFamily = imageSize ? imageSize.mode === 'pixels' ? null : 'custom' : family
   const modelOptionsForImage = getImageModelOptions(activeProfile, imageSize)
@@ -316,25 +316,25 @@ export default function InputParamsPanel({
   const moreSummary = (
     family === 'gemini'
       ? [
-          thinkingSupport.reason ? null : `思考等级 ${thinkingValue}`,
+          thinkingSupport.reason ? null : `Thinking level: ${thinkingValue}`,
           params.google_search && !searchSupport.googleSearch ? 'Google Search' : null,
           params.image_search && !searchSupport.imageSearch ? 'Image Search' : null,
-          transparentOutputAvailable ? `透明 ${Boolean(params.transparent_output)}` : null,
+          transparentOutputAvailable ? `Transparency: ${Boolean(params.transparent_output)}` : null,
         ]
       : [
-          disabledReasons.complexity ? null : `复杂度 ${params.complexity}`,
+          disabledReasons.complexity ? null : `Complexity: ${params.complexity}`,
           params.output_format.toUpperCase(),
-          isGif ? `${params.frame_count} 帧` : null,
-          transparentOutputAvailable ? `背景 ${backgroundProps.options.find((option) => option.value === background)?.label ?? '自动'}` : null,
-          showTransparentOutputControl || compressionDisabled ? null : `压缩 ${outputCompressionInput || '默认'}`,
-          moderationDisabled ? null : `审核 ${params.moderation}`,
+          isGif ? `${params.frame_count} frames` : null,
+          transparentOutputAvailable ? `Background: ${backgroundProps.options.find((option) => option.value === background)?.label ?? 'Auto'}` : null,
+          showTransparentOutputControl || compressionDisabled ? null : `Compression: ${outputCompressionInput || 'Default'}`,
+          moderationDisabled ? null : `Moderation: ${params.moderation}`,
         ]
   ).filter(Boolean).join(' · ')
   const prefix = (text: string) => <span className="mr-1.5 text-gray-400 dark:text-gray-500">{text}</span>
 
   const batchSummary = batchProgress
     ? `${batchProgress.finished}/${batchProgress.total}`
-    : batchEnabled ? `${batchPromptCount} 条` : undefined
+    : batchEnabled ? `${batchPromptCount} prompts` : undefined
 
   return (
     <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0 text-xs">
@@ -355,7 +355,7 @@ export default function InputParamsPanel({
               value={modelParams.aspect_ratio}
               onChange={(value) => setParams({ aspect_ratio: String(value) })}
               options={parameterControls.aspect_ratio.options ?? []}
-              prefix={prefix('比例')}
+              prefix={prefix('Aspect ratio')}
               menuClassName="min-w-max"
               className={CHIP_CLASS}
             />
@@ -374,11 +374,11 @@ export default function InputParamsPanel({
               onChange={(value) => setParams({ resolution: String(value) })}
               options={parameterControls.resolution.options ?? []}
               disabled={!modelOptionsForImage.resolutions.length}
-              prefix={prefix('分辨率')}
+              prefix={prefix('Resolution')}
               menuClassName="min-w-max"
               className={modelOptionsForImage.resolutions.length ? CHIP_CLASS : CHIP_DISABLED_CLASS}
             />
-            <ButtonTooltip visible={!modelOptionsForImage.resolutions.length && resolutionHint.visible} text="当前模型不支持分辨率参数" />
+            <ButtonTooltip visible={!modelOptionsForImage.resolutions.length && resolutionHint.visible} text="This model does not support the resolution setting" />
           </div>
         </>
       )}
@@ -397,11 +397,11 @@ export default function InputParamsPanel({
             onChange={(value) => setParams({ quality: value as TaskParams['quality'] })}
             options={qualityOptions}
             disabled={qualityDisabled}
-            prefix={prefix('质量')}
+            prefix={prefix('Quality')}
             menuClassName="min-w-max"
             className={qualityDisabled ? CHIP_DISABLED_CLASS : CHIP_CLASS}
           />
-          <ButtonTooltip visible={qualityDisabled && qualityHint.visible} text="当前模型不支持质量参数" />
+          <ButtonTooltip visible={qualityDisabled && qualityHint.visible} text="This model does not support the quality setting" />
         </div>
       )}
       {(!sizeFamily || sizeFamily === 'seedream') && (
@@ -419,12 +419,12 @@ export default function InputParamsPanel({
             onClick={() => { dismissAllTooltips(); onOpenSizePicker() }}
             className={`flex w-full items-center ${CHIP_CLASS}`}
           >
-            {prefix('尺寸')}
+            {prefix('Size')}
             <span className="font-mono">{displaySize}</span>
           </button>
           <ButtonTooltip
             visible={(Boolean(disabledReasons.autoSize) || activeProfile.codexCli) && sizeHint.visible}
-            text={disabledReasons.autoSize ?? 'Codex CLI 不支持尺寸参数，此处设置仅基于提示词工程'}
+            text={disabledReasons.autoSize ?? 'Codex CLI passes the size as a prompt instruction'}
           />
         </div>
       )}
@@ -445,13 +445,13 @@ export default function InputParamsPanel({
             }}
             options={qualityOptions}
             disabled={activeProfile.codexCli}
-            prefix={prefix('质量')}
+            prefix={prefix('Quality')}
             menuClassName="min-w-max"
             className={activeProfile.codexCli ? CHIP_DISABLED_CLASS : CHIP_CLASS}
           />
           <ButtonTooltip
             visible={activeProfile.codexCli && qualityHint.visible}
-            text="Codex CLI 不支持质量参数"
+            text="Codex CLI does not support the quality setting"
           />
         </div>
       )}
@@ -468,7 +468,7 @@ export default function InputParamsPanel({
         }}
         onClick={() => { showAgentNHint(); streamConcurrentHint.show() }}
       >
-        {prefix('数量')}
+        {prefix('Count')}
         <input
           value={nInput}
           onChange={(e) => handleNInputChange(e.target.value)}
@@ -495,7 +495,7 @@ export default function InputParamsPanel({
           className="bg-transparent text-xs focus:outline-none disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
         <ButtonTooltip visible={nLimitHint.visible} text={nLimitHintText} />
-        <ButtonTooltip visible={streamConcurrentByN && streamConcurrentHint.visible && !nLimitHint.visible} text="数量大于 1 时会将多图生成拆分为并发单图" />
+        <ButtonTooltip visible={streamConcurrentByN && streamConcurrentHint.visible && !nLimitHint.visible} text="Requests for more than one image run as separate requests in parallel" />
       </label>
 
       {family === 'seedream' && (
@@ -508,13 +508,13 @@ export default function InputParamsPanel({
                 setParams({ output_format: format, ...(format === 'jpeg' ? { transparent_output: false, background: params.background === 'transparent' ? 'opaque' as const : params.background } : {}) })
               }}
               options={parameterControls.output_format.options ?? []}
-              prefix={prefix('格式')}
+              prefix={prefix('Format')}
               className={CHIP_CLASS}
             />
           </div>
           {transparentOutputAvailable && (
             <div className="relative max-sm:flex-auto sm:shrink-0" {...backgroundHintEvents}>
-              <Select {...backgroundProps} prefix={prefix('背景')} className={CHIP_CLASS} />
+              <Select {...backgroundProps} prefix={prefix('Background')} className={CHIP_CLASS} />
               {backgroundHint}
             </div>
           )}
@@ -523,7 +523,7 @@ export default function InputParamsPanel({
               value={String(params.watermark ?? false)}
               onChange={(val) => setParams({ watermark: val === 'true' })}
               options={[{ label: 'true', value: 'true' }, { label: 'false', value: 'false' }]}
-              prefix={prefix('水印')}
+              prefix={prefix('Watermark')}
               className={CHIP_CLASS}
             />
           </div>
@@ -546,17 +546,17 @@ export default function InputParamsPanel({
               { label: 'false', value: 'off' },
               { label: 'true', value: 'on' },
             ]}
-            prefix={prefix('透明背景')}
+            prefix={prefix('Transparent background')}
             menuClassName="min-w-max"
             className={CHIP_CLASS}
             onOpenChange={onTransparentOutputMenuOpenChange}
           />
-          <ButtonTooltip visible={transparentOutputHint.visible} text="当前图像模型使用本地后处理生成透明背景" />
+          <ButtonTooltip visible={transparentOutputHint.visible} text="This model uses local post-processing to make the background transparent" />
         </div>
       )}
       {family !== 'grok' && family !== 'seedream' && (
-        // 按 5rem 参与换行判断，再伸展到摘要全宽：空间不足时先截断摘要，连 5rem 都放不下才换行
-        <ParamPopoverChip label="更多" summary={moreSummary} className="sm:basis-20 sm:grow sm:max-w-max">
+        // Use 5rem as the wrapping minimum and let the summary grow to fill the row before truncating.
+        <ParamPopoverChip label="More" summary={moreSummary} className="sm:basis-20 sm:grow sm:max-w-max">
           {family === 'gemini' && (
             <>
               <div
@@ -568,7 +568,7 @@ export default function InputParamsPanel({
                 onTouchCancel={thinkingHint.hide}
                 onClick={thinkingHint.show}
               >
-                <span className={ROW_LABEL_CLASS}>思考等级</span>
+                <span className={ROW_LABEL_CLASS}>Thinking level</span>
                 <div className="w-28">
                   <Select
                     value={thinkingValue}
@@ -582,14 +582,14 @@ export default function InputParamsPanel({
               </div>
               <ImageSearchToggle
                 label="Google Search"
-                hint="搜索网页信息，为图像生成提供参考"
+                hint="Search the web for context to use in image generation"
                 checked={Boolean(params.google_search)}
                 reason={searchSupport.googleSearch}
                 onToggle={() => setParams({ google_search: !params.google_search })}
               />
               <ImageSearchToggle
                 label="Image Search"
-                hint="搜索网络图片，为图像生成提供视觉参考"
+                hint="Search the web for visual references"
                 checked={Boolean(params.image_search)}
                 reason={searchSupport.imageSearch}
                 onToggle={() => setParams({ image_search: !params.image_search })}
@@ -606,7 +606,7 @@ export default function InputParamsPanel({
               onTouchCancel={transparentOutputHint.hide}
               onClick={transparentOutputHint.show}
             >
-              <span className={ROW_LABEL_CLASS}>透明背景</span>
+              <span className={ROW_LABEL_CLASS}>Transparent background</span>
               <div className="w-28">
                 <Select
                   value={params.transparent_output ? 'on' : 'off'}
@@ -621,7 +621,7 @@ export default function InputParamsPanel({
               </div>
               <ButtonTooltip
                 visible={transparentOutputHint.visible}
-                text="当前图像模型使用本地后处理生成透明背景"
+                text="This model uses local post-processing to make the background transparent"
               />
             </div>
           )}
@@ -636,7 +636,7 @@ export default function InputParamsPanel({
                 onTouchCancel={complexityHint.hide}
                 onClick={complexityHint.show}
               >
-                <span className={ROW_LABEL_CLASS}>复杂度</span>
+                <span className={ROW_LABEL_CLASS}>Complexity</span>
                 <div className="w-28">
                   <Select
                     value={disabledReasons.complexity ? 'auto' : params.complexity}
@@ -662,7 +662,7 @@ export default function InputParamsPanel({
                 onTouchCancel={formatHint.hide}
                 onClick={formatHint.show}
               >
-                <span className={ROW_LABEL_CLASS}>格式</span>
+                <span className={ROW_LABEL_CLASS}>Format</span>
                 <div className="w-28">
                   <Select
                     value={formatDisabled ? 'png' : params.output_format}
@@ -684,7 +684,7 @@ export default function InputParamsPanel({
               {isGif && (
                 <>
                   <label className={ROW_CLASS}>
-                    <span className={ROW_LABEL_CLASS}>帧数</span>
+                    <span className={ROW_LABEL_CLASS}>Frames</span>
                     <GifParamInput
                       value={params.frame_count}
                       range={GIF_FRAME_COUNT_RANGE}
@@ -692,7 +692,7 @@ export default function InputParamsPanel({
                     />
                   </label>
                   <label className={ROW_CLASS}>
-                    <span className={ROW_LABEL_CLASS}>每帧时长（ms）</span>
+                    <span className={ROW_LABEL_CLASS}>Frame duration (ms)</span>
                     <GifParamInput
                       value={params.frame_duration_ms}
                       range={GIF_FRAME_DURATION_RANGE}
@@ -703,7 +703,7 @@ export default function InputParamsPanel({
               )}
               {transparentOutputAvailable && (
                 <div className={ROW_CLASS} {...backgroundHintEvents}>
-                  <span className={ROW_LABEL_CLASS}>背景</span>
+                  <span className={ROW_LABEL_CLASS}>Background</span>
                   <div className="w-28">
                     <Select {...backgroundProps} className={selectClass} />
                   </div>
@@ -720,7 +720,7 @@ export default function InputParamsPanel({
                   onTouchCancel={compressionHint.hide}
                   onClick={compressionHint.show}
                 >
-                  <span className={ROW_LABEL_CLASS}>压缩率</span>
+                  <span className={ROW_LABEL_CLASS}>Compression</span>
                   <input
                     value={outputCompressionInput}
                     onChange={(e) => setOutputCompressionInput(e.target.value)}
@@ -751,7 +751,7 @@ export default function InputParamsPanel({
                 onTouchCancel={moderationHint.hide}
                 onClick={moderationHint.show}
               >
-                <span className={ROW_LABEL_CLASS}>审核</span>
+                <span className={ROW_LABEL_CLASS}>Moderation</span>
                 <div className="w-28">
                   <Select
                     value={moderationDisabled ? 'auto' : params.moderation}
@@ -776,27 +776,27 @@ export default function InputParamsPanel({
         </ParamPopoverChip>
       )}
       {showBatch && (
-        <ParamPopoverChip label="批量" summary={batchSummary} active={batchEnabled || Boolean(batchProgress)} className="sm:shrink-0">
+        <ParamPopoverChip label="Batch" summary={batchSummary} active={batchEnabled || Boolean(batchProgress)} className="sm:shrink-0">
           <div className={ROW_CLASS}>
-            <span className={ROW_LABEL_CLASS}>多提示词批量提交</span>
+            <span className={ROW_LABEL_CLASS}>Submit multiple prompts</span>
             <Switch
               checked={batchEnabled}
               disabled={Boolean(batchProgress)}
-              label="多提示词批量提交"
+              label="Submit multiple prompts"
               onToggle={() => onBatchChange({ batchPromptEnabled: !batchEnabled })}
             />
           </div>
           {batchEnabled && (
             <>
               <div className={ROW_CLASS}>
-                <span className={ROW_LABEL_CLASS}>执行方式</span>
+                <span className={ROW_LABEL_CLASS}>Execution</span>
                 <div className="w-28">
                   <Select
                     value={batchMode}
                     onChange={(val) => onBatchChange({ batchPromptMode: val as BatchPromptMode })}
                     options={[
-                      { label: '排队', value: 'queue' },
-                      { label: '并发', value: 'concurrent' },
+                      { label: 'Queue', value: 'queue' },
+                      { label: 'Parallel', value: 'concurrent' },
                     ]}
                     disabled={Boolean(batchProgress)}
                     className={batchProgress ? CONTROL_DISABLED_CLASS : selectClass}
@@ -805,18 +805,18 @@ export default function InputParamsPanel({
               </div>
               {batchMode === 'concurrent' && (
                 <div className={ROW_CLASS}>
-                  <span className={ROW_LABEL_CLASS}>限制并发数</span>
+                  <span className={ROW_LABEL_CLASS}>Limit concurrent requests</span>
                   <Switch
                     checked={batchConcurrencyLimited}
                     disabled={Boolean(batchProgress)}
-                    label="限制并发数"
+                    label="Limit concurrent requests"
                     onToggle={() => onBatchChange({ batchPromptConcurrencyLimited: !batchConcurrencyLimited })}
                   />
                 </div>
               )}
               {batchMode === 'concurrent' && batchConcurrencyLimited && (
                 <label className={ROW_CLASS}>
-                  <span className={ROW_LABEL_CLASS}>并发数</span>
+                  <span className={ROW_LABEL_CLASS}>Concurrent requests</span>
                   <ConcurrencyInput
                     value={batchConcurrency}
                     disabled={Boolean(batchProgress)}
@@ -826,25 +826,25 @@ export default function InputParamsPanel({
               )}
               {batchMode === 'concurrent' && !batchConcurrencyLimited && (
                 <p className="rounded-lg bg-amber-500/[0.1] px-2.5 py-2 text-[11px] leading-relaxed text-amber-700 dark:bg-amber-500/[0.14] dark:text-amber-400/90">
-                  不限制并发时会同时发出全部请求，提示词较多时可能导致{isTauri ? '客户端' : '浏览器'}卡顿甚至崩溃，也容易触发服务商限流。
+                  With no limit, all requests start at once. Large batches can make the{isTauri ? 'desktop app' : 'browser'} slow or unresponsive and can hit provider rate limits.
                 </p>
               )}
               <p className="text-[11px] leading-relaxed text-gray-400 dark:text-gray-500">
-                提示词之间空两行分隔，当前共 {batchPromptCount} 条；参考图和参数对每条提示词都生效。
+                Separate prompts with two blank lines. Current count: {batchPromptCount} . The same reference images and settings apply to every prompt.
               </p>
             </>
           )}
           {batchProgress && (
             <div className={ROW_CLASS}>
               <span className={ROW_LABEL_CLASS}>
-                已完成 {batchProgress.finished} / {batchProgress.total}
+                Completed {batchProgress.finished} / {batchProgress.total}
               </span>
               <button
                 type="button"
                 onClick={onStopBatch}
                 className="rounded-xl bg-red-500/[0.12] px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/[0.18] dark:bg-red-500/[0.18] dark:text-red-400/90 dark:hover:bg-red-500/[0.25]"
               >
-                停止批量
+                Stop batch
               </button>
             </div>
           )}

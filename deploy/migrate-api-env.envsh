@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# 兼容旧版本 Docker 环境变量：API_URL 同时作为两个新变量的兜底值。
+# Use the legacy Docker variable API_URL as a fallback for both replacement variables.
 DOCKER_LEGACY_API_URL_USED=false
 if [ -n "$API_URL" ]; then
     DOCKER_LEGACY_API_URL_USED=true

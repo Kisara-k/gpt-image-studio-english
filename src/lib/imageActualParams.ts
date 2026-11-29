@@ -2,7 +2,7 @@ import type { TaskParams, TaskRecord } from '../types'
 import { getImageModelFamily } from './imageModels'
 import { getActualRatioAndResolution } from './size'
 
-/** 图片属性只由保存的图片计算，接口中的尺寸字段可能是档位或请求值。 */
+/** Derive image dimensions from the saved file because the API can return a requested size or resolution tier. */
 export function getImageActualParams(task: TaskRecord, imageSize: string, actualParams = task.actualParams): Partial<TaskParams> {
   const size = imageSize ? imageSize.replace('×', 'x') : undefined
   const family = getImageModelFamily({ provider: task.apiProvider ?? 'openai', apiMode: task.apiMode ?? 'images', model: task.apiModel ?? '' })

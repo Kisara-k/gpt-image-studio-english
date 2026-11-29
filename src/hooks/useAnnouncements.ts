@@ -7,7 +7,7 @@ import { countSuccessfulOutputImages, isAgentTask, useStore } from '../store'
 
 const DISMISSED_KEY = 'dismissed-announcements'
 
-// 公告列表和媒体都随应用打包（public/），从应用自身的地址读取（base 为 ./，与页面同目录）
+// Fetch the bundled feed and media beside the page in public/.
 const APP_BASE = new URL(import.meta.env.BASE_URL, window.location.href).href
 
 function getContext(): AnnouncementContext {
@@ -18,7 +18,7 @@ function getContext(): AnnouncementContext {
     os: detectOs(nav.userAgent, nav.userAgentData?.platform, nav.maxTouchPoints),
     language: nav.language,
     version: __APP_VERSION__,
-    // 直接用已加载到内存的任务列表计算，排除 Agent 中的重复记录
+    // Use tasks already loaded in memory and exclude duplicate Agent records.
     imageCount: countSuccessfulOutputImages(tasks),
     taskCount: tasks.filter((task) => !isAgentTask(task)).length,
     standalone: !isTauri && (window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true),
@@ -28,24 +28,24 @@ function getContext(): AnnouncementContext {
 
 let loaded = false
 
-/** 任务加载完成（ready）后读取一次公告，返回待显示的未读公告和标记已读的方法；读取失败时静默 */
+/** Load the feed once tasks are ready. Return unread entries and a dismissal handler. Ignore fetch failures. */
 export function useAnnouncements(ready: boolean) {
   const [list, setList] = useState<Announcement[]>([])
   const [dismissed, setDismissed] = useState(() => parseDismissedAnnouncements(readLocal(DISMISSED_KEY)))
 
   useEffect(() => {
-    // 开发模式下 StrictMode 会执行两次 effect，用模块级标记保证只请求一次
+    // StrictMode invokes effects twice in development. A module flag prevents duplicate requests.
     if (!ready || loaded) return
     loaded = true
     void (async () => {
       try {
-        // 网页版重新部署后可能被 HTTP 缓存挡住，绕过缓存
+        // Bypass the HTTP cache so a deployment can replace the feed immediately.
         const res = await fetch(`${APP_BASE}announcements.json`, { cache: 'no-store' })
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        // 条件只在启动时求值一次，之后生成图片等变化不会让公告突然出现或消失
+        // Evaluate conditions once at startup so later changes do not add or remove announcements mid-session.
         setList(filterAnnouncements(parseAnnouncements(await res.json(), APP_BASE), getContext(), dismissed))
       } catch (err) {
-        console.warn('读取公告失败：', err)
+        console.warn('Could not load announcements:', err)
       }
     })()
   }, [ready])

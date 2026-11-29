@@ -5,14 +5,14 @@ import { getPageScroller } from '../lib/pageScroll'
 import { isPrivacyHiddenConversation, isPrivacyHiddenTask } from '../lib/privacyMode'
 import { setUpdateModalOpen } from './useReleaseUpdates'
 
-// 设置中录制快捷键时不触发隐私模式
+// Suspend the Privacy shortcut while recording a shortcut in Settings.
 let shortcutRecording = false
 
 export function setShortcutRecording(recording: boolean) {
   shortcutRecording = recording
 }
 
-/** 全局监听隐私模式快捷键；捕获阶段注册，焦点在输入框中也生效 */
+/** Capture the Privacy shortcut globally, including while an input has focus. */
 export function usePrivacyModeShortcut() {
   const shortcut = useStore((s) => s.settings.privacyModeShortcut)
 

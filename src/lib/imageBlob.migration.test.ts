@@ -6,8 +6,8 @@ import type * as ImageBlob from './imageBlob'
 
 type Row = Record<string, unknown> & { id: string }
 
-// 只实现用到的 IndexedDB 子集：请求在微任务中完成，事务在所有请求结束后的下一个宏任务提交；
-// put 抛错模拟提交阶段才失败（请求本身已成功）
+// Mock the IndexedDB subset in use. Requests complete in a microtask and the transaction commits in the next macrotask.
+// A put failure simulates a commit error after the request itself succeeded.
 const stores: Record<string, Map<string, Row>> = { images: new Map(), thumbnails: new Map() }
 const hooks: { onPut?: (store: string, row: Row) => Row; onGet?: (store: string, id: string) => void } = {}
 
@@ -87,10 +87,10 @@ const WEBP = 'data:image/webp;base64,UklGRhYAAABXRUJQVlA4TAoAAAAvAAAAAEX/I/of'
 const MIGRATED_KEY = 'gpt-image-playground:image-blob-migrated'
 const DISABLED_KEY = 'gpt-image-playground:image-blob-disabled'
 
-// 每个用例重新加载模块，避免停用 Blob、缓存的连接等模块状态互相影响
+// Reload the module between tests so Blob fallback and cached connections cannot leak.
 let blob: typeof ImageBlob
 const named = (name: string) => Object.assign(new Error(name), { name })
-// 写入的 Blob 大小不变但内容损坏，模拟浏览器读回的数据不对
+// Simulate corrupted Blob contents of the same size to exercise read-back validation.
 const corrupt = (_store: string, row: Row) => (row.blob instanceof Blob ? { ...row, blob: new Blob([new Uint8Array(row.blob.size)], { type: row.blob.type }) } : row)
 
 async function reset() {
@@ -122,13 +122,13 @@ describe('migrateImagesToBlob', () => {
     await expect(blob.fromImageRecord(legacy)).resolves.toEqual({ id: 'legacy', dataUrl: PNG, width: 1, height: 1, source: 'generated' })
 
     expect(stores.images.get('raw')).toEqual({ id: 'raw', dataUrl: 'data:image/png;base64,AAE' })
-    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('保留原格式'), 'raw')
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Kept the original format'), 'raw')
 
     const thumbnail = stores.thumbnails.get('legacy')!
     expect(thumbnail.thumbnailDataUrl).toBeUndefined()
     await expect(blob.fromThumbnailRecord(thumbnail as never)).resolves.toMatchObject({ thumbnailDataUrl: WEBP, thumbnailVersion: 2 })
 
-    // 全部处理完后记下标记，之后不再扫描
+    // Record migration completion so later startups skip the scan.
     expect([...storage.keys()]).toEqual([MIGRATED_KEY])
     stores.images.set('later', { id: 'later', dataUrl: PNG })
     await blob.migrateImagesToBlob()
@@ -156,7 +156,7 @@ describe('migrateImagesToBlob', () => {
     const newer = { id: 'legacy', blob: new Blob([new Uint8Array([9, 9])], { type: 'image/webp' }), thumbnailVersion: 3 }
     let gets = 0
     hooks.onGet = (store, id) => {
-      // 第 1 次是转换事务，第 2 次是校验读取：在两者之间被其他写入替换
+      // Replace the record between the conversion transaction and the verification read.
       if (store === 'thumbnails' && id === 'legacy' && ++gets === 2) stores.thumbnails.set('legacy', newer)
     }
     await blob.migrateImagesToBlob()
@@ -171,7 +171,7 @@ describe('migrateImagesToBlob', () => {
     const newer = { id: 'legacy', blob: new Blob([new Uint8Array([7])], { type: 'image/png' }), width: 1, height: 1 }
     let gets = 0
     hooks.onGet = (store, id) => {
-      // 第 3 次是写回事务里的读取
+      // The third read is inside the rollback write transaction.
       if (store === 'images' && id === 'legacy' && ++gets === 3) stores.images.set('legacy', newer)
     }
     await blob.migrateImagesToBlob()
@@ -191,7 +191,7 @@ describe('migrateImagesToBlob', () => {
     const image = { id: 'x', dataUrl: PNG }
     expect(blob.toImageRecord(image)).toBe(image)
 
-    // 下次启动读取标记：不再存 Blob，也不再迁移
+    // A subsequent startup reads the flag and skips both Blob writes and migration.
     vi.resetModules()
     blob = await import('./imageBlob')
     expect(blob.toImageRecord(image)).toBe(image)

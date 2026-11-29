@@ -49,7 +49,7 @@ describe('Codex CLI size compatibility', () => {
 
 describe('getActualRatioAndResolution', () => {
   it('reports the ratio and tier a model actually returned', () => {
-    // Seedream 5.0 把 1K 请求提升到 2K，自动比例实际出图为 4:3
+    // Seedream 5.0 upscales 1K requests to 2K and returns 4:3 when the aspect ratio is automatic.
     expect(getActualRatioAndResolution('2304x1728', { aspect_ratio: 'auto', resolution: '1K' })).toEqual({ aspect_ratio: '4:3', resolution: '2K' })
     expect(getActualRatioAndResolution('5504x3072', { aspect_ratio: '16:9', resolution: '2K' })).toEqual({ aspect_ratio: '16:9', resolution: '4K' })
   })

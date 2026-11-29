@@ -3,7 +3,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 
 export const isTauri = detectTauri()
 
-/** 客户端自绘标题栏的高度（src/components/TitleBar.tsx），页面经 `--safe-area-top` 让出；网页版为 0 */
+/** The app reserves room for the desktop title bar with --safe-area-top. The web value is 0. */
 export const TITLEBAR_HEIGHT = isTauri ? 32 : 0
 
 interface HttpHead {
@@ -13,27 +13,27 @@ interface HttpHead {
   url: string
 }
 
-/** 客户端连接阶段（收到响应头之前）的错误，消息是 Rust 侧给出的中文原因；与浏览器 fetch 一样是 TypeError，但不带“Failed to fetch”前缀，网络错误判断需另外识别它 */
+/** Desktop connection failures are TypeErrors carrying the native reason without the browser's "Failed to fetch" prefix. Detect them separately. */
 export class FetchConnectError extends TypeError {}
 
-const abortReason = (signal: AbortSignal) => signal.reason ?? new DOMException('请求已停止', 'AbortError')
+const abortReason = (signal: AbortSignal) => signal.reason ?? new DOMException('Request stopped', 'AbortError')
 
-const cancelRequest = (id: string) => void invoke('http_cancel', { id }).catch((err) => console.warn('取消请求失败：', err))
+const cancelRequest = (id: string) => void invoke('http_cancel', { id }).catch((err) => console.warn('Could not cancel the request:', err))
 
-// 响应体既没读完也没取消就被丢弃时（如只看状态码就返回），回收时通知 Rust 断开连接。网页版不需要，也避免旧浏览器缺少该 API 时加载即报错
+// Close the native connection if an unread, uncanceled body is collected. The web app skips registration so it can load in browsers without this API.
 const abandonedBodies = isTauri ? new FinalizationRegistry<string>(cancelRequest) : null
 
 /**
- * 请求用户配置的 API 或远程图片；客户端中 http/https 请求由 Rust 侧（src-tauri/src/http.rs）发出，不受 CORS 限制。
- * 错误与浏览器 fetch 语义一致：取消时抛 signal.reason（AbortError），其余抛 TypeError，
- * 其中连接阶段的错误为 FetchConnectError，读取响应体时的断流是普通 TypeError，不会被当作“请求立即失败”
+ * Fetch user-configured APIs and remote images. Desktop HTTP and HTTPS requests go through src-tauri/src/http.rs and bypass WebView CORS.
+ * Match browser fetch semantics. Abort with signal.reason and use TypeError for other failures.
+ * Use FetchConnectError before headers arrive. Body interruptions are ordinary TypeErrors and don't count as immediate request failures.
  */
 export async function apiFetch(input: string | URL, init: RequestInit = {}): Promise<Response> {
-  // data:、blob: 和相对地址继续走原生 fetch；每次调用时读取 globalThis.fetch，测试会替换它
+  // Use native fetch for data:, blob:, and relative URLs. Look up globalThis.fetch at call time so tests can replace it.
   if (!isTauri || !/^https?:\/\//i.test(String(input))) return globalThis.fetch(input, init)
 
   const signal = init.signal
-  // 借 Request 把字符串、FormData、Blob 等请求体统一成字节，FormData 的 multipart 边界也会写进 Content-Type
+  // Let Request encode strings, FormData, and blobs as bytes and fill in the multipart boundary.
   const req = new Request(input, { ...init, signal: null })
   const body = new Uint8Array(await req.arrayBuffer())
   if (signal?.aborted) throw abortReason(signal)
@@ -47,13 +47,13 @@ export async function apiFetch(input: string | URL, init: RequestInit = {}): Pro
   signal?.addEventListener('abort', cancel, { once: true })
 
   const meta = { id, method: req.method, url: req.url, headers: [...req.headers] }
-  // 请求体以二进制传给 Rust，避免大图编辑请求经 JSON 数组放大数倍
+  // Send the request body to Rust as binary to avoid the JSON array overhead on large image edits.
   const head = await invoke<HttpHead>('http_send', body, { headers: { 'x-meta': encodeURIComponent(JSON.stringify(meta)) } }).catch((err) => {
     settle()
     throw signal?.aborted ? abortReason(signal) : new FetchConnectError(String(err))
   })
 
-  // 这些状态码不允许带响应体，Response 构造时传入响应体会报错
+  // The Response constructor rejects bodies for these status codes.
   const nullBody = [204, 205, 304].includes(head.status)
   if (nullBody) {
     settle()
@@ -76,15 +76,15 @@ export async function apiFetch(input: string | URL, init: RequestInit = {}): Pro
       settle()
       cancel()
     },
-    // 不预读：有人读取时才发起 http_read，否则挂起中的读取会让流一直存活，无法被回收
+    // Wait for a consumer before invoking http_read. A pending read would keep an abandoned stream alive.
   }, { highWaterMark: 0 })
-  // 登记 pull 函数而不是流：流是 Web API 包装对象，apiFetch 返回后只经 C++ 内部可达（Response、reader 持有的是内部对象），
-  // V8 的 minor GC 会丢弃这种未修改过的包装对象并触发回调，正在读取的请求会被误取消。
-  // pull 是普通 JS 函数，只要流还活着就被它引用，流真正被丢弃后才会回收。Node 单测覆盖不到这一点，只能在 WebView2 中验证
+  // Register the pull function. The stream wrapper can become reachable only through V8 internals once apiFetch returns because Response and readers keep the internal object.
+  // V8 can collect an untouched wrapper during minor GC and cancel a request that someone is still reading.
+  // The stream holds onto the plain JavaScript pull function until the stream is discarded. Verify this in WebView2 because Node tests can't reproduce it.
   if (stream) abandonedBodies?.register(pull, id, token)
   const res = new Response(stream, { status: head.status, statusText: head.statusText, headers: head.headers })
-  // WebView2 中 Response 的 text()、json() 等会把响应体流的错误一律换成 TypeError('Failed to fetch')，
-  // 取消原因和断流原因都会丢失，因此改为直接读取流
+  // WebView2's Response.text() and Response.json() convert stream failures to TypeError('Failed to fetch').
+  // Read the stream directly to preserve cancellation and interruption reasons.
   const readBody = async () => {
     if (!res.body) return new Blob()
     const chunks: BlobPart[] = []
@@ -105,7 +105,7 @@ export async function apiFetch(input: string | URL, init: RequestInit = {}): Pro
   return res
 }
 
-/** 仅把指向其他站点的 http/https 地址和 mailto: 视为外部链接，blob:、data: 和应用自身页面不处理 */
+/** External links are mailto: or HTTP(S) URLs on another origin. Ignore blob:, data:, and in-app links. */
 function toExternalUrl(raw: string | URL | undefined | null) {
   if (!raw) return null
   try {
@@ -127,11 +127,11 @@ export async function openExternal(url: string) {
   try {
     await openUrl(url)
   } catch (err) {
-    console.error('打开外部链接失败：', err)
+    console.error('Could not open the external link:', err)
   }
 }
 
-/** 客户端中 target="_blank" 和 window.open 不会打开系统浏览器，统一转给 openExternal */
+/** Route target="_blank" and window.open through openExternal to open the system browser from the desktop app. */
 export function installExternalLinkHandler() {
   const handleClick = (e: MouseEvent) => {
     if (e.button > 1) return
@@ -142,7 +142,7 @@ export function installExternalLinkHandler() {
     e.preventDefault()
     void openExternal(url)
   }
-  // 捕获阶段监听，避免被弹窗等容器的 stopPropagation 截断
+  // Listen during capture so modal handlers that call stopPropagation cannot intercept the event first.
   window.addEventListener('click', handleClick, true)
   window.addEventListener('auxclick', handleClick, true)
 
@@ -155,25 +155,25 @@ export function installExternalLinkHandler() {
   }
 }
 
-// 刷新、前进后退、打印、查看源码、保存页面等浏览器快捷键，在客户端中会刷掉进行中的任务或打开无关界面；
-// 缩放（Ctrl+加减号/0）、开发者工具（F12、Ctrl+Shift+I）和页面内查找（Ctrl+F，以及查找下一个 F3、Ctrl+G，可用来匹配提示词正文）不在其中
+// Block browser shortcuts for reload, history, printing, viewing source, and saving pages. They can interrupt desktop tasks or open irrelevant UI.
+// Keep zoom, developer tools, and Find shortcuts. Find can search the prompt body.
 const BLOCKED_KEYS = new Set(['f5', 'f7', 'browserrefresh', 'browserback', 'browserforward', 'browsersearch'])
 const BLOCKED_CTRL_KEYS = new Set(['r', 'p', 'u', 's'])
-// 单按 Alt 或 F10 会让宿主窗口进入系统菜单模式，期间所有 IPC 停住；按下和松开都要阻止。
-// 只拦截这两个键本身，Alt+F4、Alt+Tab、Alt+Space 和 Alt+滚轮不受影响
+// Block standalone Alt and F10 on keydown and keyup. The host's system menu mode stalls IPC.
+// Keep combinations such as Alt+F4, Alt+Tab, Alt+Space, and Alt+mouse wheel.
 const MENU_KEYS = new Set(['alt', 'f10'])
 const EDITABLE_INPUT_TYPES = new Set(['text', 'search', 'url', 'tel', 'email', 'password', 'number'])
 
 /**
- * 客户端中屏蔽浏览器自带的快捷键和右键菜单。
- * 不用 WebView2 的 AreBrowserAcceleratorKeysEnabled，它会连同 F12 和缩放快捷键一起禁用；
- * 这里只阻止默认行为，不阻止事件传播，应用自己的快捷键和右键菜单照常收到事件
+ * Suppress browser keyboard shortcuts and the browser context menu in the desktop app.
+ * WebView2's AreBrowserAcceleratorKeysEnabled also disables F12 and zoom shortcuts.
+ * Prevent the default action and leave propagation enabled for the app's shortcuts and context menus.
  */
 export function installBrowserBehaviorGuards() {
   window.addEventListener('keydown', (e) => {
-    // 自动填充等派发的 keydown 可能没有 key
+    // Synthetic keydown events from autofill can lack a key.
     const key = e.key?.toLowerCase()
-    // Shift+F10 用于键盘呼出右键菜单，不拦截
+    // Keep Shift+F10 for opening the context menu with the keyboard.
     if (BLOCKED_KEYS.has(key) || (MENU_KEYS.has(key) && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && !e.altKey && BLOCKED_CTRL_KEYS.has(key))) e.preventDefault()
   }, true)
   window.addEventListener('keyup', (e) => {
@@ -182,14 +182,14 @@ export function installBrowserBehaviorGuards() {
 
   window.addEventListener('contextmenu', (e) => {
     const el = e.target
-    // 输入框中保留剪切、复制、粘贴；复选框等非文本输入弹出的是整页菜单（含刷新、打印），同样屏蔽
+    // Keep cut, copy, and paste in text inputs. Checkboxes and other non-text inputs get the full browser menu, so suppress it.
     const editable = el instanceof HTMLElement && (
       el.isContentEditable
       || el instanceof HTMLTextAreaElement
       || (el instanceof HTMLInputElement && EDITABLE_INPUT_TYPES.has(el.type))
     )
     if (editable) return
-    // 在选中的文字上右键时保留菜单，方便复制；在选区外右键弹出的是整页菜单，仍然屏蔽
+    // Keep the context menu on selected text for copying. Outside the selection, suppress the page menu.
     const sel = window.getSelection()
     const onSelection = sel && !sel.isCollapsed && sel.rangeCount > 0 && Array.from(sel.getRangeAt(0).getClientRects()).some((r) =>
       e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)

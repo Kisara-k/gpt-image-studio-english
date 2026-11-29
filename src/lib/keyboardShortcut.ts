@@ -21,14 +21,14 @@ function normalizeKey(key: string, code = '') {
   if (key.length !== 1) return key
   const upper = key.toUpperCase()
   if (/^[A-Z0-9]$/.test(upper)) return upper
-  // Shift + 数字、macOS 的 Option + 字母会改变 e.key，按物理键位还原，录制和触发时保持一致
+  // Use physical keys for Shift+digit and macOS Option+letter so shortcuts match even when e.key changes.
   const physical = /^Key([A-Z])$/.exec(code)?.[1] ?? /^Digit([0-9])$/.exec(code)?.[1]
   return physical ?? upper
 }
 
-/** 由按键得到快捷键文本，修饰键顺序固定为 Ctrl、Alt、Shift、Meta；只按修饰键或缺少 Ctrl / Alt / Meta（F1–F12 除外）时返回 null */
+/** Normalize modifiers as Ctrl, Alt, Shift, Meta. Return null for modifier-only shortcuts or those without Ctrl, Alt, or Meta except F1–F12. */
 export function getShortcutFromEvent(e: ShortcutKeyEvent): string | null {
-  // Windows 上 AltGr 会同时报告 Ctrl 和 Alt，按下时是在输入字符（如德语键盘的 @），不是快捷键
+  // Windows reports AltGr as Ctrl+Alt, but it is text input, for example for @ on a German keyboard.
   if (!e.key || MODIFIER_KEYS.has(e.key) || e.getModifierState?.('AltGraph')) return null
   const key = normalizeKey(e.key, e.code)
   if (!e.ctrlKey && !e.altKey && !e.metaKey && !FUNCTION_KEY_PATTERN.test(key)) return null
@@ -56,7 +56,7 @@ function parseShortcut(text: string) {
   }
 }
 
-/** 归一化外部来源的快捷键文本；空字符串表示禁用，无效时返回 null */
+/** Normalize shortcut text from external sources. Empty disables it and invalid input returns null. */
 export function normalizeShortcut(text: string): string | null {
   if (!text.trim()) return ''
   const parsed = parseShortcut(text)
@@ -68,7 +68,7 @@ export function normalizeShortcutSetting(value: unknown, fallback: string) {
   return normalizeShortcut(value) ?? fallback
 }
 
-/** 显示用：macOS 上 Meta、Alt 显示为 ⌘、⌥ */
+/** In macOS labels, show Meta and Alt as ⌘ and ⌥. */
 export function formatShortcut(shortcut: string, isMac: boolean) {
   const parsed = parseShortcut(shortcut)
   if (!parsed) return shortcut

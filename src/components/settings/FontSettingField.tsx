@@ -15,11 +15,11 @@ interface FontSettingFieldProps {
 type LocalFontWindow = Window & { queryLocalFonts?: () => Promise<Array<{ family: string }>> }
 
 const PREVIEW_TEXT = {
-  ui: '永和九年，岁在癸丑 The quick brown fox 0123456789',
-  mono: 'const value = fn(42) => "你好" // 0O 1lI',
+  ui: 'The quick brown fox jumps over the lazy dog. 0123456789',
+  mono: 'const value = fn(42) => "Hello" // 0O 1lI',
 }
 
-// 本机字体列表在模块级缓存，两个字段共用，只请求一次，避免反复弹出权限提示
+// Cache the system font list for both fields to avoid repeated permission prompts.
 let localFamiliesPromise: Promise<string[]> | null = null
 
 function loadLocalFamilies() {
@@ -30,8 +30,8 @@ function loadLocalFamilies() {
       const fonts = await query()
       return Array.from(new Set(fonts.map((font) => font.family))).sort((a, b) => a.localeCompare(b))
     } catch (err) {
-      // 不支持、被拒绝或失败时静默退回手动输入
-      console.warn('读取本机字体失败：', err)
+      // Fall back quietly to manual input when querying fonts fails or is unavailable.
+      console.warn('Could not load system fonts:', err)
       return []
     }
   })()
@@ -70,10 +70,10 @@ export default function FontSettingField({ slot, label, description, mode, name,
     setActiveIdx(-1)
   }
 
-  // 第一项即部署默认对应的选项（保存为 default），其余选项不再重复该模式；部署默认为自定义字体名时仍保留“自定义”
+  // The first option represents the deployment default and saves as default. Keep Custom available when the deployed default is a custom font.
   const deployFont = resolveSlotFont(slot, 'default', '')
   const otherModes = (['builtin', 'system', 'custom'] as const).filter((m) => m !== deployFont.source || m === 'custom')
-  // 选项用各自的字体渲染；字体未加载时自然回退，不为预览主动加载字体文件
+  // Render each option with its own family and use the normal fallback for unloaded fonts.
   const optionStyle = (font: ResolvedFont) => ({ fontFamily: buildFontStack(slot, font) })
   const previewFont = mode === 'custom' ? resolveFont('custom', nameInput, '') : resolveSlotFont(slot, mode, name)
 
@@ -88,7 +88,7 @@ export default function FontSettingField({ slot, label, description, mode, name,
             options={[
               { label: getFontLabel(deployFont), value: 'default', style: optionStyle(deployFont) },
               ...otherModes.map((m) => m === 'custom'
-                ? { label: '自定义', value: m }
+                ? { label: 'Custom', value: m }
                 : { label: getFontLabel({ source: m }), value: m, style: optionStyle({ source: m }) }),
             ]}
             className="w-full px-3 py-1.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] text-xs transition-all duration-200 text-gray-700 dark:text-gray-200 outline-none"
@@ -127,15 +127,15 @@ export default function FontSettingField({ slot, label, description, mode, name,
                 setActiveIdx(-1)
                 return
               }
-              // 只关闭候选列表，不关闭设置弹窗
+              // Close only the suggestions list and leave Settings open.
               if (e.key === 'Escape' && showList) {
                 e.stopPropagation()
                 setListOpen(false)
                 setActiveIdx(-1)
               }
             }}
-            placeholder="本机已安装的字体名称"
-            aria-label={`${label}名称`}
+            placeholder="Name of an installed font"
+            aria-label={`${label} name`}
             role="combobox"
             aria-expanded={showList}
             aria-autocomplete="list"
@@ -158,7 +158,7 @@ export default function FontSettingField({ slot, label, description, mode, name,
                     role="option"
                     aria-selected={idx === activeIdx}
                     onMouseDown={(e) => {
-                      // 阻止输入框失焦，保证点击能选中
+                      // Prevent blur so clicking the option can select it.
                       e.preventDefault()
                       pick(family)
                     }}

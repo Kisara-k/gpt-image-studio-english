@@ -5,7 +5,7 @@ import { usePreventBackgroundScroll } from '../hooks/usePreventBackgroundScroll'
 import { Checkbox } from './Checkbox'
 import { CopyIcon } from './icons'
 
-/** 「」中的内容连同括号加粗，**…** 中的内容去掉星号加粗，反引号中的内容显示为代码；启动提示的补充说明也用它 */
+/** Render legacy corner quotes and bold markers, and display backticked spans as code. Startup notices use the same formatting. */
 export function renderMessage(message: string) {
   return message.split(/(`[^`]+`|「[^」]+」|\*\*[^*]+\*\*)/g).map((part, index) => {
     if (part.startsWith('`') && part.endsWith('`')) {
@@ -73,7 +73,7 @@ export default function ConfirmDialog() {
     return () => window.clearTimeout(timer)
   }, [confirmDialog])
 
-  // 有取消按钮时先聚焦取消，避免删除/清空类弹窗被 Enter 误确认。
+  // Focus Cancel first so Enter cannot confirm a destructive action by accident.
   useEffect(() => {
     if (!confirmDialog) return
     const target = getConfirmDialogInitialFocusTarget(confirmDialog.showCancel)
@@ -102,11 +102,9 @@ export default function ConfirmDialog() {
   usePreventBackgroundScroll(Boolean(confirmDialog), panelRef)
 
   if (!confirmDialog) return null
-  const isDestructive = confirmDialog.title.includes('删除') || confirmDialog.title.includes('清空')
-  const confirmTone = confirmDialog.tone ?? (isDestructive ? 'danger' : undefined)
-  const confirmClassName = getActionButtonClass(confirmTone === 'danger' || confirmTone === 'warning' ? confirmTone : 'primary')
-  const confirmText = confirmDialog.confirmText ?? (isDestructive ? '确认删除' : '确认')
-  const cancelText = confirmDialog.cancelText ?? '取消'
+  const confirmClassName = getActionButtonClass(confirmDialog.tone)
+  const confirmText = confirmDialog.confirmText ?? (confirmDialog.tone === 'danger' ? 'Confirm deletion' : 'Confirm')
+  const cancelText = confirmDialog.cancelText ?? 'Cancel'
   const customButtons = confirmDialog.buttons?.filter((button) => button.label.trim()) ?? []
 
   return (
@@ -137,12 +135,12 @@ export default function ConfirmDialog() {
           )}
           {confirmDialog.title}
         </h3>
-        {/* 空行分段；text-pretty 避免末行只剩一两个字 */}
+        {/* Split on blank lines and balance paragraph wrapping to avoid a very short final line. */}
         <div className={`space-y-2 text-sm text-gray-500 dark:text-gray-400 ${confirmDialog.content ? 'mb-3' : confirmDialog.checkbox ? 'mb-4' : 'mb-6'} leading-relaxed whitespace-pre-line text-pretty ${confirmDialog.messageAlign === 'center' ? 'text-center' : ''}`}>
           {confirmDialog.message.split(/\n{2,}/).map((para, idx) => <p key={idx}>{renderMessage(para)}</p>)}
         </div>
         {confirmDialog.content && (
-          // 内容过长时只滚动这一区域，标题和按钮始终可见
+          // Keep the title and buttons visible by scrolling only the body.
           <div className={`custom-scrollbar -mx-2 max-h-[min(60vh,32rem)] min-h-0 overflow-y-auto overscroll-contain px-2 ${confirmDialog.checkbox ? 'mb-4' : 'mb-6'}`}>
             {confirmDialog.content}
           </div>

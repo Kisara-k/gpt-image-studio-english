@@ -3,7 +3,7 @@
   "profiles": [
     {
       "id": "default-openai",
-      "name": "默认",
+      "name": "Default",
       "provider": "openai",
       "baseUrl": "https://api.openai.com/v1",
       "apiKey": "",
@@ -14,7 +14,7 @@
     {
       "id": "sheapi",
       "name": "SheApi",
-      "description": "[SheApi](https://www.sheapi.top/sign-up?aff=MvcR) 提供稳定高效的 OpenAI 兼容 API 中转服务，GPT-Image-2 生图每张约 0.04，受邀注册赠送 1 体验金，每日签到还可领取额外免费额度。",
+      "description": "[SheApi](https://www.sheapi.top/sign-up?aff=MvcR) offers an OpenAI-compatible API relay. GPT Image 2 costs about 0.04 per image. Invited sign-ups receive 1 in trial credit, with additional free credits for daily check-ins.",
       "provider": "openai",
       "baseUrl": "https://www.sheapi.top/v1",
       "apiKey": "",

@@ -203,7 +203,7 @@ describe('Google 单次生成', () => {
 
   it('没有图片时保留拦截原因和原始响应', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(json({ promptFeedback: { blockReason: 'SAFETY' } }))
-    await expect(callImageApi({ settings: settings({ provider: 'google' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [] })).rejects.toMatchObject({ message: '接口未返回图片：SAFETY', rawResponsePayload: expect.stringContaining('SAFETY') })
+    await expect(callImageApi({ settings: settings({ provider: 'google' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [] })).rejects.toMatchObject({ message: 'The API returned no image: SAFETY', rawResponsePayload: expect.stringContaining('SAFETY') })
   })
 
   it('多张拆分独立请求，保留全部返回图片和部分失败信息', async () => {
@@ -247,7 +247,7 @@ describe('OpenAI Images 模型适配', () => {
 
   it('Grok 数字别名拒绝本地参考图，避免提交无效的 Base64 请求', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch')
-    await expect(callImageApi({ settings: settings({ model: 'grok-imagine-1.5-ext' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], inputImageUrls: [null] })).rejects.toThrow('只接受链接参考图')
+    await expect(callImageApi({ settings: settings({ model: 'grok-imagine-1.5-ext' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], inputImageUrls: [null] })).rejects.toThrow('reference image URLs')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -279,7 +279,7 @@ describe('OpenAI Images 模型适配', () => {
 
   it.each(['google', 'xai', 'openai'])('%s 拒绝不支持的遮罩编辑', async (provider) => {
     const fetchMock = vi.spyOn(globalThis, 'fetch')
-    await expect(callImageApi({ settings: settings({ provider, model: 'gemini-3.1-flash-image' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], maskDataUrl: PNG })).rejects.toThrow('不支持遮罩编辑')
+    await expect(callImageApi({ settings: settings({ provider, model: 'gemini-3.1-flash-image' }), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], maskDataUrl: PNG })).rejects.toThrow('does not support masks')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
@@ -379,7 +379,7 @@ describe('异步任务和自定义多模型映射', () => {
   it('仅接受链接的自定义服务商不静默丢弃本地参考图', async () => {
     const preset = EXAMPLE_CONFIG
     const fetchMock = vi.spyOn(globalThis, 'fetch')
-    await expect(callImageApi({ settings: settings(preset.profiles[0], preset.customProviders), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], inputImageUrls: [null] })).rejects.toThrow('只接受链接参考图')
+    await expect(callImageApi({ settings: settings(preset.profiles[0], preset.customProviders), prompt: '猫', params: DEFAULT_PARAMS, inputImageDataUrls: [PNG], inputImageUrls: [null] })).rejects.toThrow('reference image URLs')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

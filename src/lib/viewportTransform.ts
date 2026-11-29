@@ -14,7 +14,7 @@ export interface ViewTransform {
   y: number
 }
 
-/** 可见区域，坐标相对于内容（缩放前）的左上角 */
+/** Visible bounds relative to the top-left corner of the unscaled content. */
 export interface ViewBounds {
   x: number
   y: number
@@ -37,8 +37,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * 限制视图变换。bounds 为可见区域（默认与内容等大）：
- * 放大后的内容比可见区域大时不能露出空白边，比可见区域小时不能移出可见区域。
+ * Constrain transforms to the visible bounds, which default to the content dimensions.
+ * Larger content must cover the viewport. Smaller content must stay within it.
  */
 export function clampViewTransform(transform: ViewTransform, viewportSize: Size, bounds?: ViewBounds): ViewTransform {
   const scale = clamp(transform.scale, MIN_SCALE, MAX_SCALE)

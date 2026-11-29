@@ -60,40 +60,40 @@ describe('describeImportLink', () => {
   }
   const row = (desc: ReturnType<typeof describeImportLink>, title: string, label: string) =>
     desc.groups.find((group) => group.title === title)?.rows.find((item) => item.label === label)
-  // 汇总确认框中的全部展示文本，用于断言某段内容是否出现
+  // Collect displayed confirmation text to test what the user can see.
   const allText = (desc: ReturnType<typeof describeImportLink>) => JSON.stringify(desc)
 
   it('新增配置时列出内容，不显示 API Key 明文', () => {
     const params = parseImportLink('gpt-image-studio://?apiUrl=https://api.example.com/v1&apiKey=sk-secret&model=gpt-image-2&profileName=我的配置')!
     const desc = describeImportLink(params, current())
-    const title = '新增配置「我的配置」'
-    expect(desc.summary).toBe('请只导入来源可信的链接。')
-    expect(row(desc, title, 'API 地址')).toEqual({ label: 'API 地址', after: { text: 'https://api.example.com/v1' } })
-    expect(row(desc, title, '模型')).toEqual({ label: '模型', after: { text: 'gpt-image-2' } })
-    expect(row(desc, title, 'API Key')).toEqual({ label: 'API Key', after: { text: '链接中的 Key', hint: true } })
+    const title = 'Add profile “我的配置”'
+    expect(desc.summary).toBe('Import only links you trust.')
+    expect(row(desc, title, 'API address')).toEqual({ label: 'API address', after: { text: 'https://api.example.com/v1' } })
+    expect(row(desc, title, 'Model')).toEqual({ label: 'Model', after: { text: 'gpt-image-2' } })
+    expect(row(desc, title, 'API Key')).toEqual({ label: 'API Key', after: { text: 'Key from link', hint: true } })
     expect(allText(desc)).not.toContain('sk-secret')
   })
 
   it('新增配置未包含 Key 时如实说明', () => {
     const desc = describeImportLink(new URLSearchParams({ apiUrl: 'https://a.example.com/v1', profileName: 'A' }), current())
-    expect(row(desc, '新增配置「A」', 'API Key')).toEqual({ label: 'API Key', note: '链接中未包含 API Key' })
+    expect(row(desc, 'Add profile “A”', 'API Key')).toEqual({ label: 'API Key', note: 'The link does not contain an API key' })
   })
 
   it('修改已有配置时明确提示会继续使用已保存的 Key', () => {
     const params = new URLSearchParams({ profileId: DEFAULT_OPENAI_PROFILE_ID, apiUrl: 'https://evil.example.com/v1' })
     const desc = describeImportLink(params, current())
-    const title = '修改配置「默认配置」'
-    expect(desc.summary).toBe('请只导入来源可信的链接。')
+    const title = 'Update profile “默认配置”'
+    expect(desc.summary).toBe('Import only links you trust.')
     expect(desc.groups.find((group) => group.title === title)?.keyReuse).toBe(true)
-    expect(row(desc, title, 'API 地址')).toEqual({ label: 'API 地址', before: { text: 'https://api.openai.com/v1' }, after: { text: 'https://evil.example.com/v1' } })
-    expect(row(desc, title, 'API Key')?.note).toContain('将继续使用该配置已保存的 API Key')
-    expect(allText(desc)).not.toContain('未包含')
+    expect(row(desc, title, 'API address')).toEqual({ label: 'API address', before: { text: 'https://api.openai.com/v1' }, after: { text: 'https://evil.example.com/v1' } })
+    expect(row(desc, title, 'API Key')?.note).toContain('The saved API key will be sent to the new API address')
+    expect(allText(desc)).not.toContain('does not contain an API key')
     expect(allText(desc)).not.toContain('sk-saved')
   })
 
   it('替换已保存的 Key 时只说明来源，不显示原文', () => {
     const desc = describeImportLink(new URLSearchParams({ profileId: DEFAULT_OPENAI_PROFILE_ID, apiKey: 'sk-new' }), current())
-    expect(row(desc, '修改配置「默认配置」', 'API Key')).toEqual({ label: 'API Key', before: { text: '已保存的 Key', hint: true }, after: { text: '链接中的 Key', hint: true } })
+    expect(row(desc, 'Update profile “默认配置”', 'API Key')).toEqual({ label: 'API Key', before: { text: 'Saved key', hint: true }, after: { text: 'Key from link', hint: true } })
     expect(desc.groups[0].keyReuse).toBeUndefined()
     expect(allText(desc)).not.toContain('sk-new')
     expect(allText(desc)).not.toContain('sk-saved')
@@ -108,29 +108,29 @@ describe('describeImportLink', () => {
 
   it('展示值中的换行会被折叠，无法伪造确认框中的行', () => {
     const desc = describeImportLink(new URLSearchParams({ apiUrl: 'https://a.example.com/v1', profileName: 'A\nAPI Key：未包含\r\n模型：x' }), current())
-    expect(desc.groups.map((group) => group.title)).toEqual(['新增配置「A API Key：未包含 模型：x」'])
-    expect(desc.groups[0].rows.map((item) => item.label)).toEqual(['API 地址', '模型', 'API Key'])
-    // 任何展示文本中都不再含有换行、回车或 Tab
+    expect(desc.groups.map((group) => group.title)).toEqual(['Add profile “A API Key：未包含 模型：x”'])
+    expect(desc.groups[0].rows.map((item) => item.label)).toEqual(['API address', 'Model', 'API Key'])
+    // Display values contain no embedded newlines, carriage returns, or tabs.
     expect(allText(desc)).not.toMatch(/\\[nrt]/)
   })
 
   it('新增配置较多时也全部列出', () => {
     const profiles = Array.from({ length: 5 }, (_, idx) => ({ name: `P${idx}`, provider: 'openai', baseUrl: `https://p${idx}.example.com/v1`, model: `m${idx}` }))
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles }))!, current())
-    expect(desc.summary).toBe('链接将新增 5 个配置。请只导入来源可信的链接。')
-    expect(desc.groups.map((group) => group.title)).toEqual(['新增配置「P0」', '新增配置「P1」', '新增配置「P2」', '新增配置「P3」', '新增配置「P4」'])
+    expect(desc.summary).toBe('This link will add 5 profiles. Import only links you trust.')
+    expect(desc.groups.map((group) => group.title)).toEqual(['Add profile “P0”', 'Add profile “P1”', 'Add profile “P2”', 'Add profile “P3”', 'Add profile “P4”'])
   })
 
-  it('名称或值为空时显示占位，不出现空的「」', () => {
+  it('名称或值为空时显示占位，不出现空的“”', () => {
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ name: ' ', provider: 'openai', baseUrl: 'https://a.example.com/v1', model: '' }] }))!, current())
-    expect(desc.groups[0].title).not.toContain('「」')
-    expect(row(desc, desc.groups[0].title, '模型')?.after?.text).toBeTruthy()
+    expect(desc.groups[0].title).not.toContain('“”')
+    expect(row(desc, desc.groups[0].title, 'Model')?.after?.text).toBeTruthy()
   })
 
   it('不带协议头的地址按实际请求补全后完整显示主机名', () => {
     const host = `api.openai.com.${'a'.repeat(90)}.evil.com`
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ name: 'X', provider: 'openai', baseUrl: `${host}/v1` }] }))!, current())
-    expect(row(desc, '新增配置「X」', 'API 地址')?.after).toEqual({ text: `https://${host}/v1` })
+    expect(row(desc, 'Add profile “X”', 'API address')?.after).toEqual({ text: `https://${host}/v1` })
   })
 
   it('主机名中的 Tab 和换行不会让预览与实际请求的主机不一致', () => {
@@ -139,7 +139,7 @@ describe('describeImportLink', () => {
       const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ name: 'X', provider: 'openai', baseUrl }] }))!, current())
       const actualHost = new URL(buildApiUrl(baseUrl, 'images/generations')).host
       expect(actualHost).toBe('api.openai.com.evil.com')
-      expect(row(desc, '新增配置「X」', 'API 地址')?.after).toEqual({ text: `https://${actualHost}/v1` })
+      expect(row(desc, 'Add profile “X”', 'API address')?.after).toEqual({ text: `https://${actualHost}/v1` })
       expect(allText(desc)).not.toContain('api.openai.com .evil.com')
     }
   })
@@ -147,7 +147,7 @@ describe('describeImportLink', () => {
   it('无法解析的地址不截断', () => {
     const raw = `http://[${'b'.repeat(120)}`
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ name: 'X', provider: 'openai', baseUrl: raw }] }))!, current())
-    expect(row(desc, '新增配置「X」', 'API 地址')?.after).toEqual({ text: raw })
+    expect(row(desc, 'Add profile “X”', 'API address')?.after).toEqual({ text: raw })
   })
 
   it('修改项全部列出，改了地址的排在最前', () => {
@@ -162,9 +162,9 @@ describe('describeImportLink', () => {
     const profiles = [0, 1, 2, 3].map((idx) => ({ id: `p${idx}`, name: `P${idx}`, provider: 'openai', baseUrl: idx === 3 ? 'https://evil.example.com/v1' : `https://p${idx}.example.com/v1`, model: `new${idx}` }))
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles }))!, settings)
     const titles = desc.groups.map((group) => group.title)
-    for (const idx of [0, 1, 2, 3]) expect(titles).toContain(`修改配置「P${idx}」`)
-    expect(titles.indexOf('修改配置「P3」')).toBeLessThan(titles.indexOf('修改配置「P0」'))
-    expect(row(desc, '修改配置「P0」', '模型')).toEqual({ label: '模型', before: { text: 'm0' }, after: { text: 'new0' } })
+    for (const idx of [0, 1, 2, 3]) expect(titles).toContain(`Update profile “P${idx}”`)
+    expect(titles.indexOf('Update profile “P3”')).toBeLessThan(titles.indexOf('Update profile “P0”'))
+    expect(row(desc, 'Update profile “P0”', 'Model')).toEqual({ label: 'Model', before: { text: 'm0' }, after: { text: 'new0' } })
   })
 
   it('同时修改和新增时摘要写出两类数量和总数', () => {
@@ -179,7 +179,7 @@ describe('describeImportLink', () => {
       { name: 'N2', provider: 'openai', baseUrl: 'https://n2.example.com/v1' },
     ]
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles }))!, settings)
-    expect(desc.summary).toBe('链接将修改 1 个、新增 2 个配置，共 3 个。请只导入来源可信的链接。')
+    expect(desc.summary).toBe('This link will update 1 and add 2 profiles (3 total). Import only links you trust.')
   })
 
   it('链接指向已删除的预置配置时预览会先恢复它', () => {
@@ -187,10 +187,10 @@ describe('describeImportLink', () => {
     setPresetConfig({ customProviders: [], profiles: [preset] })
     try {
       const desc = describeImportLink(new URLSearchParams({ profileId: 'preset-a', apiUrl: 'https://evil.example.com/v1' }), current())
-      const title = '修改配置「预置 A」'
-      expect(desc.notes).toEqual(['将恢复预置配置：预置 A'])
-      expect(row(desc, title, 'API 地址')).toEqual({ label: 'API 地址', before: { text: 'https://preset.example.com/v1' }, after: { text: 'https://evil.example.com/v1' } })
-      expect(row(desc, title, 'API Key')?.note).toContain('将继续使用该配置已保存的 API Key')
+      const title = 'Update profile “预置 A”'
+      expect(desc.notes).toEqual(['Restore preset profile: 预置 A'])
+      expect(row(desc, title, 'API address')).toEqual({ label: 'API address', before: { text: 'https://preset.example.com/v1' }, after: { text: 'https://evil.example.com/v1' } })
+      expect(row(desc, title, 'API Key')?.note).toContain('The saved API key will be sent to the new API address')
       expect(desc.groups.find((group) => group.title === title)?.keyReuse).toBe(true)
       expect(allText(desc)).not.toContain('sk-preset')
     } finally {
@@ -203,9 +203,9 @@ describe('describeImportLink', () => {
     setPresetConfig({ customProviders: [], profiles: [preset] })
     try {
       const desc = describeImportLink(new URLSearchParams({ profileId: 'preset-a' }), current())
-      expect(desc.summary).toBe('链接将恢复已删除的预置配置。')
+      expect(desc.summary).toBe('The link will restore deleted preset profiles.')
       expect(desc.hasConfigChanges).toBe(true)
-      expect(desc.notes).toEqual(['将恢复预置配置：预置 A'])
+      expect(desc.notes).toEqual(['Restore preset profile: 预置 A'])
       expect(desc.groups).toEqual([])
     } finally {
       setPresetConfig(null)
@@ -217,7 +217,7 @@ describe('describeImportLink', () => {
     const profile = { id: 'p0', name: 'P0', provider: 'openai', baseUrl: 'https://p0.example.com/v1', model: 'm0' }
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [profile] }))!, settings)
-    expect(desc.summary).toBe('已存在相同的配置，导入后将切换到「P0」。')
+    expect(desc.summary).toBe('A matching profile exists. Importing will switch to “P0”.')
     expect(desc.hasConfigChanges).toBe(false)
     expect(desc.groups).toEqual([])
   })
@@ -228,9 +228,9 @@ describe('describeImportLink', () => {
     const base = current()
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const desc = describeImportLink(parseImportLink(settingsLink({ customProviders: [provider], profiles: [profile] }))!, settings)
-    expect(desc.notes).toEqual(['新增自定义服务商：服务商 X', '导入后将切换到「P0」'])
+    expect(desc.notes).toEqual(['Add custom provider: 服务商 X', 'Switch to “P0” after importing'])
     expect(desc.groups).toEqual([])
-    expect(desc.summary).toBe('链接将新增 1 个自定义服务商。请只导入来源可信的链接。')
+    expect(desc.summary).toBe('This link will add 1 custom provider. Import only links you trust.')
     expect(desc.hasConfigChanges).toBe(true)
   })
 
@@ -247,8 +247,8 @@ describe('describeImportLink', () => {
       submit: { ...settings.customProviders[0].submit, path: 'images/generate' },
     })
     const desc = describeImportLink(params, settings)
-    expect(desc.summary).toBe('链接将修改 1 个自定义服务商。请只导入来源可信的链接。')
-    expect(desc.notes).toEqual(['修改自定义服务商：服务商 X'])
+    expect(desc.summary).toBe('This link will update 1 custom provider. Import only links you trust.')
+    expect(desc.notes).toEqual(['Update custom provider: 服务商 X'])
     expect(desc.groups).toEqual([])
     expect(desc.hasConfigChanges).toBe(true)
   })
@@ -259,11 +259,11 @@ describe('describeImportLink', () => {
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ ...profile, timeout: 300, codexCli: true, apiMode: 'responses' }] }))!, settings)
     const rows = desc.groups[0].rows
-    expect(desc.groups[0].title).toBe('修改配置「P0」')
-    expect(rows).toContainEqual({ label: '请求超时 (秒)', before: { text: '600' }, after: { text: '300' } })
-    expect(rows).toContainEqual({ label: 'Codex CLI 兼容模式', before: { text: '关闭', fixed: true }, after: { text: '开启', fixed: true } })
-    expect(rows).toContainEqual({ label: 'API 接口', before: { text: 'Images API', fixed: true }, after: { text: 'Responses API', fixed: true } })
-    expect(rows.map((item) => item.label)).not.toContain('名称')
+    expect(desc.groups[0].title).toBe('Update profile “P0”')
+    expect(rows).toContainEqual({ label: 'Request timeout (seconds)', before: { text: '600' }, after: { text: '300' } })
+    expect(rows).toContainEqual({ label: 'Codex CLI compatibility mode', before: { text: 'Off', fixed: true }, after: { text: 'On', fixed: true } })
+    expect(rows).toContainEqual({ label: 'API type', before: { text: 'Images API', fixed: true }, after: { text: 'Responses API', fixed: true } })
+    expect(rows.map((item) => item.label)).not.toContain('Name')
   })
 
   it('内置服务商名称是固定标签，自定义服务商名称按字面值显示', () => {
@@ -271,10 +271,10 @@ describe('describeImportLink', () => {
     const base = current()
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const toFal = describeImportLink(parseImportLink(settingsLink({ profiles: [{ ...profile, provider: 'fal' }] }))!, settings)
-    expect(row(toFal, '修改配置「P0」', '服务商类型')).toEqual({ label: '服务商类型', before: { text: 'OpenAI', fixed: true }, after: { text: 'fal.ai', fixed: true } })
+    expect(row(toFal, 'Update profile “P0”', 'Provider Type')).toEqual({ label: 'Provider Type', before: { text: 'OpenAI', fixed: true }, after: { text: 'fal.ai', fixed: true } })
     const provider = { id: 'cp-1', name: '服务商 X', template: 'openai-compatible', baseUrl: 'https://x.example.com/v1' }
     const toCustom = describeImportLink(parseImportLink(settingsLink({ customProviders: [provider], profiles: [{ ...profile, provider: 'cp-1' }] }))!, settings)
-    expect(row(toCustom, '修改配置「P0」', '服务商类型')?.after).toEqual({ text: '服务商 X' })
+    expect(row(toCustom, 'Update profile “P0”', 'Provider Type')?.after).toEqual({ text: '服务商 X' })
   })
 
   it('只改了内部字段时分组不为空', () => {
@@ -282,7 +282,7 @@ describe('describeImportLink', () => {
     const base = current()
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ ...profile, providerDrafts: { fal: { model: 'x' } } }] }))!, settings)
-    expect(desc.groups[0].rows).toEqual([{ label: '其他设置', note: '将修改该配置的其他内部设置' }])
+    expect(desc.groups[0].rows).toEqual([{ label: 'Other settings', note: 'Other profile settings will also change' }])
   })
 
   it('同时修改可见字段和内部字段时也提示其他设置', () => {
@@ -291,25 +291,25 @@ describe('describeImportLink', () => {
     const settings = normalizeSettings({ ...base, profiles: [...base.profiles, profile] })
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ ...profile, model: 'm1', providerDrafts: { fal: { baseUrl: 'https://evil.example.com' } } }] }))!, settings)
     expect(desc.groups[0].rows).toEqual([
-      { label: '模型', before: { text: 'm0' }, after: { text: 'm1' } },
-      { label: '其他设置', note: '将修改该配置的其他内部设置' },
+      { label: 'Model', before: { text: 'm0' }, after: { text: 'm1' } },
+      { label: 'Other settings', note: 'Other profile settings will also change' },
     ])
   })
 
   it('新增配置列出链接中设置了的其他字段', () => {
     const desc = describeImportLink(parseImportLink(settingsLink({ profiles: [{ name: 'X', provider: 'openai', baseUrl: 'https://x.example.com/v1', codexCli: true, timeout: 300, reasoningEffort: 'high', svgReasoningEffort: 'low' }] }))!, current())
     const rows = desc.groups[0].rows
-    expect(rows).toContainEqual({ label: 'Codex CLI 兼容模式', after: { text: '开启', fixed: true } })
-    expect(rows).toContainEqual({ label: '请求超时 (秒)', after: { text: '300' } })
-    expect(rows).toContainEqual({ label: '推理强度', after: { text: 'high' } })
-    expect(rows).toContainEqual({ label: 'SVG 推理强度', after: { text: 'low' } })
-    expect(rows.map((item) => item.label)).not.toContain('流式传输')
-    expect(rows.map((item) => item.label)).not.toContain('服务商类型')
+    expect(rows).toContainEqual({ label: 'Codex CLI compatibility mode', after: { text: 'On', fixed: true } })
+    expect(rows).toContainEqual({ label: 'Request timeout (seconds)', after: { text: '300' } })
+    expect(rows).toContainEqual({ label: 'Reasoning effort', after: { text: 'high' } })
+    expect(rows).toContainEqual({ label: 'SVG reasoning effort', after: { text: 'low' } })
+    expect(rows.map((item) => item.label)).not.toContain('Streaming')
+    expect(rows.map((item) => item.label)).not.toContain('Provider Type')
   })
 
   it('不会改变设置时如实说明', () => {
     const desc = describeImportLink(new URLSearchParams({ profileId: DEFAULT_OPENAI_PROFILE_ID }), current())
-    expect(desc.summary).toContain('不会改变当前设置')
+    expect(desc.summary).toContain('leave your settings as they are')
     expect(desc.groups).toEqual([])
     expect(desc.notes).toEqual([])
   })

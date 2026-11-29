@@ -9,14 +9,14 @@ import { apiFetch } from './platform'
 
 export async function callGoogleImageApi(opts: CallApiOptions, profile: ApiProfile): Promise<CallApiResult> {
   assertInputImageLimit(profile, opts.inputImageDataUrls.length)
-  // generateContent 没有 n 参数，多张使用独立请求，不传多轮历史。
+  // generateContent has no n field. Generate multiple images with separate requests and omit multi-turn history.
   return getImageRequestExecution(profile, opts.params, opts.inputImageDataUrls.length > 0).concurrent
     ? callConcurrentImageRequests(opts, (options) => callGoogleImageApiSingle(options, profile))
     : callGoogleImageApiSingle(opts, profile)
 }
 
 async function callGoogleImageApiSingle(opts: CallApiOptions, profile: ApiProfile): Promise<CallApiResult> {
-  if (opts.maskDataUrl) throw new Error('此模型不支持遮罩编辑，请使用参考图和提示词描述修改内容')
+  if (opts.maskDataUrl) throw new Error('This model does not support masks. Use a reference image and describe the changes in your prompt')
   const params = getImageModelParams(profile, opts.params)
   const search = getImageSearchSupport(profile)
   const googleSearch = !search.googleSearch && opts.params.google_search
@@ -29,7 +29,7 @@ async function callGoogleImageApiSingle(opts: CallApiOptions, profile: ApiProfil
   const parts: Array<Record<string, unknown>> = [{ text: opts.prompt }]
   for (const url of opts.inputImageDataUrls) {
     const match = url.match(/^data:(image\/[\w.+-]+);base64,([\s\S]+)$/)
-    if (!match) throw new Error('参考图不是有效的 Base64 图片')
+    if (!match) throw new Error('The reference image is not valid Base64 image data')
     parts.push({ inlineData: { mimeType: match[1], data: match[2] } })
   }
   assertImageInputPayloadSize(opts.inputImageDataUrls.reduce((sum, url) => sum + url.length, 0))
@@ -55,7 +55,7 @@ async function callGoogleImageApiSingle(opts: CallApiOptions, profile: ApiProfil
     const actualParamsList: NonNullable<CallApiResult['actualParamsList']> = []
     const searchGrounding: NonNullable<CallApiResult['searchGrounding']> = []
     for (const candidate of Array.isArray(payload?.candidates) ? payload.candidates : []) {
-      // 启用 Image Search 后仍可能只返回 web 来源或缺少 groundingMetadata，按实际响应展示，不能据此判定未执行图片搜索
+      // Image Search may return only web sources or no groundingMetadata. Display the actual response without inferring tool execution.
       const grounding = parseImageSearchGrounding(candidate?.groundingMetadata)
       if (grounding) searchGrounding.push(grounding)
       for (const part of Array.isArray(candidate?.content?.parts) ? candidate.content.parts : []) {
@@ -69,11 +69,11 @@ async function callGoogleImageApiSingle(opts: CallApiOptions, profile: ApiProfil
     }
     if (!images.length) {
       const reason = payload?.promptFeedback?.blockReason ?? payload?.candidates?.[0]?.finishReason
-      throw Object.assign(new Error(`接口未返回图片${reason ? `：${reason}` : ''}`), { rawResponsePayload: JSON.stringify(payload, null, 2) })
+      throw Object.assign(new Error(`The API returned no image${reason ? `: ${reason}` : ''}`), { rawResponsePayload: JSON.stringify(payload, null, 2) })
     }
     return { images, actualParamsList, ...(searchGrounding.length ? { searchGrounding } : {}) }
   } catch (err) {
-    console.warn('Google 图像请求失败', err)
+    console.warn('Google image request failed', err)
     throw err
   } finally {
     clearTimeout(timeoutId)

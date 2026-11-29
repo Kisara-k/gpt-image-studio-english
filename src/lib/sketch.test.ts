@@ -12,7 +12,7 @@ import {
   type SketchTextElement,
 } from './sketch'
 
-// 路径与图形的命中检测不依赖 Canvas 文字测量
+// Hit-testing paths and shapes does not require Canvas text measurement.
 const ctx = {} as CanvasRenderingContext2D
 
 function shape(kind: SketchShapeElement['shape'], start = { x: 0, y: 0 }, end = { x: 100, y: 100 }): SketchShapeElement {

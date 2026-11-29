@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
 import { TooltipButton } from '../TooltipButton'
 
-/** 画板与遮罩编辑共用的弹窗外壳、工具按钮样式、粗细滑块和笔刷光标 */
+/** Shared editor shell, toolbar, stroke slider, and brush cursor. */
 
 export const EDITOR_ICON_BUTTON_CLASS = 'flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 disabled:pointer-events-none disabled:opacity-30 aria-disabled:pointer-events-none aria-disabled:opacity-30 dark:text-gray-400 dark:hover:bg-white/[0.08] dark:hover:text-gray-100'
 
@@ -25,7 +25,7 @@ export function EditorShell({ onBackdropClick, children }: { onBackdropClick: ()
   )
 }
 
-/** 顶部栏：左右两列等宽，保证中间的工具栏始终居中 */
+/** Use equal side widths to keep the center toolbar centered. */
 export function EditorTopBar({ left, center, right }: { left: ReactNode; center: ReactNode; right: ReactNode }) {
   return (
     <div className="grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-3 sm:px-4">
@@ -37,7 +37,7 @@ export function EditorTopBar({ left, center, right }: { left: ReactNode; center:
 }
 
 /**
- * 竖向粗细滑块。使用平方映射，小尺寸区间更细腻，同时保留足够大的上限。
+ * A squared slider gives finer control at small widths while retaining a large maximum.
  */
 export function EditorSizeSlider({
   value,
@@ -62,7 +62,7 @@ export function EditorSizeSlider({
 }) {
   const ratio = Math.sqrt((value - min) / (max - min))
   const pad = 14
-  // 当前调节来源：拖动或按住方向键各算一次调节，调用方据此只记一条撤销；两者重叠时以先开始的为准
+  // Count a drag or keyboard hold as one adjustment for undo. If they overlap, keep the first active source.
   const adjustingRef = useRef<'pointer' | 'key' | null>(null)
 
   const startAdjust = (kind: 'pointer' | 'key') => {
@@ -109,7 +109,7 @@ export function EditorSizeSlider({
         }}
         onKeyUp={() => endAdjust('key')}
         onBlur={() => endAdjust('key')}
-        // 正在输入文字时点按滑块不抢焦点，可以边打字边调字号；其余情况照常聚焦以便方向键微调
+        // Keep focus in the text editor while adjusting font size. Otherwise focus the slider so arrow keys can adjust it.
         onMouseDown={(e) => {
           if (document.activeElement instanceof HTMLTextAreaElement) e.preventDefault()
         }}
@@ -123,7 +123,7 @@ export function EditorSizeSlider({
         }}
         onPointerUp={finish}
         onPointerCancel={finish}
-        // 未正常抬起就丢失捕获（如切走窗口）时也要结束调节，否则调用方会一直处于调节状态
+        // End the adjustment if pointer capture is lost without a release, such as when switching windows.
         onLostPointerCapture={() => endAdjust('pointer')}
       >
         <div className="absolute bottom-[14px] left-1/2 top-[14px] w-1 -translate-x-1/2 rounded-full bg-gray-200 dark:bg-white/10" />
@@ -137,11 +137,11 @@ export function EditorSizeSlider({
   )
 }
 
-/** 放大后右下角的重置视图按钮 */
+/** Show Reset view at the bottom right when zoomed in. */
 export function EditorResetViewButton({ onClick }: { onClick: () => void }) {
   return (
     <TooltipButton
-      tooltip="重置视图"
+      tooltip="Reset view"
       wrapperClassName="absolute bottom-3 right-3 z-10 inline-flex"
       className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200/80 bg-white/95 text-gray-600 shadow-sm transition hover:text-gray-900 dark:border-white/[0.08] dark:bg-gray-800/95 dark:text-gray-300 dark:hover:text-white"
       onClick={onClick}
@@ -151,7 +151,7 @@ export function EditorResetViewButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** 圆圈 + 准星的笔刷范围预览，坐标为相对画布外框的像素 */
+/** Draw a circle and crosshair in pixels relative to the canvas bounds. */
 export function BrushCursor({ x, y, size }: { x: number; y: number; size: number }) {
   return (
     <div

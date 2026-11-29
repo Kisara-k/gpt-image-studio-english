@@ -75,7 +75,7 @@ function getAllByPath(source: unknown, path: string | undefined): unknown[] {
     const next: unknown[] = []
     for (let item of current) {
       if (item == null) continue
-      // 部分任务接口把结果对象编码成 JSON 字符串。
+      // Some task APIs encode the result object as a JSON string.
       if (typeof item === 'string' && /^[\[{]/.test(item.trim())) {
         try { item = JSON.parse(item) } catch { continue }
       }
@@ -132,7 +132,7 @@ function getStreamEventErrorMessage(event: Record<string, unknown>): string | nu
 
   const type = getStringValue(event, 'type')
   if (type?.endsWith('.failed')) {
-    return getStringValue(event, 'message') ?? '流式请求失败'
+    return getStringValue(event, 'message') ?? 'Streaming request failed'
   }
   return null
 }
@@ -204,7 +204,7 @@ function parseResponsesImageResults(payload: ResponsesApiResponse, fallbackMime:
 }> {
   const output = payload.output
   if (!Array.isArray(output) || !output.length) {
-    const err = new Error('接口未返回图片数据')
+    const err = new Error('The API did not return image data')
     ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
     throw err
   }
@@ -225,7 +225,7 @@ function parseResponsesImageResults(payload: ResponsesApiResponse, fallbackMime:
   }
 
   if (!results.length) {
-    const err = new Error('接口没有返回可识别的图片数据，请查看原始响应内容确认服务商实际返回的数据结构。如果使用的是中转或兼容接口，建议创建并使用「自定义服务商」配置。')
+    const err = new Error('No recognizable image data was returned. Inspect the raw response for the provider’s data format. For a proxy or compatible API, try configuring a custom provider.')
     ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
     throw err
   }
@@ -236,7 +236,7 @@ function parseResponsesImageResults(payload: ResponsesApiResponse, fallbackMime:
 async function parseImagesApiResponse(payload: ImageApiResponse, mime: string, signal?: AbortSignal): Promise<CallApiResult> {
   const data = payload.data
   if (!Array.isArray(data) || !data.length) {
-    const err = new Error('接口没有返回图片数据，请查看原始响应内容确认服务商实际返回的数据结构。如果使用的是中转或兼容接口，建议创建并使用「自定义服务商」配置。')
+    const err = new Error('No image data was returned. Inspect the raw response for the provider’s data format. For a proxy or compatible API, try configuring a custom provider.')
     ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
     throw err
   }
@@ -266,7 +266,7 @@ async function parseImagesApiResponse(payload: ImageApiResponse, mime: string, s
   }
 
   if (!images.length) {
-    const err = new Error('接口没有返回可识别的图片数据，请查看原始响应内容确认服务商实际返回的数据结构。如果使用的是中转或兼容接口，建议创建并使用「自定义服务商」配置。')
+    const err = new Error('No recognizable image data was returned. Inspect the raw response for the provider’s data format. For a proxy or compatible API, try configuring a custom provider.')
     ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
     throw err
   }
@@ -338,7 +338,7 @@ async function parseImagesApiStreamResponse(
   }
 
   if (!completedItems.length) {
-    throw new Error('流式接口未返回最终图片数据')
+    throw new Error('The stream did not return a final image')
   }
 
   const images: string[] = []
@@ -359,7 +359,7 @@ async function parseImagesApiStreamResponse(
     }
     throw err
   }
-  if (!images.length) throw new Error('流式接口未返回可用图片数据')
+  if (!images.length) throw new Error('The stream did not return usable image data')
 
   const actualParamsList = completedItems.map((item) => mergeActualParams(pickActualParams(item)))
   const actualParams = mergeActualParams(
@@ -423,7 +423,7 @@ async function parseResponsesApiStreamResponse(
   })
 
   const payload = completedPayload ?? (outputItems.length ? { output: outputItems } : null)
-  if (!payload) throw new Error('流式接口未返回最终图片数据')
+  if (!payload) throw new Error('The stream did not return a final image')
 
   let imageResults: ReturnType<typeof parseResponsesImageResults>
   try {
@@ -447,11 +447,11 @@ export async function callOpenAICompatibleImageApi(opts: CallApiOptions, profile
   const family = getImageModelFamily(profile)
   if (profile.codexCli && !family) {
     const maskReason = getMaskDisabledReason(profile)
-    if (opts.maskDataUrl && maskReason) throw new Error(`${maskReason}，请使用参考图和提示词描述修改内容`)
+    if (opts.maskDataUrl && maskReason) throw new Error(`${maskReason}. Use a reference image and describe the changes in your prompt`)
     opts = { ...opts, params: normalizeParamsForSettings(opts.params, createSettingsForApiProfile(opts.settings, profile)) }
   }
   if (family) {
-    if (opts.maskDataUrl) throw new Error('此模型不支持遮罩编辑，请使用参考图和提示词描述修改内容')
+    if (opts.maskDataUrl) throw new Error('This model does not support masks. Use a reference image and describe the changes in your prompt')
     if (family !== 'seedream') opts = { ...opts, nativeTransparentBackground: false }
   }
   const execution = getImageRequestExecution(profile, opts.params, opts.inputImageDataUrls.length > 0, customProvider)
@@ -462,7 +462,7 @@ export async function callOpenAICompatibleImageApi(opts: CallApiOptions, profile
   } else if (family) {
     callSingle = (options) => callModelImagesApi(options, profile)
   } else if (profile.apiMode === 'responses') {
-    // Responses 的 GIF 可流式返回生命周期事件，但不请求中间图。
+    // The Responses API can stream GIF lifecycle events without asking for partial images.
     const requestProfile = opts.params.output_format === 'svg' ? { ...profile, streamImages: false } : profile
     callSingle = (options) => callResponsesImageApiSingle(options, requestProfile)
   } else {
@@ -494,7 +494,7 @@ async function callModelImagesApi(opts: CallApiOptions, profile: ApiProfile): Pr
     if (params.aspect_ratio !== 'auto') body.size = params.aspect_ratio
     if (isEdit) {
       const urls = opts.inputImageUrls?.filter(isHttpUrl) ?? []
-      if (urls.length !== opts.inputImageDataUrls.length) throw new Error('此模型只接受链接参考图，请通过图片链接添加参考图')
+      if (urls.length !== opts.inputImageDataUrls.length) throw new Error('This model only accepts reference image URLs. Add the image from its URL')
       body.image_urls = urls
     }
   } else {
@@ -531,7 +531,7 @@ async function callModelImagesApi(opts: CallApiOptions, profile: ApiProfile): Pr
     }
     return await parseImagesApiResponse(payload, family === 'grok' || body.output_format === 'jpeg' ? 'image/jpeg' : 'image/png', controller.signal)
   } catch (err) {
-    console.warn('图像请求失败', err)
+    console.warn('Image request failed', err)
     throw err
   } finally {
     opts.signal?.removeEventListener('abort', abortFromCaller)
@@ -575,7 +575,7 @@ async function callImagesApiSingle(opts: CallApiOptions, profile: ApiProfile): P
 
       const gptImage26Params: Record<string, unknown> = {}
       applyGptImage26Params(gptImage26Params, params, profile)
-      // 表单只能传字符串，嵌套的 svg 字段展开为 svg[model]、svg[reasoning][effort]
+      // Form fields are strings. Flatten nested SVG fields to names such as svg[model] and svg[reasoning][effort].
       const appendField = (key: string, value: unknown) => {
         if (value && typeof value === 'object') {
           for (const [name, item] of Object.entries(value)) appendField(`${key}[${name}]`, item)
@@ -610,11 +610,11 @@ async function callImagesApiSingle(opts: CallApiOptions, profile: ApiProfile): P
 
       const maskBlob = opts.maskDataUrl ? await maskDataUrlToPngBlob(opts.maskDataUrl) : null
       if (opts.maskDataUrl) {
-        assertMaskEditFileSize('遮罩主图文件', imageBlobs[0]?.size ?? 0)
-        assertMaskEditFileSize('遮罩文件', maskBlob?.size ?? 0)
+        assertMaskEditFileSize('Source image file', imageBlobs[0]?.size ?? 0)
+        assertMaskEditFileSize('Mask file', maskBlob?.size ?? 0)
       }
       const markupBlob = opts.markupDataUrl ? await dataUrlToBlob(opts.markupDataUrl, 'image/png') : null
-      if (markupBlob) assertMaskEditFileSize('标注文件', markupBlob.size)
+      if (markupBlob) assertMaskEditFileSize('Annotation file', markupBlob.size)
       assertImageInputPayloadSize(
         imageBlobs.reduce((sum, blob) => sum + blob.size, 0) + (maskBlob?.size ?? 0) + (markupBlob?.size ?? 0),
       )
@@ -763,10 +763,10 @@ function createCustomProviderContext(opts: CallApiOptions, profile: ApiProfile, 
   const prompt = profile.codexCli && !opts.settings.allowPromptRewrite
     ? `${PROMPT_REWRITE_GUARD_PREFIX}\n${sizePrompt}`
     : sizePrompt
-  // 2.6 参数与原生接口同样处理：不适用的字段为 undefined，模板中自动省略
+  // As with the native 2.6 API, use undefined for inapplicable fields so templates omit them.
   const gptImage26Params: Record<string, unknown> = {}
   applyGptImage26Params(gptImage26Params, opts.params, profile)
-  // sub2api 的编辑表单从单个 svg 字段读取 JSON。
+  // The sub2api edit form expects JSON in a single svg field.
   if (profile.provider === 'sb2api-async' && opts.inputImageDataUrls.length && gptImage26Params.svg) {
     gptImage26Params.svg = JSON.stringify(gptImage26Params.svg)
   }
@@ -850,8 +850,8 @@ async function createCustomMultipartBody(mapping: CustomProviderSubmitMapping, o
   }
   const maskBlob = needsMask && opts.maskDataUrl ? await maskDataUrlToPngBlob(opts.maskDataUrl) : null
   if (opts.maskDataUrl && (needsInputImages || needsMask)) {
-    assertMaskEditFileSize('遮罩主图文件', imageBlobs[0]?.size ?? 0)
-    assertMaskEditFileSize('遮罩文件', maskBlob?.size ?? 0)
+    assertMaskEditFileSize('Source image file', imageBlobs[0]?.size ?? 0)
+    assertMaskEditFileSize('Mask file', maskBlob?.size ?? 0)
   }
   assertImageInputPayloadSize(imageBlobs.reduce((sum, blob) => sum + blob.size, 0) + (maskBlob?.size ?? 0))
 
@@ -893,7 +893,7 @@ async function extractCustomImages(payload: unknown, result: CustomProviderResul
   }
 
   if (!images.length) {
-    const err = new Error('接口没有返回可识别的图片数据，请查看原始响应内容确认接口实际返回的数据结构，并根据 API 文档调整「自定义服务商」配置中的结果提取路径。')
+    const err = new Error('No recognizable image data was returned. Check the raw response and update the custom provider’s result path using its API documentation.')
     ;(err as any).rawResponsePayload = JSON.stringify(payload, null, 2)
     throw err
   }
@@ -904,14 +904,14 @@ async function submitCustomRequest(mapping: CustomProviderSubmitMapping, opts: C
   const requestHeaders = createRequestHeaders(profile)
   const context = createCustomProviderContext(opts, profile, imageSize)
   const template = JSON.stringify([mapping.body, mapping.query])
-  // 只用链接传参考图时，不能把其余参考图静默丢掉；同时用其他方式传参考图时链接只是补充
+  // If URLs are the sole way to pass references, require a URL for each image. Otherwise URLs can supplement the other inputs.
   const linkOnly = template.includes('$inputImages.urls')
     && !template.includes('$inputImages.dataUrls')
     && !template.includes('$inputImages.base64')
     && !mapping.files?.some((file) => file.source === 'inputImages')
   const missingUrlCount = context.inputImages.count - (context.inputImages.urls?.length ?? 0)
   if (linkOnly && missingUrlCount > 0) {
-    throw new Error(`当前服务商只接受链接参考图，有 ${missingUrlCount} 张参考图不是通过链接添加的。请在输入框的「+ → 添加链接」中添加，或移除这些参考图后重试。`)
+    throw new Error(`This provider requires reference image URLs. Reference images without URLs: ${missingUrlCount}. Use “+ → Add image URLs” or remove those images before retrying.`)
   }
   const method = mapping.method ?? 'POST'
   const contentType = mapping.contentType ?? 'json'
@@ -989,7 +989,7 @@ async function pollCustomTaskResult(
 
       if (!taskResponse.ok) {
         if (isRetryablePollingStatus(taskResponse.status)) {
-          // 不读的响应体要主动取消，否则客户端中连接会保留到服务端发完为止
+          // Cancel unread response bodies so the desktop connection can close before the server finishes sending.
           void taskResponse.body?.cancel().catch(() => undefined)
           continue
         }
@@ -1006,7 +1006,7 @@ async function pollCustomTaskResult(
     const state = getTaskState(taskPayload, poll)
     if (state === 'failure') {
       const message = getByPath(taskPayload, poll.errorPath) || getByPath(taskPayload, 'message') || getByPath(taskPayload, 'data.fail_reason') || getByPath(taskPayload, 'error.message')
-      const errorMessage = typeof message === 'string' && message.trim() ? message : '异步任务失败'
+      const errorMessage = typeof message === 'string' && message.trim() ? message : 'Async task failed'
       throw new Error(maybeAppendTransparentBackgroundHint(errorMessage))
     }
     if (state === 'success') {
@@ -1028,7 +1028,7 @@ export async function getCustomQueuedImageResult(
   signal?: AbortSignal,
 ): Promise<CallApiResult> {
   customProvider = resolveCustomProviderModel(customProvider, profile.model)
-  if (!customProvider.poll) throw new Error('自定义异步任务缺少 poll 配置')
+  if (!customProvider.poll) throw new Error('The custom async task has no poll configuration')
   const mime = MIME_MAP[params.output_format] || 'image/png'
   return pollCustomTaskResult(profile, customProvider.poll, taskId, mime, signal)
 }
@@ -1048,21 +1048,21 @@ async function callCustomHttpImageApi(opts: CallApiOptions, profile: ApiProfile,
     const useApiProxy = shouldUseApiProxy(profile.apiProxy, proxyConfig)
     const submitMapping = isEdit && customProvider.editSubmit ? customProvider.editSubmit : customProvider.submit
     if (useApiProxy && (submitMapping.method ?? 'POST') !== 'POST') {
-      throw new Error('API 代理暂不支持使用 GET 提交的自定义服务商。请关闭 API 代理，或改用 POST 提交的自定义服务商配置。')
+      throw new Error('The API proxy does not support custom providers that submit requests with GET. Disable the proxy or use a provider configuration that submits with POST.')
     }
     if (useApiProxy && (submitMapping.taskIdPath || customProvider.poll)) {
-      throw new Error('API 代理暂不支持使用异步任务的自定义服务商。请关闭 API 代理，或改用同步返回图片的自定义服务商配置。')
+      throw new Error('The API proxy does not support custom providers with async tasks. Disable the proxy or choose a provider that returns images synchronously.')
     }
     const submitPayload = await submitCustomRequest(submitMapping, opts, profile, controller, proxyConfig, useApiProxy, customProvider.imageSize)
     const taskIdValue = submitMapping.taskIdPath ? getByPath(submitPayload, submitMapping.taskIdPath) : undefined
     const taskId = typeof taskIdValue === 'string' ? taskIdValue.trim() : String(taskIdValue ?? '').trim()
     if (submitMapping.taskIdPath && !taskId) {
-      const err = new Error('无法从响应中提取异步任务 ID，请查看原始响应内容确认接口实际返回的数据结构，并根据 API 文档调整「自定义服务商」配置中的 taskIdPath。')
+      const err = new Error('No async task ID was found in the response. Inspect the raw response and update taskIdPath in the custom provider using its API documentation.')
       ;(err as any).rawResponsePayload = JSON.stringify(submitPayload, null, 2)
       throw err
     }
     if (!taskId) return await extractCustomImages(submitPayload, submitMapping.result ?? {}, mime, controller.signal)
-    if (!customProvider.poll) throw new Error('异步接口返回了 task_id，但服务商配置缺少 poll')
+    if (!customProvider.poll) throw new Error('The API returned task_id but the provider has no poll configuration')
     if (timeoutId) {
       clearTimeout(timeoutId)
       timeoutId = null
@@ -1089,8 +1089,8 @@ async function callResponsesImageApiSingle(opts: CallApiOptions, profile: ApiPro
 
   try {
     if (opts.maskDataUrl) {
-      assertMaskEditFileSize('遮罩主图文件', getDataUrlDecodedByteSize(inputImageDataUrls[0] ?? ''))
-      assertMaskEditFileSize('遮罩文件', getDataUrlDecodedByteSize(opts.maskDataUrl))
+      assertMaskEditFileSize('Source image file', getDataUrlDecodedByteSize(inputImageDataUrls[0] ?? ''))
+      assertMaskEditFileSize('Mask file', getDataUrlDecodedByteSize(opts.maskDataUrl))
     }
     assertImageInputPayloadSize(
       inputImageDataUrls.reduce((sum, dataUrl) => sum + getDataUrlEncodedByteSize(dataUrl), 0) +

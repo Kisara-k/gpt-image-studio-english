@@ -1,10 +1,10 @@
-//! 命令行程序 `gpt-image-studio-cli`（安装为 `bin\gpt-image-studio.exe`，见 `src/bin/cli.rs`）：解析参数，
-//! 连接正在运行的应用（见 `pipe`），发出与界面相同的操作，再输出给人看的文本或 `--json`。应用没有运行时直接失败。
-//! - 每条命令一个管道连接，用完即退出；生图提交后先在 stderr 输出任务 ID，等到全部任务结束才返回，中途被中断时任务照常在应用中完成。
-//! - 本机文件在这里处理：`--image` 的路径（相对路径按当前目录）读成 data URL 再交给应用；
-//!   结果图片本来就是应用数据目录中的文件，应用返回其路径，`--output` 再复制一份到指定目录。
-//! - `--json` 输出一行 JSON，非 ASCII 字符转义为 \uXXXX，在任何代码页的终端中读取都不会乱码；出错时原因一律写在 stderr。
-//! - 退出码：0 成功，1 应用返回错误或连不上应用，2 用法错误。
+//! The CLI parses arguments and connects to the running app through the named pipe.
+//! It runs the same operations as the interface and prints text or JSON. See pipe.
+//! - Each command uses one connection. Print task IDs to stderr after submission. Started tasks continue if the command is interrupted.
+//! - Resolve relative --image paths against the working directory and send files to the app as data URLs.
+//!   Returned image paths point into the app data folder. --output copies the images to a separate folder.
+//! - --json emits one line and escapes non-ASCII as \uXXXX. Errors always go to stderr.
+//! - Exit codes: 0 success, 1 app unavailable or command failed, 2 invalid usage.
 use std::ffi::OsString;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -13,99 +13,136 @@ use std::process::ExitCode;
 use base64::Engine;
 use serde_json::{json, Map, Value};
 
-const USAGE: &str = "用法：
-  gpt-image-studio generate <提示词> [--prompt <提示词>]… [--image <图片>]… [--size <尺寸>]
-                                [--aspect-ratio <比例>] [--resolution <档位>]
-                                [--quality <质量>] [--complexity auto|low|medium|high] [-n <数量>]
-                                [--format png|jpeg|webp|svg|gif] [--frames <2-16>] [--frame-duration <20-2000>]
-                                [--compression <0-100>] [--moderation auto|low] [--transparent] [--output <目录>] [--json]
-  gpt-image-studio history [<任务 ID>…] [--limit <数量>] [--offset <数量>] [--json]
-  gpt-image-studio image <图片 ID 或任务 ID> [--output <目录>] [--json]
-  gpt-image-studio result delete <任务 ID> <结果序号> [--json]
-  gpt-image-studio settings [--json]                  设置、生图参数、API 配置、自定义服务商与代理
-  gpt-image-studio parameters [--profile <配置 ID>] [--model <模型 ID>] [--all]
-                                  [--format <格式>] [--with-images] [--json]
-  gpt-image-studio settings set <键> <值> [--json]
-  gpt-image-studio profile use <配置 ID> [--json]      切换启用的 API 配置
-  gpt-image-studio profile save <JSON> [--id <配置 ID>] [--activate | --no-activate] [--json]
-  gpt-image-studio profile delete <配置 ID> [--json]
-  gpt-image-studio provider save <JSON> [--id <服务商 ID>] [--json]
-  gpt-image-studio provider delete <服务商 ID> [--json]
+const USAGE: &str = "Usage:
+  gpt-image-studio generate <prompt> [--prompt <prompt>]... [--image <image>]... [--size <dimensions>]
+                            [--aspect-ratio <ratio>] [--resolution <tier>]
+                            [--quality <quality>] [--complexity auto|low|medium|high] [-n <count>]
+                            [--format png|jpeg|webp|svg|gif] [--frames <2-16>] [--frame-duration <20-2000>]
+                            [--compression <0-100>] [--moderation auto|low] [--transparent] [--output <folder>] [--json]
+  gpt-image-studio history [<task-id>...] [--limit <count>] [--offset <count>] [--json]
+  gpt-image-studio image <image-id-or-task-id> [--output <folder>] [--json]
+  gpt-image-studio result delete <task-id> <result-index> [--json]
+  gpt-image-studio settings [--json]
+  gpt-image-studio parameters [--profile <profile-id>] [--model <model-id>] [--all]
+                              [--format <format>] [--with-images] [--json]
+  gpt-image-studio settings set <key> <value> [--json]
+  gpt-image-studio profile use <profile-id> [--json]
+  gpt-image-studio profile save <JSON> [--id <profile-id>] [--activate | --no-activate] [--json]
+  gpt-image-studio profile delete <profile-id> [--json]
+  gpt-image-studio provider save <JSON> [--id <provider-id>] [--json]
+  gpt-image-studio provider delete <provider-id> [--json]
 
-  用正在运行的 GPT Image Studio 生图、查看历史记录、查看和修改设置，效果与在应用里操作相同；应用需要保持打开。
-  generate 用应用启用的 API 配置生图，提交后先输出任务 ID，全部任务结束后输出图片文件的路径；给出的参数会保存为应用的参数。
-  多个 --prompt 按应用的批量提交方式一起提交。--image 为参考图：本机图片路径或历史记录中的图片 ID，可重复，数量上限按应用当前启用的模型确定；超限时返回错误，不创建任务。
-  质量：auto、low、medium、high、xhigh、max。--output 把结果图片另外复制到该目录。history 给出任务 ID 时只列出这些任务。
-  --aspect-ratio、--resolution 的取值以当前配置为准，不与 --size 同时使用。history 的 outputs 列出真实尺寸和从 1 开始的结果序号。
-  result delete 删除一项图片或失败记录，最后一项不能单独删除；删除后请重新查看序号。
-  parameters 查询与参数面板一致的当前值、选项和禁用原因；默认查询当前配置，--all 列出全部配置和模型。
-  可用参数会随参考图和输出格式变化；parameters 加 --with-images 查询参考图编辑，加 --format 查询指定格式下的选项。
-  settings set 的键：设置项名，params.<参数名>，proxy.mode、proxy.url；值按 JSON 解析，不是 JSON 时当作字符串。
-  <JSON> 为 API 配置或服务商的字段，写 - 时从标准输入读取。profile save 不带 --id 时新建，新建的配置默认启用。
-  --json 输出 JSON（非 ASCII 字符转义为 \\uXXXX）。
-  退出码：0 成功，1 出错，2 用法错误。";
+  Keep GPT Image Studio open to generate images, view history, or change settings.
+  generate uses the active API profile and saves the requested parameter values in the app.
+  It prints task IDs on submission and image paths after completion.
+  Repeat --prompt to submit a batch. Repeat --image for reference paths or saved image IDs.
+  Reference limits depend on the model. Requests above the limit do not create tasks.
+  Quality values: auto, low, medium, high, xhigh, max. --output copies results to a folder.
+  Pass task IDs to history to show just those tasks.
+  Aspect ratio and resolution values depend on the profile. Use them separately from --size.
+  The outputs field in history lists actual dimensions and one-based result indices.
+  result delete removes an image or a failed result. To delete the last result, delete its task in the app.
+  Run history again after deleting a result to see the updated indices.
+  parameters shows values, available options, and disabled reasons for the active profile.
+  Use --all for all profiles and models, --with-images for editing, and --format for a specific format.
+  settings set accepts setting names, params.<name>, proxy.mode, and proxy.url.
+  Values are read as JSON when valid, or as strings otherwise.
+  Use - for <JSON> to read from stdin. profile save creates and activates a profile when --id is omitted.
+  --json outputs JSON with non-ASCII characters escaped as \\uXXXX.
+  Exit codes: 0 success, 1 command failed, 2 usage error.";
 
 #[derive(Debug, PartialEq)]
 pub struct Command {
-    /// 应用一侧的操作名，见 `src/lib/cliBridge.ts`
+    /// Operation name used by the frontend CLI bridge in src/lib/cliBridge.ts.
     pub tool: &'static str,
     pub arguments: Map<String, Value>,
     pub json: bool,
     pub output: Option<PathBuf>,
 }
 
-/// 历史记录里的图片 id 是 64 位十六进制的 SHA-256
+/// History image IDs are 64-character SHA-256 hex strings.
 fn is_image_id(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 fn text(v: OsString, what: &str) -> Result<String, String> {
-    v.into_string().map_err(|_| format!("{what} 含有无法识别的字符"))
+    v.into_string()
+        .map_err(|_| format!("{what} contains invalid characters"))
 }
 
-/// `-` 从标准输入读取，其余按 JSON 解析为对象
-fn read_object(arg: String, read_stdin: impl FnOnce() -> io::Result<String>) -> Result<Value, String> {
-    let raw = if arg == "-" { read_stdin().map_err(|err| format!("读取标准输入失败：{err}"))? } else { arg };
+/// Read "-" from stdin. Parse any other argument as a JSON object.
+fn read_object(
+    arg: String,
+    read_stdin: impl FnOnce() -> io::Result<String>,
+) -> Result<Value, String> {
+    let raw = if arg == "-" {
+        read_stdin().map_err(|err| format!("Could not read stdin: {err}"))?
+    } else {
+        arg
+    };
     match serde_json::from_str::<Value>(raw.trim_start_matches('\u{feff}')) {
         Ok(v) if v.is_object() => Ok(v),
-        Ok(_) => Err("<JSON> 应为一个对象".into()),
-        Err(err) => Err(format!("<JSON> 无法解析：{err}")),
+        Ok(_) => Err("<JSON> must be an object".into()),
+        Err(err) => Err(format!("Could not parse <JSON>: {err}")),
     }
 }
 
-/// 参考图：本机路径（相对路径按当前目录）读成 data URL，图片 ID 原样交给应用
+/// Encode local reference images as data URLs. Resolve relative paths from the working directory and forward image IDs as given.
 fn reference_image(item: &str, cwd: &Path) -> Result<Value, String> {
     if is_image_id(item) || item.starts_with("data:") {
         return Ok(Value::String(item.into()));
     }
     let path = cwd.join(item);
-    let mime = match path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref() {
+    let mime = match path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .as_deref()
+    {
         Some("png") => "image/png",
         Some("jpg" | "jpeg") => "image/jpeg",
         Some("webp") => "image/webp",
         Some("gif") => "image/gif",
-        _ => return Err(format!("不支持的参考图格式（需要 png、jpg、webp 或 gif）：{item}")),
+        _ => {
+            return Err(format!(
+                "Unsupported reference image format (use PNG, JPEG, WebP, or GIF): {item}"
+            ))
+        }
     };
-    let bytes = std::fs::read(&path).map_err(|err| format!("读取参考图 {} 失败：{err}", path.display()))?;
-    Ok(Value::String(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes))))
+    let bytes = std::fs::read(&path)
+        .map_err(|err| format!("Could not read reference image {}: {err}", path.display()))?;
+    Ok(Value::String(format!(
+        "data:{mime};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    )))
 }
 
 fn need(words: &mut impl Iterator<Item = String>, what: &str) -> Result<String, String> {
-    words.next().ok_or_else(|| format!("缺少{what}"))
+    words.next().ok_or_else(|| format!("Missing {what}"))
 }
 
-/// 解析参数；`args` 不含程序名
+/// Parse args after the executable name.
 pub fn parse(
     args: impl IntoIterator<Item = OsString>,
     cwd: &Path,
     read_stdin: impl FnOnce() -> io::Result<String>,
 ) -> Result<Command, String> {
     let mut args = args.into_iter();
-    let cmd = args.next().map(|a| text(a, "命令")).transpose()?.unwrap_or_default();
+    let cmd = args
+        .next()
+        .map(|a| text(a, "command"))
+        .transpose()?
+        .unwrap_or_default();
     let mut words = Vec::new();
     let mut opts: Vec<(String, Option<OsString>)> = Vec::new();
     let mut json = false;
-    const FLAGS: [&str; 5] = ["--transparent", "--activate", "--no-activate", "--all", "--with-images"];
+    const FLAGS: [&str; 5] = [
+        "--transparent",
+        "--activate",
+        "--no-activate",
+        "--all",
+        "--with-images",
+    ];
     while let Some(arg) = args.next() {
         let flag = arg.to_string_lossy().into_owned();
         if flag == "--json" {
@@ -113,10 +150,12 @@ pub fn parse(
         } else if FLAGS.contains(&flag.as_str()) {
             opts.push((flag, None));
         } else if flag.starts_with("--") || flag == "-n" {
-            let value = args.next().ok_or_else(|| format!("{flag} 后面缺少值"))?;
+            let value = args
+                .next()
+                .ok_or_else(|| format!("Missing value after {flag}"))?;
             opts.push((flag, Some(value)));
         } else {
-            words.push(text(arg, "参数")?);
+            words.push(text(arg, "argument")?);
         }
     }
     let allowed: &[&str] = match (cmd.as_str(), words.first().map(String::as_str)) {
@@ -144,8 +183,11 @@ pub fn parse(
         ("provider", Some("save")) => &["--id"],
         _ => &[],
     };
-    if let Some((flag, _)) = opts.iter().find(|(flag, _)| !allowed.contains(&flag.as_str())) {
-        return Err(format!("无法识别的参数：{flag}"));
+    if let Some((flag, _)) = opts
+        .iter()
+        .find(|(flag, _)| !allowed.contains(&flag.as_str()))
+    {
+        return Err(format!("Unknown option: {flag}"));
     }
 
     let mut a = Map::new();
@@ -156,7 +198,7 @@ pub fn parse(
         v.parse::<i64>()
             .ok()
             .filter(|n| (min..=max).contains(n))
-            .ok_or_else(|| format!("{flag} 应为 {min}–{max} 的整数"))
+            .ok_or_else(|| format!("{flag} must be an integer from {min} to {max}"))
     };
     for (flag, value) in opts {
         let Some(value) = value else {
@@ -207,9 +249,13 @@ pub fn parse(
     let tool = match cmd.as_str() {
         "generate" => {
             let first = (words.len() > 0).then(|| words.by_ref().collect::<Vec<_>>().join(" "));
-            let prompts: Vec<_> = first.into_iter().chain(prompts).filter(|p| !p.trim().is_empty()).collect();
+            let prompts: Vec<_> = first
+                .into_iter()
+                .chain(prompts)
+                .filter(|p| !p.trim().is_empty())
+                .collect();
             if prompts.is_empty() {
-                return Err("请给出提示词".into());
+                return Err("Provide a prompt".into());
             }
             a.insert("prompts".into(), prompts.into());
             if !images.is_empty() {
@@ -219,7 +265,7 @@ pub fn parse(
         }
         "parameters" => {
             if a.contains_key("all") && (a.contains_key("profile_id") || a.contains_key("model")) {
-                return Err("--all 不与 --profile、--model 同时使用".into());
+                return Err("Use --all separately from --profile and --model".into());
             }
             "get_parameters"
         }
@@ -231,25 +277,36 @@ pub fn parse(
             "list_history"
         }
         "image" => {
-            let id = need(&mut words, "图片 ID 或任务 ID")?;
-            a.insert(if is_image_id(&id) { "image_id" } else { "task_id" }.into(), id.into());
+            let id = need(&mut words, "image ID or task ID")?;
+            a.insert(
+                if is_image_id(&id) {
+                    "image_id"
+                } else {
+                    "task_id"
+                }
+                .into(),
+                id.into(),
+            );
             "get_image"
         }
         "result" => {
-            let action = need(&mut words, "操作（delete）")?;
+            let action = need(&mut words, "action (delete)")?;
             if action != "delete" {
-                return Err(format!("无法识别的操作：result {action}"));
+                return Err(format!("Unknown action: result {action}"));
             }
-            a.insert("task_id".into(), need(&mut words, "任务 ID")?.into());
-            let index = need(&mut words, "结果序号")?;
-            a.insert("index".into(), int("结果序号", &index, 1, i32::MAX as i64)?.into());
+            a.insert("task_id".into(), need(&mut words, "task ID")?.into());
+            let index = need(&mut words, "result index")?;
+            a.insert(
+                "index".into(),
+                int("result index", &index, 1, i32::MAX as i64)?.into(),
+            );
             "delete_task_result"
         }
         "settings" => match words.next().as_deref() {
             None => "get_settings",
             Some("set") => {
-                let key = need(&mut words, "设置项的键")?;
-                let raw = need(&mut words, "设置项的值")?;
+                let key = need(&mut words, "setting key")?;
+                let raw = need(&mut words, "setting value")?;
                 let value = serde_json::from_str(&raw).unwrap_or(Value::String(raw));
                 let (group, key) = match key.split_once('.') {
                     Some(("params", k)) => ("params", k.to_string()),
@@ -259,37 +316,61 @@ pub fn parse(
                 a.insert(group.into(), json!({ key: value }));
                 "update_settings"
             }
-            Some(other) => return Err(format!("无法识别的参数：{other}")),
+            Some(other) => return Err(format!("Unknown argument: {other}")),
         },
         "profile" | "provider" => {
-            let action = need(&mut words, "操作（save、delete 等）")?;
+            let action = need(&mut words, "action (save, delete, etc.)")?;
             match (cmd.as_str(), action.as_str()) {
                 ("profile", "use") => {
-                    a.insert("active_profile_id".into(), need(&mut words, "配置 ID")?.into());
+                    a.insert(
+                        "active_profile_id".into(),
+                        need(&mut words, "profile ID")?.into(),
+                    );
                     "update_settings"
                 }
                 (_, "save") => {
                     let body = read_object(need(&mut words, "<JSON>")?, read_stdin)?;
-                    a.insert(if cmd == "profile" { "profile" } else { "provider" }.into(), body);
-                    if cmd == "profile" { "save_api_profile" } else { "save_custom_provider" }
+                    a.insert(
+                        if cmd == "profile" {
+                            "profile"
+                        } else {
+                            "provider"
+                        }
+                        .into(),
+                        body,
+                    );
+                    if cmd == "profile" {
+                        "save_api_profile"
+                    } else {
+                        "save_custom_provider"
+                    }
                 }
                 (_, "delete") => {
                     a.insert("id".into(), need(&mut words, "ID")?.into());
-                    if cmd == "profile" { "delete_api_profile" } else { "delete_custom_provider" }
+                    if cmd == "profile" {
+                        "delete_api_profile"
+                    } else {
+                        "delete_custom_provider"
+                    }
                 }
-                _ => return Err(format!("无法识别的操作：{cmd} {action}")),
+                _ => return Err(format!("Unknown action: {cmd} {action}")),
             }
         }
-        "" => return Err("请给出命令".into()),
-        _ => return Err(format!("无法识别的命令：{cmd}")),
+        "" => return Err("Provide a command".into()),
+        _ => return Err(format!("Unknown command: {cmd}")),
     };
     if let Some(extra) = words.next() {
-        return Err(format!("多余的参数：{extra}"));
+        return Err(format!("Unexpected argument: {extra}"));
     }
-    Ok(Command { tool, arguments: a, json, output })
+    Ok(Command {
+        tool,
+        arguments: a,
+        json,
+        output,
+    })
 }
 
-/// 把 `\u{80}` 以上的字符写成 `\uXXXX`（超出基本平面的写成代理对）
+/// Escape non-ASCII as \uXXXX. Use surrogate pairs outside the Basic Multilingual Plane.
 fn ascii_json(value: &Value) -> String {
     let mut out = String::new();
     for c in value.to_string().chars() {
@@ -305,7 +386,7 @@ fn ascii_json(value: &Value) -> String {
     out
 }
 
-/// 输出到 stdout；读取方先关闭管道时按正常结束处理
+/// Write to stdout. A reader closing the pipe early is a normal exit.
 fn emit(text: &str) {
     let mut out = io::stdout().lock();
     let _ = writeln!(out, "{text}").and_then(|()| out.flush());
@@ -319,23 +400,31 @@ async fn forward(tool: &str, args: &Map<String, Value>) -> Result<Value, String>
     let pipe = match super::pipe::open().await {
         Ok(pipe) => pipe,
         Err(err) if err.kind() == ErrorKind::NotFound => {
-            return Err("GPT Image Studio 没有运行，请先打开应用再重试".into());
+            return Err("Open GPT Image Studio and try again".into());
         }
-        Err(err) => return Err(format!("无法连接 GPT Image Studio：{err}")),
+        Err(err) => return Err(format!("Could not connect to GPT Image Studio: {err}")),
     };
     let (read, mut write) = tokio::io::split(pipe);
-    let mut request = json!({ "tool": tool, "arguments": args }).to_string().into_bytes();
+    let mut request = json!({ "tool": tool, "arguments": args })
+        .to_string()
+        .into_bytes();
     request.push(b'\n');
-    write.write_all(&request).await.map_err(|err| format!("发送命令失败：{err}"))?;
+    write
+        .write_all(&request)
+        .await
+        .map_err(|err| format!("Could not send the command: {err}"))?;
     let mut read = BufReader::new(read);
     loop {
         let mut line = Vec::new();
-        read.read_until(b'\n', &mut line).await.map_err(|err| format!("读取应用的回复失败：{err}"))?;
+        read.read_until(b'\n', &mut line)
+            .await
+            .map_err(|err| format!("Could not read the app reply: {err}"))?;
         if line.is_empty() {
-            return Err("应用没有回复就断开了连接，可能已经退出".into());
+            return Err("The app closed the connection before replying. It may have exited".into());
         }
-        let reply: Value = serde_json::from_slice(&line).map_err(|err| format!("应用的回复无法识别：{err}"))?;
-        // 进度写到 stderr，stdout 只留最终结果（--json 时为一行 JSON）
+        let reply: Value = serde_json::from_slice(&line)
+            .map_err(|err| format!("Invalid reply from the app: {err}"))?;
+        // Write progress to stderr and reserve stdout for the final result, as a single JSON line with --json.
         if let Some(text) = reply["progress"].as_str() {
             eprintln!("{text}");
             continue;
@@ -349,19 +438,21 @@ async fn forward(tool: &str, args: &Map<String, Value>) -> Result<Value, String>
 
 #[cfg(not(windows))]
 async fn forward(_tool: &str, _args: &Map<String, Value>) -> Result<Value, String> {
-    Err("命令行只在 Windows 客户端中提供".into())
+    Err("The CLI is available in the Windows desktop app".into())
 }
 
-/// 把应用数据目录中的图片复制到 `dir`，按应用给出的文件名（`task-<任务 ID>-01.png` 等）命名，返回复制后的路径
+/// Copy app images to dir using the supplied names, such as task-<task-id>-01.png, and return the copied paths.
 fn copy_files(dir: &Path, files: &[Value]) -> Result<Vec<String>, String> {
-    std::fs::create_dir_all(dir).map_err(|err| format!("无法创建目录 {}：{err}", dir.display()))?;
+    std::fs::create_dir_all(dir)
+        .map_err(|err| format!("Could not create folder {}: {err}", dir.display()))?;
     files
         .iter()
         .filter_map(|f| Some((f["path"].as_str()?, f["name"].as_str()?)))
         .map(|(file, name)| {
             let from = Path::new(file);
             let to = dir.join(name);
-            std::fs::copy(from, &to).map_err(|err| format!("复制 {file} 到 {} 失败：{err}", to.display()))?;
+            std::fs::copy(from, &to)
+                .map_err(|err| format!("Could not copy {file} to {}: {err}", to.display()))?;
             Ok(to.to_string_lossy().into_owned())
         })
         .collect()
@@ -371,7 +462,11 @@ pub fn run() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     if args.is_empty() || args.iter().any(|a| a == "-h" || a == "--help") {
         emit(USAGE);
-        return if args.is_empty() { ExitCode::from(2) } else { ExitCode::SUCCESS };
+        return if args.is_empty() {
+            ExitCode::from(2)
+        } else {
+            ExitCode::SUCCESS
+        };
     }
     if args[0] == "--version" {
         emit(env!("CARGO_PKG_VERSION"));
@@ -381,28 +476,33 @@ pub fn run() -> ExitCode {
     let cmd = match parse(args, &cwd, || io::read_to_string(io::stdin().lock())) {
         Ok(cmd) => cmd,
         Err(message) => {
-            eprintln!("{message}。用法见 gpt-image-studio --help");
+            eprintln!("{message}. Run gpt-image-studio --help for usage");
             return ExitCode::from(2);
         }
     };
-    let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+    let runtime = match tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    {
         Ok(runtime) => runtime,
         Err(err) => {
-            eprintln!("无法启动异步运行时：{err}");
+            eprintln!("Could not start the async runtime: {err}");
             return ExitCode::from(1);
         }
     };
-    let reply = runtime.block_on(forward(cmd.tool, &cmd.arguments)).and_then(|mut reply| {
-        if let Some(dir) = &cmd.output {
-            let files = reply["files"].as_array().cloned().unwrap_or_default();
-            let copied = copy_files(dir, &files)?;
-            reply["data"]["copied"] = copied.clone().into();
-            let text = reply["text"].as_str().unwrap_or_default().to_string();
-            let lines: Vec<_> = copied.iter().map(|p| format!("已复制到：{p}")).collect();
-            reply["text"] = format!("{text}\n{}", lines.join("\n")).into();
-        }
-        Ok(reply)
-    });
+    let reply = runtime
+        .block_on(forward(cmd.tool, &cmd.arguments))
+        .and_then(|mut reply| {
+            if let Some(dir) = &cmd.output {
+                let files = reply["files"].as_array().cloned().unwrap_or_default();
+                let copied = copy_files(dir, &files)?;
+                reply["data"]["copied"] = copied.clone().into();
+                let text = reply["text"].as_str().unwrap_or_default().to_string();
+                let lines: Vec<_> = copied.iter().map(|p| format!("Copied to: {p}")).collect();
+                reply["text"] = format!("{text}\n{}", lines.join("\n")).into();
+            }
+            Ok(reply)
+        });
     match reply {
         Ok(reply) if cmd.json => emit(&ascii_json(&reply["data"])),
         Ok(reply) => emit(reply["text"].as_str().unwrap_or_default()),

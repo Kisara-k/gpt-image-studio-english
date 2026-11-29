@@ -2,16 +2,16 @@ import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from '
 import { getPageScroller } from '../lib/pageScroll'
 import { getVisibleRange, type GridMetrics } from '../lib/virtualGrid'
 
-// 首次测量前按单列、卡片默认高度估算，挂载后在绘制前就会用实际测量值修正
+// Estimate one column at the default card height until layout is measured before the first paint.
 const INITIAL_METRICS: GridMetrics = { columns: 1, rowHeight: 162, rowGap: 16, columnGap: 16, width: 0 }
 
 /**
- * 随页面滚动的固定行高网格虚拟列表：只渲染视口及上下各一屏内的行，其余用网格的上下 padding 撑开。
- * 列数、行高、间距都从实际渲染的网格读取，响应式断点只由 CSS 决定。
+ * Render fixed-height rows in the viewport plus one screen above and below. Pad the grid where rows are omitted.
+ * Read columns, height, and spacing from the rendered grid. CSS owns the responsive breakpoints.
  */
 export function useVirtualGrid(gridRef: RefObject<HTMLElement | null>, count: number) {
   const metricsRef = useRef(INITIAL_METRICS)
-  // 视口顶部所在行的首个下标及视口顶部相对该行的偏移，列数或行高变化时据此保持阅读位置
+  // Store the top row's first index and viewport offset to restore the reading position after a layout change.
   const anchorRef = useRef<{ index: number; offset: number } | null>(null)
   const countRef = useRef(count)
   countRef.current = count
@@ -46,7 +46,7 @@ export function useVirtualGrid(gridRef: RefObject<HTMLElement | null>, count: nu
     metricsRef.current = next
     const anchor = anchorRef.current
     if (anchor && (next.columns !== prev.columns || next.rowHeight !== prev.rowHeight || next.rowGap !== prev.rowGap)) {
-      // 让原先位于视口顶部的那一行在新布局下仍停在视口顶部附近
+      // Keep the old top row near the viewport top after relayout.
       const target = Math.floor(anchor.index / next.columns) * (next.rowHeight + next.rowGap) + anchor.offset
       getPageScroller().scrollBy(0, target + grid.getBoundingClientRect().top)
     }
@@ -58,7 +58,7 @@ export function useVirtualGrid(gridRef: RefObject<HTMLElement | null>, count: nu
     const grid = gridRef.current
     if (!hasItems || !grid) return
     measure()
-    // 网格宽度（窗口宽度、列数）或卡片高度变化时重新测量；只改窗口高度时由 resize 事件处理
+    // Remeasure when grid width or card height changes. Use resize for window-height-only changes.
     const ro = new ResizeObserver(measure)
     ro.observe(grid)
     const scroller = getPageScroller()
@@ -66,7 +66,7 @@ export function useVirtualGrid(gridRef: RefObject<HTMLElement | null>, count: nu
     window.addEventListener('resize', measure)
     return () => {
       ro.disconnect()
-      // 列表清空期间布局可能变化，旧锚点不再可信，恢复时不应据此滚动
+      // Discard the old scroll anchor when the list empties because the layout may change.
       anchorRef.current = null
       scroller.removeEventListener('scroll', update)
       window.removeEventListener('resize', measure)

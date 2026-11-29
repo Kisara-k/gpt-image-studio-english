@@ -19,7 +19,7 @@ interface ActualValueBadgeProps {
   tooltip?: string
 }
 
-export function ActualValueBadge({ value, className = '', variant = 'highlight', tooltip = 'API 实际响应值' }: ActualValueBadgeProps) {
+export function ActualValueBadge({ value, className = '', variant = 'highlight', tooltip = 'Actual API response value' }: ActualValueBadgeProps) {
   const [tooltipVisible, setTooltipVisible] = useState(false)
   const touchTimerRef = useRef<number | null>(null)
   const colorClass = variant === 'normal'
@@ -75,7 +75,7 @@ export function getParamDisplay(task: TaskRecord, paramKey: ParamKey, actualPara
   const isMismatch =
     hasActualValue &&
     requestedValue !== 'auto' &&
-    // size 也可能是分辨率档位，只有像素宽高才能与图片尺寸直接比较。
+    // A size can be a resolution tier. Comparing it to the returned image requires pixel dimensions.
     (paramKey !== 'size' || /^\s*\d+\s*[xX×]\s*\d+\s*$/.test(String(requestedValue))) &&
     String(actualValue) !== String(requestedValue)
 

@@ -8,6 +8,6 @@ dev-proxy.config.json
 src-tauri/target/
 src-tauri/gen/schemas/
 src-tauri/dev-data/
-# 开发版更改数据目录时写入的指向文件和迁移标记
+# Data directory pointer and migration markers written by development builds.
 src-tauri/data-dir*
 src-tauri/dev-downloads/

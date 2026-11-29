@@ -2,7 +2,7 @@ import type { AgentConversation, AgentMessage, AgentRound, TaskRecord } from '..
 import { stripImageMentionMarkers } from './promptImageMentions'
 import { normalizeResponsesOutputItems } from './responsesOutputState'
 
-const AGENT_ROUND_IMAGE_MENTION_RE = /@(?:第)?(\d+)轮图(\d+)/g
+import { AGENT_ROUND_IMAGE_REFERENCE_RE } from './agentImageReferences'
 
 function normalizeStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
@@ -42,7 +42,7 @@ function normalizeAgentRound(value: unknown, fallbackIndex: number): AgentRound 
     ...(responseOutput ? { responseOutput } : {}),
     status,
     error: status === 'error'
-      ? typeof round.error === 'string' ? round.error : '上次请求已中断'
+      ? typeof round.error === 'string' ? round.error : 'The previous request was interrupted'
       : null,
     createdAt: typeof round.createdAt === 'number' ? round.createdAt : Date.now(),
     finishedAt: typeof round.finishedAt === 'number' ? round.finishedAt : null,
@@ -114,7 +114,7 @@ export function normalizeAgentConversations(value: unknown): AgentConversation[]
         : []
       return {
         id: conversation.id,
-        title: typeof conversation.title === 'string' && conversation.title.trim() ? conversation.title : '新对话',
+        title: typeof conversation.title === 'string' && conversation.title.trim() ? conversation.title : 'New conversation',
         activeRoundId: typeof conversation.activeRoundId === 'string' && roundIds.has(conversation.activeRoundId) ? conversation.activeRoundId : rounds[rounds.length - 1]?.id ?? null,
         createdAt: typeof conversation.createdAt === 'number' ? conversation.createdAt : Date.now(),
         updatedAt: typeof conversation.updatedAt === 'number' ? conversation.updatedAt : Date.now(),
@@ -194,12 +194,14 @@ function reindexAgentRounds(conversation: AgentConversation): AgentConversation 
 export function remapAgentRoundMentionsForPathChange(content: string, oldPath: AgentRound[], newPath: AgentRound[]) {
   if (!content || oldPath.length === 0) return content
   const newIndexByRoundId = new Map(newPath.map((round, index) => [round.id, index + 1]))
-  return content.replace(AGENT_ROUND_IMAGE_MENTION_RE, (match, roundNumber: string, imageNumber: string) => {
+  return content.replace(AGENT_ROUND_IMAGE_REFERENCE_RE, (match, round: string, image: string, legacyRound: string, legacyImage: string) => {
+    const roundNumber = round ?? legacyRound
+    const imageNumber = image ?? legacyImage
     const oldRound = oldPath[Number(roundNumber) - 1]
     if (!oldRound) return match
     const newRoundIndex = newIndexByRoundId.get(oldRound.id)
-    if (!newRoundIndex) return `@已删除轮次图${imageNumber}`
-    return `@第${newRoundIndex}轮图${imageNumber}`
+    if (!newRoundIndex) return legacyRound ? `@已删除轮次图${imageNumber}` : `@RemovedImage${imageNumber}`
+    return legacyRound ? `@第${newRoundIndex}轮图${imageNumber}` : `@Round${newRoundIndex}Image${imageNumber}`
   })
 }
 
@@ -273,7 +275,7 @@ export function getAgentConversationTaskIds(conversation: AgentConversation | nu
 }
 
 export function getConversationSearchText(conversation: AgentConversation) {
-  // 去掉提及标记和评论胶囊中的编码数据，只按可见文字搜索
+  // Search visible text without hidden mention markers or comment data.
   return [
     conversation.title,
     ...conversation.messages.map((message) => message.content),

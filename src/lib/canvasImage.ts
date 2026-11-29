@@ -6,16 +6,16 @@ export async function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image()
     image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error('图片加载失败'))
+    image.onerror = () => reject(new Error('Could not load image'))
     image.src = src
   })
 }
 
-/** 宽高缺失、为百分比或 auto 的 SVG 会按 300×150 的默认尺寸加载，画到 Canvas 上会很小，用 viewBox 的宽高补上 */
+/** Use viewBox dimensions if an SVG has missing, percentage, or automatic dimensions. A browser would otherwise load it at 300×150. */
 async function withSvgIntrinsicSize(dataUrl: string): Promise<string> {
   if (!/^data:image\/svg\+xml[;,]/i.test(dataUrl)) return dataUrl
   const svg = new DOMParser().parseFromString(await (await fetch(dataUrl)).text(), 'image/svg+xml').documentElement
-  // pt、mm 等绝对单位浏览器能自行换算，保留原值
+  // Keep absolute units such as pt and mm because the browser resolves them.
   const hasSize = (name: string) => !/^(|auto|.*%)$/i.test(svg.getAttribute(name)?.trim() ?? '')
   if (hasSize('width') && hasSize('height')) return dataUrl
   const box = svg.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number)
@@ -37,25 +37,25 @@ export async function imageDataUrlToPngBlob(dataUrl: string): Promise<Blob> {
   canvas.width = image.naturalWidth
   canvas.height = image.naturalHeight
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas')
+  if (!ctx) throw new Error('This browser does not support Canvas')
   ctx.drawImage(image, 0, 0)
   return canvasToBlob(canvas, 'image/png')
 }
 
-/** 图像接口不接受 SVG 和 GIF 作为输入图，转成 PNG（GIF 取第一帧） */
+/** Convert SVG and GIF reference images to PNG for APIs that reject those inputs. Use the first GIF frame. */
 export async function toApiInputImageDataUrl(dataUrl: string): Promise<string> {
   if (!/^data:image\/(svg\+xml|gif)[;,]/i.test(dataUrl)) return dataUrl
   return blobToDataUrl(await imageDataUrlToPngBlob(dataUrl))
 }
 
-/** 把 markup 标注层画到原图上，供不支持 markup 的接口使用 */
+/** Flatten markup onto the original for providers without a separate markup input. */
 export async function composeMarkupDataUrl(imageDataUrl: string, markupDataUrl: string): Promise<string> {
   const [image, markup] = await Promise.all([loadImage(imageDataUrl), loadImage(markupDataUrl)])
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth
   canvas.height = image.naturalHeight
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas')
+  if (!ctx) throw new Error('This browser does not support Canvas')
   ctx.drawImage(image, 0, 0)
   ctx.drawImage(markup, 0, 0, canvas.width, canvas.height)
   return blobToDataUrl(await canvasToBlob(canvas, 'image/png'))
@@ -72,7 +72,7 @@ export async function maskDataUrlToPngBlob(maskDataUrl: string): Promise<Blob> {
 export async function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png', quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (!blob) reject(new Error('图片导出失败'))
+      if (!blob) reject(new Error('Could not export image'))
       else resolve(blob)
     }, type, quality)
   })
@@ -81,14 +81,14 @@ export async function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png'
 export async function validateMaskMatchesImage(maskDataUrl: string, imageDataUrl: string): Promise<MaskCoverage> {
   const [maskImage, sourceImage] = await Promise.all([loadImage(maskDataUrl), loadImage(imageDataUrl)])
   if (maskImage.naturalWidth !== sourceImage.naturalWidth || maskImage.naturalHeight !== sourceImage.naturalHeight) {
-    throw new Error('遮罩尺寸与遮罩主图不一致，请重新绘制遮罩')
+    throw new Error('The mask size does not match the source image. Draw the mask again')
   }
 
   const canvas = document.createElement('canvas')
   canvas.width = maskImage.naturalWidth
   canvas.height = maskImage.naturalHeight
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas')
+  if (!ctx) throw new Error('This browser does not support Canvas')
   ctx.drawImage(maskImage, 0, 0)
   const coverage = classifyMaskAlpha(ctx.getImageData(0, 0, canvas.width, canvas.height))
   assertUsableMaskCoverage(coverage)
@@ -98,14 +98,14 @@ export async function validateMaskMatchesImage(maskDataUrl: string, imageDataUrl
 export async function createMaskPreviewDataUrl(imageDataUrl: string, maskDataUrl: string): Promise<string> {
   const [image, mask] = await Promise.all([loadImage(imageDataUrl), loadImage(maskDataUrl)])
   if (image.naturalWidth !== mask.naturalWidth || image.naturalHeight !== mask.naturalHeight) {
-    throw new Error('遮罩尺寸与遮罩主图不一致，请重新绘制遮罩')
+    throw new Error('The mask size does not match the source image. Draw the mask again')
   }
 
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth
   canvas.height = image.naturalHeight
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('当前浏览器不支持 Canvas')
+  if (!ctx) throw new Error('This browser does not support Canvas')
 
   ctx.drawImage(image, 0, 0)
 
@@ -113,7 +113,7 @@ export async function createMaskPreviewDataUrl(imageDataUrl: string, maskDataUrl
   maskCanvas.width = mask.naturalWidth
   maskCanvas.height = mask.naturalHeight
   const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true })
-  if (!maskCtx) throw new Error('当前浏览器不支持 Canvas')
+  if (!maskCtx) throw new Error('This browser does not support Canvas')
   maskCtx.drawImage(mask, 0, 0)
   const maskPixels = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height)
 
@@ -130,7 +130,7 @@ export async function createMaskPreviewDataUrl(imageDataUrl: string, maskDataUrl
   overlayCanvas.width = canvas.width
   overlayCanvas.height = canvas.height
   const overlayCtx = overlayCanvas.getContext('2d')
-  if (!overlayCtx) throw new Error('当前浏览器不支持 Canvas')
+  if (!overlayCtx) throw new Error('This browser does not support Canvas')
   overlayCtx.putImageData(overlay, 0, 0)
   ctx.drawImage(overlayCanvas, 0, 0)
   return canvas.toDataURL('image/png')

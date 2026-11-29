@@ -27,7 +27,7 @@ import { buildExportZip, getExportFileEstimatedBytes, readExportZip } from './ex
 import { getDataUrlDecodedByteSize } from './imageApiShared'
 import { toImageRecord, toThumbnailRecord } from './imageBlob'
 
-// 按 dataUrl 解码后的字节数估算，作为只取文件大小估算的对照
+// Compare file-size estimates with decoded data URL lengths.
 const estimateFromDataUrl = (image: StoredImage, thumbnail?: StoredImageThumbnail) => getExportFileEstimatedBytes(
   getDataUrlDecodedByteSize(image.dataUrl),
   thumbnail?.thumbnailDataUrl ? getDataUrlDecodedByteSize(thumbnail.thumbnailDataUrl) : undefined,
@@ -49,7 +49,7 @@ const task = (id: string, outputImages: string[], inputImageIds: string[] = []):
 const images: StoredImage[] = [
   { id: 'png', dataUrl: 'data:image/png;base64,iVBORw0KGgo=', source: 'generated', createdAt: 1700000000100, width: 10, height: 20 },
   { id: 'jpeg', dataUrl: 'data:image/jpeg;base64,/9j/4AAQ', source: 'upload' },
-  // 非 image/<单词> 的 mime、无法转成 Blob 的 dataUrl、尚未迁移的旧记录都回退到 dataUrl
+  // Fall back to data URLs for unsupported MIME types, nonconvertible data, and legacy strings.
   { id: 'svg', dataUrl: 'data:image/svg+xml;base64,PHN2Zy8+', source: 'upload' },
   { id: 'raw', dataUrl: 'data:image/png;base64,AAE', source: 'upload' },
   { id: 'legacy', dataUrl: 'data:image/webp;base64,UklGRg==', source: 'generated' },
@@ -60,7 +60,7 @@ const thumbnails: StoredImageThumbnail[] = [
   { id: 'svg', thumbnailDataUrl: 'data:image/webp;base64,UklGRiw=', thumbnailVersion: 2 },
   { id: 'legacy', thumbnailDataUrl: 'data:image/webp;base64,UklGRjA=', thumbnailVersion: 2 },
 ]
-// 模拟 IndexedDB：legacy 保持旧版字符串格式，其余按新版写入；raw 的缩略图是旧版本，导出时重新生成
+// Keep legacy in string format and write newer records normally. Its outdated thumbnail is rebuilt on export.
 function storeLikeIndexedDb() {
   const imageRecords = new Map(images.map((image) => [image.id, image.id === 'legacy' ? image : toImageRecord(image)]))
   const thumbnailRecords = new Map(thumbnails.map((thumbnail) => [thumbnail.id, thumbnail.id === 'legacy' ? thumbnail : toThumbnailRecord(thumbnail)]))

@@ -48,13 +48,13 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
               <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
               <path d="M12 17h.01" />
             </svg>
-            操作指南
+            Help
           </h3>
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
               className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/[0.06] dark:hover:text-gray-200"
-              aria-label="关闭"
+              aria-label="Close"
             >
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -65,21 +65,21 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
 
         <div className="flex-1 overflow-y-auto overscroll-contain mb-6 text-sm text-gray-600 dark:text-gray-300 space-y-6 custom-scrollbar pr-2 [scrollbar-gutter:stable]">
           <section>
-            <h4 className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">参考图</h4>
-            <p>参考图数量上限按模型和服务商确定。超限图片会保留并置灰，悬浮或长按可查看原因；提交前请移除超限图片或切换模型。</p>
-            <p className="mt-2">图片较多时可在参考图区上下滚动；移动端横向起拖可调整顺序。</p>
-            <p className="mt-2">不支持遮罩的模型或输出格式点击“编辑图片”会直接进入画板。切换后若已有遮罩，遮罩图会置灰，悬浮或长按可查看原因；预览右侧会显示“移除遮罩”，移除后恢复“编辑图片”；也可切回支持的模型或输出格式。</p>
+            <h4 className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">Reference images</h4>
+            <p>The number of reference images depends on the model and provider. Extra images are kept and dimmed. Hover or press and hold for details. Remove extra images or switch models before submitting.</p>
+            <p className="mt-2">Scroll the reference area to see more images. On mobile, drag horizontally to reorder them.</p>
+            <p className="mt-2">For models and formats that do not support masks, Edit image opens the sketch board. If you already have a mask, the masked image is dimmed. Hover or press and hold to see why. Choose Remove mask in the preview to restore Edit image, or switch to a model and format that supports masks.</p>
           </section>
           {isAgentMode ? (
             <>
               <section>
                 <div className="space-y-4">
                   <ul className="list-disc pl-4 space-y-2">
-                    <li>需要使用 Responses API 配置。</li>
-                    <li>如需 Agent 搜索互联网或读取 URL 内容，可在<strong className="font-semibold">「设置 → Agent 配置」</strong>中开启“网络搜索”。</li>
-                    <li>输入 <strong className="text-blue-500 dark:text-blue-400 font-medium">@</strong> 可引用参考图或前面轮次生成的图片；Agent 也会自行参考上下文中的图片。</li>
-                    <li>编辑某轮消息重新发送，或重新生成某轮消息，会产生可切换的分支。</li>
-                    <li>生成的图片会同步到画廊；删除对话默认不会删除画廊中的任务。</li>
+                    <li>Requires a Responses API profile.</li>
+                    <li>To let Agent search the web or open URLs, go to <strong className="font-semibold">Settings → Agent</strong> and turn on Web search.</li>
+                    <li>Type  <strong className="text-blue-500 dark:text-blue-400 font-medium">@</strong>  to reference an input image or an image from an earlier turn. Agent can also use images from the conversation automatically.</li>
+                    <li>Editing and resending a message or regenerating a reply creates a branch you can switch to.</li>
+                    <li>Generated images appear in Gallery. By default, deleting a conversation preserves its Gallery tasks.</li>
                   </ul>
                 </div>
               </section>
@@ -91,17 +91,17 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
                   </svg>
-                  多选收藏夹
+                  Select multiple collections
                 </h4>
                 <div className="space-y-4">
                   {isMobile ? (
-                    <p>在收藏夹卡片上<strong className="text-blue-500 dark:text-blue-400 font-medium">左右滑动</strong>即可选中或取消选中该卡片。</p>
+                    <p><strong className="text-blue-500 dark:text-blue-400 font-medium">Swipe left or right</strong> on a collection card to select or deselect it.</p>
                   ) : (
                     <ul className="list-disc pl-4 space-y-2">
-                      <li>使用鼠标在空白处<strong className="text-blue-500 dark:text-blue-400 font-medium">拖拽框选</strong>收藏夹卡片。</li>
-                      <li>按住 <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">Ctrl</kbd> 或 <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">⌘</kbd> 并点击卡片，可添加或移除单项。</li>
-                      <li>再次框选已选中的卡片会将其取消选中。</li>
-                      <li>点击卡片外任意空白处可取消所有选择。</li>
+                      <li>Click an empty area and <strong className="text-blue-500 dark:text-blue-400 font-medium">drag a selection box</strong> around the cards.</li>
+                      <li>Hold  <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">Ctrl</kbd>  or  <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">⌘</kbd>  and click a card to select or deselect it.</li>
+                      <li>Drawing a selection box around a selected card deselects it.</li>
+                      <li>Click an empty area to clear the selection.</li>
                     </ul>
                   )}
                 </div>
@@ -111,10 +111,10 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  批量操作
+                  Bulk actions
                 </h4>
                 <div className="space-y-4">
-                  <p>选中一个或多个收藏夹后，页面底部会出现操作栏，支持<strong className="text-gray-500 dark:text-gray-400 font-medium">取消选择</strong>、<strong className="text-blue-500 dark:text-blue-400 font-medium">全选收藏夹</strong>、<strong className="text-purple-500 dark:text-purple-400 font-medium">反选收藏夹</strong>、<strong className="text-green-500 dark:text-green-400 font-medium">下载选中</strong>，和<strong className="text-red-500 dark:text-red-400 font-medium">删除选中</strong>。</p>
+                  <p>Select one or more collections to show these actions at the bottom of the page: <strong className="text-gray-500 dark:text-gray-400 font-medium">Clear selection</strong>, <strong className="text-blue-500 dark:text-blue-400 font-medium">Select all collections</strong>, <strong className="text-purple-500 dark:text-purple-400 font-medium">Invert collection selection</strong>, <strong className="text-green-500 dark:text-green-400 font-medium">Download selected</strong>, and <strong className="text-red-500 dark:text-red-400 font-medium">Delete selected</strong>.</p>
                 </div>
               </section>
             </>
@@ -125,10 +125,10 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
                   </svg>
-                  多选任务
+                  Select multiple tasks
                 </h4>
                 <div className="space-y-4">
-                  <p>在历史任务卡片上<strong className="text-blue-500 dark:text-blue-400 font-medium">左右滑动</strong>即可选中或取消选中该卡片。</p>
+                  <p><strong className="text-blue-500 dark:text-blue-400 font-medium">Swipe left or right</strong> on a collection card to select or deselect it.</p>
                 </div>
               </section>
               <section>
@@ -136,10 +136,10 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  批量操作
+                  Bulk actions
                 </h4>
                 <div className="space-y-4">
-                  <p>选中一个或多个任务后，页面底部会出现操作栏，支持<strong className="text-gray-500 dark:text-gray-400 font-medium">取消选择</strong>、<strong className="text-blue-500 dark:text-blue-400 font-medium">全选任务</strong>、<strong className="text-purple-500 dark:text-purple-400 font-medium">反选任务</strong>、<strong className="text-yellow-500 dark:text-yellow-400 font-medium">编辑收藏夹</strong>、<strong className="text-green-500 dark:text-green-400 font-medium">下载选中</strong>，和<strong className="text-red-500 dark:text-red-400 font-medium">删除选中</strong>。</p>
+                  <p>Select one or more tasks to show these actions at the bottom of the page: <strong className="text-gray-500 dark:text-gray-400 font-medium">Clear selection</strong>, <strong className="text-blue-500 dark:text-blue-400 font-medium">Select all tasks</strong>, <strong className="text-purple-500 dark:text-purple-400 font-medium">Invert task selection</strong>, <strong className="text-yellow-500 dark:text-yellow-400 font-medium">Edit collections</strong>, <strong className="text-green-500 dark:text-green-400 font-medium">Download selected</strong>, and <strong className="text-red-500 dark:text-red-400 font-medium">Delete selected</strong>.</p>
                 </div>
               </section>
             </>
@@ -150,14 +150,14 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
                   </svg>
-                  多选任务
+                  Select multiple tasks
                 </h4>
                 <div className="space-y-4">
                   <ul className="list-disc pl-4 space-y-2">
-                    <li>使用鼠标在空白处<strong className="text-blue-500 dark:text-blue-400 font-medium">拖拽框选</strong>。</li>
-                    <li>按住 <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">Ctrl</kbd> 或 <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">⌘</kbd> 并点击卡片，可添加或移除单项。</li>
-                    <li>再次框选已选中的卡片会将其取消选中。</li>
-                    <li>点击卡片外任意空白处可取消所有选择。</li>
+                    <li>Click an empty area and <strong className="text-blue-500 dark:text-blue-400 font-medium">drag a selection box</strong>.</li>
+                    <li>Hold  <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">Ctrl</kbd>  or  <kbd className="px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-sans">⌘</kbd>  and click a card to select or deselect it.</li>
+                    <li>Drawing a selection box around a selected card deselects it.</li>
+                    <li>Click an empty area to clear the selection.</li>
                   </ul>
                 </div>
               </section>
@@ -166,10 +166,10 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
                   <svg className="w-4 h-4 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  批量操作
+                  Bulk actions
                 </h4>
                 <div className="space-y-4">
-                  <p>选中一个或多个任务后，页面底部会出现操作栏，支持<strong className="text-gray-500 dark:text-gray-400 font-medium">取消选择</strong>、<strong className="text-blue-500 dark:text-blue-400 font-medium">全选任务</strong>、<strong className="text-purple-500 dark:text-purple-400 font-medium">反选任务</strong>、<strong className="text-yellow-500 dark:text-yellow-400 font-medium">编辑收藏夹</strong>、<strong className="text-green-500 dark:text-green-400 font-medium">下载选中</strong>，和<strong className="text-red-500 dark:text-red-400 font-medium">删除选中</strong>。</p>
+                  <p>Select one or more tasks to show these actions at the bottom of the page: <strong className="text-gray-500 dark:text-gray-400 font-medium">Clear selection</strong>, <strong className="text-blue-500 dark:text-blue-400 font-medium">Select all tasks</strong>, <strong className="text-purple-500 dark:text-purple-400 font-medium">Invert task selection</strong>, <strong className="text-yellow-500 dark:text-yellow-400 font-medium">Edit collections</strong>, <strong className="text-green-500 dark:text-green-400 font-medium">Download selected</strong>, and <strong className="text-red-500 dark:text-red-400 font-medium">Delete selected</strong>.</p>
                 </div>
               </section>
             </>
@@ -178,11 +178,11 @@ export default function HelpModal({ appMode, isFavoriteCollectionOverview = fals
             <section>
               <h4 className="mb-4 text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                 <LinkIcon className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                导入配置链接
+                Import links
               </h4>
               <ul className="list-disc pl-4 space-y-2">
-                <li>在浏览器或其他地方<strong className="text-blue-500 dark:text-blue-400 font-medium">复制导入链接</strong>后切回客户端，客户端会提示导入，确认后才会导入。</li>
-                <li>点击 <code className="rounded bg-gray-100 px-1 py-0.5 text-[0.85em] text-gray-700 dark:bg-white/[0.06] dark:text-gray-200">gpt-image-studio://</code> 开头的链接可以直接唤起客户端并提示导入。</li>
+                <li><strong className="text-blue-500 dark:text-blue-400 font-medium">Copy an import link</strong> from your browser or another app and return to the desktop app. Confirm when prompted to import the profile.</li>
+                <li>Open a  <code className="rounded bg-gray-100 px-1 py-0.5 text-[0.85em] text-gray-700 dark:bg-white/[0.06] dark:text-gray-200">gpt-image-studio://</code>  link to launch the desktop app and review the import.</li>
               </ul>
             </section>
           )}

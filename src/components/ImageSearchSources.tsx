@@ -9,7 +9,7 @@ function SourceLink({ source }: { source: ImageSearchGrounding['sources'][number
   const tooltip = useTooltip()
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const [ratio, setRatio] = useState(4 / 3)
-  // 按原图比例定框：宽图限宽 192，竖图限高 256，短边不小于 96；超出范围的极端比例居中裁切
+  // Preserve the image ratio within 192 px of width for landscape or 256 px of height for portrait. Crop extreme ratios with a 96 px minimum short edge.
   const box = ratio >= 0.75
     ? { width: 192, height: Math.max(192 / ratio, 96) }
     : { width: Math.max(256 * ratio, 96), height: 256 }
@@ -33,7 +33,7 @@ function SourceLink({ source }: { source: ImageSearchGrounding['sources'][number
       </a>
       {source.imageUri && (
         <ViewportTooltip visible={tooltip.visible} className="w-[216px]">
-          {/* 仅作展示不读取像素，无需 CORS；不发送 Referer 以免被防盗链拦截 */}
+          {/* Display only, so CORS is unnecessary. Omit Referer to avoid hotlink blocks. */}
           <div className="relative mx-auto flex items-center justify-center overflow-hidden rounded bg-white/[0.06]" style={box}>
             {status !== 'error' && (
               <img
@@ -51,7 +51,7 @@ function SourceLink({ source }: { source: ImageSearchGrounding['sources'][number
               />
             )}
             {status !== 'loaded' && (
-              <span className="absolute text-gray-400">{status === 'error' ? '预览加载失败' : '加载中'}</span>
+              <span className="absolute text-gray-400">{status === 'error' ? 'Preview unavailable' : 'Loading'}</span>
             )}
           </div>
           <div className="mt-1.5 truncate text-gray-300">{source.domain || source.title}</div>
@@ -61,7 +61,7 @@ function SourceLink({ source }: { source: ImageSearchGrounding['sources'][number
   )
 }
 
-// 样式对齐详情弹窗参数卡片；Google 搜索建议需原样展示，只覆盖外观
+// Match the detail cards while retaining Google's original search suggestion content.
 const SEARCH_ENTRY_STYLE = `html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden;font-size:12px;line-height:18px;color:#9ca3af}
 .container{display:flex!important;align-items:flex-start!important;gap:8px!important;background:transparent!important;box-shadow:none!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important;font-family:inherit!important;font-size:12px!important;line-height:18px!important}
 .headline{display:flex!important;align-items:center!important;gap:4px!important;height:24px!important;margin:0!important;flex-shrink:0!important}
@@ -85,7 +85,7 @@ function SearchEntry({ content, index }: { content: string; index: number }) {
     const iframe = ref.current
     const doc = iframe?.contentDocument
     if (!iframe || !doc) return
-    // 同步填充隔离文档，在首次绘制前设置主题并测量高度，避免默认浅色和 150px 高度闪现
+    // Populate the isolated document and measure it before first paint to avoid a white or 150 px flash.
     doc.open()
     doc.write(`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https:"><base target="_blank"></head><body>${content}<style>${SEARCH_ENTRY_STYLE}</style></body></html>`)
     doc.close()
@@ -113,7 +113,7 @@ function SearchEntry({ content, index }: { content: string; index: number }) {
     }
   }, [content])
 
-  return <iframe ref={ref} title={`Google 搜索建议 ${index + 1}`} sandbox="allow-same-origin" referrerPolicy="no-referrer" className="mt-1 block w-full border-0 bg-transparent" />
+  return <iframe ref={ref} title={`Google search suggestion ${index + 1}`} sandbox="allow-same-origin" referrerPolicy="no-referrer" className="mt-1 block w-full border-0 bg-transparent" />
 }
 
 export default function ImageSearchSources({ grounding }: { grounding?: ImageSearchGrounding[] }) {
@@ -124,14 +124,14 @@ export default function ImageSearchSources({ grounding }: { grounding?: ImageSea
   return (
     <div className="mb-4" onClick={(e) => e.stopPropagation()}>
       <h3 className="mb-2 text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-        搜索来源
+        Search sources
       </h3>
       <div className="space-y-2 text-xs">
         {items.map((item, index) => (
           <div key={index} className="space-y-2">
             {item.renderedContent && (
               <div className="min-w-0 overflow-hidden rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/[0.03]">
-                <span className="text-gray-400 dark:text-gray-500">搜索建议</span>
+                <span className="text-gray-400 dark:text-gray-500">Search suggestions</span>
                 <SearchEntry content={item.renderedContent} index={index} />
               </div>
             )}

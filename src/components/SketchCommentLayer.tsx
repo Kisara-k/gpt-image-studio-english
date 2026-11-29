@@ -18,8 +18,8 @@ export interface CommentEditorBounds {
 }
 
 /**
- * 输入框位置：优先放在气泡右侧，其次左侧，左右都放不下（如手机竖屏）时放到气泡下方或上方，
- * 并限制在可见区域内。坐标相对画布布局框。
+ * Prefer the right side of the bubble, then left, then below or above when neither fits.
+ * Clamp the editor to the visible viewport in canvas layout coordinates.
  */
 function getEditorPosition(x: number, y: number, bounds: CommentEditorBounds) {
   const width = Math.min(EDITOR_WIDTH, bounds.right - bounds.left)
@@ -35,8 +35,8 @@ function getEditorPosition(x: number, y: number, bounds: CommentEditorBounds) {
 }
 
 /**
- * 画板评论气泡层：气泡按屏幕像素固定大小，不随画布缩放；
- * 只有选择工具和评论工具能拖动气泡，评论工具下点击气泡会展开输入框，其余工具下气泡不拦截指针。
+ * Keep comment bubbles at a fixed onscreen size regardless of zoom.
+ * Select and Comment can drag bubbles. Comment also opens the editor on tap. Other tools pass pointer events through.
  */
 export default function SketchCommentLayer({
   comments,
@@ -59,9 +59,9 @@ export default function SketchCommentLayer({
   activeId: string | null
   docSize: { width: number; height: number }
   viewScale: number
-  /** 画布平移量，气泡位置 = 文档坐标 × viewScale + offset */
+  /** Canvas translation. Bubble position is document coordinates × viewScale plus offset. */
   offset: SketchPoint
-  /** 输入框可放置的可见区域（相对画布布局框），仅在编辑时提供 */
+  /** Visible placement region relative to the canvas, supplied only during editing. */
   bounds: CommentEditorBounds | null
   interactive: boolean
   canOpen: boolean
@@ -73,12 +73,12 @@ export default function SketchCommentLayer({
   onFinish: () => void
   onDelete: (id: string) => void
 }) {
-  // offsetX / offsetY 为按下点相对气泡尖角（评论坐标）的偏移，拖动时保持不变，气泡不会跳到指针下
+  // Keep the pointer's initial offset from the bubble tip so dragging does not snap the tip to the pointer.
   const dragRef = useRef<{ id: string; startX: number; startY: number; offsetX: number; offsetY: number; moved: boolean } | null>(null)
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>, id: string) => {
     if (event.pointerType !== 'touch' && event.button !== 0) return
-    // 不交给画布处理，避免拖动气泡时同时作画
+    // Stop propagation so dragging a bubble cannot paint on the canvas.
     event.stopPropagation()
     event.currentTarget.setPointerCapture(event.pointerId)
     const rect = event.currentTarget.getBoundingClientRect()
@@ -132,19 +132,19 @@ export default function SketchCommentLayer({
           />
         )
       })}
-      {/* 只渲染一个编辑框，切换评论时复用同一元素，避免卸载触发失焦把新打开的评论关掉 */}
+      {/* Reuse one editor element when switching comments so an unmount blur cannot close the newly opened comment. */}
       {active && editorPosition && (
         <div
           className="absolute z-20 flex items-center gap-1 rounded-2xl border border-gray-200/80 bg-white/95 p-1.5 shadow-xl backdrop-blur-md animate-fade-in dark:border-white/[0.08] dark:bg-gray-800/95"
           style={{ ...editorPosition, height: EDITOR_HEIGHT }}
           onPointerDown={(event) => event.stopPropagation()}
-          // 点击两侧按钮时不让输入框失焦，由按钮自己决定删除或收起
+          // Keep focus in the input so the adjacent buttons can handle deletion or dismissal themselves.
           onMouseDown={(event) => {
             if (!(event.target instanceof HTMLInputElement)) event.preventDefault()
           }}
         >
           <TooltipButton
-            tooltip="删除评论"
+            tooltip="Delete comment"
             wrapperClassName="relative inline-flex flex-none"
             className="flex h-8 w-8 items-center justify-center rounded-xl text-gray-400 transition hover:bg-red-500/[0.1] hover:text-red-600 dark:hover:bg-red-500/[0.16]"
             onClick={() => onDelete(active.id)}
@@ -154,8 +154,8 @@ export default function SketchCommentLayer({
           <input
             autoFocus
             value={active.text}
-            placeholder="添加评论…"
-            aria-label={`评论 ${activeIndex + 1}`}
+            placeholder="Add a comment…"
+            aria-label={`Comment ${activeIndex + 1}`}
             onChange={(event) => onChangeText(active.id, event.target.value)}
             onBlur={onFinish}
             onKeyDown={(event) => {
@@ -164,7 +164,7 @@ export default function SketchCommentLayer({
             className="min-w-0 flex-1 bg-transparent px-1.5 text-sm text-gray-800 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
           />
           <TooltipButton
-            tooltip="完成"
+            tooltip="Done"
             wrapperClassName="relative inline-flex flex-none"
             className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500 text-white shadow-sm transition hover:bg-blue-600"
             onClick={onFinish}

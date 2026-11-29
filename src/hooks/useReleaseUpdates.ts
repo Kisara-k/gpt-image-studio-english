@@ -14,7 +14,7 @@ interface ReleaseUpdatesState {
   hasMore: boolean
   ignoredVersion: string
   modalOpen: boolean
-  // 最近一次检查失败的原因，成功后清空
+  // Keep the most recent check error until a check succeeds.
   checkError: string
 }
 
@@ -27,16 +27,16 @@ export const useReleaseUpdates = create<ReleaseUpdatesState>(() => ({
   checkError: '',
 }))
 
-/** 更新弹窗的滚动区域；设置弹窗打开时需要放行它的滚动 */
+/** Allow the update dialog's scrolling when Settings remains open below it. */
 export const updateModalScrollRef = createRef<HTMLDivElement>()
 
 async function fetchReleasePage(page: number) {
-  // 客户端由 Rust 侧发出，不依赖 CSP 的 connect-src 和 GitHub 的 CORS；网页版即原生 fetch
+  // Desktop requests run in Rust and bypass WebView CSP and browser CORS. The web uses fetch.
   const res = await apiFetch(getReleasesApiUrl(page), { headers: { Accept: 'application/vnd.github+json' } })
   const data: unknown = res.status === 403 ? await res.json().catch(() => null) : null
   const message = data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' ? data.message : ''
   if (res.status === 429 || (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after') || /rate limit/i.test(message)))) {
-    throw new Error('GitHub 请求过于频繁，请稍后再试')
+    throw new Error('GitHub API rate limit reached. Try again later')
   }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return parseReleasePage(await res.json())
@@ -48,7 +48,7 @@ function applyCache(cache: ReleaseCache) {
 
 let checking: Promise<ReleaseInfo | undefined> | null = null
 
-/** 获取最新版本；缓存在 ttl 内直接复用（默认一小时）。同时发起的检查共用一次请求 */
+/** Reuse the latest release within the TTL, normally one hour. Concurrent checks share a single request. */
 export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
   checking ??= (async () => {
     const cache = parseReleaseCache(readLocal(CACHE_KEY))
@@ -57,9 +57,9 @@ export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
       return cache.releases[0]
     }
     try {
-      // 客户端沿用安装包的更新源，避免消耗 Releases API 的匿名请求额度；历史版本按需加载
+      // Use the installer manifest for desktop checks to preserve the anonymous Releases API quota. Load history on demand.
       const res = isTauri ? await apiFetch(CLIENT_UPDATE_MANIFEST_URL, { headers: { Accept: 'application/json' } }) : null
-      if (res && !res.ok) throw new Error(`获取客户端更新信息失败（HTTP ${res.status}）`)
+      if (res && !res.ok) throw new Error(`Could not load desktop update information (HTTP ${res.status})`)
       const latest = res ? parseUpdateManifest(await res.json()) : null
       const next: ReleaseCache = latest
         ? { fetchedAt: Date.now(), pages: 0, hasMore: true, releases: [latest] }
@@ -68,7 +68,7 @@ export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
       applyCache(next)
       return next.releases[0]
     } catch (err) {
-      // 失败时退回过期缓存，避免弹窗中已显示的内容消失
+      // Keep stale cached entries visible after a request failure.
       if (cache) applyCache(cache)
       useReleaseUpdates.setState({ checkError: err instanceof Error ? err.message : String(err) })
       throw err
@@ -81,10 +81,10 @@ export function checkForUpdates(ttl = RELEASE_CACHE_TTL_MS) {
 
 let loadingMore: Promise<void> | null = null
 
-/** 加载下一页更早的版本，并写回缓存；某页过滤后没有新增版本时继续加载，直到有新增或没有更多 */
+/** Append older releases to the cache. Skip pages with no new entries until more entries arrive or history ends. */
 export function loadOlderReleases() {
   loadingMore ??= (async () => {
-    // 追加的页沿用第一页的获取时间，缓存整体按第一页过期
+    // Keep the first page's timestamp for all appended pages so the cache expires together.
     const fetchedAt = parseReleaseCache(readLocal(CACHE_KEY))?.fetchedAt ?? Date.now()
     const count = useReleaseUpdates.getState().releases.length
     for (;;) {
@@ -92,7 +92,7 @@ export function loadOlderReleases() {
       const next = mergeReleasePage({ fetchedAt, pages: state.pages, hasMore: state.hasMore, releases: state.releases }, state.pages + 1, await fetchReleasePage(state.pages + 1), Date.now())
       writeLocal(CACHE_KEY, JSON.stringify(next))
       applyCache(next)
-      // 每轮页码递增，返回不足一页时 hasMore 为假，循环必然结束
+      // Advance each page and stop when the response is shorter than a full page.
       if (next.releases.length > count || !next.hasMore) return
     }
   })().finally(() => {
@@ -112,11 +112,11 @@ export function setUpdateModalOpen(modalOpen: boolean) {
 
 let autoChecked = false
 
-/** 启动时检查一次更新（开发模式下 StrictMode 会执行两次 effect，用模块级标记保证只检查一次） */
+/** Check once at startup. A module flag prevents duplicate calls from StrictMode. */
 export function useAutoUpdateCheck(enabled: boolean) {
   useEffect(() => {
     if (!enabled || autoChecked) return
     autoChecked = true
-    checkForUpdates().catch((err) => console.warn('检查更新失败：', err))
+    checkForUpdates().catch((err) => console.warn('Could not check for updates:', err))
   }, [enabled])
 }

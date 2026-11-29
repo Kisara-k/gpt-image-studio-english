@@ -57,7 +57,7 @@ export function useHintTooltip(options: UseHintTooltipOptions = {}) {
     }, touchDelayMs)
   }, [clearTimer, show, touchDelayMs])
 
-  // 显示状态由调用方保存，提示所在的弹层关闭后仍会保留，需随全局关闭一起清除
+  // The caller owns hint visibility, so clear it when the popup and other overlays close.
   useEffect(() => onDismissTooltips(hide), [hide])
 
   useEffect(() => () => {

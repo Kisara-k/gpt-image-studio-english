@@ -9,14 +9,14 @@ export function getInputImageLimit(profile: ApiProfile) {
   if (family === 'grok') return profile.provider === 'fal' && !supportsGrokQuality(model) ? 3 : 5
   if (family === 'gemini') {
     if (/gemini-3(?:\.\d+)?-.*image|nano[-_]?banana-(?:pro|2)(?:$|[./-])/.test(model)) return 14
-    // Gemini 2.5 的 3 张是效果建议，未公布硬上限时沿用应用上限。
+    // Gemini 2.5 recommends three references for quality. Use the app's limit when the provider has no hard cap.
   }
   return MAX_INPUT_IMAGES
 }
 
 export function getInputImageLimitError(profile: ApiProfile, count: number) {
   const limit = getInputImageLimit(profile)
-  return count > limit ? `当前模型最多支持 ${limit} 张参考图，请移除超限图片或切换模型` : null
+  return count > limit ? `This model allows up to ${limit} reference images. Remove the extras or switch models` : null
 }
 
 export function assertInputImageLimit(profile: ApiProfile, count: number) {

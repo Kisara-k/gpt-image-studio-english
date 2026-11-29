@@ -14,7 +14,7 @@ describe('parameter compatibility', () => {
     for (const method of ['api', 'local'] as const) {
       const profile = createDefaultOpenAIProfile({ model, transparentBackgroundMethod: method })
       const control = getImageParameterControls(DEFAULT_SETTINGS, profile, DEFAULT_PARAMS).parameters.background
-      expect(control.hint).toBe(method === 'local' ? '当前基于本地后处理，可在「设置 → API 配置」中更改' : undefined)
+      expect(control.hint).toBe(method === 'local' ? 'Uses local post-processing. Change it under “Settings → API Profiles”' : undefined)
     }
   })
 
@@ -28,7 +28,7 @@ describe('parameter compatibility', () => {
       expect(controls[key].disabledReason).toContain('Codex CLI')
     }
     expect(getTaskParamSupport(settings, profile).complexity).toBe(false)
-    expect(getMaskDisabledReason(profile)).toBe('Codex CLI 不支持遮罩编辑')
+    expect(getMaskDisabledReason(profile)).toBe('Codex CLI does not support mask editing')
     expect(getMaskDisabledReason({ ...profile, codexCli: false })).toBeUndefined()
     expect(getParamDisabledReasons({ ...profile, codexCli: false }).complexity).toBeUndefined()
   })
@@ -38,7 +38,7 @@ describe('parameter compatibility', () => {
 
   it('only disables automatic size for fal.ai GPT Image generation', () => {
     const profile = createDefaultFalProfile({ model: 'openai/gpt-image-2.6/sunburst' })
-    expect(getParamDisabledReasons(profile).autoSize).toBe('当前模型的文生图模式不支持自动尺寸')
+    expect(getParamDisabledReasons(profile).autoSize).toBe('This model does not support automatic sizing for text-to-image requests')
     expect(getParamDisabledReasons(profile, { hasInputImages: true }).autoSize).toBeUndefined()
   })
 
@@ -110,7 +110,7 @@ describe('parameter compatibility', () => {
     expect(controls.parameters.n.max).toBe(4)
     expect(controls.parameters.frame_count.visible).toBe(false)
     expect(getParamDisabledReasons(profile).svg).toBeUndefined()
-    expect(getParamDisabledReasons(profile, { hasInputImages: true }).svg).toBe('fal.ai 的参考图编辑不支持 SVG')
+    expect(getParamDisabledReasons(profile, { hasInputImages: true }).svg).toBe('fal.ai does not support SVG output when editing reference images')
     expect(getImageOutputOptions(settings, getActiveApiProfile(settings), { ...DEFAULT_PARAMS, output_format: 'svg' }).limit).toBe(1)
     expect(getImageOutputOptions(settings, getActiveApiProfile(settings), { ...DEFAULT_PARAMS, output_format: 'png' }).limit).toBe(4)
     expect(normalizeParamsForSettings({ ...DEFAULT_PARAMS, output_format: 'svg', n: 4 }, settings)).toMatchObject({ output_format: 'svg', n: 1 })

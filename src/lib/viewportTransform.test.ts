@@ -17,7 +17,7 @@ describe('viewport transform helpers', () => {
   })
 
   it('lets zoomed content fill a visible box larger than the canvas without exposing its edges', () => {
-    // 画布 100x100 位于 300x200 可见区域中，左上角偏移 (100, 50)
+    // A 100×100 canvas in a 300×200 viewport starts at (100, 50).
     const bounds = { x: -100, y: -50, width: 300, height: 200 }
     expect(clampViewTransform({ scale: 4, x: 0, y: 0 }, { width: 100, height: 100 }, bounds)).toEqual({
       scale: 4,

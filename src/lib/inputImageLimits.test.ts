@@ -27,7 +27,7 @@ describe('参考图数量限制', () => {
     const profile = createDefaultOpenAIProfile({ provider, model })
     expect(getInputImageLimit(profile)).toBe(limit)
     expect(() => assertInputImageLimit(profile, limit)).not.toThrow()
-    expect(() => assertInputImageLimit(profile, limit + 1)).toThrow(`最多支持 ${limit} 张`)
+    expect(() => assertInputImageLimit(profile, limit + 1)).toThrow(`up to ${limit} reference images`)
   })
 
   it('Responses 的文本模型名称不决定图像输入限制', () => {

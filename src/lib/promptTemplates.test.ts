@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import englishMetadata from './promptTemplateEnglishMetadata.json'
 import {
   BUILT_IN_PROMPT_TEMPLATES,
   EXCLUDED_PROMPT_TEMPLATE_KEYWORDS,
   PROMPT_TEMPLATE_CATEGORIES,
   PROMPT_TEMPLATE_SUBCATEGORIES,
+  getPromptTemplateEnglishMetadata,
+  getPromptTemplateExampleAlt,
   getPromptTemplatesByCategory,
   getPromptTemplatesBySubcategory,
   getPromptTemplateSubcategories,
@@ -27,6 +30,28 @@ function normalizeTemplateTextForDedup(text: string) {
 describe('promptTemplates', () => {
   it('contains the expanded curated library', () => {
     expect(BUILT_IN_PROMPT_TEMPLATES.length).toBeGreaterThanOrEqual(490)
+  })
+
+  it('provides complete English metadata for every shipped template ID', () => {
+    expect(Object.keys(englishMetadata).sort()).toEqual(BUILT_IN_PROMPT_TEMPLATES.map((template) => template.id).sort())
+
+    for (const template of BUILT_IN_PROMPT_TEMPLATES) {
+      const metadata = getPromptTemplateEnglishMetadata(template)
+      const fields = [metadata.title, metadata.description, metadata.source, getPromptTemplateExampleAlt(template), ...metadata.tags, ...metadata.tips]
+      expect(fields.every((field) => field.trim() && !/[\p{Script=Han}「」『』]/u.test(field)), template.id).toBe(true)
+      expect(metadata.tags.length, template.id).toBeGreaterThan(0)
+      expect(metadata.tips, template.id).toHaveLength(template.tips.length)
+    }
+  })
+
+  it('matches English presentation fields and preserves original search results and prompts', () => {
+    const template = BUILT_IN_PROMPT_TEMPLATES.find((item) => item.id === 'image2hub-bichon-shop')!
+    for (const query of ['Bichon shop app icon', 'app store listings', 'app icons', 'image2hub.netlify.app', 'visual rhythm', '比熊商店']) {
+      expect(searchPromptTemplates(query)).toContain(template)
+    }
+    expect(getPromptTemplateExampleAlt(template)).toBe('Example: Bichon shop app icon')
+    expect(template.title).toBe('比熊商店 App 图标')
+    expect(template.prompt).toMatch(/\p{Script=Han}/u)
   })
 
   it('includes newly curated practical prompt sources', () => {

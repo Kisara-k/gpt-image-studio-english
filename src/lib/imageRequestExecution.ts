@@ -12,7 +12,7 @@ export function getImageRequestExecution(
   const customProvider = definition ? resolveCustomProviderModel(definition, profile.model) : null
   const submit = hasInputImages ? customProvider?.editSubmit ?? customProvider?.submit : customProvider?.submit
   const isAsyncCustom = Boolean(submit?.taskIdPath)
-  // 自定义渠道以请求模板和异步协议为准。
+  // Custom providers follow their request templates and polling rules.
   const split = customProvider
     ? !isAsyncCustom && (profile.codexCli || params.output_format === 'svg')
     : profile.provider !== 'fal' && (

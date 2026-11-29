@@ -8,33 +8,33 @@ function hasParam(value: unknown, param: string): boolean {
   return Boolean(value) && typeof value === 'object' && Object.values(value as Record<string, unknown>).some((item) => hasParam(item, param))
 }
 
-/** undefined 表示可用，否则为参数占位的说明。 */
+/** Undefined means supported. A string explains why the control is disabled. */
 export function getImageSearchSupport(profile: ApiProfile, provider?: CustomProviderDefinition | null) {
-  if (getImageModelFamily(profile) !== 'gemini') return { googleSearch: '当前模型不支持 Google Search', imageSearch: '当前模型不支持 Image Search' }
+  if (getImageModelFamily(profile) !== 'gemini') return { googleSearch: 'This model does not support Google Search', imageSearch: 'This model does not support Image Search' }
   if (provider) {
     const mapping = resolveCustomProviderModel(provider, profile.model)
     const supports = (param: string) => [mapping.submit, ...(mapping.editSubmit ? [mapping.editSubmit] : [])]
       .every((submit) => hasParam(submit.body, param) || hasParam(submit.query, param))
     return {
-      googleSearch: supports('$params.google_search') ? undefined : '当前服务商未映射 Google Search 参数',
-      imageSearch: supports('$params.image_search') ? undefined : '当前服务商未映射 Image Search 参数',
+      googleSearch: supports('$params.google_search') ? undefined : 'The provider has no mapping for Google Search',
+      imageSearch: supports('$params.image_search') ? undefined : 'The provider has no mapping for Image Search',
     }
   }
   if (profile.provider === 'fal') {
     return {
-      googleSearch: /nano-banana-(?:pro|2)(?:$|[./])/.test(profile.model) ? undefined : '当前模型不支持 Google Search',
-      imageSearch: /nano-banana-2(?:$|\/)/.test(profile.model) ? undefined : '当前接口不支持 Image Search',
+      googleSearch: /nano-banana-(?:pro|2)(?:$|[./])/.test(profile.model) ? undefined : 'This model does not support Google Search',
+      imageSearch: /nano-banana-2(?:$|\/)/.test(profile.model) ? undefined : 'This API does not support Image Search',
     }
   }
   if (profile.provider !== 'google') {
-    const reason = '当前接口不支持搜索参数'
+    const reason = 'This API does not support search parameters'
     return { googleSearch: reason, imageSearch: reason }
   }
   const imageSearch = /gemini-3\.1-flash-image|nano[-_]?banana-2(?:$|[-.])/i.test(profile.model)
   const googleSearch = imageSearch || /gemini-3-pro-image|nano[-_]?banana-pro/i.test(profile.model)
   return {
-    googleSearch: googleSearch ? undefined : '当前模型不支持 Google Search',
-    imageSearch: imageSearch ? undefined : '当前模型不支持 Image Search',
+    googleSearch: googleSearch ? undefined : 'This model does not support Google Search',
+    imageSearch: imageSearch ? undefined : 'This model does not support Image Search',
   }
 }
 
@@ -42,7 +42,7 @@ export function getImageThinkingSupport(profile: ApiProfile, provider?: CustomPr
   if (profile.provider === 'fal') {
     const levels = /nano-banana-2\.1(?:$|\/)/.test(profile.model) ? ['minimal', 'medium', 'high']
       : /nano-banana-2(?:$|\/)/.test(profile.model) ? ['minimal', 'high'] : []
-    return { levels, ...(levels.length ? {} : { reason: '当前模型不支持调整思考等级' }) }
+    return { levels, ...(levels.length ? {} : { reason: 'This model does not support changing the thinking level' }) }
   }
   const levels = /nano[-_]?banana-2[.-]1/i.test(profile.model) ? ['minimal', 'medium', 'high']
     : /gemini-3\.1-flash-(?:lite-)?image|nano[-_]?banana-2(?:$|-)/i.test(profile.model) ? ['minimal', 'high'] : []
@@ -51,10 +51,10 @@ export function getImageThinkingSupport(profile: ApiProfile, provider?: CustomPr
     if ([mapping.submit, ...(mapping.editSubmit ? [mapping.editSubmit] : [])].every((submit) => hasParam(submit.body, '$params.thinking_level') || hasParam(submit.query, '$params.thinking_level'))) {
       return { levels: levels.length ? levels : ['minimal', 'low', 'medium', 'high'] }
     }
-    return { levels: [], reason: '当前服务商未映射思考等级参数' }
+    return { levels: [], reason: 'The provider has no mapping for thinking level' }
   }
-  if (profile.provider !== 'google') return { levels: [], reason: '当前接口不支持思考等级参数' }
-  if (!levels.length) return { levels, reason: '当前模型不支持调整思考等级' }
+  if (profile.provider !== 'google') return { levels: [], reason: 'This API does not support the thinking level setting' }
+  if (!levels.length) return { levels, reason: 'This model does not support changing the thinking level' }
   return { levels }
 }
 
@@ -70,7 +70,7 @@ export function parseImageSearchGrounding(value: unknown): ImageSearchGrounding 
     const source = item?.image ?? item?.web
     const uri = source?.sourceUri ?? source?.source_uri ?? source?.uri
     if (typeof uri !== 'string' || !/^https?:\/\//i.test(uri) || sources.some((item) => item.uri === uri)) continue
-    // 只保留 https 图片，避免 https 页面加载 http 资源被拦截
+    // Keep HTTPS image sources to avoid mixed-content failures.
     const image = source.imageUri ?? source.image_uri
     const imageUri = typeof image === 'string' && /^https:\/\//i.test(image) ? image : undefined
     const domain = typeof source.domain === 'string' && source.domain ? source.domain : undefined

@@ -34,7 +34,7 @@ describe('模板预览图片', () => {
 
     act(() => img.dispatchEvent(new Event('error')))
     expect(container.querySelector('img')).toBeNull()
-    expect(container.querySelector('[role="status"]')?.textContent).toBe('示例图暂时无法加载')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Sample image unavailable')
   })
 
   it('切换模板时从新图片开始加载', () => {

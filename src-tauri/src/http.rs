@@ -1,7 +1,7 @@
-//! 客户端发出的 API 和远程图片请求，前端 apiFetch 据此构造标准 Response。
-//! 不用 tauri-plugin-http：它取消读取响应体时，正在等待的读取仍持有连接，直到服务端发来下一块数据或关闭才断开，
-//! 上游可能继续生成并计费。这里读取和取消同时等待，取消时立即丢弃响应、断开连接。
-//! 请求体经 IPC 二进制传入，不再转成 JSON 数字数组；网络错误在这里转换成中文原因。
+//! Rust makes API and remote image requests. apiFetch wraps the result as a standard Response.
+//! With tauri-plugin-http, canceling a read can leave the connection open until the next server chunk or close.
+//! Race reads against cancellation so the response and connection close immediately and the provider can stop generating.
+//! Use binary IPC for request bodies and convert network errors to readable messages here.
 use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::sync::Mutex;
@@ -16,12 +16,12 @@ use tokio::sync::watch;
 use crate::files::header;
 use crate::proxy::{Proxy, Route};
 
-const CANCELED: &str = "请求已取消";
+const CANCELED: &str = "Request canceled";
 const USER_AGENT: &str = concat!("gpt-image-studio/", env!("CARGO_PKG_VERSION"));
 
 struct Pending {
     cancel: watch::Sender<bool>,
-    /// 收到响应头后存放响应，读取期间暂时取出
+    /// Hold the response after headers arrive and take it out temporarily while reading.
     res: Option<reqwest::Response>,
 }
 
@@ -34,7 +34,7 @@ impl Pending {
     }
 }
 
-/// 进行中的请求，以前端生成的 id 区分
+/// Track active requests by IDs assigned in the frontend.
 #[derive(Default)]
 pub struct Requests(Mutex<HashMap<String, Pending>>);
 
@@ -43,7 +43,7 @@ impl Requests {
         self.0.lock().unwrap_or_else(|err| err.into_inner())
     }
 
-    /// 页面重载时调用：丢弃全部记录和响应，进行中的请求随即断开，等待中的命令以“已取消”返回
+    /// On reload, drop all records and responses to close connections and cancel pending commands.
     pub fn clear(&self) {
         self.lock().clear();
     }
@@ -66,18 +66,18 @@ pub struct Head {
     url: String,
 }
 
-/// 错误链中可用于判断和排查的信息
+/// Details used to classify and diagnose an error.
 struct Detail {
-    /// 整条 source 链拼成的文本，只用于识别原因，不显示给用户
+    /// Flatten the source chain for classification. Keep it out of user-facing errors.
     chain: String,
     kind: Option<ErrorKind>,
     code: Option<i32>,
-    /// 错误链最内层的说明
+    /// Message from the innermost source.
     inner: String,
 }
 
-/// reqwest 的 Display 不含底层原因，拼上整条 source 链，并取出其中的 IO 错误类型和系统错误码。
-/// reqwest 的 Display 会带上完整请求地址，其中可能有 ?key= 等密钥，这里去掉，避免出现在报错和日志中
+/// Inspect reqwest's source chain because Display omits the cause. Extract its IO kind and OS error code.
+/// Remove the request URL before formatting errors so query secrets such as key do not appear in logs or messages.
 fn describe(err: &reqwest::Error) -> Detail {
     let top = match err.url() {
         Some(url) => err.to_string().replace(&format!(" for url ({url})"), ""),
@@ -104,61 +104,61 @@ fn describe(err: &reqwest::Error) -> Detail {
 }
 
 impl Detail {
-    /// 附在原因后便于排查：有系统错误码时只附错误码（中文 Windows 的系统说明翻译不佳，不显示），
-    /// 没有时按需附最内层的英文说明
+    /// If the OS error code exists, attach the code alone so localized system messages remain out of the reason.
+    /// Otherwise attach the innermost error message where helpful.
     fn note(&self, with_inner: bool) -> String {
         match self.code {
-            Some(code) => format!("（错误码 {code}）"),
-            None if with_inner => format!("（{}）", self.inner),
+            Some(code) => format!(" (error code {code})"),
+            None if with_inner => format!(" ({})", self.inner),
             None => String::new(),
         }
     }
 }
 
-/// proxied 为 true 表示这次请求经过自定义代理；跟随系统时不知道是否经过代理，只能从 reqwest 的隧道错误判断。
-/// 只有兜底原因附上最内层说明，前端也据此只对兜底原因追加“请求立即失败”的通用提示
+/// proxied indicates a configured custom proxy. In system mode, infer proxy failures from reqwest's tunnel errors.
+/// The default reason includes the innermost error. The frontend appends the generic immediate-failure hint only to that reason.
 fn send_error(err: &reqwest::Error, proxied: bool) -> String {
     let detail = describe(err);
-    log::warn!("请求失败：{}", detail.chain);
+    log::warn!("Request failed: {}", detail.chain);
     let kind = detail.kind;
     let lower = detail.chain.to_lowercase();
     let tls = ["certificate", "tls", "handshake", "corrupt message"]
         .iter()
         .any(|s| lower.contains(s));
     let reason = if lower.contains("proxy authorization required") {
-        "代理服务器要求身份验证，请检查代理地址中的用户名和密码"
+        "The proxy requires authentication. Check the username and password in the proxy address"
     } else if lower.contains("tunnel error: unsuccessful") {
-        "代理服务器未能连接到目标地址"
+        "The proxy could not reach the destination"
     } else if lower.contains("tunnel error: failed to create underlying connection")
         || (proxied && err.is_connect() && !tls)
     {
-        "无法连接代理服务器，请检查代理地址和端口是否正确、代理软件是否已启动"
+        "Could not connect to the proxy. Check the address and port and make sure the proxy is running"
     } else if err.is_timeout() || kind == Some(ErrorKind::TimedOut) {
-        "连接超时，服务器长时间没有响应"
+        "The connection timed out while waiting for the server"
     } else if lower.contains("dns error") {
-        "无法解析域名，请检查 API 地址是否正确"
+        "Could not resolve the hostname. Check the API address"
     } else if kind == Some(ErrorKind::ConnectionRefused) {
-        "连接被拒绝，请检查 API 地址和端口是否正确、服务是否已启动"
+        "Connection refused. Check the API address and port and make sure the service is running"
     } else if matches!(
         kind,
         Some(ErrorKind::ConnectionReset | ErrorKind::ConnectionAborted)
     ) {
-        // 此文案与下一条、兜底文案被 store.ts 的 getApiRequestNetworkErrorHint 按开头匹配，修改需同步
-        "连接被服务器重置"
+        // Keep these two connection-close prefixes and the fallback aligned with getApiRequestNetworkErrorHint in store.ts.
+        "The server reset the connection"
     } else if lower.contains("connection closed before message completed") {
-        "服务器未返回响应就关闭了连接"
+        "The server closed the connection without responding"
     } else if tls {
-        "TLS 握手失败，请检查服务器证书"
+        "TLS handshake failed. Check the server certificate"
     } else if err.is_redirect() {
-        "重定向次数过多"
+        "Too many redirects"
     } else {
-        // 前端按开头匹配此文案，只对它追加“请求立即失败”提示，修改需同步 store.ts
-        return format!("无法连接到服务器。{}", detail.note(true));
+        // Keep this fallback prefix aligned with store.ts so generic troubleshooting appears only for unknown connection errors.
+        return format!("Could not connect to the server.{}", detail.note(true));
     };
-    format!("{reason}。{}", detail.note(false))
+    format!("{reason}.{}", detail.note(false))
 }
 
-/// 开始等待取消信号；取消先于请求到达时直接返回已取消
+/// Subscribe to cancellation. Return a canceled error immediately if the cancellation arrived first.
 fn subscribe(state: &Requests, id: &str) -> Result<watch::Receiver<bool>, String> {
     let mut map = state.lock();
     let pending = map
@@ -171,48 +171,48 @@ fn subscribe(state: &Requests, id: &str) -> Result<watch::Receiver<bool>, String
     Ok(pending.cancel.subscribe())
 }
 
-/// 校验请求参数并构造请求，同时返回这次请求是否经过自定义代理
+/// Validate request metadata, build the request, and report whether it uses the custom proxy.
 fn build(
     meta: &Meta,
     body: Vec<u8>,
     route: &Route,
 ) -> Result<(reqwest::RequestBuilder, bool), String> {
-    let url = Url::parse(&meta.url).map_err(|err| format!("请求地址不合法：{err}"))?;
-    // 只允许 http/https，主机和端口不限
+    let url = Url::parse(&meta.url).map_err(|err| format!("Invalid request URL: {err}"))?;
+    // Accept only HTTP and HTTPS. The user-provided URL determines the host and port.
     if !matches!(url.scheme(), "http" | "https") {
-        return Err(format!("不支持的请求地址：{url}"));
+        return Err(format!("Unsupported request URL: {url}"));
     }
     let method = Method::from_bytes(meta.method.as_bytes())
-        .map_err(|_| format!("请求方法不合法：{}", meta.method))?;
+        .map_err(|_| format!("Invalid request method: {}", meta.method))?;
     let mut headers = HeaderMap::new();
     for (name, value) in &meta.headers {
         let name = HeaderName::from_bytes(name.as_bytes())
-            .map_err(|_| format!("请求头名称不合法：{name}"))?;
-        // 前端的请求头值是 ByteString（每个字符不超过 0xFF），与响应头对称按 Latin-1 还原成字节
+            .map_err(|_| format!("Invalid request header name: {name}"))?;
+        // Frontend headers use ByteString. Decode their Latin-1 code points as bytes, mirroring response headers.
         let value = value
             .chars()
             .map(u8::try_from)
             .collect::<Result<Vec<u8>, _>>()
             .ok()
             .and_then(|bytes| HeaderValue::from_bytes(&bytes).ok())
-            .ok_or_else(|| format!("请求头 {name} 的值不合法"))?;
+            .ok_or_else(|| format!("Invalid value for request header {name}"))?;
         headers.append(name, value);
     }
-    // 与浏览器一致，没有请求体的 POST、PUT 也带上 Content-Length: 0；reqwest 对空请求体不会自动添加
+    // Add Content-Length: 0 to empty POST and PUT requests because reqwest omits it and browsers send it.
     if body.is_empty() && matches!(method, Method::POST | Method::PUT) {
         headers.insert(CONTENT_LENGTH, HeaderValue::from_static("0"));
     }
-    // 每次新建客户端：系统代理和应用内的代理设置变化后的请求立即生效，取消时连接不会留在连接池中
+    // Build a fresh client so proxy changes apply to the next request and canceled connections leave no idle pool entry.
     let client = route
         .apply(reqwest::Client::builder().user_agent(USER_AGENT))
         .and_then(|builder| builder.build())
-        .map_err(|err| format!("创建 HTTP 客户端失败：{err}"))?;
+        .map_err(|err| format!("Could not create the HTTP client: {err}"))?;
     let proxied = route.proxies(&url);
     let req = client.request(method, url).headers(headers);
     Ok((if body.is_empty() { req } else { req.body(body) }, proxied))
 }
 
-/// 发出请求并等待响应头。请求参数经 x-meta 头传入（encodeURIComponent 编码的 JSON），请求体为二进制
+/// Send the request and wait for headers. x-meta carries URI-encoded JSON metadata and the body is binary.
 #[tauri::command]
 pub async fn http_send(
     request: Request<'_>,
@@ -221,9 +221,10 @@ pub async fn http_send(
 ) -> Result<Head, String> {
     let meta = percent_encoding::percent_decode_str(header(&request, "x-meta"))
         .decode_utf8()
-        .map_err(|_| "请求参数不是合法的 UTF-8".to_string())?;
-    let meta: Meta = serde_json::from_str(&meta).map_err(|err| format!("请求参数不合法：{err}"))?;
-    // 先登记再校验：取消可能已先到达并留下记录，校验失败时也要一并清除
+        .map_err(|_| "Request parameters are not valid UTF-8".to_string())?;
+    let meta: Meta =
+        serde_json::from_str(&meta).map_err(|err| format!("Invalid request parameters: {err}"))?;
+    // Register before validation to remove any early cancellation record even when validation fails.
     let mut cancel = subscribe(&state, &meta.id)?;
     let body = match request.body() {
         InvokeBody::Raw(bytes) => bytes.clone(),
@@ -250,15 +251,17 @@ pub async fn http_send(
         }
     };
     let status = res.status().as_u16();
-    // 前端 Response 只接受 200～599，其他状态码（如未处理的 101）在这里报错，不留下记录
+    // Response accepts status codes 200–599. Reject others, such as an unhandled 101, without retaining the response.
     if !(200..=599).contains(&status) {
         map.remove(&meta.id);
-        return Err(format!("服务器返回了不支持的状态码 {status}"));
+        return Err(format!(
+            "The server returned unsupported status code {status}"
+        ));
     }
     let head = Head {
         status,
         status_text: res.status().canonical_reason().unwrap_or_default().into(),
-        // 与浏览器一致按 Latin-1 解读响应头，避免非 UTF-8 的值在前端构造 Headers 时报错
+        // Use Latin-1 for response headers as browsers do so non-UTF-8 values can be passed to Headers.
         headers: res
             .headers()
             .iter()
@@ -278,13 +281,16 @@ pub async fn http_send(
     Ok(head)
 }
 
-/// 读取下一块响应体，读完时返回空内容；取消时立即丢弃响应、断开连接
+/// Read the next chunk. An empty chunk ends the stream. Canceling drops the response and closes the connection.
 #[tauri::command]
 pub async fn http_read(id: String, state: State<'_, Requests>) -> Result<Response, String> {
     let (mut res, mut cancel) = {
         let mut map = state.lock();
         let pending = map.get_mut(&id).ok_or(CANCELED)?;
-        let res = pending.res.take().ok_or("响应体正在读取中")?;
+        let res = pending
+            .res
+            .take()
+            .ok_or("The response body is already being read")?;
         (res, pending.cancel.subscribe())
     };
     loop {
@@ -306,18 +312,21 @@ pub async fn http_read(id: String, state: State<'_, Requests>) -> Result<Respons
             }
             Err(err) => {
                 map.remove(&id);
-                return Err(format!("读取响应时连接中断。{}", describe(&err).note(true)));
+                return Err(format!(
+                    "Connection lost while reading the response.{}",
+                    describe(&err).note(true)
+                ));
             }
         }
     }
 }
 
-/// 取消请求。取消可能先于 http_send 到达，此时留下已取消的记录，http_send 开始时看到后直接返回
+/// Record an early cancellation so http_send can return immediately if it arrives later.
 #[tauri::command]
 pub fn http_cancel(id: String, state: State<'_, Requests>) {
     let mut map = state.lock();
     match map.remove(&id) {
-        // 丢弃记录时一并丢弃已收到的响应，连接随即断开
+        // Dropping the record also drops the response and closes the connection.
         Some(pending) => {
             pending.cancel.send_replace(true);
         }
@@ -331,16 +340,18 @@ pub fn http_cancel(id: String, state: State<'_, Requests>) {
 mod tests {
     use super::*;
 
-    // 固定 DNS 失败，避免系统代理或 DNS 重定向把无效域名变成 TLS 错误。
+    // Force a DNS error so system redirects cannot turn the invalid name into a TLS error.
     struct FailingDns;
 
     impl reqwest::dns::Resolve for FailingDns {
         fn resolve(&self, _: reqwest::dns::Name) -> reqwest::dns::Resolving {
-            Box::pin(async { Err(std::io::Error::new(ErrorKind::NotFound, "test DNS failure").into()) })
+            Box::pin(async {
+                Err(std::io::Error::new(ErrorKind::NotFound, "test DNS failure").into())
+            })
         }
     }
 
-    /// 应用启动时在 lib.rs 安装加密实现，测试中需自行安装
+    /// Tests install the same crypto provider that lib.rs installs at startup.
     fn init() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
@@ -348,7 +359,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn reports_unreachable_proxy() {
         init();
-        // 取一个刚释放、没有服务监听的本机端口作为代理
+        // Use a recently released local port with no proxy listener.
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()
             .local_addr()
@@ -364,17 +375,17 @@ mod tests {
         let (req, proxied) = build(&meta, Vec::new(), &route).unwrap();
         assert!(proxied);
         let err = req.send().await.unwrap_err();
-        assert!(send_error(&err, true).starts_with("无法连接代理服务器"));
-        // 跟随系统时不知道是否经过代理，也能从隧道错误认出代理连接失败
+        assert!(send_error(&err, true).starts_with("Could not connect to the proxy"));
+        // Tunnel errors identify a proxy failure even when system proxy routing is unknown.
         let msg = send_error(&err, false);
-        assert!(msg.starts_with("无法连接代理服务器"), "{msg}");
+        assert!(msg.starts_with("Could not connect to the proxy"), "{msg}");
     }
 
     #[tokio::test(flavor = "multi_thread")]
     async fn strips_url_from_error_detail() {
         init();
         use std::io::{Read, Write};
-        // reqwest 的 Display 带完整请求地址；状态码错误没有 source，最内层说明就是它本身
+        // reqwest Display includes the complete URL. For a status error it has no source, so Display is also the innermost message.
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         std::thread::spawn(move || {
@@ -388,19 +399,30 @@ mod tests {
         let client = reqwest::Client::builder()
             .no_proxy()
             .dns_resolver(std::sync::Arc::new(FailingDns))
-            .build().unwrap();
-        let err = client.get(&url).send().await.unwrap().error_for_status().unwrap_err();
+            .build()
+            .unwrap();
+        let err = client
+            .get(&url)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap_err();
         assert!(err.to_string().contains("secret"));
         let detail = describe(&err);
         assert!(std::error::Error::source(&err).is_none());
         assert_eq!(
             detail.note(true),
-            "（HTTP status client error (404 Not Found)）"
+            " (HTTP status client error (404 Not Found))"
         );
         assert!(!detail.chain.contains("secret"), "{}", detail.chain);
 
-        // 有 source 的连接错误：报错和用于日志的错误链都不含地址
-        let err = client.get("https://gip-test.invalid/v1?key=secret").send().await.unwrap_err();
+        // Omit the URL from the diagnostic chain and user-facing message for connection errors with sources.
+        let err = client
+            .get("https://gip-test.invalid/v1?key=secret")
+            .send()
+            .await
+            .unwrap_err();
         let msg = send_error(&err, false);
         assert!(!msg.contains("secret"), "{msg}");
         assert!(!describe(&err).chain.contains("secret"));
@@ -426,11 +448,11 @@ mod tests {
             .unwrap()
             .port();
         let msg = send_direct(format!("http://127.0.0.1:{port}/")).await;
-        // 只附系统错误码，不附错误链和系统说明
+        // Include only the OS error code and omit the raw chain and localized system message.
         let code = if cfg!(windows) { 10061 } else { 111 };
         assert_eq!(
             msg,
-            format!("连接被拒绝，请检查 API 地址和端口是否正确、服务是否已启动。（错误码 {code}）")
+            format!("Connection refused. Check the API address and port and make sure the service is running. (error code {code})")
         );
     }
 
@@ -440,10 +462,21 @@ mod tests {
         let client = reqwest::Client::builder()
             .no_proxy()
             .dns_resolver(std::sync::Arc::new(FailingDns))
-            .build().unwrap();
-        let err = client.get("https://gip-test.invalid/").send().await.unwrap_err();
+            .build()
+            .unwrap();
+        let err = client
+            .get("https://gip-test.invalid/")
+            .send()
+            .await
+            .unwrap_err();
         let msg = send_error(&err, false);
-        assert!(msg.starts_with("无法解析域名，请检查 API 地址是否正确。"), "{msg}");
-        assert!(!msg.contains("dns error") && !msg.contains("os error"), "{msg}");
+        assert!(
+            msg.starts_with("Could not resolve the hostname. Check the API address."),
+            "{msg}"
+        );
+        assert!(
+            !msg.contains("dns error") && !msg.contains("os error"),
+            "{msg}"
+        );
     }
 }

@@ -51,15 +51,16 @@ export default function TaskGrid() {
       return taskMatchesSearchQuery(t, q)
     })
   }, [tasks, searchQuery, filterStatus, filterFavorite, activeFavoriteCollectionId, defaultFavoriteCollectionId])
-  // 框选的事件处理只在挂载时注册，通过 ref 读取最新列表
+  // Register marquee handlers once and read the current tasks through a ref.
   const filteredTasksRef = useRef(filteredTasks)
   filteredTasksRef.current = filteredTasks
   const { startIndex, endIndex, paddingTop, paddingBottom, metricsRef } = useVirtualGrid(gridRef, filteredTasks.length)
 
   const handleDelete = (task: typeof tasks[0]) => {
     setConfirmDialog({
-      title: '删除任务',
-      message: '确定要删除这个任务吗？关联的图片资源也会被清理（如果没有其他任务引用）。',
+      title: 'Delete task',
+      tone: 'danger',
+      message: 'Delete this task? Images that are unused by other tasks will also be removed.',
       action: () => removeTask(task),
     })
   }
@@ -99,7 +100,7 @@ export default function TaskGrid() {
     const minY = Math.min(start.pageY, pageY)
     const maxY = Math.max(start.pageY, pageY)
 
-    // 虚拟列表只渲染了部分卡片，按布局计算框选范围内的全部卡片
+    // Calculate all cards in the selection from layout, including those outside the virtual render window.
     const list = filteredTasksRef.current
     const gridRect = gridRef.current.getBoundingClientRect()
     const gridLeft = gridRect.left + window.scrollX
@@ -241,7 +242,7 @@ export default function TaskGrid() {
       if (now - lastToastTimeRef.current > 3000) {
         lastToastTimeRef.current = now
         const keyName = isMac ? '⌘' : 'Ctrl'
-        useStore.getState().showToast(`松开 ${keyName} 键使用滚轮，或拖至边缘自动滚动`, 'info')
+        useStore.getState().showToast(`Release ${keyName} to scroll with the wheel, or drag to the edge to auto-scroll`, 'info')
       }
     }
 
@@ -268,7 +269,7 @@ export default function TaskGrid() {
     return (
       <div className="text-center py-20 text-gray-400 dark:text-gray-500">
         {searchQuery || filterFavorite ? (
-          <p className="text-sm">没有找到匹配的任务</p>
+          <p className="text-sm">No matching tasks</p>
         ) : (
           <>
             <svg
@@ -284,9 +285,9 @@ export default function TaskGrid() {
                 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
-            <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300">AI 生图与图片编辑工作台</h2>
-            <p className="mt-2 text-sm">输入提示词开始生成图片</p>
-            <p className="mx-auto mt-2 max-w-md px-4 text-xs leading-relaxed">支持 GPT Image 2、Gemini、Grok 和 Seedream 5.5</p>
+            <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300">AI image generation and editing</h2>
+            <p className="mt-2 text-sm">Enter a prompt to generate an image</p>
+            <p className="mx-auto mt-2 max-w-md px-4 text-xs leading-relaxed">Supports GPT Image 2, Gemini, Grok, and Seedream 5.5</p>
             <button
               type="button"
               onClick={() => setShowPromptLibrary(true)}
@@ -310,25 +311,25 @@ export default function TaskGrid() {
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">提示词模板库</div>
+                  <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Prompt library</div>
                   <div className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                    从内置模板快速开始，再按你的场景继续改写。
+                    Start with a built-in template and adapt it to your needs.
                   </div>
                 </div>
               </div>
               <div className="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition group-hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:group-hover:bg-emerald-300">
-                打开
+                Open
               </div>
             </button>
             {isTauri && !tasks.length && (
               <p className="mt-3 text-xs">
-                从网页版迁移：在网页版的<strong className="font-semibold">「设置 → 数据管理」</strong>中导出备份，再
+                To move from the web app, export a backup under <strong className="font-semibold">Settings → Data Management</strong> and{' '}
                 <button
                   type="button"
                   onClick={() => setShowSettings(true, 'data')}
                   className="mx-0.5 text-blue-500 hover:text-blue-600 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
                 >
-                  在这里导入
+                  import it here
                 </button>
               </p>
             )}

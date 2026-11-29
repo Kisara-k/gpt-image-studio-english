@@ -73,7 +73,7 @@ describe('callBatchImageSingle', () => {
     expect(result).toMatchObject({
       batchItemId: 'image_1',
       image: null,
-      error: "Tool choice 'required' must be specified with 'tools' parameter.\n提示：当前使用的 API 可能未正确转发图像生成工具，请尝试更换支持该工具的接口或模型。",
+      error: "Tool choice 'required' must be specified with 'tools' parameter.\nTip: This API may not forward image generation tool calls. Try an endpoint or model that supports the tool.",
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -85,7 +85,7 @@ describe('callAgentResponsesApi', () => {
   })
 
   it('收到响应头后流式停顿时仍按超时中止，并给出中文原因', async () => {
-    // 与浏览器一致：信号中止后，读取中的响应体以 signal.reason 报错
+    // Match browser fetch: aborting the signal rejects a pending body read with signal.reason.
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
       const signal = (init as RequestInit).signal!
       const body = new ReadableStream<Uint8Array>({
@@ -105,7 +105,7 @@ describe('callAgentResponsesApi', () => {
       input: 'prompt',
     }).catch((e) => e)
 
-    expect(err).toMatchObject({ name: 'AbortError', message: '请求超时：超过 0.05 秒仍未完成，请稍后重试或提高超时时间。' })
+    expect(err).toMatchObject({ name: 'AbortError', message: 'Request timed out after 0.05 seconds. Try again or increase the request timeout.' })
   })
 
   it('streams Agent text and requests configured partial images', async () => {

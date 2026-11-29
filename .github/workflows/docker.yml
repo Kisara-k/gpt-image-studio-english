@@ -23,7 +23,7 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
-          # 配置了签名私钥时，推送 tag 先构建客户端，构建成功后由 workflow_run 构建镜像；未配置时推送 tag 直接构建
+          # With a signing key, build the image after the tagged desktop build succeeds. Without one, build on tag push.
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             build=true
           elif [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
@@ -53,7 +53,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # 版本号从 package.json 读取；手动运行仅在默认分支上更新 latest，避免在旧 tag 上重建时把 latest 退回旧版本
+      # Read the version from package.json. Manual builds update latest only on the default branch so rebuilding an old tag cannot roll it back.
       - id: meta
         uses: docker/metadata-action@v6
         with:

@@ -10,7 +10,7 @@ import { getAllTasks, getImage, getImageMeta, getStoredImageThumbnail, hashDataU
 import { bytesToBase64 } from './dataUrl'
 import { clearTasks, deleteTask, commitTaskDeletion, dataUrlToPayload, putTask, putAgentConversation, replaceAgentConversations, clearAgentConversations, getAllAgentConversations } from './dbTauri'
 
-/** 按 Rust 侧的格式模拟 image_put / image_get：请求头带元数据，响应为长度前缀 + JSON + 文件内容 */
+/** Follow the Rust image_put and image_get IPC format, with request metadata headers and a length-prefixed response. */
 function fakeFileBackend() {
   const files = new Map<string, { meta: Record<string, unknown>; bytes: Uint8Array }>()
   invoke.mockImplementation(async (cmd: string, args: unknown, opts?: { headers: Record<string, string> }) => {
@@ -118,14 +118,14 @@ describe('dbTauri', () => {
   it('非规范 base64 和首尾带空格的 mime 走原文兜底，读回与原串一致', async () => {
     fakeFileBackend()
     const cases = [
-      'data:image/png;base64,AAAA\nAAAA', // 换行
-      'data:image/png;base64,AAE', // 缺少填充
-      'data:image/png;base64,AAF=', // 末尾多余比特非零
-      'data:image/png;base64,AB==', // 末尾多余比特非零
-      'data:image/png;base64,A=AA', // 填充出现在中间
-      'data: image/png;base64,AAAA', // mime 首部空格
-      'data:image/png ;base64,AAAA', // mime 尾部空格
-      'data:text/x-data-url;base64,AAAA', // 与兜底标记冲突的 mime
+      'data:image/png;base64,AAAA\nAAAA', // Embedded newline.
+      'data:image/png;base64,AAE', // Missing padding.
+      'data:image/png;base64,AAF=', // Nonzero trailing bits.
+      'data:image/png;base64,AB==', // Nonzero trailing bits.
+      'data:image/png;base64,A=AA', // Padding in the middle.
+      'data: image/png;base64,AAAA', // Leading whitespace in MIME type.
+      'data:image/png ;base64,AAAA', // Trailing whitespace in MIME type.
+      'data:text/x-data-url;base64,AAAA', // MIME type that conflicts with the raw fallback marker.
     ]
     for (const dataUrl of cases) {
       expect(dataUrlToPayload(dataUrl).mime, dataUrl).toBe('text/x-data-url')

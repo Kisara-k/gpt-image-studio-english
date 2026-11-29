@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react'
 import { getCachedProxySetting, getProxySetting, setProxySetting, type ProxyMode, type ProxySetting } from '../../lib/networkProxy'
 import Select from '../Select'
 
-/** 仅客户端：API 请求和应用内更新使用的网络代理 */
+/** Desktop proxy for API requests and in-app updates. */
 export default function ProxySettingsSection() {
-  // 启动时已预先读取，通常首次渲染就有值
+  // Startup prefetch usually supplies the value before this renders.
   const [saved, setSaved] = useState(getCachedProxySetting)
-  // 选择“自定义”后先显示地址输入框，填写有效地址后才保存并生效
+  // Show the address field on selecting Custom. Save and apply it only after validation.
   const [mode, setMode] = useState<ProxyMode>(() => saved?.mode ?? 'system')
   const [url, setUrl] = useState(() => saved?.url ?? '')
   const [error, setError] = useState('')
   const [showUrl, setShowUrl] = useState(false)
-  // 自定义地址保存失败时下拉框回到生效中的模式，地址输入框仍保留以便修改
+  // If saving a custom address fails, show the active mode and keep the address field for corrections.
   const [editing, setEditing] = useState(false)
   const showInput = mode === 'custom' || editing
-  // 地址中带用户名和密码时默认隐藏
+  // Hide addresses containing credentials by default.
   const hasAuth = url.includes('@')
 
   useEffect(() => {
@@ -26,8 +26,8 @@ export default function ProxySettingsSection() {
         setUrl(setting.url)
       })
       .catch((err) => {
-        console.error('读取代理设置失败：', err)
-        setError(typeof err === 'string' ? err : '读取代理设置失败')
+        console.error('Could not read proxy settings:', err)
+        setError(typeof err === 'string' ? err : 'Could not read proxy settings')
       })
   }, [])
 
@@ -40,8 +40,8 @@ export default function ProxySettingsSection() {
       setError('')
       setEditing(false)
     } catch (err) {
-      console.warn('保存代理设置失败：', err)
-      setError(typeof err === 'string' ? err : '保存代理设置失败')
+      console.warn('Could not save proxy settings:', err)
+      setError(typeof err === 'string' ? err : 'Could not save proxy settings')
       if (!saved || next.mode !== 'custom') return
       setMode(saved.mode)
       setEditing(true)
@@ -58,19 +58,19 @@ export default function ProxySettingsSection() {
 
   return (
     <section className="space-y-4">
-      <h4 className="text-sm font-bold text-gray-800 dark:text-gray-100">网络</h4>
+      <h4 className="text-sm font-bold text-gray-800 dark:text-gray-100">Network</h4>
       <div className="block">
         <div className="mb-1 flex items-center justify-between gap-3">
-          <span className="block text-sm text-gray-600 dark:text-gray-300">网络代理</span>
+          <span className="block text-sm text-gray-600 dark:text-gray-300">Network proxy</span>
           <div className="w-28 shrink-0">
             <Select
               value={mode}
               onChange={handleModeChange}
               disabled={!saved}
               options={[
-                { label: '跟随系统', value: 'system' },
-                { label: '不使用代理', value: 'none' },
-                { label: '自定义', value: 'custom' },
+                { label: 'Follow system', value: 'system' },
+                { label: 'No proxy', value: 'none' },
+                { label: 'Custom', value: 'custom' },
               ]}
               className="w-full px-3 py-1.5 rounded-xl border border-transparent bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] text-xs transition-all duration-200 text-gray-700 dark:text-gray-200 outline-none"
             />
@@ -91,7 +91,7 @@ export default function ProxySettingsSection() {
               type={hasAuth && !showUrl ? 'password' : 'text'}
               spellCheck={false}
               placeholder="http://127.0.0.1:7890"
-              aria-label="代理地址"
+              aria-label="Proxy address"
               className={`w-full rounded-xl border border-transparent bg-black/[0.04] px-3 py-2 text-sm text-gray-700 outline-none transition focus:border-blue-300 dark:bg-white/[0.06] dark:text-gray-200 dark:focus:border-blue-500/50 ${hasAuth ? 'pr-10' : ''}`}
             />
             {hasAuth && (
@@ -100,7 +100,7 @@ export default function ProxySettingsSection() {
                 onClick={() => setShowUrl((v) => !v)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
                 tabIndex={-1}
-                aria-label={showUrl ? '隐藏代理地址' : '显示代理地址'}
+                aria-label={showUrl ? 'Hide proxy address' : 'Show proxy address'}
               >
                 {showUrl ? (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -122,10 +122,10 @@ export default function ProxySettingsSection() {
         {error && <div data-selectable-text className="mb-1 text-xs text-red-500 dark:text-red-400">{error}</div>}
         <div data-selectable-text className="text-xs text-gray-500 dark:text-gray-500">
           {showInput
-            ? '只支持 HTTP 代理，可带用户名和密码。本机地址始终直连。'
+            ? 'Supports HTTP proxies with optional authentication. Local addresses connect directly.'
             : mode === 'none'
-              ? 'API 请求和应用内更新不经过代理。'
-              : 'API 请求和应用内更新使用的代理，修改后立即生效。系统使用自动配置脚本（PAC）时，请改为自定义并填写代理地址。'}
+              ? 'API requests and in-app updates connect directly.'
+              : 'This proxy applies to API requests and in-app updates immediately. If your system uses a PAC script, choose Custom and enter the proxy address.'}
         </div>
       </div>
     </section>

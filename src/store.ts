@@ -78,7 +78,7 @@ import { canonicalizeBatchFunctionCallArguments, countResponseToolCalls, createR
 import { cleanStaleAgentInputDrafts, clearInputDraftState, isEmptyAgentInputDraft, normalizeAgentInputDrafts, remapAgentInputDraftMentionsForPathChange, restoreAgentInputDraftState, restoreGalleryInputDraftState, saveActiveAgentInputDrafts, saveGalleryInputDraft, syncActiveInputDraft, updateInputDraftImages } from './lib/inputDraftState'
 import { ALL_FAVORITES_COLLECTION_ID, DEFAULT_FAVORITE_COLLECTION_ID, createDefaultFavoriteCollection, deleteFavoriteCollectionState, ensureDefaultFavoriteCollection, getNewTaskFavoritePatch, getTaskFavoriteCollectionIds, mergeFavoriteCollections, normalizeFavoriteCollectionIds, normalizeFavoriteCollectionName, normalizeFavoriteCollections, normalizeFavoritePatch, normalizeLoadedFavoriteState, resolveDefaultFavoriteCollectionId, sameFavoriteCollectionIds } from './lib/favoriteState'
 import { createPersistedState, mergePersistedAgentConversations, migratePersistedState, normalizePersistedState } from './lib/persistedState'
-import { createTaskDonePatch, createTaskErrorPatch, deriveAgentImageActualParams, deriveGalleryActualParams, firstActualParams, getTaskOutputSlots, mapActualParamsByImage, mapRevisedPromptsByImage, markInterruptedOpenAIRunningTasks, normalizeTaskImageMetadata } from './lib/taskState'
+import { createTaskDonePatch, createTaskErrorPatch, deriveAgentImageActualParams, deriveGalleryActualParams, firstActualParams, getTaskOutputSlots, GENERATION_STOPPED_MESSAGE, isGenerationStopped, mapActualParamsByImage, mapRevisedPromptsByImage, markInterruptedOpenAIRunningTasks, normalizeTaskImageMetadata } from './lib/taskState'
 import { stripInjectedCodexCliSizePrompt } from './lib/size'
 import { addTaskReferencedImageIds, getReferencedImageIds } from './lib/imageReferences'
 import { apiFetch, FetchConnectError, isTauri } from './lib/platform'
@@ -100,7 +100,6 @@ const agentRecoveryContinuations = new Set<string>()
 const deletedActiveAgentTasks = new Map<string, { task: TaskRecord; controller: AbortController }>()
 let agentConversationPersistenceReady = false
 let agentConversationMigrationPending = false
-const AGENT_STOPPED_MESSAGE = '已停止生成。'
 const AGENT_RECOVERY_PAUSE_ERROR = 'AgentRecoveryPauseError'
 const AGENT_CONVERSATION_TITLE_MAX_LENGTH = 28
 const ERROR_TOAST_MAX_LENGTH = 80
@@ -109,7 +108,7 @@ type AgentDeletionResult = 'deleted' | 'deleted-with-warning' | 'running' | 'not
 
 export function getErrorToastMessage(message: string): string {
   const text = message.trim()
-  if (!text) return '操作失败'
+  if (!text) return 'Action failed'
 
   const firstLine = text.split(/\r?\n/)[0]?.trim() ?? ''
   const separatorIndex = firstLine.search(/[：:]/)
@@ -118,8 +117,8 @@ export function getErrorToastMessage(message: string): string {
     if (isErrorToastTitle(title)) return title
   }
 
-  if (firstLine.length > ERROR_TOAST_MAX_LENGTH) return '操作失败，请查看详情'
-  return firstLine || '操作失败'
+  if (firstLine.length > ERROR_TOAST_MAX_LENGTH) return 'Action failed. See details'
+  return firstLine || 'Action failed'
 }
 
 function getToastMessage(message: string, type: ToastType): string {
@@ -127,14 +126,15 @@ function getToastMessage(message: string, type: ToastType): string {
 }
 
 function isErrorToastTitle(title: string): boolean {
-  return /(?:失败|错误|异常|报错|无法|不能|超时|中断|断开|请先|请输入|已达上限|不存在|已丢失)$/.test(title)
+  return /^(?:could not |cannot |unable to |invalid |missing |enter )|\b(?:failed|error|interrupted|timed out|not found|stopped)$/i.test(title)
+    || /(?:失败|错误|异常|报错|无法|不能|超时|中断|断开|请先|请输入|已达上限|不存在|已丢失)$/.test(title)
 }
 
 export type SettingsTab = 'general' | 'appearance' | 'agent' | 'skill' | 'api' | 'data' | 'about'
 
-const TIMEOUT_STREAMING_HINT = '也可尝试打开「流式传输」，并提高「请求中间步骤图像数」来维持连接。'
-const TIMEOUT_PARTIAL_IMAGES_ZERO_HINT = '官方流式接口不发送心跳，当前「请求中间步骤图像数」为 0，连接可能因无数据传输而断开。建议提高到 2 或 3。'
-const TIMEOUT_PARTIAL_IMAGES_LOW_HINT = '也可尝试提高「请求中间步骤图像数」来维持连接，避免长时间无数据传输导致断开。'
+const TIMEOUT_STREAMING_HINT = ' You can also turn on “Streaming” and request more preview images to keep the connection open.'
+const TIMEOUT_PARTIAL_IMAGES_ZERO_HINT = ' The official API does not send heartbeats while streaming. Set “Preview images per request” to 2 or 3 to keep data flowing.'
+const TIMEOUT_PARTIAL_IMAGES_LOW_HINT = ' Try requesting more preview images to keep the connection open during long requests.'
 
 type TimeoutStreamingHintProfile = Pick<ApiProfile, 'provider' | 'streamImages' | 'streamPartialImages'>
 
@@ -147,7 +147,7 @@ function getTimeoutStreamingHint(profile?: TimeoutStreamingHintProfile | null) {
 }
 
 function createOpenAITimeoutError(timeoutSeconds: number, profile?: TimeoutStreamingHintProfile | null) {
-  return `请求超时：超过 ${timeoutSeconds} 秒仍未完成，请稍后重试或提高超时时间。${getTimeoutStreamingHint(profile)}`
+  return `Request timed out after ${timeoutSeconds} seconds. Try again or increase the request timeout.${getTimeoutStreamingHint(profile)}`
 }
 
 function blurActiveElement() {
@@ -169,14 +169,14 @@ export function isAgentTask(task: TaskRecord) {
   return task.sourceMode === 'agent' || Boolean(task.agentConversationId || task.agentRoundId)
 }
 
-// 失败通知用独立 tag，避免与成功通知互相覆盖
+// Use a separate tag for failure notifications so they don't overwrite success notices.
 function showTaskCompletionNotification(title: string, body: string, tag = 'task-completion') {
   const settings = normalizeSettings(useStore.getState().settings)
   if (!settings.taskCompletionNotification) return
   showBrowserNotification(title, { body, tag })
 }
 
-// 隐私模式中丢弃进入前已开始的任务和对话的提示与通知，退出后也不补发
+// Suppress notifications for tasks and conversations started before Privacy Mode. Don't replay them on exit.
 function isTaskHiddenByPrivacyMode(task: TaskRecord) {
   return isPrivacyHiddenTask(useStore.getState().privacyMode, task)
 }
@@ -186,9 +186,9 @@ function isConversationHiddenByPrivacyMode(conversationId: string) {
 }
 
 function showTaskFailureNotification(task: TaskRecord) {
-  // Agent 任务由所在回合统一通知，批量任务在整批结束时汇总失败数量
+  // Notify once per Agent turn and report the total failures at the end of a batch.
   if (isAgentTask(task) || batchTaskIds.has(task.id) || isTaskHiddenByPrivacyMode(task)) return
-  showTaskCompletionNotification('图像生成失败', '请回到应用查看详情。', 'task-failure')
+  showTaskCompletionNotification('Image generation failed', 'Open the app for details.', 'task-failure')
 }
 
 export function countSuccessfulOutputImages(tasks: TaskRecord[]) {
@@ -215,7 +215,7 @@ function mergeImportedAgentConversations(current: AgentConversation[], imported:
 function createAgentConversation(now = Date.now()): AgentConversation {
   return {
     id: genId(),
-    title: '新对话',
+    title: 'New conversation',
     activeRoundId: null,
     createdAt: now,
     updatedAt: now,
@@ -241,7 +241,7 @@ function getLatestAgentConversation(conversations: AgentConversation[]) {
 }
 
 export function getPersistedState(state: AppState) {
-  // 隐私模式中输入框已清空，仍保存进入前的输入，刷新后不丢失
+  // Persist the pre-privacy composer state so it survives a refresh while the visible composer is empty.
   const source = state.privacyMode ? { ...state, ...state.privacyMode.inputSnapshot } : state
   return createPersistedState(source, agentConversationMigrationPending && !agentConversationPersistenceReady)
 }
@@ -266,14 +266,14 @@ function mergePersistedState(persistedState: unknown, currentState: AppState): A
   }
 }
 
-// ===== Store 类型 =====
+// ===== Store types =====
 
 interface AppState {
-  // 模式
+  // Mode
   appMode: AppMode
   setAppMode: (mode: AppMode) => void
 
-  // 设置
+  // Settings
   settings: AppSettings
   previousPresetConfig: PresetConfig | null
   setSettings: (s: Partial<AppSettings>) => void
@@ -290,19 +290,19 @@ interface AppState {
   dismissedCodexCliPrompts: string[]
   dismissCodexCliPrompt: (key: string) => void
 
-  // 输入
+  // Input
   prompt: string
   setPrompt: (p: string) => void
   /**
-   * 输入框最后一次的选区（可见文本偏移），供画板等外部入口插入胶囊并覆盖选中内容；未聚焦过时为 null。
-   * 同时记下当时的提示词，提示词被其他途径替换后选区即失效，使用前需比对。
+   * The last composer selection in visible text offsets. The sketch editor and other controls can replace it with a chip. Null before the first focus.
+   * Keep the matching prompt so callers can discard stale offsets when another control replaces the text.
    */
   promptSelection: { start: number; end: number; prompt: string } | null
   setPromptSelection: (selection: { start: number; end: number }) => void
   inputImages: InputImage[]
   addInputImage: (img: InputImage) => void
   replaceInputImage: (idx: number, img: InputImage) => void
-  /** 设置或清除参考图上的 markup 标注层 */
+  /** Set or clear the markup layer for a reference image. */
   setInputImageMarkup: (imageId: string, markupImageId: string | undefined) => void
   removeInputImage: (idx: number) => void
   clearInputImages: () => void
@@ -315,17 +315,17 @@ interface AppState {
   setMaskEditorImageId: (id: string | null) => void
   galleryInputDraft: AgentInputDraft | null
 
-  // 参数
+  // Parameters
   params: TaskParams
   setParams: (p: Partial<TaskParams>) => void
   reusedTaskApiProfileId: string | null
   reusedTaskApiProfileName: string | null
   reusedTaskApiProfileMissing: boolean
-  /** 临时复用其他配置时使用的模型，只在本次复用中生效，不写入该配置 */
+  /** Use this model only while temporarily reusing another profile. Keep that saved profile intact. */
   reusedTaskApiModel: string | null
   setReusedTaskApiProfile: (profileId: string | null, missing?: boolean, profileName?: string | null, model?: string | null) => void
   setReusedTaskApiModel: (model: string) => void
-  /** 正在进行的批量提交进度，仅保存在内存中 */
+  /** In-memory progress for the active batch submission. */
   batchProgress: BatchProgress | null
   setBatchProgress: (progress: BatchProgress | null) => void
 
@@ -355,7 +355,7 @@ interface AppState {
   setAgentEditingRoundId: (id: string | null) => void
   setAgentEditingConversationId: (id: string | null) => void
 
-  // 任务列表
+  // Task list
   tasks: TaskRecord[]
   setTasks: (t: TaskRecord[]) => void
   favoriteCollections: FavoriteCollection[]
@@ -374,7 +374,7 @@ interface AppState {
   streamPreviewSlots: Record<string, Record<string, string>>
   setTaskStreamPreview: (taskId: string, image?: string, requestIndex?: number) => void
 
-  // 搜索和筛选
+  // Search and filters
   searchQuery: string
   setSearchQuery: (q: string) => void
   filterStatus: 'all' | 'running' | 'done' | 'error'
@@ -382,7 +382,7 @@ interface AppState {
   filterFavorite: boolean
   setFilterFavorite: (f: boolean) => void
 
-  // 多选
+  // Multi-select
   selectedTaskIds: string[]
   setSelectedTaskIds: (ids: string[] | ((prev: string[]) => string[])) => void
   toggleTaskSelection: (id: string, force?: boolean) => void
@@ -397,13 +397,13 @@ interface AppState {
   setDetailTaskId: (id: string | null) => void
   lightboxImageId: string | null
   lightboxImageList: string[]
-  /** 预览参考图时对应的提示词，按图片在列表中的位置取其评论；为空时不显示评论 */
+  /** Use this prompt to find reference comments by image position during preview. Empty hides comments. */
   lightboxCommentPrompt: string | null
-  /** 预览参考图时各图片对应的 markup 标注层 image store id；同一参考图在不同任务中的标注不同，需随预览传入 */
+  /** Markup image store IDs for the reference images in this preview. The same reference can carry different markup in other tasks. */
   lightboxMarkupIds: Record<string, string | undefined>
   lightboxContext: LightboxContext | null
   setLightboxImageId: (id: string | null, list?: string[], commentPrompt?: string | null, markupIds?: Record<string, string | undefined>, context?: LightboxContext | null) => void
-  /** 画板；baseImageSrc 为画布底图，replaceImageId 为完成后要替换的参考图 */
+  /** Sketch editor state. baseImageSrc is the canvas background and replaceImageId identifies the reference to replace on completion. */
   sketchBoard: SketchBoardRequest | null
   setSketchBoard: (board: SketchBoardRequest | null) => void
   showSettings: boolean
@@ -411,7 +411,7 @@ interface AppState {
   setShowPromptLibrary: (v: boolean) => void
   settingsTabRequest: SettingsTab | null
   setShowSettings: (v: boolean, tab?: SettingsTab) => void
-  /** 通过链接添加的参考图 id 到原链接，供只接受链接参考图的自定义服务商使用 */
+  /** Map reference IDs to their original URLs for custom providers that accept links only. */
   imageSourceUrls: Record<string, string>
 
   // Toast
@@ -422,7 +422,7 @@ interface AppState {
   confirmDialog: {
     title: string
     message: string
-    /** 显示在 message 下方的自定义内容，过长时可滚动 */
+    /** Custom content under the message. Scroll it when it doesn't fit. */
     content?: ReactNode
     checkbox?: {
       label: string
@@ -443,18 +443,18 @@ interface AppState {
     messageAlign?: 'left' | 'center'
     tone?: 'danger' | 'warning'
     awaitAction?: boolean
-    /** awaitAction 执行期间确认按钮显示的文字 */
+    /** Confirmation button text while awaitAction is running. */
     busyText?: string
     action?: (checkboxChecked?: boolean) => void | boolean | Promise<void | boolean>
     cancelAction?: (checkboxChecked?: boolean) => void
   } | null
   setConfirmDialog: (d: AppState['confirmDialog']) => void
 
-  // 隐私模式：不持久化，刷新页面后自然退出
+  // Privacy Mode is session-only and ends on refresh.
   privacyMode: PrivacyModeState | null
-  /** 每次进入隐私模式时递增，作为弹窗组件的 key，丢弃组件内部打开的弹窗和未保存内容 */
+  /** Increment the modal key on entry to discard nested dialogs and unsaved changes. */
   privacyModeEpoch: number
-  /** 设置弹窗的 key；导入导出中进入隐私模式时不变，保留进行中的传输状态 */
+  /** Preserve the settings modal key when entering Privacy Mode during import or export so the transfer can finish. */
   settingsModalEpoch: number
   togglePrivacyMode: () => void
 }
@@ -464,7 +464,7 @@ export async function deleteImageIfUnreferenced(imageId: string) {
   try {
     await deleteStoredImageIfUnreferenced(imageId)
   } catch {
-    // 清理是内存/存储优化，失败不影响替换结果。
+    // Cleanup reduces memory and storage use. The replacement is valid even if cleanup fails.
   }
 }
 
@@ -549,10 +549,10 @@ export const useStore = create<AppState>()(
 
         if (settings.agentApiConfigMode === 'off' && activeProfile.provider === 'openai' && activeProfile.apiMode !== 'responses') {
           state.setConfirmDialog({
-            title: '需要 Responses API 配置',
-            message: `当前配置「${activeProfile.name}」使用的是 Images API，仅支持生成图片，无 Agent 模式需要的对话能力。\n\n请在「设置 → API 配置」中将当前配置调整为 Responses API，或切换/新建一个支持 Responses API 的配置。`,
-            confirmText: '去设置',
-            cancelText: '取消',
+            title: 'A Responses API profile is required',
+            message: `The current profile “${activeProfile.name}” uses Images API, which supports generation without the chat features Agent needs.\n\nUnder “Settings → API Profiles”, change this profile to Responses API or select or create a Responses API profile.`,
+            confirmText: 'Open Settings',
+            cancelText: 'Cancel',
             action: () => {
               useStore.getState().setShowSettings(true, 'api')
             },
@@ -562,10 +562,10 @@ export const useStore = create<AppState>()(
 
         if (settings.agentApiConfigMode !== 'off') {
           state.setConfirmDialog({
-            title: 'Agent API 配置不完整',
-            message: `${agentValidationError.message}\n\n请在「设置 → Agent 配置」中选择或新建可用配置。`,
-            confirmText: '去设置',
-            cancelText: '取消',
+            title: 'Agent API profile is incomplete',
+            message: `${agentValidationError.message}\n\nChoose or create a usable profile in “Settings → Agent”.`,
+            confirmText: 'Open Settings',
+            cancelText: 'Cancel',
             action: () => {
               useStore.getState().setShowSettings(true, 'agent')
             },
@@ -574,10 +574,10 @@ export const useStore = create<AppState>()(
         }
 
         state.setConfirmDialog({
-          title: '配置不支持 Agent 模式',
-          message: `当前配置「${activeProfile.name}」所属的服务商暂不支持 Agent 模式。Agent 模式需要使用支持 Responses API 的 OpenAI 配置。\n\n请在「设置 → API 配置」中切换或新建一个支持 Responses API 的配置。`,
-          confirmText: '去设置',
-          cancelText: '取消',
+          title: 'This profile does not support Agent',
+          message: `The provider for “${activeProfile.name}” does not support Agent. Agent requires an OpenAI-compatible Responses API profile.\n\nSwitch to or create a Responses API profile in “Settings → API Profiles”.`,
+          confirmText: 'Open Settings',
+          cancelText: 'Cancel',
           action: () => {
             useStore.getState().setShowSettings(true, 'api')
           },
@@ -719,7 +719,7 @@ export const useStore = create<AppState>()(
             clearMissingMask: previous.id === s.maskDraft?.targetImageId,
           }))
         })
-        // 换了图片后旧标注对不上新图，随旧图一起清理
+        // Remove the old markup with its image because it no longer aligns with the replacement.
         for (const id of [removed?.id, removed?.markupImageId]) {
           if (id) void deleteImageIfUnreferenced(id)
         }
@@ -1086,15 +1086,15 @@ export const useStore = create<AppState>()(
             ...restorePrivacyInputState(state.privacyMode.inputSnapshot, state),
           })
           const stopped = state.privacyMode.stoppedBatchPrompts
-          if (stopped > 0) get().showToast(`进入隐私模式时停止了批量提交，${stopped} 条提示词未提交`, 'info')
+          if (stopped > 0) get().showToast(`Privacy mode stopped the batch. Prompts not submitted: ${stopped}`, 'info')
           return
         }
 
         const privacyMode = createPrivacyModeState(state, Date.now())
-        // 继续批量会用旧提示词创建新的可见任务；已开始的任务继续执行
+        // Resuming a batch would expose new tasks made from its previous prompts. Allow tasks already underway to finish.
         if (state.batchProgress) endBatch(activeBatchId)
         dismissAllTooltips()
-        // 导入导出进行中保留设置弹窗和其中的确认框，传输期间的限制与提示照旧，其余照常进入隐私模式
+        // While importing or exporting, keep Settings and its confirmation dialog open with current transfer restrictions and messages.
         const keepSettings = Boolean(useSettingsDataTransfer.getState().mode)
         const activeConversation = state.agentConversations.find((c) => c.id === state.activeAgentConversationId)
         set({
@@ -1119,7 +1119,7 @@ export const useStore = create<AppState>()(
           selectedTaskIds: [],
           selectedFavoriteCollectionIds: [],
           showPromptLibrary: false,
-          // 直接关闭，不经过各弹窗的关闭流程，不保存草稿也不弹出确认
+          // Dismiss dialogs directly to skip draft saves and confirmation prompts.
           ...(keepSettings ? {} : {
             showSettings: false,
             settingsTabRequest: null,
@@ -1141,7 +1141,7 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'gpt-image-playground',
-      // 与 zustand 默认存储（window.localStorage）一致；客户端改用预加载到内存的 SQLite kv
+      // Use Zustand's default window.localStorage on web and preloaded SQLite key-value storage on desktop.
       storage: createJSONStorage(() => isTauri ? tauriStorage : window.localStorage),
       version: 2,
       migrate: migratePersistedState,
@@ -1238,7 +1238,7 @@ function scheduleOpenAIWatchdog(taskId: string, timeoutSeconds: number, profile?
   const timer = setTimeout(() => {
     openAIWatchdogTimers.delete(taskId)
     const failed = failOpenAITaskIfStillRunning(taskId, createOpenAITimeoutError(timeoutSeconds, profile))
-    if (failed && !isTaskHiddenByPrivacyMode(task)) useStore.getState().showToast('OpenAI 任务请求超时', 'error')
+    if (failed && !isTaskHiddenByPrivacyMode(task)) useStore.getState().showToast('OpenAI request timed out', 'error')
   }, remainingMs)
   openAIWatchdogTimers.set(taskId, timer)
 }
@@ -1262,19 +1262,19 @@ export function taskMatchesSearchQuery(task: TaskRecord, query: string) {
   return prompt.includes(q) || paramStr.includes(q) || errorStr.includes(q)
 }
 
-export function showCodexCliPrompt(force = false, reason = '接口返回的提示词已被改写') {
+export function showCodexCliPrompt(force = false, reason = 'The API returned a revised prompt') {
   const state = useStore.getState()
   const settings = state.settings
   const promptKey = getCodexCliPromptKey(settings)
   if (!force && (settings.codexCli || state.dismissedCodexCliPrompts.includes(promptKey))) return
   const promptRewriteGuardMessage = settings.allowPromptRewrite
-    ? '当前已允许模型改写优化提示词，因此不会额外加入不改写要求。'
-    : '同时，提示词文本开头会加入简短的不改写要求，避免模型重写提示词，偏离原意。'
+    ? ' Prompt rewriting is enabled, so the app will leave the prompt as entered.'
+    : ' The app will add a short instruction asking the model to keep the prompt as written.'
 
   state.setConfirmDialog({
-    title: '检测到 Codex CLI API',
-    message: `${reason}，当前 API 来源很可能是 Codex CLI。\n\n是否开启 Codex CLI 兼容模式？开启后会禁用在此处无效的质量参数，并在 Images API 多图生成时使用并发请求，解决该 API 数量参数无效的问题。${promptRewriteGuardMessage}`,
-    confirmText: '开启',
+    title: 'Codex CLI API detected',
+    message: `${reason}. The API appears to use Codex CLI.\n\nEnable Codex CLI compatibility mode? It disables the unsupported quality setting and uses concurrent single-image requests when you request multiple images through Images API.${promptRewriteGuardMessage}`,
+    confirmText: 'On',
     action: () => {
       const state = useStore.getState()
       state.dismissCodexCliPrompt(promptKey)
@@ -1301,7 +1301,7 @@ export function getTaskApiProfile(settings: AppSettings, task: TaskRecord): ApiP
   const normalized = normalizeSettings(settings)
   if (!task.apiProfileId) return null
   const profile = normalized.profiles.find((item) => item.id === task.apiProfileId)
-  // 任务记录的模型仍在配置的模型列表中时，沿用任务提交时的模型
+  // Reuse the task's recorded model if it is still available in the profile.
   return profile ? resolveApiProfileModel(profile, task.apiModel, getCustomProviderDefinition(normalized, profile.provider)) : null
 }
 
@@ -1309,16 +1309,16 @@ function getAgentProfileValidationError(settings: AppSettings): { profile: ApiPr
   const normalized = normalizeSettings(settings)
   const textProfile = getAgentTextApiProfile(normalized)
   if (!textProfile || textProfile.provider !== 'openai' || textProfile.apiMode !== 'responses') {
-    return { profile: textProfile, message: 'Agent 模式需要使用支持 Responses API 的 OpenAI 兼容文本模型配置。' }
+    return { profile: textProfile, message: 'Agent requires an OpenAI-compatible text model profile that uses Responses API.' }
   }
   const textProfileError = validateApiProfile(textProfile)
-  if (textProfileError) return { profile: textProfile, message: `文本模型 API 配置不完整：${textProfileError}` }
+  if (textProfileError) return { profile: textProfile, message: `Text model API profile is incomplete: ${textProfileError}` }
 
   if (normalized.agentApiConfigMode === 'hybrid') {
     const imageProfile = getAgentImageApiProfile(normalized)
-    if (!imageProfile) return { profile: null, message: '图像模型 API 配置不存在，请在「设置 → Agent 配置」中选择可用的图像模型配置。' }
+    if (!imageProfile) return { profile: null, message: 'The image model profile is missing. Select an available profile under “Settings → Agent”.' }
     const imageProfileError = validateApiProfile(imageProfile)
-    if (imageProfileError) return { profile: imageProfile, message: `图像模型 API 配置不完整：${imageProfileError}` }
+    if (imageProfileError) return { profile: imageProfile, message: `Image model API profile is incomplete: ${imageProfileError}` }
   }
 
   return null
@@ -1331,7 +1331,7 @@ function getReusedTaskApiProfile(settings: AppSettings, profileId: string | null
 }
 
 function getTaskApiProfileName(task: TaskRecord) {
-  return task.apiProfileName || task.apiModel || '未知配置'
+  return task.apiProfileName || task.apiModel || 'Unknown profile'
 }
 
 function isNetworkRecoverableError(err: unknown) {
@@ -1364,34 +1364,34 @@ function getApiRequestNetworkErrorHint(
 
   const elapsedSeconds = Math.max(0, (Date.now() - createdAt) / 1000)
 
-  // 客户端的连接错误已由 Rust 侧给出具体原因，只有兜底的“无法连接到服务器”仍追加通用提示；
-  // 超时、域名解析等发生在建立连接时，与网关超时无关，只有连接被重置或未响应就关闭才可能是等待较久后被网关断开
-  if (err instanceof FetchConnectError && !err.message.startsWith('无法连接到服务器')) {
-    if (elapsedSeconds <= 15 || !/^(连接被服务器重置|服务器未返回响应就关闭了连接)/.test(err.message)) return null
+  // Desktop connection errors carry a specific reason from Rust. Add general advice only to the fallback connection error.
+  // DNS failures and connection timeouts occur before connecting. Only resets or a closed connection without a response may indicate a gateway wait limit.
+  if (err instanceof FetchConnectError && !/^(?:Could not connect to the server|无法连接到服务器)/.test(err.message)) {
+    if (elapsedSeconds <= 15 || !/^(?:The server reset the connection|The server closed the connection without responding|连接被服务器重置|服务器未返回响应就关闭了连接)/.test(err.message)) return null
   }
 
   if (elapsedSeconds <= 15) {
-    // 客户端忽略已保存的代理设置
+    // Desktop ignores the saved web proxy setting.
     if (usesApiProxy && !isTauri) {
-      return '提示：请求立即失败，请检查 API 代理服务是否正常运行。'
+      return 'Tip: The request failed immediately. Check that the API proxy is running.'
     }
     const unsupportedApiHint = profile?.provider === 'openai'
-      ? `\n· API 不支持 ${getApiModeApiName(profile.apiMode)}`
+      ? `\n· The API does not support ${getApiModeApiName(profile.apiMode)}`
       : ''
-    // 客户端不受跨域限制，不提示跨域原因
-    const corsHint = isTauri ? '' : '\n· 接口不支持浏览器跨域请求，可使用 Docker 部署版或本地运行版并配置 API 代理解决'
-    return `提示：请求立即失败，可能原因：\n· API 服务器不可达或地址有误，请检查 API URL 是否正确、服务是否正常运行${unsupportedApiHint}${corsHint}`
+    // Desktop HTTP is exempt from CORS, so skip CORS advice.
+    const corsHint = isTauri ? '' : '\n· The API may block browser requests through CORS. Use a Docker or local deployment with an API proxy.'
+    return `Tip: The request failed immediately. Possible causes:\n· The API server is unreachable or the address is incorrect. Check the URL and confirm the service is running.${unsupportedApiHint}${corsHint}`
   }
 
   if (elapsedSeconds >= 55 && elapsedSeconds <= 75) {
-    return `提示：请求等待约 60 秒后被断开，这通常是 Nginx 等反向代理的默认超时，而非接口本身报错。可调大代理的超时时间（如 proxy_read_timeout），或降低图片尺寸/质量后重试。${getTimeoutStreamingHint(profile)}`
+    return `Tip: The request closed after about 60 seconds. This is a common timeout for reverse proxies such as Nginx. Increase the proxy timeout, such as proxy_read_timeout, or retry with a smaller image or lower quality.${getTimeoutStreamingHint(profile)}`
   }
 
   if (elapsedSeconds >= 110 && elapsedSeconds <= 140) {
-    return `提示：请求等待约 120 秒后被断开，这通常是 Cloudflare 等 CDN/网关的超时限制，而非接口本身报错。如果使用 Cloudflare，可考虑升级套餐或使用不经过 CDN 的直连地址。${getTimeoutStreamingHint(profile)}`
+    return `Tip: The request closed after about 120 seconds. A CDN or gateway timeout may have interrupted it. If you use Cloudflare, consider a plan with a higher limit or an address that connects directly.${getTimeoutStreamingHint(profile)}`
   }
 
-  return `提示：请求等待较长时间后被断开，通常是反向代理或网关的超时限制，而非接口本身报错。可检查代理超时设置，或降低图片尺寸/质量后重试。${getTimeoutStreamingHint(profile)}`
+  return `Tip: The request closed after a long wait. Check the reverse proxy or gateway timeout, or retry with a smaller image or lower quality.${getTimeoutStreamingHint(profile)}`
 }
 
 function getRawErrorPayload(err: unknown): Pick<Partial<TaskRecord>, 'rawImageUrls' | 'rawResponsePayload'> {
@@ -1445,13 +1445,13 @@ function scheduleCustomRecovery(taskId: string, delayMs = CUSTOM_RECOVERY_POLL_M
 
 async function completeRecoveredFalTask(task: TaskRecord, result: Awaited<ReturnType<typeof getFalQueuedImageResult>>) {
   const latest = useStore.getState().tasks.find((item) => item.id === task.id)
-  if (!latest || latest.status === 'done' || latest.error === AGENT_STOPPED_MESSAGE) return
+  if (!latest || latest.status === 'done' || isGenerationStopped(latest.error)) return
   if (latest.status !== 'running' && !latest.falRecoverable) return
 
   const { outputIds, transparentOriginalImageIds } = await storeTaskOutputImages(task, result.images)
   const actualParamsList = result.actualParamsList
   const latestBeforeUpdate = useStore.getState().tasks.find((item) => item.id === task.id)
-  if (!latestBeforeUpdate || latestBeforeUpdate.status === 'done' || latestBeforeUpdate.error === AGENT_STOPPED_MESSAGE || (latestBeforeUpdate.status !== 'running' && !latestBeforeUpdate.falRecoverable)) {
+  if (!latestBeforeUpdate || latestBeforeUpdate.status === 'done' || isGenerationStopped(latestBeforeUpdate.error) || (latestBeforeUpdate.status !== 'running' && !latestBeforeUpdate.falRecoverable)) {
     await deleteUnreferencedImageIds([...outputIds, ...(transparentOriginalImageIds ?? [])])
     return
   }
@@ -1467,8 +1467,8 @@ async function completeRecoveredFalTask(task: TaskRecord, result: Awaited<Return
     falRecoverable: false,
   })
   if (!isTaskHiddenByPrivacyMode(task)) {
-    useStore.getState().showToast(`fal.ai 任务已恢复，共 ${outputIds.length} 张图片`, 'success')
-    if (!isAgentTask(task)) showTaskCompletionNotification('图像生成完成', `fal.ai 任务已恢复，共 ${outputIds.length} 张图片。`)
+    useStore.getState().showToast(`fal.ai task recovered. Images: ${outputIds.length}`, 'success')
+    if (!isAgentTask(task)) showTaskCompletionNotification('Image generation complete', `fal.ai task recovered. Images: ${outputIds.length}.`)
   }
   if (isAgentTask(task)) void continueRecoveredAgentRound(task.id)
 }
@@ -1508,14 +1508,14 @@ async function recoverFalTask(taskId: string) {
   }
 }
 
-/** 初始化：从 IndexedDB 加载任务，按需恢复输入图片，并清理孤立图片 */
+/** On startup, load tasks from IndexedDB, restore inputs on demand, and remove orphaned images. */
 export async function initStore() {
   const legacyAgentConversations = normalizeAgentConversations(useStore.getState().agentConversations)
   const [storedTasks, conversations, imageIds] = await Promise.all([
     getAllTasks(),
     getAllAgentConversations(),
     getAllImageIds({ includeThumbnails: true }).catch((err) => {
-      console.warn('读取图片清理列表失败', err)
+      console.warn('Could not read the image cleanup list', err)
       return [] as string[]
     }),
   ])
@@ -1668,14 +1668,14 @@ export async function initStore() {
     })
   }
 
-  // 启动时只枚举 ID；候选孤立图片逐张核对，删除期间产生的新引用仍可恢复。
+  // Enumerate IDs at startup. Recheck each candidate orphan so references added during cleanup remain recoverable.
   const referencedIds = getReferencedImageIds(useStore.getState())
   for (const imgId of imageIds) {
     if (referencedIds.has(imgId)) continue
     try {
       await deleteStoredImageIfUnreferenced(imgId)
     } catch (err) {
-      console.warn('清理孤立图片失败', imgId, err)
+      console.warn('Could not remove orphaned images', imgId, err)
     }
   }
   const currentIds = getReferencedImageIds(useStore.getState())
@@ -1684,23 +1684,23 @@ export async function initStore() {
     useStore.setState({ imageSourceUrls: Object.fromEntries(Object.entries(imageSourceUrls).filter(([id]) => currentIds.has(id))) })
   }
   void scheduleMissingThumbnailBackfill(imageIds.filter((id) => currentIds.has(id)))
-  // 网页版旧数据在首屏恢复后逐条转换，避免与输入图片读取争用资源。
+  // Migrate legacy web data one record at a time after initial render to avoid competing with input image reads.
   if (!isTauri) setTimeout(() => void migrateImagesToBlob(), 2_000)
 
-  // 客户端关闭确认用同样的判断跳过这些任务，它们重启后会继续查询结果
+  // Skip these same tasks in desktop close confirmation because polling resumes after restart.
   for (const task of tasks) {
     if (isFalRecoverableTask(task)) scheduleFalRecovery(task.id, 0)
     if (isCustomRecoverableTask(task)) scheduleCustomRecovery(task.id, 0)
   }
 }
 
-/** 命令行直接给出的提示词和参考图：提交时不读写输入区、遮罩和复用配置状态；多条提示词按批量提交 */
+/** CLI submissions take their own prompts and references and leave composer, mask, and profile reuse intact. Multiple prompts use batch mode. */
 export interface SubmitInput {
   prompts: string[]
   inputImages: InputImage[]
 }
 
-/** 提交新任务，返回已开始的任务 id；批量提交时等全部任务结束后才返回 */
+/** Return the IDs of tasks that started. Batch submission waits until its tasks finish. */
 export async function submitTask(options: { allowFullMask?: boolean; useCurrentApiProfileWhenReusedMissing?: boolean; input?: SubmitInput } = {}): Promise<string[]> {
   const state = useStore.getState()
   const { settings, params, showToast, setConfirmDialog } = state
@@ -1722,10 +1722,10 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
         useStore.getState().setReusedTaskApiProfile(null)
       } else {
         setConfirmDialog({
-          title: '找不到 API 配置',
-      message: `找不到复用任务所使用的 API 配置「${reusedTaskApiProfileName || '未知配置'}」，要使用当前的 API 配置「${activeProfile.name}」提交任务吗？`,
-      confirmText: '使用当前配置提交',
-      cancelText: '放弃提交',
+          title: 'API profile not found',
+      message: `The reused task’s API profile “${reusedTaskApiProfileName || 'Unknown profile'}” is missing. Submit with the current profile “${activeProfile.name}”?`,
+      confirmText: 'Submit with current profile',
+      cancelText: 'Cancel submission',
       action: () => {
         void submitTask({ ...options, useCurrentApiProfileWhenReusedMissing: true })
       },
@@ -1739,13 +1739,13 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
   }
 
   if (validateApiProfile(activeProfile)) {
-    showToast(`请先完善请求 API 配置：${validateApiProfile(activeProfile)}`, 'error')
+    showToast(`Complete the API profile first: ${validateApiProfile(activeProfile)}`, 'error')
     useStore.getState().setShowSettings(true)
     return []
   }
 
   if (!prompt.trim()) {
-    showToast('请输入提示词', 'error')
+    showToast('Enter a prompt', 'error')
     return []
   }
 
@@ -1758,7 +1758,7 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
   const normalizedParams = normalizeParamsForSettings(params, requestSettings, { hasInputImages: inputImages.length > 0 })
   const maskDisabledReason = maskDraft && getMaskDisabledReason(activeProfile, normalizedParams.output_format)
   if (maskDisabledReason) {
-    showToast(`${maskDisabledReason}，请移除遮罩或切换模型／格式`, 'error')
+    showToast(`${maskDisabledReason}. Remove the mask or switch models or formats`, 'error')
     return []
   }
 
@@ -1766,10 +1766,10 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
     ? input.prompts.length > 1 ? input.prompts : []
     : normalizedSettings.showBatchPrompt && normalizedSettings.batchPromptEnabled ? splitBatchPrompts(prompt) : []
   if (useStore.getState().batchProgress) {
-    showToast('批量任务进行中，请等待完成或停止后再提交', 'error')
+    showToast('Wait for the batch to finish or stop it before submitting', 'error')
     return []
   }
-  // 检查通过后立即占位，避免后续 await 期间重复提交启动第二批
+  // Reserve the batch immediately after validation so a second submission cannot start while awaiting other work.
   const batchId = batchPrompts.length ? beginBatch(batchPrompts.length) : 0
 
   let orderedInputImages = inputImages
@@ -1782,9 +1782,9 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
       const coverage = await validateMaskMatchesImage(maskDraft.maskDataUrl, orderedInputImages[0].dataUrl)
       if (coverage === 'full' && !options.allowFullMask) {
         setConfirmDialog({
-          title: '确认编辑整张图片？',
-          message: '当前遮罩覆盖了整张图片，提交后可能会重绘全部内容。是否继续？',
-          confirmText: '继续提交',
+          title: 'Edit the whole image?',
+          message: 'The mask covers the entire image. The model may redraw it completely. Continue?',
+          confirmText: 'Submit anyway',
           tone: 'warning',
           action: () => {
             void submitTask({ allowFullMask: true })
@@ -1806,14 +1806,14 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
     }
   }
 
-  // 持久化输入图片到 IndexedDB（此前只在内存缓存中）
+  // Persist input images to IndexedDB because they were only cached in memory.
   let taskInputImages = orderedInputImages
   try {
     taskInputImages = await persistTaskInputImages(orderedInputImages, true)
   } catch (err) {
-    console.error('保存参考图失败', err)
+    console.error('Could not save reference image', err)
     endBatch(batchId)
-    showToast(`保存参考图失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+    showToast(`Could not save reference image: ${err instanceof Error ? err.message : String(err)}`, 'error')
     return []
   }
 
@@ -1825,11 +1825,11 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
     useStore.getState().setParams(normalizedParamPatch)
   }
 
-  // 命令行提交与当前界面无关，不加入收藏夹
+  // CLI submissions are independent of the active collection and stay out of favorites.
   const saveToFavorite = !input && normalizedSettings.saveTasksToActiveFavoriteCollection
   const taskIds: string[] = []
   const startTask = async (taskPrompt: string) => {
-    // 按点击提交时所在的收藏夹页决定；创建时该收藏夹已被删除则加入默认收藏夹
+    // Use the collection selected at submission time. If it was deleted by task creation, use the default collection.
     const favoritePatch = saveToFavorite
       ? getNewTaskFavoritePatch({
         filterFavorite: state.filterFavorite,
@@ -1838,7 +1838,7 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
         defaultFavoriteCollectionId: useStore.getState().defaultFavoriteCollectionId,
       })
       : null
-    // SVG 和 GIF 无法本地抠图，只能使用接口原生透明背景
+    // Local background removal cannot process SVG or GIF. These formats need native transparency.
     const transparentMeta = taskParams.transparent_output && activeProfile.transparentBackgroundMethod === 'local' && !isVectorOrAnimatedFormat(taskParams.output_format)
       ? createTransparentOutputMeta(taskPrompt)
       : null
@@ -1871,16 +1871,16 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
     await putTask(task)
     if (batchId) batchTaskIds.add(task.id)
     taskIds.push(task.id)
-    // 异步调用 API
+    // Call the API asynchronously.
     executeTask(task.id)
     return task.id
   }
 
   if (batchPrompts.length) {
-    useStore.getState().showToast(`已开始批量提交 ${batchPrompts.length} 条提示词`, 'success')
+    useStore.getState().showToast(`Started batch submission. Prompts: ${batchPrompts.length}`, 'success')
   } else {
     await startTask(prompt.trim())
-    useStore.getState().showToast('任务已提交', 'success')
+    useStore.getState().showToast('Task submitted', 'success')
   }
 
   if (!input) {
@@ -1900,7 +1900,7 @@ export async function submitTask(options: { allowFullMask?: boolean; useCurrentA
   return taskIds
 }
 
-// 当前批量的标识，停止或结束时递增使旧批量失效；批量任务不单独弹出完成提示和失败详情
+// Increment the batch ID to invalidate old work when stopping or finishing. Report results for the batch as a whole.
 let activeBatchId = 0
 const batchTaskIds = new Set<string>()
 
@@ -1913,12 +1913,12 @@ function beginBatch(total: number) {
 function endBatch(batchId: number) {
   if (!batchId || batchId !== activeBatchId) return
   activeBatchId += 1
-  // 停止后仍在运行的任务恢复单独的完成提示和失败详情
+  // Tasks still running after a batch stops can show their own completion or failure again.
   batchTaskIds.clear()
   useStore.getState().setBatchProgress(null)
 }
 
-/** 等待任务结束（完成、失败或被删除）或批量被停止；断线待恢复的任务也视为结束，避免卡住队列 */
+/** Wait for each task to finish, fail, or disappear, or for the batch to stop. Treat recoverable disconnects as finished so the queue can continue. */
 export function waitForTaskSettled(taskId: string, isCancelled: () => boolean) {
   const isSettled = (tasks: TaskRecord[]) => isCancelled() || tasks.find((item) => item.id === taskId)?.status !== 'running'
   return new Promise<void>((resolve) => {
@@ -1949,7 +1949,7 @@ async function runBatchPrompts(batchId: number, prompts: string[], limit: number
       if (useStore.getState().tasks.find((item) => item.id === taskId)?.status === 'error') failed += 1
     } catch (err) {
       failed += 1
-      console.error('批量提交任务失败', err)
+      console.error('Could not submit the batch', err)
     }
     finished += 1
     if (!isStopped()) useStore.getState().setBatchProgress({ total, started, finished })
@@ -1957,17 +1957,17 @@ async function runBatchPrompts(batchId: number, prompts: string[], limit: number
   if (isStopped()) return
 
   endBatch(batchId)
-  const message = failed > 0 ? `批量生成完成：成功 ${total - failed} 条，失败 ${failed} 条` : `批量生成完成，共 ${total} 条`
+  const message = failed > 0 ? `Batch complete: ${total - failed} succeeded, ${failed} failed` : `Batch complete. Prompts: ${total}`
   useStore.getState().showToast(message, failed > 0 ? 'error' : 'success')
-  showTaskCompletionNotification('批量生成完成', `${message}。`)
+  showTaskCompletionNotification('Batch generation complete', `${message}.`)
 }
 
-/** 停止批量提交：立即结束批量状态，不再启动剩余提示词，已开始的任务继续执行 */
+/** End batch submission immediately and skip remaining prompts. Tasks already started continue. */
 export function stopBatchPrompts() {
   const progress = useStore.getState().batchProgress
   if (!progress) return
   endBatch(activeBatchId)
-  useStore.getState().showToast(`已停止批量提交，共提交 ${progress.started} / ${progress.total} 条，已开始的任务会继续完成`, 'info')
+  useStore.getState().showToast(`Batch submission stopped after ${progress.started} of ${progress.total} prompts. Started tasks will continue`, 'info')
 }
 
 function getActiveAgentConversation(): AgentConversation {
@@ -1998,7 +1998,7 @@ function getDeletedActiveAgentTasks(conversationId: string, roundId: string, con
 }
 
 function createAgentAbortError() {
-  return new DOMException('Agent 请求已停止', 'AbortError')
+  return new DOMException('Agent request stopped', 'AbortError')
 }
 
 function createAgentRecoveryPauseError() {
@@ -2013,9 +2013,9 @@ function isAgentRecoveryPauseError(err: unknown) {
 
 function appendAgentStoppedMessage(content: string) {
   const trimmed = content.trimEnd()
-  if (!trimmed) return AGENT_STOPPED_MESSAGE
-  if (trimmed.endsWith(AGENT_STOPPED_MESSAGE)) return trimmed
-  return `${trimmed}\n\n${AGENT_STOPPED_MESSAGE}`
+  if (!trimmed) return GENERATION_STOPPED_MESSAGE
+  if (trimmed.endsWith(GENERATION_STOPPED_MESSAGE) || trimmed.endsWith('已停止生成。')) return trimmed
+  return `${trimmed}\n\n${GENERATION_STOPPED_MESSAGE}`
 }
 
 function markAgentRoundTasksStopped(conversationId: string, roundId: string, now = Date.now()) {
@@ -2029,7 +2029,7 @@ function markAgentRoundTasksStopped(conversationId: string, roundId: string, now
     clearFalRecoveryTimer(task.id)
     stopTaskRequest(task.id)
     updateTaskInStore(task.id, {
-      ...createTaskErrorPatch(task, AGENT_STOPPED_MESSAGE, now),
+      ...createTaskErrorPatch(task, GENERATION_STOPPED_MESSAGE, now),
       falRecoverable: false,
       customRecoverable: false,
       elapsed: Math.max(0, now - (task.startedAt ?? task.createdAt)),
@@ -2086,7 +2086,7 @@ function markAgentRoundStopped(conversationId: string, roundId: string) {
               ...item,
               ...(assistantMessageId ? { assistantMessageId } : {}),
               status: 'error',
-              error: AGENT_STOPPED_MESSAGE,
+              error: GENERATION_STOPPED_MESSAGE,
               finishedAt: now,
             }
           : item,
@@ -2102,7 +2102,7 @@ function markAgentRoundStopped(conversationId: string, roundId: string) {
             {
               id: assistantMessageId,
               role: 'assistant',
-              content: AGENT_STOPPED_MESSAGE,
+              content: GENERATION_STOPPED_MESSAGE,
               roundId,
               createdAt: now,
             },
@@ -2175,13 +2175,13 @@ export function stopAgentResponse(conversationId = useStore.getState().activeAge
   if (controller) {
     controller.abort()
     if (markAgentRoundStopped(conversationId, runningRound.id)) {
-      useStore.getState().showToast('已停止生成', 'info')
+      useStore.getState().showToast('Generation stopped', 'info')
     }
     return
   }
 
   markAgentRoundStopped(conversationId, runningRound.id)
-  useStore.getState().showToast('已停止生成', 'info')
+  useStore.getState().showToast('Generation stopped', 'info')
 }
 
 async function storeTaskOutputImages(task: TaskRecord, images: string[]) {
@@ -2203,7 +2203,7 @@ async function storeTaskOutputImages(task: TaskRecord, images: string[]) {
             : await removeKeyedBackgroundFromDataUrl(dataUrl)
           transparentOriginalImageIds.push(original.id)
         } catch (err) {
-          console.warn('透明背景后处理失败，已回退为原始输出', err)
+          console.warn('Transparency processing failed. Showing the original output', err)
           outputIds.push(original.id)
           transparentOriginalImageIds.push('')
           continue
@@ -2336,8 +2336,8 @@ async function persistTaskDeletionCleanup(deletedTaskIds: string[], cleanup: Ret
   try {
     await commitTaskDeletion(deletedTaskIds, tasks, conversations)
   } catch (err) {
-    console.warn('原子清理任务关联数据失败，改用逐项持久化', err)
-    // 等待事务期间状态可能已更新或删除，回退只保存仍存在的最新记录。
+    console.warn('Could not remove task data in one transaction. Saving individual changes', err)
+    // State may change or be deleted while awaiting the transaction. On rollback, save only the latest record if it still exists.
     const state = useStore.getState()
     const taskIds = new Set(tasks.map((task) => task.id))
     const conversationIds = new Set(conversations.map((conversation) => conversation.id))
@@ -2378,7 +2378,7 @@ async function continueRecoveredAgentRound(taskId: string) {
     const latestState = useStore.getState()
     const conversation = latestState.agentConversations.find((item) => item.id === task.agentConversationId)
     const round = conversation?.rounds.find((item) => item.id === task.agentRoundId)
-    if (!conversation || !round || round.status === 'done' || round.error === AGENT_STOPPED_MESSAGE) return
+    if (!conversation || !round || round.status === 'done' || isGenerationStopped(round.error)) return
 
     const failRound = (error: string) => {
       updateAgentConversation(conversation.id, (current) => ({
@@ -2390,7 +2390,7 @@ async function continueRecoveredAgentRound(taskId: string) {
             : currentRound,
         ),
       }))
-      if (!isConversationHiddenByPrivacyMode(conversation.id)) showTaskCompletionNotification('Agent 回复失败', '请回到应用查看详情。', 'task-failure')
+      if (!isConversationHiddenByPrivacyMode(conversation.id)) showTaskCompletionNotification('Agent reply failed', 'Open the app for details.', 'task-failure')
     }
 
     const recovered = createReadyAgentRecoveredToolState(round, latestState.tasks)
@@ -2410,13 +2410,13 @@ async function continueRecoveredAgentRound(taskId: string) {
     const normalizedSettings = normalizeSettings(updatedState.settings)
     const agentValidationError = getAgentProfileValidationError(normalizedSettings)
     if (agentValidationError) {
-      failRound(`无法继续恢复任务：${agentValidationError.message}`)
+      failRound(`Could not resume the task: ${agentValidationError.message}`)
       return
     }
     const activeProfile = getAgentTextApiProfile(normalizedSettings)
     const imageProfile = getAgentImageApiProfile(normalizedSettings)
     if (!activeProfile || !imageProfile) {
-      failRound('Agent API 配置不存在，无法继续恢复任务。')
+      failRound('The task cannot resume because its Agent API profile is missing.')
       return
     }
     const roundTasks = updatedState.tasks.filter((item) => item.agentRoundId === round.id)
@@ -2459,14 +2459,14 @@ export async function submitAgentMessage() {
   const state = useStore.getState()
   const { settings, prompt, inputImages, maskDraft, params, showToast } = state
   if (state.batchProgress) {
-    showToast('画廊批量任务进行中，请等待完成或回到画廊停止后再提交', 'error')
+    showToast('Wait for the Gallery batch to finish or stop it in Gallery before submitting', 'error')
     return
   }
   const normalizedSettings = normalizeSettings(settings)
 
   const agentValidationError = getAgentProfileValidationError(normalizedSettings)
   if (agentValidationError) {
-    showToast(`请先完善 Agent API 配置：${agentValidationError.message}`, 'error')
+    showToast(`Complete the Agent API profile first: ${agentValidationError.message}`, 'error')
     state.setShowSettings(true, normalizedSettings.agentApiConfigMode === 'off' ? 'api' : 'agent')
     return
   }
@@ -2475,7 +2475,7 @@ export async function submitAgentMessage() {
   const imageProfile = getAgentImageApiProfile(normalizedSettings)!
   const maskDisabledReason = maskDraft && getMaskDisabledReason(imageProfile)
   if (maskDisabledReason) {
-    showToast(`${maskDisabledReason}，请移除遮罩或切换模型`, 'error')
+    showToast(`${maskDisabledReason}. Remove the mask or switch models`, 'error')
     return
   }
   const inputLimitError = getInputImageLimitError(imageProfile, inputImages.length)
@@ -2486,13 +2486,13 @@ export async function submitAgentMessage() {
 
   const trimmedPrompt = prompt.trim()
   if (!trimmedPrompt) {
-    showToast('请输入消息', 'error')
+    showToast('Enter a message', 'error')
     return
   }
 
   const conversation = getActiveAgentConversation()
   if (conversation.rounds.some((round) => round.status === 'running')) {
-    showToast('请等待生成完成，或先停止生成', 'info')
+    showToast('Wait for generation to finish or stop it before continuing', 'info')
     return
   }
 
@@ -2516,7 +2516,7 @@ export async function submitAgentMessage() {
     }
   }
 
-  // Agent 通过 Responses 发送图片，不支持 markup，标注直接合成进图片
+  // Agent sends images through Responses, which does not support markup. Flatten annotations into the image.
   try {
     orderedInputImages = await persistTaskInputImages(orderedInputImages, false)
     if (maskTargetImageId) maskTargetImageId = orderedInputImages[0].id
@@ -2537,7 +2537,7 @@ export async function submitAgentMessage() {
     : conversation.messages.find((message) => message.roundId === editingRound?.id && message.role === 'assistant') ?? null
   const editingRoundHasAssistantMessage = Boolean(editingRoundAssistantMessage)
   const editingRoundHasErrorAssistantMessage = Boolean(
-    editingRound?.status === 'error' && editingRoundAssistantMessage?.content.startsWith('请求失败：'),
+    editingRound?.status === 'error' && /^(?:Request failed:\s*|请求失败：)/.test(editingRoundAssistantMessage?.content ?? ''),
   )
   const editingRoundHasChildren = editingRound
     ? conversation.rounds.some((round) => (round.parentRoundId ?? null) === editingRound.id)
@@ -2630,7 +2630,7 @@ export async function regenerateAgentAssistantMessage(conversationId: string, ro
 
   const agentValidationError = getAgentProfileValidationError(normalizedSettings)
   if (agentValidationError) {
-    showToast(`请先完善 Agent API 配置：${agentValidationError.message}`, 'error')
+    showToast(`Complete the Agent API profile first: ${agentValidationError.message}`, 'error')
     state.setShowSettings(true, normalizedSettings.agentApiConfigMode === 'off' ? 'api' : 'agent')
     return
   }
@@ -2644,18 +2644,18 @@ export async function regenerateAgentAssistantMessage(conversationId: string, ro
     ? conversation?.messages.find((message) => message.id === sourceRound.userMessageId) ?? null
     : null
   if (!conversation || !sourceRound || !sourceUserMessage) {
-    showToast('找不到要重新生成的 Agent 消息', 'error')
+    showToast('Could not find the Agent message to regenerate', 'error')
     return
   }
 
   if (conversation.rounds.some((round) => round.status === 'running')) {
-    showToast('请等待生成完成，或先停止生成', 'info')
+    showToast('Wait for generation to finish or stop it before continuing', 'info')
     return
   }
 
   const maskDisabledReason = sourceRound.maskImageId && getMaskDisabledReason(imageProfile)
   if (maskDisabledReason) {
-    showToast(`${maskDisabledReason}，请移除遮罩或切换模型`, 'error')
+    showToast(`${maskDisabledReason}. Remove the mask or switch models`, 'error')
     return
   }
 
@@ -2765,7 +2765,7 @@ async function executeAgentRound(
     const userMessage = round ? conversation.messages.find((message) => message.id === round.userMessageId) : null
     if (!round || !userMessage) return
     const maskDataUrl = round.maskImageId ? await ensureImageCached(round.maskImageId) : undefined
-    if (round.maskImageId && !maskDataUrl) throw new Error('遮罩图片已不存在')
+    if (round.maskImageId && !maskDataUrl) throw new Error('The masked image is missing')
 
     const apiInput = await buildAgentApiInput({
       conversation,
@@ -2925,7 +2925,7 @@ async function executeAgentRound(
       if (latestTask.apiProvider === 'fal' && latestTask.falRequestId && latestTask.falEndpoint) {
         useStore.getState().setTaskStreamPreview(taskId)
         updateTaskInStore(taskId, {
-          ...createTaskErrorPatch(latestTask, '与 fal.ai 的连接已断开，之后会继续查询任务结果。', Date.now()),
+          ...createTaskErrorPatch(latestTask, 'The connection to fal.ai was lost. The app will keep checking for results.', Date.now()),
           falRecoverable: true,
         })
         scheduleFalRecovery(taskId)
@@ -2935,7 +2935,7 @@ async function executeAgentRound(
       if (latestTask.customTaskId) {
         useStore.getState().setTaskStreamPreview(taskId)
         updateTaskInStore(taskId, {
-          ...createTaskErrorPatch(latestTask, '与自定义异步任务的连接已断开，之后会继续查询任务结果。', Date.now()),
+          ...createTaskErrorPatch(latestTask, 'The connection to the custom async task was lost. The app will keep checking for results.', Date.now()),
           customRecoverable: true,
         })
         scheduleCustomRecovery(taskId)
@@ -3103,7 +3103,7 @@ async function executeAgentRound(
           revisedPrompt: result.revisedPrompts?.[0] ?? opts.prompt,
           searchGrounding: result.searchGrounding,
         } satisfies AgentApiResultImage : null,
-        error: result.failedRequests?.[0]?.error ?? (dataUrl ? null : '接口未返回图片数据'),
+        error: result.failedRequests?.[0]?.error ?? (dataUrl ? null : 'The API did not return image data'),
         rawResponsePayload: JSON.stringify({
           imageCount: result.images.length,
           actualParams: result.actualParams,
@@ -3598,7 +3598,7 @@ async function executeAgentRound(
     markAgentRoundTasksFailed(
       conversationId,
       roundId,
-      requestSettings.agentApiConfigMode === 'hybrid' ? '自定义图像生成工具未返回图片' : '内置 image_generation 工具未返回图片',
+      requestSettings.agentApiConfigMode === 'hybrid' ? 'The custom image generation tool did not return an image' : 'The built-in image_generation tool did not return an image',
       undefined,
       (task) => Boolean(task.agentToolCallId && !task.agentBatchCallId),
     )
@@ -3613,12 +3613,12 @@ async function executeAgentRound(
     const responseOutput = latestRound
       ? scrubResponseOutputForDeletedAgentTasks(latestRound, accumulatedOutputItems, deletedTasks, [...latestTasks, ...deletedTasks])
       : accumulatedOutputItems
-    const limitNotice = reachedToolLimit ? `已达到最大工具调用次数（${maxToolCalls}），已停止自动续跑。` : ''
+    const limitNotice = reachedToolLimit ? `Agent reached the tool-call limit (${maxToolCalls}) and stopped.` : ''
     const joinedText = textSegments.join('\n\n').trim()
     const finalContent = [joinedText, limitNotice]
       .filter(Boolean)
       .join(joinedText ? '\n\n' : '')
-      || (taskIds.length > 0 || outputIds.length > 0 ? '图像已生成。' : '')
+      || (taskIds.length > 0 || outputIds.length > 0 ? 'Image generated.' : '')
 
     const assistantMessage: AgentMessage = {
       id: assistantMessageId,
@@ -3652,16 +3652,16 @@ async function executeAgentRound(
     }))
 
     if (!isConversationHiddenByPrivacyMode(conversationId)) {
-      useStore.getState().showToast(outputIds.length > 0 ? 'Agent 已生成图片' : 'Agent 已回复', 'success')
+      useStore.getState().showToast(outputIds.length > 0 ? 'Agent generated images' : 'Agent replied', 'success')
       showTaskCompletionNotification(
-        outputIds.length > 0 ? 'Agent 已生成图片' : 'Agent 已回复',
-        outputIds.length > 0 ? `Agent 回复已结束，共生成 ${outputIds.length} 张图片。` : 'Agent 回复已结束。',
+        outputIds.length > 0 ? 'Agent generated images' : 'Agent replied',
+        outputIds.length > 0 ? `Agent replied. Images generated: ${outputIds.length}.` : 'Agent replied.',
       )
     }
   } catch (err) {
     if (controller.signal.aborted) {
       if (markAgentRoundStopped(conversationId, roundId)) {
-        useStore.getState().showToast('已停止生成', 'info')
+        useStore.getState().showToast('Generation stopped', 'info')
       }
       return
     }
@@ -3682,11 +3682,11 @@ async function executeAgentRound(
       const existingAssistantMessage = failedRound?.assistantMessageId
         ? current.messages.find((item) => item.id === failedRound.assistantMessageId)
         : current.messages.find((item) => item.roundId === roundId && item.role === 'assistant')
-      const errorContent = `请求失败：${message}`
+      const errorContent = `Request failed: ${message}`
 
       return {
         ...current,
-        title: current.rounds.length === 1 && current.rounds[0].id === roundId ? '新对话' : current.title,
+        title: current.rounds.length === 1 && current.rounds[0].id === roundId ? 'New conversation' : current.title,
         updatedAt: Date.now(),
         rounds: current.rounds.map((round) =>
           round.id === roundId
@@ -3714,8 +3714,8 @@ async function executeAgentRound(
       }
     })
     if (!isConversationHiddenByPrivacyMode(conversationId)) {
-      useStore.getState().showToast(`Agent 请求失败：${message}`, 'error')
-      showTaskCompletionNotification('Agent 回复失败', '请回到应用查看详情。', 'task-failure')
+      useStore.getState().showToast(`Agent request failed: ${message}`, 'error')
+      showTaskCompletionNotification('Agent reply failed', 'Open the app for details.', 'task-failure')
     }
   } finally {
     if (agentRoundControllers.get(controllerKey) === controller) {
@@ -3728,7 +3728,7 @@ async function executeAgentRound(
         await persistTaskDeletionCleanup([], cleanup)
       }
     } catch (err) {
-      console.warn('清理已删除 Agent 任务的响应失败', err)
+      console.warn('Could not clear response data for the deleted Agent task', err)
     } finally {
       for (const task of deletedTasks) {
         if (deletedActiveAgentTasks.get(task.id)?.controller === controller) deletedActiveAgentTasks.delete(task.id)
@@ -3745,7 +3745,7 @@ async function executeTask(taskId: string) {
   taskExecutions.set(taskId, execution)
   const taskProfile = getTaskApiProfile(settings, task)
   if (!taskProfile && task.apiProfileId) {
-    const error = '找不到此任务所使用的 API 配置。'
+    const error = 'This task’s API profile is missing.'
     updateTaskInStore(taskId, {
       ...createTaskErrorPatch(task, error, Date.now()),
       falRecoverable: false,
@@ -3776,20 +3776,20 @@ async function executeTask(taskId: string) {
   }
 
   try {
-    // 获取输入图片 data URLs
+    // Load input image data URLs.
     const inputDataUrls: string[] = []
     for (const imgId of task.inputImageIds) {
       const dataUrl = await ensureImageCached(imgId)
-      if (!dataUrl) throw new Error('输入图片已不存在')
+      if (!dataUrl) throw new Error('The input image is missing')
       inputDataUrls.push(dataUrl)
     }
     let maskDataUrl: string | undefined
     if (task.maskImageId) {
       maskDataUrl = await ensureImageCached(task.maskImageId)
-      if (!maskDataUrl) throw new Error('遮罩图片已不存在')
+      if (!maskDataUrl) throw new Error('The masked image is missing')
     }
     const markupDataUrl = task.markupImageId ? await ensureImageCached(task.markupImageId) : undefined
-    if (task.markupImageId && !markupDataUrl) throw new Error('标注图片已不存在')
+    if (task.markupImageId && !markupDataUrl) throw new Error('The annotation image is missing')
 
     const requestPrompt = task.transparentOutput && task.transparentPrompt
       ? task.transparentPrompt
@@ -3841,7 +3841,7 @@ async function executeTask(taskId: string) {
       return
     }
 
-    // 存储输出图片
+    // Save output images.
     const { outputIds, transparentOriginalImageIds } = await storeTaskOutputImages(task, result.images)
     const isAsyncCustomTask = taskProvider !== 'fal' && taskProvider !== 'openai' && Boolean(customTaskInfo)
     const actualParamsList = isAsyncCustomTask ? undefined : result.actualParamsList
@@ -3860,11 +3860,11 @@ async function executeTask(taskId: string) {
       if (promptWasRevised) {
         showCodexCliPrompt()
       } else if (!hasRevisedPromptValue) {
-        showCodexCliPrompt(false, '接口没有返回官方 API 会返回的部分信息')
+        showCodexCliPrompt(false, 'The API omitted some details normally returned by the official API')
       }
     }
 
-    // 更新任务
+    // Update the task.
     const latestBeforeUpdate = useStore.getState().tasks.find((t) => t.id === taskId)
     if (taskExecutions.get(taskId) !== execution || !latestBeforeUpdate || latestBeforeUpdate.status !== 'running') {
       if (taskExecutions.get(taskId) === execution) useStore.getState().setTaskStreamPreview(taskId)
@@ -3892,12 +3892,12 @@ async function executeTask(taskId: string) {
 
     const failedCount = result.failedRequests?.length ?? 0
     const completionMessage = failedCount > 0
-      ? `生成完成：成功 ${outputIds.length} 张，失败 ${failedCount} 张`
-      : `生成完成，共 ${outputIds.length} 张图片`
-    // 批量任务只在整批结束时统一提示
+      ? `Generation complete: ${outputIds.length} succeeded, ${failedCount} failed`
+      : `Generation complete. Images: ${outputIds.length}`
+    // Notify only after the entire batch finishes.
     if (!batchTaskIds.has(taskId) && !isTaskHiddenByPrivacyMode(task)) {
       useStore.getState().showToast(completionMessage, failedCount > 0 ? 'error' : 'success')
-      if (!isAgentTask(task)) showTaskCompletionNotification('图像生成完成', `${completionMessage}。`)
+      if (!isAgentTask(task)) showTaskCompletionNotification('Image generation complete', `${completionMessage}.`)
     }
     const currentMask = useStore.getState().maskDraft
     if (
@@ -3920,7 +3920,7 @@ async function executeTask(taskId: string) {
     const latestCustomTaskInfo = customTaskInfo ?? (latestTask.customTaskId ? { taskId: latestTask.customTaskId } : null)
     if (latestTask.apiProvider === 'fal' && latestFalRequestInfo && isNetworkRecoverableError(err)) {
       updateTaskInStore(taskId, {
-        ...createTaskErrorPatch(task, '与 fal.ai 的连接已断开，之后会继续查询任务结果。', Date.now()),
+        ...createTaskErrorPatch(task, 'The connection to fal.ai was lost. The app will keep checking for results.', Date.now()),
         falRequestId: latestFalRequestInfo.requestId,
         falEndpoint: latestFalRequestInfo.endpoint,
         falRecoverable: true,
@@ -3928,7 +3928,7 @@ async function executeTask(taskId: string) {
       scheduleFalRecovery(taskId)
     } else if (latestCustomTaskInfo && isNetworkRecoverableError(err)) {
       updateTaskInStore(taskId, {
-        ...createTaskErrorPatch(task, '与自定义异步任务的连接已断开，之后会继续查询任务结果。', Date.now()),
+        ...createTaskErrorPatch(task, 'The connection to the custom async task was lost. The app will keep checking for results.', Date.now()),
         customTaskId: latestCustomTaskInfo.taskId,
         customRecoverable: true,
       })
@@ -3955,14 +3955,14 @@ async function executeTask(taskId: string) {
         falRecoverable: false,
         customRecoverable: false,
       })
-      // 批量任务不自动打开失败详情，避免连续弹窗打断
+      // Avoid automatically opening individual batch failure dialogs so users aren't interrupted by successive popups.
       if (!batchTaskIds.has(taskId) && !isTaskHiddenByPrivacyMode(task)) useStore.getState().setDetailTaskId(taskId)
       showTaskFailureNotification(task)
     }
   } finally {
     if (taskRequestControllers.get(taskId) === requestController) taskRequestControllers.delete(taskId)
     if (taskExecutions.get(taskId) === execution) taskExecutions.delete(taskId)
-    // 释放输入图片的内存缓存（已持久化到 IndexedDB，后续按需从 DB 加载）
+    // Release the in-memory input image cache because persisted images can be loaded from IndexedDB on demand.
     if (!taskExecutions.has(taskId)) {
       for (const imgId of task.inputImageIds) deleteCachedImage(imgId)
     }
@@ -3983,7 +3983,7 @@ export function createFavoriteCollection(name: string) {
   const normalizedName = normalizeFavoriteCollectionName(name)
   if (!normalizedName) return null
   if (Array.from(normalizedName).length > 60) {
-    useStore.getState().showToast('收藏夹名称最多 60 个字符', 'error')
+    useStore.getState().showToast('Collection names can contain up to 60 characters', 'error')
     return null
   }
   const state = useStore.getState()
@@ -3992,7 +3992,7 @@ export function createFavoriteCollection(name: string) {
   const now = Date.now()
   const collection: FavoriteCollection = { id: genId(), name: normalizedName, createdAt: now, updatedAt: now }
   state.setFavoriteCollections([...state.favoriteCollections, collection])
-  state.showToast(`已创建收藏夹「${normalizedName}」`, 'success')
+  state.showToast(`Created collection “${normalizedName}”`, 'success')
   return collection
 }
 
@@ -4000,14 +4000,14 @@ export function renameFavoriteCollection(collectionId: string, name: string) {
   const normalizedName = normalizeFavoriteCollectionName(name)
   if (!normalizedName || collectionId === ALL_FAVORITES_COLLECTION_ID) return
   if (Array.from(normalizedName).length > 60) {
-    useStore.getState().showToast('收藏夹名称最多 60 个字符', 'error')
+    useStore.getState().showToast('Collection names can contain up to 60 characters', 'error')
     return
   }
   const { favoriteCollections, setFavoriteCollections, showToast } = useStore.getState()
   setFavoriteCollections(favoriteCollections.map((collection) =>
     collection.id === collectionId ? { ...collection, name: normalizedName, updatedAt: Date.now() } : collection,
   ))
-  showToast('收藏夹名称已更新', 'success')
+  showToast('Collection name updated', 'success')
 }
 
 export async function updateTasksFavoriteCollections(taskIds: string[], collectionIds: string[]) {
@@ -4030,7 +4030,7 @@ export async function updateTasksFavoriteCollections(taskIds: string[], collecti
   setTasks(updated)
   await Promise.all(updated.filter((task) => changedTaskIds.has(task.id)).map((task) => putTask(task)))
   clearSelection()
-  showToast(ids.length ? '收藏夹已更新' : '已取消收藏', 'success')
+  showToast(ids.length ? 'Collections updated' : 'Removed from collections', 'success')
 }
 
 export async function deleteFavoriteCollection(collectionId: string, deleteTasks = false) {
@@ -4065,10 +4065,10 @@ export async function deleteFavoriteCollection(collectionId: string, deleteTasks
     await Promise.all(updated.filter((task) => patches.has(task.id)).map((task) => putTask(task)))
   }
   if (result.taskIdsToDelete.length) await removeMultipleTasks(result.taskIdsToDelete)
-  useStore.getState().showToast(`已删除收藏夹「${collection.name}」`, 'success')
+  useStore.getState().showToast(`Deleted collection “${collection.name}”`, 'success')
 }
 
-/** 按重试方式新建任务或覆盖原任务；Agent 对话中的任务始终新建 */
+/** Retry by creating a new task or replacing the existing task, depending on the selected option. Agent always creates a new task. */
 export async function retryTask(task: TaskRecord) {
   const state = useStore.getState()
   const { settings, tasks } = state
@@ -4083,7 +4083,7 @@ export async function retryTask(task: TaskRecord) {
   const normalizedParams = normalizeParamsForSettings(source.params, settings, { hasInputImages: source.inputImageIds.length > 0 })
   const maskDisabledReason = source.maskImageId && getMaskDisabledReason(activeProfile, normalizedParams.output_format)
   if (maskDisabledReason) {
-    state.showToast(`${maskDisabledReason}，请移除遮罩或切换模型／格式`, 'error')
+    state.showToast(`${maskDisabledReason}. Remove the mask or switch models or formats`, 'error')
     return
   }
   const taskParams = normalizedParams.transparent_output
@@ -4144,7 +4144,7 @@ export async function retryTask(task: TaskRecord) {
 
   if (overwrite) {
     taskExecutions.delete(taskId)
-    // 覆盖后不再属于原批量，完成时应正常提示
+    // A replaced task leaves its old batch and reports completion individually.
     batchTaskIds.delete(taskId)
     clearOpenAIWatchdogTimer(taskId)
     clearFalRecoveryTimer(taskId)
@@ -4166,7 +4166,7 @@ export async function retryTask(task: TaskRecord) {
   executeTask(taskId)
 }
 
-/** 复用配置 */
+/** Reuse the profile. */
 export async function reuseConfig(task: TaskRecord) {
   const { settings, setPrompt, setParams, setInputImages, setMaskDraft, clearMaskDraft, showToast, setConfirmDialog, setReusedTaskApiProfile } = useStore.getState()
   const normalizedSettings = normalizeSettings(settings)
@@ -4176,7 +4176,7 @@ export async function reuseConfig(task: TaskRecord) {
   const shouldTemporarilyReuseProfile = Boolean(matchedProfile && matchedProfile.id !== currentProfile.id)
   const missingReusedProfile = normalizedSettings.reuseTaskApiProfileTemporarily && !matchedProfile
   const taskProfileName = matchedProfile?.name ?? getTaskApiProfileName(task)
-  // 复用当前配置时，任务所用模型仍在模型列表中则同步切换首页选中的模型；临时复用其他配置时模型只随复用状态生效
+  // Under the current profile, select the task's model if available. A model from a temporarily reused profile stays in the temporary state.
   const currentProfileRecord = normalizedSettings.profiles.find((item) => item.id === currentProfile.id)
   if (!shouldTemporarilyReuseProfile && task.apiModel && currentProfileRecord && currentProfileRecord.selectedModel !== task.apiModel && splitModelList(currentProfileRecord.model).includes(task.apiModel)) {
     useStore.getState().setSettings({
@@ -4195,17 +4195,17 @@ export async function reuseConfig(task: TaskRecord) {
   )
   clearMaskDraft()
 
-  // 恢复输入图片
+  // Restore input images.
   const imgs: InputImage[] = []
   for (const [idx, imgId] of task.inputImageIds.entries()) {
     const dataUrl = await ensureImageCached(imgId)
     if (!dataUrl) continue
-    // 标注层始终属于第一张参考图
+    // The markup layer always belongs to the first reference image.
     const markupImageId = idx === 0 && task.markupImageId && await ensureImageCached(task.markupImageId) ? task.markupImageId : undefined
     imgs.push(markupImageId ? { id: imgId, dataUrl, markupImageId } : { id: imgId, dataUrl })
   }
   setInputImages(imgs)
-  // 部分参考图可能已被删除，按图片 id 重新对齐提示词中的图片序号，避免评论和提及错位到其他图片
+  // Realign image numbers by ID after missing references are removed so mentions and comments still point to the correct images.
   setPrompt(remapImageMentionsForOrder(task.prompt, task.inputImageIds.map((id) => ({ id, dataUrl: '' })), useStore.getState().inputImages))
   const maskTargetImageId = task.maskTargetImageId ?? (task.maskImageId ? task.inputImageIds[0] : null)
   if (maskTargetImageId && task.maskImageId && imgs.some((img) => img.id === maskTargetImageId)) {
@@ -4224,10 +4224,10 @@ export async function reuseConfig(task: TaskRecord) {
   }
   if (missingReusedProfile) {
     setConfirmDialog({
-      title: '找不到 API 配置',
-      message: `找不到复用任务所使用的 API 配置「${taskProfileName}」，要使用当前的 API 配置「${currentProfile.name}」提交任务吗？`,
-      confirmText: '使用当前配置提交',
-      cancelText: '放弃提交',
+      title: 'API profile not found',
+      message: `The reused task’s API profile “${taskProfileName}” is missing. Submit with the current profile “${currentProfile.name}”?`,
+      confirmText: 'Submit with current profile',
+      cancelText: 'Cancel submission',
       action: () => {
         void submitTask({ useCurrentApiProfileWhenReusedMissing: true })
       },
@@ -4237,13 +4237,13 @@ export async function reuseConfig(task: TaskRecord) {
 
   showToast(
     shouldTemporarilyReuseProfile && matchedProfile
-      ? `已临时复用该任务的 API 配置「${matchedProfile.name}」`
-      : '已复用配置到输入框',
+      ? `Using the task’s API profile “${matchedProfile.name}” temporarily`
+      : 'Task settings copied to input',
     'success',
   )
 }
 
-/** 编辑输出：将输出图加入输入 */
+/** Add the output as a reference for editing. */
 export async function editOutputs(task: TaskRecord) {
   const { inputImages, addInputImage, showToast } = useStore.getState()
   if (!task.outputImages?.length) return
@@ -4257,7 +4257,7 @@ export async function editOutputs(task: TaskRecord) {
     addInputImage(image)
     added++
   }
-  showToast(`已添加 ${added} 张输出图到输入`, 'success')
+  showToast(`Output images added as references: ${added}`, 'success')
 }
 
 function getAgentRoundDeletionTaskIds(conversation: AgentConversation, round: AgentRound, tasks: TaskRecord[]) {
@@ -4284,7 +4284,7 @@ function hasRunningAgentDeletionWork(conversationId: string, roundIds: Set<strin
     const round = conversation?.rounds.find((item) => item.id === roundId)
     const controller = agentRoundControllers.get(key)
     if (controller && !controller.signal.aborted) return true
-    if (agentRecoveryContinuations.has(key) && round?.status !== 'done' && round?.error !== AGENT_STOPPED_MESSAGE) return true
+    if (agentRecoveryContinuations.has(key) && round?.status !== 'done' && !isGenerationStopped(round?.error)) return true
   }
   return false
 }
@@ -4358,7 +4358,7 @@ async function deleteAgentRoundAndTasks(conversationId: string, roundId: string)
     })
   } catch (err) {
     if (!deleted) throw err
-    console.warn('Agent 轮次已删除，但持久化或图片清理失败', err)
+    console.warn('Agent turn deleted, but some data or images could not be removed', err)
     return 'deleted-with-warning'
   }
   return deleted ? 'deleted' : 'not-found'
@@ -4402,7 +4402,7 @@ async function deleteAgentAssistantMessageAndTasks(conversationId: string, messa
     })
   } catch (err) {
     if (!deleted) throw err
-    console.warn('Agent 消息已删除，但持久化或图片清理失败', err)
+    console.warn('Agent message deleted, but some data or images could not be removed', err)
     return 'deleted-with-warning'
   }
   return deleted ? 'deleted' : 'not-found'
@@ -4440,17 +4440,17 @@ export async function removeTaskOutput(taskId: string, output: { imageId: string
   try {
     await putTask(updated)
   } catch (err) {
-    console.error('保存结果删除失败', err)
+    console.error('Could not save the result deletion', err)
     useStore.setState((state) => ({ tasks: state.tasks.map((item) => item === updated ? task : item) }))
-    useStore.getState().showToast('删除失败，请重试', 'error')
+    useStore.getState().showToast('Could not delete. Try again', 'error')
     return false
   }
   try {
     await deleteUnreferencedImageIds([imageId, task.transparentOriginalImages?.[index] ?? ''])
   } catch (err) {
-    console.warn('清理已删除的结果图片失败', err)
+    console.warn('Could not remove the deleted image files', err)
   }
-  useStore.getState().showToast('结果已删除', 'success')
+  useStore.getState().showToast('Result deleted', 'success')
   return true
 }
 
@@ -4510,16 +4510,16 @@ async function removeTasks(taskIds: string[], updateState?: TaskDeletionStateUpd
   return deletedTasks.length
 }
 
-/** 删除多条任务 */
+/** Delete multiple tasks. */
 export async function removeMultipleTasks(taskIds: string[]) {
   if (!taskIds.length) return
 
   const deletedCount = await removeTasks(taskIds)
   if (deletedCount === 0) return
-  useStore.getState().showToast(`已删除 ${deletedCount} 个任务`, 'success')
+  useStore.getState().showToast(`Tasks deleted: ${deletedCount}`, 'success')
 }
 
-/** 删除所有失败任务 */
+/** Delete all failed tasks. */
 export async function clearFailedTasks(taskIds?: string[]) {
   const targetTaskIds = taskIds ? new Set(taskIds) : null
   const failedTasks = useStore.getState().tasks
@@ -4541,27 +4541,27 @@ export async function clearFailedTasks(taskIds?: string[]) {
     const nextSelectedTaskIds = selectedTaskIds.filter((id) => !partialFailedTaskIds.has(id))
     if (nextSelectedTaskIds.length !== selectedTaskIds.length) setSelectedTaskIds(nextSelectedTaskIds)
     await Promise.all(updated.filter((task) => partialFailedTaskIds.has(task.id)).map((task) => putTask(task)))
-    showToast(`已清除 ${partialFailedTaskIds.size} 条部分失败记录`, 'success')
+    showToast(`Cleared failures from partially successful tasks: ${partialFailedTaskIds.size}`, 'success')
   }
 }
 
-/** 删除单条任务 */
+/** Delete one task. */
 export async function removeTask(task: TaskRecord) {
   const deletedCount = await removeTasks([task.id])
   if (deletedCount === 0) return
-  useStore.getState().showToast('任务已删除', 'success')
+  useStore.getState().showToast('Task deleted', 'success')
 }
 
-/** 清空数据选项 */
+/** Data clearing options. */
 export interface ClearOptions {
   clearConfig?: boolean
   clearTasks?: boolean
 }
 
-/** 清空数据 */
+/** Clear data. */
 export async function clearData(options: ClearOptions = { clearConfig: true, clearTasks: true }) {
   const { setTasks, clearInputImages, clearMaskDraft, setSettings, setParams, showToast } = useStore.getState()
-  // 清空后剩余的批量提示词已没有对应的任务、配置或图片，直接结束批量
+  // Stop the batch because its remaining prompts no longer have matching tasks, profiles, or images.
   if (useStore.getState().batchProgress) endBatch(activeBatchId)
 
   if (options.clearTasks) {
@@ -4602,17 +4602,17 @@ export async function clearData(options: ClearOptions = { clearConfig: true, cle
     setParams({ ...DEFAULT_PARAMS })
   }
 
-  showToast('所选数据已清空', 'success')
+  showToast('Selected data cleared', 'success')
 }
 
 async function completeRecoveredCustomTask(task: TaskRecord, result: Awaited<ReturnType<typeof getCustomQueuedImageResult>>, signal: AbortSignal) {
   const latest = useStore.getState().tasks.find((item) => item.id === task.id)
-  if (signal.aborted || !latest || latest.status === 'done' || latest.error === AGENT_STOPPED_MESSAGE) return
+  if (signal.aborted || !latest || latest.status === 'done' || isGenerationStopped(latest.error)) return
   if (latest.status !== 'running' && !latest.customRecoverable) return
 
   const { outputIds, transparentOriginalImageIds } = await storeTaskOutputImages(task, result.images)
   const latestBeforeUpdate = useStore.getState().tasks.find((item) => item.id === task.id)
-  if (signal.aborted || !latestBeforeUpdate || latestBeforeUpdate.status === 'done' || latestBeforeUpdate.error === AGENT_STOPPED_MESSAGE || (latestBeforeUpdate.status !== 'running' && !latestBeforeUpdate.customRecoverable)) {
+  if (signal.aborted || !latestBeforeUpdate || latestBeforeUpdate.status === 'done' || isGenerationStopped(latestBeforeUpdate.error) || (latestBeforeUpdate.status !== 'running' && !latestBeforeUpdate.customRecoverable)) {
     await deleteUnreferencedImageIds([...outputIds, ...(transparentOriginalImageIds ?? [])])
     return
   }
@@ -4627,8 +4627,8 @@ async function completeRecoveredCustomTask(task: TaskRecord, result: Awaited<Ret
     customRecoverable: false,
   })
   if (!isTaskHiddenByPrivacyMode(task)) {
-    useStore.getState().showToast(`自定义异步任务已恢复，共 ${outputIds.length} 张图片`, 'success')
-    if (!isAgentTask(task)) showTaskCompletionNotification('图像生成完成', `自定义异步任务已恢复，共 ${outputIds.length} 张图片。`)
+    useStore.getState().showToast(`Custom async task recovered. Images: ${outputIds.length}`, 'success')
+    if (!isAgentTask(task)) showTaskCompletionNotification('Image generation complete', `Custom async task recovered. Images: ${outputIds.length}.`)
   }
   if (isAgentTask(task)) void continueRecoveredAgentRound(task.id)
 }
@@ -4670,20 +4670,20 @@ async function recoverCustomTask(taskId: string) {
   }
 }
 
-/** 导出选项 */
+/** Export options. */
 export interface ExportOptions {
   exportConfig?: boolean
   exportTasks?: boolean
 }
 
-/** 导出数据为 ZIP */
+/** Export data as ZIP. */
 export async function exportData(options: ExportOptions = { exportConfig: true, exportTasks: true }) {
-  // 导出全程可取消：网页版放弃后续下载，客户端丢弃正在写入的临时文件
+  // Allow cancellation throughout export. Web skips later downloads and desktop discards the temporary file in progress.
   const signal = startDataProgress('export', true)
   let savedParts = 0
   try {
     const state = useStore.getState()
-    if (options.exportTasks && hasActiveDataOperations(state.tasks, state.agentConversations)) throw new Error('有任务正在进行，完成或停止后再导出。')
+    if (options.exportTasks && hasActiveDataOperations(state.tasks, state.agentConversations)) throw new Error('Finish or stop active tasks before exporting.')
     const tasks = options.exportTasks ? await getAllTasks() : []
     const imageIds = options.exportTasks ? await getAllImageIds() : []
     const { settings, agentConversations, favoriteCollections, defaultFavoriteCollectionId } = state
@@ -4699,16 +4699,16 @@ export async function exportData(options: ExportOptions = { exportConfig: true, 
       defaultFavoriteCollectionId,
       agentConversations: options.exportTasks ? getPersistableAgentConversations(agentConversations) : [],
     }
-    // 进度回调中检查取消，逐张读取时也能及时中断
+    // Check cancellation in the progress callback so image-by-image reads can stop promptly.
     const imageSizes = await getExportImageSizes(imageIds, (done) => {
       throwIfAborted(signal)
-      updateDataProgress('统计图片', done, imageIds.length, 'image')
+      updateDataProgress('Counting images', done, imageIds.length, 'image')
     })
     throwIfAborted(signal)
     const plan = getExportZipPlan(params, imageSizes)
     const backupId = `${exportedAt}`
-    // 客户端分卷备份时先选择目录，一次写入全部分卷，替代浏览器的多文件下载
-    if (isTauri && plan.length > 1) updateDataProgress('选择保存位置')
+    // For split backups, choose a desktop folder first and write all parts there in one operation.
+    if (isTauri && plan.length > 1) updateDataProgress('Choose a save location')
     const dir = isTauri && plan.length > 1 ? await pickSaveDir() : null
     if (isTauri && plan.length > 1 && !dir) return
     let savedPath = ''
@@ -4717,15 +4717,15 @@ export async function exportData(options: ExportOptions = { exportConfig: true, 
 
     for (let index = 0; index < plan.length; index++) {
       const partNumber = index + 1
-      const partLabel = plan.length > 1 ? `（第 ${partNumber} / ${plan.length} 卷）` : ''
+      const partLabel = plan.length > 1 ? ` (part ${partNumber} of ${plan.length})` : ''
       throwIfAborted(signal)
       const { images, thumbnailsByImageId } = await readExportImages(plan[index].imageIds, (done) => {
         throwIfAborted(signal)
-        updateDataProgress(`读取图片${partLabel}`, imagesRead + done, imageTotal, 'image')
+        updateDataProgress(`Reading images${partLabel}`, imagesRead + done, imageTotal, 'image')
       })
       imagesRead += plan[index].imageIds.length
       throwIfAborted(signal)
-      updateDataProgress(`打包${partLabel}`)
+      updateDataProgress(`Creating archive${partLabel}`)
 
       const result = await buildExportZip({
         ...params,
@@ -4739,14 +4739,14 @@ export async function exportData(options: ExportOptions = { exportConfig: true, 
       const suffix = plan.length > 1 ? `_${String(plan.length).padStart(2, '0')}parts_part${String(partNumber).padStart(2, '0')}` : ''
       const fileName = `gpt-image-2-backup_${formatExportFileTime(new Date(exportedAt))}${suffix}.zip`
       throwIfAborted(signal)
-      updateDataProgress(`保存文件${partLabel}`)
-      const saveOpts: SaveOptions = { signal, onProgress: (written, total) => updateDataProgress(`保存文件${partLabel}`, written, total, 'byte') }
+      updateDataProgress(`Saving file${partLabel}`)
+      const saveOpts: SaveOptions = { signal, onProgress: (written, total) => updateDataProgress(`Saving file${partLabel}`, written, total, 'byte') }
       if (dir) {
         await saveFileToDir(dir, result.bytes, fileName, saveOpts)
         savedParts++
         continue
       }
-      // 客户端直接传字节给 Rust 写入，不再复制一份 Blob
+      // Send bytes directly to Rust on desktop to avoid another Blob copy.
       const saved = await saveFile(isTauri ? result.bytes : createExportBlob(result.bytes), fileName, saveOpts)
       if (!saved) return
       savedParts++
@@ -4754,23 +4754,23 @@ export async function exportData(options: ExportOptions = { exportConfig: true, 
       if (partNumber < plan.length) await new Promise((resolve) => setTimeout(resolve, 150))
     }
     const msg = dir
-      ? `已导出 ${plan.length} 个 ZIP 到 ${dir.path}`
-      : plan.length > 1 ? `正在下载 ${plan.length} 个 ZIP，如被浏览器拦截，请允许多文件下载` : isTauri ? `已导出到 ${savedPath}` : '数据已导出'
+      ? `Exported ${plan.length} ZIP files to ${dir.path}`
+      : plan.length > 1 ? `Downloading ${plan.length} ZIP files. Allow multiple downloads if your browser blocks them` : isTauri ? `Exported to ${savedPath}` : 'Data exported'
     useStore.getState().showToast(msg, 'success')
   } catch (e) {
     if (signal.aborted) {
-      useStore.getState().showToast(savedParts ? `已取消导出，已${isTauri ? '保存' : '下载'}的 ${savedParts} 个分卷不完整，可以删除` : '已取消导出', 'info')
+      useStore.getState().showToast(savedParts ? `Export canceled. The ${isTauri ? 'Save' : 'Download'} parts are incomplete and can be deleted (${savedParts})` : 'Export canceled', 'info')
       return
     }
     console.error('exportData failed', e)
     const detail = e instanceof Error ? e.message.trim() : String(e).trim()
-    useStore.getState().showToast(detail ? `导出失败，${detail}` : '导出失败', 'error')
+    useStore.getState().showToast(detail ? `Export failed: ${detail}` : 'Export failed', 'error')
   } finally {
     endDataProgress()
   }
 }
 
-/** 导入选项 */
+/** Import options. */
 export interface ImportOptions {
   importConfig?: boolean
   importTasks?: boolean
@@ -4791,63 +4791,63 @@ export async function restoreExplicitPresetConfig(ids: { providerIds: string[], 
   return true
 }
 
-/** 导入 ZIP 数据 */
+/** Import ZIP data. */
 export async function importData(input: File | File[], options: ImportOptions = { importConfig: true, importTasks: true }): Promise<boolean> {
-  // 只允许在解析备份阶段取消；开始写入后取消会留下半份数据
+  // Allow cancellation while parsing. Canceling after writes begin would leave a partial import.
   const signal = startDataProgress('import', true)
   try {
     const state = useStore.getState()
-    if (options.importTasks && hasActiveDataOperations(state.tasks, state.agentConversations)) throw new Error('有任务正在进行，完成或停止后再导入。')
+    if (options.importTasks && hasActiveDataOperations(state.tasks, state.agentConversations)) throw new Error('Finish or stop active tasks before importing.')
     const files = Array.isArray(input) ? input : [input]
-    if (!files.length) throw new Error('没有选择备份文件。')
+    if (!files.length) throw new Error('Select a backup file.')
     if (files.some((file) => file.size >= MAX_EXPORT_ZIP_BYTES)) {
-      throw new Error('单个 ZIP 不能超过 2 GB，请使用分卷备份。')
+      throw new Error('A single ZIP cannot exceed 2 GB. Use a split backup.')
     }
 
     const selected = [] as Array<{ file: File; manifest: Awaited<ReturnType<typeof readExportZipManifest>> }>
     for (const [idx, file] of files.entries()) {
-      updateDataProgress('解析备份', idx, files.length > 1 ? files.length : 0, files.length > 1 ? 'file' : undefined)
+      updateDataProgress('Reading backup index', idx, files.length > 1 ? files.length : 0, files.length > 1 ? 'file' : undefined)
       const manifest = await readExportZipManifest(new Uint8Array(await file.arrayBuffer()), options.importTasks)
       selected.push({ file, manifest })
       throwIfAborted(signal)
     }
     const multipart = selected.some((part) => part.manifest.backupPart != null)
     if (multipart) {
-      if (selected.some((part) => !part.manifest.backupPart)) throw new Error('不能同时选择分卷备份和普通备份。')
+      if (selected.some((part) => !part.manifest.backupPart)) throw new Error('Select either a split backup or ordinary backups.')
       const first = selected[0].manifest.backupPart!
       const indexes = new Set(selected.map((part) => part.manifest.backupPart!.index))
       const validSet = selected.every((part) => {
         const backupPart = part.manifest.backupPart!
         return backupPart.id === first.id && backupPart.total === first.total && backupPart.index >= 1 && backupPart.index <= first.total
       })
-      if (!validSet || indexes.size !== selected.length) throw new Error('所选分卷不属于同一份备份，或有重复。')
+      if (!validSet || indexes.size !== selected.length) throw new Error('Some parts belong to different backups or were selected more than once.')
       if (options.importTasks && (selected.length !== first.total || indexes.size !== first.total)) {
-        throw new Error(`分卷不全，请一次选择全部 ${first.total} 个 ZIP。`)
+        throw new Error(`The backup is incomplete. Select all ${first.total} ZIP files at once.`)
       }
       selected.sort((a, b) => a.manifest.backupPart!.index - b.manifest.backupPart!.index)
     }
 
     const settingsManifests = selected.filter((part) => part.manifest.settings)
-    if (options.importConfig && !options.importTasks && !settingsManifests.length) throw new Error('这份备份里没有配置。')
+    if (options.importConfig && !options.importTasks && !settingsManifests.length) throw new Error('This backup contains no profiles.')
     const importedTasks = selected.flatMap((part) => part.manifest.tasks ?? [])
     const importedAgentConversations = selected.flatMap((part) => part.manifest.agentConversations ?? [])
     const hasTaskData = selected.some((part) => part.manifest.tasks != null || part.manifest.imageFiles != null)
 
-    // 先关闭取消再检查，确保点了取消就不会进入写入阶段
+    // Disable cancellation before checking it so an accepted cancellation cannot reach the write phase.
     setDataProgressCancelable(false)
     throwIfAborted(signal)
 
     const importedImageIds: string[] = []
     if (options.importTasks && hasTaskData) {
-      // 原图和缩略图合并计数，分片交替写入时进度条也只增不减
+      // Count full-size images and thumbnails together so progress always increases as their chunks are written.
       const fileTotal = selected.reduce((sum, part) => sum + Object.keys(part.manifest.imageFiles ?? {}).length + Object.keys(part.manifest.thumbnailFiles ?? {}).length, 0)
       let filesDone = 0
       for (const [idx, part] of selected.entries()) {
-        updateDataProgress(selected.length > 1 ? `读取备份（第 ${idx + 1} / ${selected.length} 个）` : '读取备份', filesDone, fileTotal, 'file')
+        updateDataProgress(selected.length > 1 ? `Reading backup (${idx + 1} of ${selected.length})` : 'Reading backup', filesDone, fileTotal, 'file')
         const { manifest, files: zipFiles } = await readExportZip(new Uint8Array(await part.file.arrayBuffer()))
         for (const [id, info] of Object.entries(manifest.imageFiles ?? {})) {
-          // 先计入当前文件，写到最后一个时进度到 100%
-          updateDataProgress('写入图片和缩略图', ++filesDone, fileTotal, 'file')
+          // Include the current file so progress reaches 100% on the last file.
+          updateDataProgress('Saving images and thumbnails', ++filesDone, fileTotal, 'file')
           const dataUrl = readExportZipFileAsDataUrl(zipFiles, info.path)
           if (!dataUrl) continue
           await putImage({
@@ -4859,7 +4859,7 @@ export async function importData(input: File | File[], options: ImportOptions = 
             height: info.height,
           })
           cacheImage(id, dataUrl)
-          // 备份文件来自外部，只接受 http(s) 链接
+          // Backups are external input, so accept HTTP and HTTPS links only.
           if (isHttpUrl(info.sourceUrl)) {
             const sourceUrl = info.sourceUrl
             useStore.setState((s) => ({ imageSourceUrls: { ...s.imageSourceUrls, [id]: sourceUrl } }))
@@ -4868,7 +4868,7 @@ export async function importData(input: File | File[], options: ImportOptions = 
         }
 
         for (const [id, info] of Object.entries(manifest.thumbnailFiles ?? {})) {
-          updateDataProgress('写入图片和缩略图', ++filesDone, fileTotal, 'file')
+          updateDataProgress('Saving images and thumbnails', ++filesDone, fileTotal, 'file')
           const thumbnailDataUrl = readExportZipFileAsDataUrl(zipFiles, info.path)
           if (!thumbnailDataUrl) continue
           await putImageThumbnail({
@@ -4887,9 +4887,9 @@ export async function importData(input: File | File[], options: ImportOptions = 
         }
       }
 
-      updateDataProgress('写入任务和会话')
+      updateDataProgress('Saving tasks and conversations')
       for (const task of importedTasks) {
-        // startedAt 来自导入文件，非法值会让计时和“重试于”显示异常
+        // Validate imported startedAt to protect elapsed time and retry timestamps.
         await putTask(Number.isFinite(task.startedAt) || task.startedAt === undefined ? task : { ...task, startedAt: undefined })
       }
 
@@ -4951,30 +4951,30 @@ export async function importData(input: File | File[], options: ImportOptions = 
       current.setSettings(settings)
     }
 
-    let msg = '导入完成'
+    let msg = 'Import complete'
     if (options.importTasks && hasTaskData) {
-      msg = `已导入 ${importedTasks.length} 个任务`
+      msg = `Tasks imported: ${importedTasks.length}`
     } else if (options.importConfig && settingsManifests.length) {
-      msg = '配置已导入'
+      msg = 'Profile imported'
     }
 
     useStore.getState().showToast(msg, 'success')
     return true
   } catch (e) {
     if (signal.aborted) {
-      useStore.getState().showToast('已取消导入', 'info')
+      useStore.getState().showToast('Import canceled', 'info')
       return false
     }
     console.error('importData failed', e)
     const detail = e instanceof Error ? e.message.trim() : String(e).trim()
-    useStore.getState().showToast(detail ? `导入失败，${detail}` : '导入失败', 'error')
+    useStore.getState().showToast(detail ? `Import failed: ${detail}` : 'Import failed', 'error')
     return false
   } finally {
     endDataProgress()
   }
 }
 
-/** 添加图片到输入（文件上传） */
+/** Add an input image from an uploaded file. */
 export async function addImageFromFile(file: File): Promise<void> {
   const image = await createInputImageFromFile(file)
   if (!image) return
@@ -4983,26 +4983,26 @@ export async function addImageFromFile(file: File): Promise<void> {
 
 export async function createInputImageFromFile(file: File): Promise<InputImage | null> {
   if (!file.type.startsWith('image/')) return null
-  // 图像接口不接受 SVG 和 GIF，加入时就转成 PNG
+  // Convert SVG and GIF to PNG on insertion because the image API does not accept them as inputs.
   const dataUrl = await toApiInputImageDataUrl(await fileToDataUrl(file))
   const id = await storeImage(dataUrl, 'upload')
   cacheImage(id, dataUrl)
-  // 本地添加的图片即使与链接添加的内容相同，也不再沿用当时的链接，以免提交已过期的链接
+  // When adding a local image, clear any older URL for the same content to avoid sending an expired link.
   forgetImageSourceUrl(id)
   return { id, dataUrl }
 }
 
-/** 添加图片到输入（右键菜单、添加链接）—— 支持 data/blob/http URL */
+/** Add input from the context menu or Add Link. Accept data:, blob:, and HTTP URLs. */
 export async function addImageFromUrl(src: string): Promise<void> {
   const res = await apiFetch(src)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const blob = await res.blob()
-  if (!blob.type.startsWith('image/')) throw new Error('不是有效的图片')
-  // 图像接口不接受 SVG 和 GIF，加入时就转成 PNG
+  if (!blob.type.startsWith('image/')) throw new Error('Invalid image')
+  // Convert SVG and GIF to PNG on insertion because the image API does not accept them as inputs.
   const dataUrl = await toApiInputImageDataUrl(await blobToDataUrl(blob))
   const id = await storeImage(dataUrl, 'upload')
   cacheImage(id, dataUrl)
-  // 内容相同的图片共用一个 id，记录最近一次添加的链接
+  // Identical images share an ID. Keep the most recently added URL.
   if (isHttpUrl(src)) useStore.setState((s) => ({ imageSourceUrls: { ...s.imageSourceUrls, [id]: src } }))
   useStore.getState().addInputImage({ id, dataUrl })
 }

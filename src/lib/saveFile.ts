@@ -2,26 +2,26 @@ import { invoke } from '@tauri-apps/api/core'
 import { isTauri } from './platform'
 import { throwIfAborted } from './serverSentEvents'
 
-/** 写入大文件时的取消信号与进度回调（已写入字节数、总字节数），仅客户端分块写入时生效 */
+/** Cancellation and byte progress callbacks apply to chunked desktop writes. */
 export interface SaveOptions {
   signal?: AbortSignal
   onProgress?: (written: number, total: number) => void
 }
 
-/** 客户端中用户选定的保存目录；token 对应 Rust 侧记下的目录，前端无法借此写入其他位置 */
+/** The directory token is issued by Rust for the chosen folder and grants the frontend access to that folder only. */
 export interface SaveDir {
   token: number
   path: string
 }
 
-// “文件保存位置”为“默认地址”时直接写入默认保存地址，由 App 按设置同步
+// In Default Folder mode, save directly to the folder that App syncs from Settings.
 let saveToDefaultDir = false
 
 export function setSaveToDefaultDir(enabled: boolean) {
   saveToDefaultDir = enabled
 }
 
-// 客户端首次保存前询问保存方式，由 App 注册；返回 false 表示用户取消了本次保存
+// App registers the first-save prompt on desktop. False means the user canceled this save.
 let beforeSave: (() => Promise<boolean>) | null = null
 
 export function setBeforeSave(fn: (() => Promise<boolean>) | null) {
@@ -39,12 +39,12 @@ function triggerDownload(blob: Blob, fileName: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-// 整个文件作为一次 IPC 请求体时，WebView2 浏览器进程会为 260 MB 的分卷短暂占用 3~5 GB 内存，改为分块传输
+// Send chunks to avoid WebView2 using 3–5 GB of browser process memory when sending a 260 MB part in one IPC request.
 const CHUNK_SIZE = 8 * 1024 * 1024
 
 /**
- * 把内容分块写入 Rust 侧在目标目录中打开的临时文件，全部写完后提交（改名为目标文件），返回实际写入的完整路径。
- * 任一步失败或取消时丢弃临时文件，不留下写了一半的文件
+ * Write chunks to a temporary file in the destination directory. Rename it when all chunks arrive and return the full saved path.
+ * Discard the temporary file on failure or cancellation to prevent partial saves.
  */
 async function writeInChunks(id: number, data: Blob | Uint8Array, opts?: SaveOptions) {
   try {
@@ -57,19 +57,19 @@ async function writeInChunks(id: number, data: Blob | Uint8Array, opts?: SaveOpt
       await invoke('save_write', chunk, { headers: { 'x-id': String(id) } })
       opts?.onProgress?.(Math.min(offset + CHUNK_SIZE, size), size)
     }
-    // 取消后不再提交，由下方丢弃临时文件
+    // Skip the commit after cancellation so cleanup below can discard the temporary file.
     throwIfAborted(opts?.signal)
     return await invoke<string>('save_commit', { id })
   } catch (err) {
-    await invoke('save_abort', { id }).catch((abortErr) => console.warn('丢弃临时文件失败', abortErr))
+    await invoke('save_abort', { id }).catch((abortErr) => console.warn('Could not discard the temporary file', abortErr))
     throw err
   }
 }
 
 /**
- * 保存单个文件：网页版触发浏览器下载；客户端弹出系统保存对话框，由 Rust 写入所选路径，
- * 或在“默认地址”模式下直接写入默认保存地址（同名自动加序号）。
- * 返回保存位置（网页版为文件名），用户取消时返回 null
+ * The web app starts a browser download. On desktop, Rust saves to the path picked in the system dialog
+ * or directly to the default folder. Add a numeric suffix when a filename is already in use.
+ * Return the saved path or web download filename. Return null on cancellation.
  */
 export async function saveFile(data: Blob | Uint8Array, fileName: string, opts?: SaveOptions): Promise<string | null> {
   if (!isTauri) {
@@ -84,41 +84,41 @@ export async function saveFile(data: Blob | Uint8Array, fileName: string, opts?:
 }
 
 /**
- * 仅客户端：弹出目录选择框，用于一次保存多个文件；用户取消时返回 null。
- * “默认地址”模式下不弹框，直接返回默认保存地址，地址不可用时抛出 Rust 给出的原因
+ * Open the desktop folder picker for saving multiple files at once. Return null on cancellation.
+ * In Default Folder mode, use the saved path directly. Report the error from Rust if the path is unavailable.
  */
 export async function pickSaveDir() {
   if (beforeSave && !(await beforeSave())) return null
   return await invoke<SaveDir | null>(saveToDefaultDir ? 'download_dir_use' : 'save_dir_pick')
 }
 
-/** 仅客户端：写入 pickSaveDir 选定的目录，已有同名文件时自动加序号，返回实际写入的完整路径 */
+/** Save to the desktop folder chosen by pickSaveDir and return the full path. Add a suffix for duplicate names. */
 export async function saveFileToDir(dir: SaveDir, data: Blob | Uint8Array, fileName: string, opts?: SaveOptions) {
   return await writeInChunks(await invoke<number>('save_dir_begin', { token: dir.token, name: fileName }), data, opts)
 }
 
-/** 仅客户端：默认保存地址，用于在设置中显示 */
+/** Desktop default folder path displayed in Settings. */
 export function getDefaultSaveDir() {
   return invoke<string>('download_dir_get')
 }
 
-/** 更改默认保存地址前的原地址：有文件或不能迁移时才返回 */
+/** Return the previous default folder only if it contains files or cannot be migrated. */
 export interface PreviousSaveDir {
   path: string
   files: number
   bytes: number
-  /** 不能迁移的原因（互相包含、包含数据目录、磁盘根目录或用户主目录等） */
+  /** Reasons migration may be unavailable include nested paths, the app data folder, a drive root, and the user's home directory. */
   blocked: string | null
-  /** 系统已知文件夹（下载、图片等），迁移后保留文件夹本身 */
+  /** Keep known system folders such as Downloads and Pictures after moving their contents. */
   keepSource: boolean
 }
 
-/** 仅客户端：弹出目录选择框更改默认保存地址，返回新地址及原地址的统计；用户取消时返回 null */
+/** Open the desktop folder picker and return the new path plus information about the previous folder. Return null if canceled. */
 export function changeDefaultSaveDir() {
   return invoke<{ path: string, previous: PreviousSaveDir | null } | null>('download_dir_pick')
 }
 
-/** 未能完整移动的条目：原位置的完整路径与原因 */
+/** Full original path and reason for each entry that was only partially moved. */
 export interface MoveIssue {
   path: string
   error: string
@@ -127,19 +127,19 @@ export interface MoveIssue {
 export interface MoveReport {
   moved: number
   renamed: number
-  /** 未能移动的条目及原因，仍留在原地址 */
+  /** Entries that could not be moved, with reasons. They remain at the original location. */
   failed: MoveIssue[]
-  /** 已复制到新地址、但原位置未能删除的条目及原因 */
+  /** Entries copied to the new path that could not be removed from the original, with reasons. */
   notRemoved: MoveIssue[]
   sourceRemoved: boolean
 }
 
-/** 仅客户端：把上次更改前的原地址中的全部内容移动到当前默认保存地址 */
+/** Move everything from the previous default save folder to the current one on desktop. */
 export function migrateDefaultSaveDir() {
   return invoke<MoveReport>('download_dir_migrate')
 }
 
-/** 仅客户端：在资源管理器中打开默认保存地址 */
+/** Open the desktop default save folder in File Explorer. */
 export function openDefaultSaveDir() {
   return invoke<void>('download_dir_open')
 }

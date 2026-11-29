@@ -17,9 +17,9 @@ export function useDockerApiUrlMigrationNotice() {
     }
 
     setConfirmDialog({
-      title: 'Docker 部署配置变更',
-      message: '当前版本已将 Docker 环境变量 `API_URL` 拆分为 `DEFAULT_API_URL` 和 `API_PROXY_URL`。\n\n`DEFAULT_API_URL` 只用于前端设置中的默认 API 地址；`API_PROXY_URL` 只用于容器内 Nginx 的 API 代理转发目标。\n\n为避免升级后立即失效，旧的 `API_URL` 会自动同时作为两个新变量的兜底值。建议后续更新 docker run 或 docker-compose 配置，显式使用新变量。',
-      confirmText: '我知道了',
+      title: 'Docker configuration changed',
+      message: 'The Docker environment variable `API_URL` has been split into `DEFAULT_API_URL` and `API_PROXY_URL`.\n\n`DEFAULT_API_URL` sets the default API address in Settings. `API_PROXY_URL` sets the upstream target for the Nginx API proxy inside the container.\n\n`API_URL` still serves as a fallback for both variables. Update your docker run or docker-compose configuration to set the new variables directly.',
+      confirmText: 'Got it',
       showCancel: false,
       icon: 'info',
       minConfirmDelayMs: 3000,
