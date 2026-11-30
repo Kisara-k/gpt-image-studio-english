@@ -9,205 +9,153 @@
 [![License](https://img.shields.io/badge/License-MIT-34D399?style=flat-square)](LICENSE)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-7-B73BFE?style=flat-square&logo=vite&logoColor=FFD62E)](https://vite.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6-B73BFE?style=flat-square&logo=vite&logoColor=FFD62E)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-**支持 GPT Image、Gemini（Nano Banana）、Grok 和 Seedream 5.5 的图片生成与编辑工具**
+**Generate and edit images with GPT Image, Gemini (Nano Banana), Grok, and Seedream 5.5.**
 
-提供 Web UI 和 Windows 客户端，支持官方接口、OpenAI 兼容接口、sub2api 和 fal.ai，也可通过自定义供应商配置接入非标准 API。<br>
-支持文本生图、参考图编辑、画板标注、遮罩编辑与 Agent 多轮对话，图片和历史记录保存在本地。
+Use the web app or Windows client with official provider APIs, OpenAI-compatible APIs, sub2api, fal.ai, or custom HTTP providers. Generate from text, annotate reference images on the sketch board, edit with masks, or iterate in an Agent conversation. The app stores images and task history locally.
 
-<br>
-
-[![GitHub Pages 在线体验](https://img.shields.io/badge/GitHub%20Pages-%E2%9C%85%20%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-3FB950?style=for-the-badge&logo=github&logoColor=white)](https://88lin.github.io/gpt-image-studio)
+[![Open on GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Open%20app-3FB950?style=for-the-badge&logo=github&logoColor=white)](https://88lin.github.io/gpt-image-studio)
 &nbsp;&nbsp;&nbsp;
-[![Vercel 在线体验](https://img.shields.io/badge/Vercel-%E2%9A%A1%20%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-8B5CF6?style=for-the-badge&logo=vercel&logoColor=white)](https://gpt-image-2.88lin.eu.org/)
+[![Open on Vercel](https://img.shields.io/badge/Vercel-Open%20app-8B5CF6?style=for-the-badge&logo=vercel&logoColor=white)](https://gpt-image-2.88lin.eu.org/)
 
 </div>
 
-<br>
+## Getting started
+
+1. Open the web app or install the [Windows client](#desktop-client).
+2. In **Settings → API Profiles**, select your provider and enter the API address, API key, and model as required by that provider.
+3. In **Gallery**, write a prompt, optionally add a reference image, and select **Generate image**. Open a result to inspect its parameters, download it, or reuse it as a reference.
+
+![Gallery with sample image results, search and filters, and the generation composer](docs/screenshots/gallery.jpg)
+
+The screenshots show the web app with sample images and a demo API profile.
 
 > [!TIP]
-> 若需调用非 HTTPS 的内网或本地 HTTP API，请注意 Vercel 与 GitHub Pages 均通过 HTTPS 提供页面，浏览器会拦截页面发起的 HTTP 请求（混合内容限制），两者都无法直接使用。此类场景建议本地部署后通过 `localhost` 访问，或使用 Docker / 本地开发代理提供的同源 `/api-proxy/` 转发。
+> The hosted web apps use HTTPS. For an HTTP API on your machine or local network, use the Windows client, run the app locally, or route requests through the same-origin `/api-proxy/` provided by Docker or the development server.
 
-## 🌟 二次开发增强
+## Changes from GPT Image Playground
 
-本项目基于 [GPT Image Playground](https://github.com/CookSleep/gpt_image_playground) 二次开发，额外增加了以下功能：
+This project builds on [GPT Image Playground](https://github.com/CookSleep/gpt_image_playground). It adds a searchable Prompt Library with 947 templates from the following sources.
 
-- **947 内置中文提示词模板**：聚合多个提示词来源，支持按标题、描述、来源和标签搜索，一键套用：
-  - [厚十方精选](https://github.com/houshifang/image) — 145 个 App / 海报 / 插画 / IP 模板
-  - [prompts.kkkm.cn](https://prompts.kkkm.cn/) — 251 个高质量中文提示词
-  - GPT-Image-2 案例观摩馆（[EvoLinkAI](https://github.com/EvoLinkAI/awesome-gpt-image-2-prompts) / OpenNana）— 284 个实用案例
-  - 社区精选合集（ZeroLu、freestylefly、wuyoscar、YouMind-OpenLab 等）— 267 个模板
-- **提示词模板库弹窗**：独立 UI 组件，支持分类浏览、关键词检索、示例图预览和一键填入输入框
-- **移除上游赞助弹窗**：去掉原项目的赞助提示，界面更干净
-- **焦点管理优化**：打开 / 关闭弹窗时自动释放焦点，避免移动端键盘残留
+- [Houshifang’s collection](https://github.com/houshifang/image) supplies 145 templates for apps, posters, illustrations, and original characters.
+- [prompts.kkkm.cn](https://prompts.kkkm.cn/) supplies 251 Chinese-language prompts.
+- The GPT-Image-2 showcase from [EvoLinkAI](https://github.com/EvoLinkAI/awesome-gpt-image-2-prompts) and OpenNana supplies 284 examples.
+- Community collections from ZeroLu, freestylefly, wuyoscar, YouMind-OpenLab, and others supply 267 templates.
 
-## 💖 赞助商
+The fork also removes the upstream sponsorship popup and clears input focus when opening or closing dialogs to prevent the mobile keyboard from lingering.
 
-> 想出现在这里？联系 [bytevian@qq.com](mailto:bytevian@qq.com)
+## Sponsors
+
+For sponsorship inquiries, [contact bytevian@qq.com](mailto:bytevian@qq.com).
 
 <table>
 <tr>
 <td width="180" align="center" valign="middle">
   <a href="https://agentrouter.org/register?aff=G5Sl"><img src="https://raw.githubusercontent.com/88lin/picx-images-hosting/master/90C5FAD072EA247822CB88BB32512A41.webp" alt="Agent Router" width="150"></a>
 </td>
-<td valign="middle"><b><a href="https://agentrouter.org/register?aff=G5Sl">Agent Router</a></b>&nbsp;是免费公益大模型API平台，支持Claude-opus-5.5、GPT-6 Astra、GPT-6.1 Sol、deepseek-v4-flash等主流模型，国内直连。注册送＄175（每日签到得＄25，被邀得＄50），支持GitHub/LinuxDo登录。</td>
+<td valign="middle"><b><a href="https://agentrouter.org/register?aff=G5Sl">Agent Router</a></b> is a free, public-service API platform for models including Claude Opus 5.5, GPT-6 Astra, GPT-6.1 Sol, and DeepSeek V4 Flash. It advertises direct access from mainland China, GitHub and LinuxDo sign-in, $175 in signup credit, $25 for daily check-ins, and $50 for signing up by invitation.</td>
 </tr>
 <tr>
 <td width="180" align="center" valign="middle">
   <a href="https://www.sheapi.top/sign-up?aff=MvcR"><img src="https://raw.githubusercontent.com/88lin/picx-images-hosting/master/ScreenShot_2026-08-06_174058_726.webp" alt="SheApi" width="150"></a>
 </td>
-<td valign="middle"><b><a href="https://www.sheapi.top/sign-up?aff=MvcR">SheApi</a></b>&nbsp;是一家可靠高效的 API 中转服务提供商，主要提供 GPT-6 Astra、kimi-k3、grok-4.7、glm-5.3、deepseek-v4.1-flash 等主流模型的高稳定中转能力，Codex 倍率补贴低至 0.06，GPT-Image-2生图每张0.04。受邀注册送$1 体验金，每日签到还可领取专属免费额度。</td>
+<td valign="middle"><b><a href="https://www.sheapi.top/sign-up?aff=MvcR">SheApi</a></b> is an API relay for models including GPT-6 Astra, Kimi K3, Grok 4.7, GLM 5.3, and DeepSeek V4.1 Flash. It advertises a Codex billing multiplier as low as 0.06, GPT-Image-2 generation at 0.04 per image, $1 in trial credit for signups by invitation, and free quota through daily check-ins.</td>
 </tr>
 </table>
 
-## 📸 界面预览
+## Core features
+
+### Image generation and editing
+
+- **Reference images and masks.** Paste an image, drag it in, or add it by URL. Image limits depend on the model and provider. Extra images remain in the input when you switch models and appear dimmed. Hover or press and hold to see why, then remove them or switch models before submitting. Scroll the reference area when it fills up. On mobile, start dragging horizontally to reorder images. SVGs and GIFs are converted to PNG for use as references, using the first frame of a GIF.
+- **Mask editor.** The app prepares masks to meet API resolution requirements. When the model or output format does not support masks, **Edit image** opens the sketch board. A masked reference is dimmed. Hover or press and hold for details, or select **Remove mask** in the preview to edit it again.
+- **Sketch board.** Draw on a blank canvas or reference image with a brush, text, shapes, and a pixel eraser. Zoom and pan in the sketch board or mask editor with Alt or Ctrl + scroll, Alt + drag, or a two-finger gesture. The OpenAI Images API with GPT Image 2.5 or 2.6 and fal.ai with GPT Image 2.6 can send annotations as a separate layer. Agent, mask editing, and other models save a flattened image.
+- **Image comments.** Add a comment at a point on the sketch board and insert it into the prompt using the image mention picker. The request includes the position, such as `(X=52%, Y=41%)`. Reusing a task can restore the comments.
+- **Complexity.** Choose `auto`, `low`, `medium`, or `high` under **More** for GPT Image 2.6 or later. The control explains why it is unavailable for unsupported models or modes.
+- **Animated GIFs.** In Gallery, choose 2–16 frames (default 9) and a frame duration of 20–2,000 ms (default 200). Reference images are supported. Masks are unavailable for GIFs.
+- **SVG.** In Gallery, a text model writes the SVG and can produce a transparent background. OpenAI supports text prompts and reference images. fal.ai supports text prompts and returns one SVG per request. Set the SVG writing model in **Settings → API Profiles**. SVG reasoning effort is unavailable for fal.ai.
+- **Provider support.** OpenAI-compatible endpoints, including Codex CLI compatibility mode, expose features according to the endpoint’s capabilities. fal.ai supports complexity, GIFs, and SVG generation from text. For a custom provider, map the relevant `$params` variables in the request template.
+- **Batch generation and iteration.** Generate multiple images in a single task, then turn any result into a reference for another pass. Enable **Submit multiple prompts** under **Settings → General** to show the **Batch** option. Separate prompts with two blank lines to share references and parameters across a batch. Run them in a queue or concurrently (default concurrency limit 10), watch progress, or stop the batch.
+- **Streaming previews.** The Images API and Responses API can stream partial images during generation, which can help keep the connection active.
+- **Transparent backgrounds.** Available in Gallery for PNG, WebP, SVG, and GIF. Choose API-native transparency or local background removal per API profile. API-native transparency requires support from the endpoint and model. If the provider rejects it, the app offers local processing. Local processing asks the model for a solid green or magenta background and removes that color in the browser. It works best for icons, stickers, and isolated subjects. Fine hair, translucent or reflective material, and colors close to the background can leave artifacts. SVG and GIF use API-native transparency. Custom providers must map `$params.background` in both generation and editing requests.
+
+### Prompt Library
+
+Browse 947 templates for product images, posters, covers, photography, and visual concepts. Search by title, description, source, or tag. Preview the example and customize the available fields before inserting the prompt. The library offers English prompts and the original Chinese versions. If a GitHub-hosted example fails to load through the CDN, the library tries the original image URL.
+
+![Prompt Library with a sample image, editable fields, and an English prompt preview](docs/screenshots/prompt-library.jpg)
+
+### Agent conversations
+
+- **Multi-turn editing.** Agent uses the Responses API to keep track of the conversation and call image tools when needed. Type `@` to mention a reference image or an earlier result. Agent can also identify images from context.
+- **Related images in one turn.** The `generate_image_batch` tool creates related images concurrently. The `continue_generation` tool starts another round when later images depend on earlier results.
+- **Branching.** Edit and resend a message or regenerate a turn to create a branch. Image references resolve within the current branch.
+- **Gallery integration.** Agent results appear in Gallery. Deleting a conversation keeps its Gallery tasks by default. Deleting a Gallery task removes its image references from the conversation.
+- **Optional web search.** Enable `web_search` to let Agent search when needed and include source links.
+
+![Agent conversation showing two design directions and their image results](docs/screenshots/agent.jpg)
+
+### Task details and local history
+
+- **Size controls and actual results.** Choose an aspect ratio, resolution tier, or exact dimensions where the model supports them. Custom providers can offer different values per model. Task details compare requested settings with actual image dimensions, aspect ratio, and resolution tier, and show quality, elapsed time, and the provider’s revised prompt when available.
+- **Gallery and downloads.** Search and filter saved tasks, open full-screen previews, and download individual images or batches. In a task with multiple results, remove individual images or failed entries. Swipe between images in the preview or press and hold on mobile for image actions.
+- **Collections.** Add a task to multiple collections, search and filter within a collection, and download a collection as a ZIP. Reorder or rename collections and choose a default. Tasks created from an open collection are added to it automatically.
+- **Retries and selection.** Retry as a new task or replace the original, including successful tasks. Replacing preserves the creation time and collection membership and recalculates elapsed time. On desktop, drag a selection box or use Ctrl/⌘ to select multiple tasks. On mobile, swipe sideways to select.
+- **Local storage and backups.** The web app uses IndexedDB and the client uses the local data directory. The app deduplicates and compresses stored data and can export a ZIP backup.
+
+![Task details showing a sample image, its prompt, and image parameters](docs/screenshots/task-details.jpg)
 
 <details>
-<summary><b>点击展开截图展示</b></summary>
-<br>
+<summary>Mobile Gallery</summary>
 
-<div align="center">
-  <b>桌面端主界面</b><br>
-  <img src="docs/images/example_pc_1.jpg" alt="桌面端主界面" />
-</div>
-
-<br>
-
-<div align="center">
-  <b>任务详情与实际参数</b><br>
-  <img src="docs/images/example_pc_2.jpg" alt="任务详情与实际参数" />
-</div>
-
-<br>
-
-<div align="center">
-  <b>桌面端批量选择</b><br>
-  <img src="docs/images/example_pc_3.jpg" alt="桌面端批量选择" />
-</div>
-
-<br>
-
-<div align="center">
-  <b>桌面端 Agent 模式</b><br>
-  <img src="docs/images/example_pc_4.jpg" alt="桌面端 Agent 模式" />
-</div>
-
-<br>
-
-<div align="center">
-  <b>移动端主界面</b><br>
-  <img src="docs/images/example_mb_1.jpg" alt="移动端主界面" width="420" />
-</div>
-
-<br>
-
-<div align="center">
-  <b>移动端侧滑多选</b><br>
-  <img src="docs/images/example_mb_2.jpg" alt="移动端侧滑多选" width="420" />
-</div>
+<img src="docs/screenshots/mobile-gallery.jpg" alt="Gallery on a narrow screen with sample images and the prompt composer" width="390">
 
 </details>
 
-## ✨ 核心特性
+### API profiles, providers, and preferences
 
-### 🎨 强大的图像生成与编辑
-- **参考图与遮罩**：支持剪贴板、拖拽和图片链接，提交数量上限按模型和服务商确定。超限图片保留并置灰，悬浮或长按可查看原因；切换模型不会删除图片，提交前需移除超限图片或切换模型。参考图区高度受限，图片较多时可上下滚动；移动端横向起拖可排序。内置遮罩编辑器，自动预处理以符合官方分辨率限制；不支持遮罩的模型或输出格式点击“编辑图片”会直接进入画板；已有遮罩图会置灰，悬浮或长按可查看原因，预览右侧可移除遮罩后继续编辑；SVG 和 GIF 作为参考图时转为 PNG（GIF 取第 1 帧）。
-- **画板标注**：在空白画布或参考图上用画笔、文字、图形和像素橡皮擦标注修改意图；画板与遮罩编辑器可缩放平移（Alt / Ctrl + 滚轮、Alt + 拖动、双指捏合）。GPT Image 2.5／2.6 的 OpenAI Images API 和 fal.ai 的 GPT Image 2.6 支持独立标注层；Agent、遮罩编辑及其他模型保存合成图。
-- **评论标注**：在画板中用评论工具点击图片添加评论，以“@图N 评论”插入提示词，发送时附上评论在图中的位置（如 `(X=52%, Y=41%)`），复用任务时可恢复。
-- **复杂度**：`auto`、`low`、`medium`、`high`，仅 GPT Image 2.6 及以上支持，在「更多」中设置；当前模型或模式不支持时选项置灰并说明原因。
-- **GIF 动图**：仅画廊模式，可设置帧数（2–16，默认 9）和每帧时长（20–2000 ms，默认 200），带参考图时也可用，但不能使用遮罩。
-- **SVG**：仅画廊模式，由文本模型编写，支持透明背景。OpenAI 支持文生图和参考图编辑；fal.ai 仅支持文生图，每次生成一张。可在 **「设置 → API 配置」** 中指定 SVG 编写模型，fal.ai 不提供 SVG 编写模型的推理强度设置。
-- **供应商支持**：OpenAI 兼容接口（含 Codex CLI 模式）支持上述功能，具体能力取决于所用接口；fal.ai 支持复杂度、GIF 和文生图 SVG；自定义供应商需在模板中映射对应的 `$params` 变量。
-- **批量与迭代**：支持单次多图生成；一键将满意结果转为参考图，无缝开启下一轮修改。
-- **多提示词批量提交**：在习惯配置中开启后，可一次粘贴多条提示词（以两个空行分隔），共用参考图和参数；支持排队或并发（默认上限 10），可随时查看进度或停止。
-- **流式生成预览**：`Images API` 与 `Responses API` 均可流式接收中间步骤图像，缓解连接超时问题。
-- **透明背景**：画廊模式下选择 PNG、WebP、SVG 或 GIF 后可开启，可在 API 配置页为每个配置分别选择 API 原生或本地后处理。
+- **Multiple profiles and models.** Save and quickly switch between API profiles. Duplicate the current profile or drag profiles and providers into order. Enter comma-separated model IDs, such as `gpt-image-2.6-sunburst, gpt-image-2`, and switch models in the composer. The last selection is remembered per profile. Presets, URL parameters, and imports and exports support the same list syntax.
+- **Model picker.** Search by model, profile, or provider. Enable **Show in model picker** in **Settings → API Profiles** to switch directly to that profile’s models from the composer.
+- **Built-in providers.** Use OpenAI-compatible Images or Responses APIs, Google, xAI, ByteDance, asynchronous sub2api, or the fal.ai queue. Import a custom HTTP provider from JSON for synchronous or asynchronous APIs. Gemini, Grok, and Seedream 5.5 can use their official endpoints, compatible Images endpoints, or fal.ai. Adding a reference image selects the editing endpoint where supported. Find model IDs for [Gemini (Nano Banana)](https://fal.ai/explore/search?q=nano-banana), [Grok](https://fal.ai/explore/search?q=grok-imagine-image), and [Seedream](https://fal.ai/explore/search?q=seedream) on fal.ai.
+- **Google Search and Image Search.** Supported Gemini models can use web and image search. Task details show sources and search suggestions.
+- **Separate Agent profiles.** Agent can use native image generation through the Responses API, or a hybrid setup that routes image generation to a separate profile when the text model lacks the native `image_generation` tool.
+- **API proxy.** Configure a custom proxy for an OpenAI-compatible endpoint or fal.ai. OpenAI-compatible requests can also use the same-origin `/api-proxy/` in Docker or local development to avoid browser CORS restrictions.
+- **Codex CLI compatibility.** The app sends parameters supported by the Codex CLI endpoint and splits multi-image requests into concurrent single-image requests. Responses API requests and Images API requests in Codex CLI mode add an instruction to preserve the prompt by default. The app can suggest compatibility settings when an endpoint unexpectedly rewrites prompts or omits standard parameters.
+- **Appearance and preferences.** Choose system, light, or dark appearance and set UI and monospace fonts. Configure when to clear or restore the composer, whether to reuse a task’s API profile, retry behavior, prompt preservation, extra image prompt instructions, system notifications, update checks, and the privacy mode shortcut.
+- **Updates and local AI tools.** The app can check for new versions at startup and show release notes. The Windows client can download and install updates and exposes a CLI and a skill for local AI tools. See the [Windows client instructions](#desktop-client).
 
-  > - **API 原生**：直接请求模型返回透明通道，需接口和模型支持。接口返回“不支持透明背景”类错误时，应用会提示切换为本地后处理。
-  > - **本地后处理**：要求模型使用纯绿或纯洋红背景，结果返回后在浏览器中去除背景色，按所选格式保存。适合图标、贴纸、单主体素材；主体有复杂发丝、半透明材质、强反光或颜色接近背景色时，边缘可能残留或误抠。
-  > - **SVG 和 GIF**：只使用 API 原生方式；自定义供应商的生成和编辑请求未映射 `$params.background` 时不提供透明背景。
+## Deployment and local development
 
-### 🧠 提示词模板库
-- **947 内置中文精选模板**：聚合厚十方精选、prompts.kkkm.cn、GPT-Image-2 案例观摩馆与多个社区精选来源，覆盖电商图、海报、封面、产品图、摄影风格和视觉概念图等场景。
-- **搜索与套用**：支持按标题、描述、来源和标签检索，一键填入输入框并继续二次编辑。
-- **示例图辅助判断**：模板附带示例图，便于判断构图、画风和适用场景；GitHub 图片的 CDN 加载失败时，自动尝试对应原图。
+Install the Windows client or deploy the web app to Vercel, GitHub Pages, Cloudflare Workers, Docker, or a static file server. To give users a ready-made API profile, set `VITE_DEFAULT_API_URL` at build time. Presets can also include custom provider definitions. Users typically supply their own API keys. See [Preset configuration](#preset-config) and [Environment variables](#env-vars).
 
-### 🤖 Agent 多轮对话模式
-- **多轮对话与上下文记忆**：基于 Responses API，Agent 理解上下文并按需调用图像工具；可用 `@` 引用参考图或之前生成的图片，也会自动识别上下文中的图片。
-- **并发批量生成**：`generate_image_batch` 在一轮中并发生成多张关联图像，`continue_generation` 自动追加新一轮以处理依赖关系。
-- **分支与重新生成**：编辑重发或重新生成某轮消息会产生可切换的分支，图片引用只在当前分支内解析。
-- **画廊同步与隔离删除**：Agent 生成的图片同步到画廊；删除对话默认保留画廊记录，删除画廊任务时自动清理对话中的图片引用。
-- **可选 Web 搜索**：可开启 `web_search` 工具，Agent 会在需要时搜索网络信息并附带引用链接。
-
-### ⚙️ 精细化参数追踪
-- **智能尺寸控制**：按模型选择比例、分辨率档位或具体宽高，自定义供应商可分别设置各模型的可选值。
-- **实际参数对比**：读取每张图片的真实尺寸，推算比例和分辨率档位，并与请求参数高亮对比；同时展示质量、耗时和**模型改写后的提示词**。
-
-### 📁 高效历史管理 (纯本地)
-- **瀑布流与画廊**：历史任务自动保存，支持按状态过滤、全屏大图预览与快捷下载；多结果任务可在详情中单独删除图片或失败记录。
-- **多收藏夹管理**：同一任务可归入多个收藏夹；概览页显示封面和任务数，进入后可叠加搜索与状态筛选；支持拖拽排序、重命名、设为默认和按收藏夹打包下载 ZIP；在收藏夹页新建的任务自动归入当前收藏夹。
-- **失败任务重试**：重试方式可选新建任务或覆盖原任务（不限失败任务）；覆盖时保留创建时间和收藏，耗时重新计算。
-- **快捷批量操作**：桌面端支持拖拽框选、Ctrl/⌘ 连选，移动端支持侧滑多选，便于批量收藏与清理。
-- **图片查看与下载**：大图预览支持左右滑动切换，移动端可长按弹出操作菜单，支持快捷下载与批量下载。
-- **性能与隐私**：记录和图片只保存在本地（网页版为 IndexedDB，客户端为本机数据目录），自动去重压缩，不经过第三方服务器；可打包导出 ZIP 备份。
-
-### 🔌 多配置与供应商增强
-- **多配置管理**：保存多个 API 配置（供应商、API Key、模型等）并快速切换；可一键复制当前配置到列表底部，配置和供应商列表均可拖拽排序。
-- **多模型切换**：模型 ID 可用逗号分隔填写多个（如 `gpt-image-2.6-sunburst, gpt-image-2`），在首页切换，按配置分别记住；预置配置、URL 传参与导入导出均支持此写法。
-- **模型搜索与跨配置切换**：输入框模型列表按配置分组，支持按模型名、配置名或供应商搜索；在 **「设置 → API 配置」** 中开启“在输入框模型列表中展示”，即可在首页直接选择该配置的模型并切换配置。
-- **多供应商接入**：内置 OpenAI 兼容接口（`Images API` / `Responses API`）、Google、xAI、字节跳动、sub2api（异步）、fal.ai（队列），并可通过 JSON 导入自定义 HTTP 供应商（同步/异步任务）。
-- **Gemini / Grok / Seedream 5.5 图像生成**：支持官方接口、OpenAI Images 兼容接口和 fal.ai。可在 fal.ai 模型广场查看 [Gemini（Nano Banana）](https://fal.ai/explore/search?q=nano-banana)、[Grok](https://fal.ai/explore/search?q=grok-imagine-image) 和 [Seedream 5.5](https://fal.ai/explore/search?q=seedream) 的相关模型 ID，添加参考图后自动使用编辑接口。
-- **Google Search / Image Search**：部分 Gemini 模型支持网页和图片搜索，详情展示来源与搜索建议。
-- **Agent 模式独立 API 配置**：Agent 可使用原生（Responses API）或混合（Responses API + Images API）的独立配置，适配不支持 `image_generation` 工具的供应商或模型。
-- **API 代理**：OpenAI 兼容接口与 fal.ai 均可配置自定义代理；OpenAI 兼容接口还可走同源 `/api-proxy/`，由 Docker 或本地开发服务器转发，绕开浏览器 CORS 限制。
-- **Codex CLI 兼容模式**：上游为 Codex CLI 时，按其实际支持的参数发送请求，并把多图生成拆成并发单图。
-- **提示词防改写**：Responses API 始终在请求前加入防改写指令；开启 Codex CLI 模式后，Images API 也会加入。
-- **智能诊断提示**：检测到接口异常改写或缺少常规参数时，提示开启相应的兼容模式。
-- **外观配置**：颜色模式（跟随系统、浅色、深色）、界面字体与代码字体。
-- **习惯配置**：提交后清空输入、重启后保留输入、临时复用历史任务的 API 配置、重试方式、关闭提示词防改写、附加图像生成提示词、系统通知、自动检查更新、隐私模式快捷键等。
-- **版本更新**：启动时检查新版本并展示更新说明；客户端可直接下载并安装更新。
-- **CLI 与 Skill**：Claude Code、Codex 等本机 AI 工具可通过客户端的 CLI 生图、读取历史和修改设置，见 [Windows 桌面客户端](#desktop-client)。
-
----
-
-## 🚀 部署与使用
-
-Windows 用户可以直接安装桌面客户端；网页版可以部署到 Vercel、GitHub Pages、Cloudflare Workers、Docker 或任意静态文件服务器。
-
-部署时可以通过环境变量 `VITE_DEFAULT_API_URL` 提供**预置配置**：部署端预先加入用户配置列表的 API 配置，格式与用户自建的配置相同，用户打开页面通常只需补充 API Key。
-
-预置配置也可包含自定义供应商，让用户直接使用部署者配置好的非标准 API。
-
-完整写法见 [预置配置](#preset-config)，其余变量见 [环境变量](#env-vars)。
-
-仓库中的 GitHub Actions 工作流分别负责客户端、Vercel、GitHub Pages 和 Docker 镜像，不需要的可在 **Actions** 中选中对应工作流后停用（**Disable workflow**）。
+GitHub Actions handles desktop releases and deployments to Vercel, GitHub Pages, and Docker. To turn off an unused workflow, select it in **Actions** and choose **Disable workflow**.
 
 <a id="desktop-client"></a>
 <details>
-<summary><strong>🖥️ 方式一：Windows 桌面客户端</strong></summary>
+<summary><strong>Windows desktop client</strong></summary>
 
-客户端的数据保存在本机，不受浏览器存储配额和跨域限制影响，可直连任意中转 API。
+The client stores data locally and can connect directly to provider or relay APIs without browser storage quotas or CORS restrictions.
 
-**安装**
+**Install**
 
-- 本仓库发布客户端安装包后，可在 [Releases](https://github.com/88lin/gpt-image-studio/releases/latest) 中下载以 `_x64-setup.exe` 结尾的安装包。
-- 安装包没有代码签名，遇到 SmartScreen 提示时点击**「更多信息 → 仍要运行」**。
-- 安装到普通文件夹（如 `D:\Apps\GPT Image Studio`）。装到 `C:\Program Files` 等需要管理员权限写入的位置会导致无法保存数据。
-- 数据默认保存在 `<安装目录>\data` 中，可在**「设置 → 数据管理」**中更改。
+- When a Windows installer is available, download the asset ending in `_x64-setup.exe` from [Releases](https://github.com/88lin/gpt-image-studio/releases/latest).
+- The installer is unsigned. For an installer you obtained from this repository, use **More info → Run anyway** if SmartScreen prompts you.
+- Choose a writable installation folder, such as `D:\Apps\GPT Image Studio`. A protected directory such as `C:\Program Files` can prevent the app from saving data.
+- Data is stored in `<install directory>\data` by default. Change the location in **Settings → Data Management**.
 
-**接入 AI 工具**
+**Connect local AI tools**
 
-Claude Code、Codex 等本机 AI 工具可以通过 CLI `gpt-image-studio` 调用客户端：生成和编辑图片、读取历史记录、查看和修改全部设置（API Key 只能写入）。命令、通信管道和随附 Skill 都使用本项目独立的名称，可与上游客户端并存。参数查询、逐张图片尺寸与结果删除等用法见 [CLI 参考](skills/gpt-image-studio/references/cli.md)。
+Claude Code, Codex, and other local AI tools can use the `gpt-image-studio` CLI to generate and edit images, read task history, and read or update settings. API keys are write-only. The command, communication pipe, and bundled skill use names distinct from the upstream client, so both apps can coexist. See the [CLI reference](skills/gpt-image-studio/references/cli.md) for parameter queries, per-image dimensions, and result deletion.
 
-- `generate --image` 可重复指定参考图，按应用当前启用的模型校验数量；超限时返回错误，不创建任务。
-- 安装时勾选“添加到 PATH”即可直接运行；使用时客户端需要保持打开，用法见 `gpt-image-studio --help`。
-- 在 **「设置 → Skill」** 中安装随附的 Skill，AI 工具就知道何时、如何调用它；客户端启动时会自动把已安装的 Skill 更新到当前版本。
+- Repeat `generate --image` for multiple references. The client validates the active model’s limit before creating a task.
+- Select **Add to PATH** during installation and keep the client open when calling the CLI. Run `gpt-image-studio --help` for usage.
+- Install the bundled skill in **Settings → Skill**. The client updates installed copies of the skill at startup.
 
-**自行构建**
+**Build from source**
 
-需要 Rust 和 Tauri 的 Windows 构建环境，见 [Tauri 前置条件](https://v2.tauri.app/start/prerequisites/)。
+Install Node.js and npm (the release workflow uses Node.js 24), Rust, Microsoft C++ Build Tools, and Microsoft Edge WebView2. See the [Tauri 2 Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows).
 
 ```bash
 npm install
@@ -215,93 +163,57 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-- 客户端构建读取 [`src-tauri/.env`](src-tauri/.env)，不读取根目录的 `.env`；可在 `src-tauri/.env.local` 中覆盖。
-- 客户端专用变量 `VITE_WEB_APP_URL`：复制导入链接时使用的网页版地址，未设置时改用 `gpt-image-studio://` 链接。
-- `tauri:build` 需设置 `TAURI_SIGNING_PRIVATE_KEY`（私钥内容或路径）和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`，用于给更新包签名。
-- 自行分发时，用 `npx tauri signer generate` 生成自己的密钥，并替换 `src-tauri/tauri.conf.json` 中的 `plugins.updater.pubkey` 和更新地址。
-- 推送 `v*` tag 时，若仓库 Secrets 配置了 `TAURI_SIGNING_PRIVATE_KEY`（及其密码），会先构建客户端并上传到 Release，成功后再部署网页版和 Docker 镜像；未配置则跳过客户端，直接部署。
+- Desktop builds read `src-tauri/.env`. Override values in `src-tauri/.env.local`.
+- `VITE_WEB_APP_URL` sets the web app URL used when copying import links. If it is unset, links use `gpt-image-studio://`.
+- To sign update packages, set `TAURI_SIGNING_PRIVATE_KEY` to the private key contents or path and set `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+- For your own distribution, generate a key with `npx tauri signer generate` and update `plugins.updater.pubkey` and the update endpoints in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json).
+- Pushing a `v*` tag triggers the desktop release when signing secrets are configured. The web and Docker deployments follow the desktop release. If the workflow skips the desktop build because the key is unset, the tag triggers those deployments directly.
 
 </details>
 
 <details>
-<summary><strong>▲ 方式二：Vercel 一键部署（网页版推荐）</strong></summary>
-
-**初始部署**
+<summary><strong>Vercel</strong></summary>
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F88lin%2Fgpt-image-studio&project-name=gpt-image-studio&repository-name=gpt-image-studio)
 
-点击按钮导入仓库，Vercel 会自动构建并部署。
+Use the button to import, build, and deploy the project. Add optional [environment variables](#env-vars) in **Settings → Environment Variables**, then redeploy. If the assigned `.vercel.app` address is unreachable from mainland China, add a custom domain in **Settings → Domains**.
 
-**环境变量（可选）**
+[`vercel.json`](vercel.json) disables default Git deployments. To deploy updates from a fork:
 
-在 Vercel 项目的 **「Settings → Environment Variables」** 中添加（变量见 [环境变量](#env-vars)），添加或修改后需要重新部署。
-
-**绑定自定义域名（国内直连）**
-
-Vercel 分配的 `.vercel.app` 域名在国内通常无法直接访问，可在 **「Settings → Domains」** 中绑定自己的域名。
-
-**更新方式**
-
-`vercel.json` 关闭了默认的自动部署。Fork 本仓库后，建议配置 Deploy Hook：
-
-1. 在 Vercel 项目的 **「Settings → Git → Deploy Hooks」** 中创建名为 `Release` 的 Hook（Branch 填 `main`），复制生成的 URL。
-2. 在 Fork 仓库的 **「Settings → Secrets and variables → Actions」** 中新建 Secret `VERCEL_DEPLOY_HOOK`，填入该 URL。
-
-配置完成后：
-
-- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会触发 Vercel 部署；普通提交不会触发。
-- **手动触发**：在 **Actions** 中选择 **Deploy to Vercel**，对 `main` 分支执行 **Run workflow**，可立即部署最新代码（包括未发布的提交）。
+1. In the Vercel project, go to **Settings → Git → Deploy Hooks**. Create a hook named `Release` for the `main` branch and copy the URL.
+2. In the fork, go to **Settings → Secrets and variables → Actions**. Create the `VERCEL_DEPLOY_HOOK` secret with the hook URL.
+3. Use **Sync fork** after an upstream release changes the version. To deploy the current `main` branch manually, select **Actions → Deploy to Vercel → Run workflow**.
 
 </details>
 
 <details>
-<summary><strong>🌐 方式三：GitHub Pages 部署</strong></summary>
+<summary><strong>GitHub Pages</strong></summary>
 
-通过 GitHub Actions 工作流构建并发布到 GitHub Pages。
-
-**环境变量（可选）**
-
-在仓库 **「Settings → Secrets and variables → Actions」** 中添加：`VITE_DEFAULT_API_URL` 放进 **Secrets**，其他变量放进 **Variables**，变量名与 [环境变量](#env-vars) 表一致。
-
-**初始部署**
-
-1. 在仓库 **「Settings → Pages」** 中，将 **「Build and deployment → Source」** 设为 **GitHub Actions**。
-2. 在 **Actions** 中选择 **Deploy to GitHub Pages**，对 `main` 分支执行 **Run workflow**，完成首次部署。
-
-**更新方式**
-
-- **自动更新**：本仓库发布正式版本（版本号变动）后，在 Fork 页面点击 **Sync fork** 会自动构建并部署；普通提交不会触发。
-- **手动触发**：同样执行 **Deploy to GitHub Pages** 工作流，可立即部署最新代码（包括未发布的提交）。
+1. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**.
+2. If needed, add [environment variables](#env-vars) under **Settings → Secrets and variables → Actions**. Add `VITE_DEFAULT_API_URL` under **Secrets** and the other values under **Variables**.
+3. Select **Actions → Deploy to GitHub Pages → Run workflow** for `main`. Use the same action for manual updates. **Sync fork** triggers a new deployment after an upstream release changes the version.
 
 </details>
 
 <details>
-<summary><strong>☁️ 方式四：Cloudflare Workers 部署</strong></summary>
+<summary><strong>Cloudflare Workers</strong></summary>
 
-通过内置的 Wrangler 配置，将构建产物作为静态资源部署到 Cloudflare Workers。
-
-**环境变量（可选）**
-
-Cloudflare Workers 不会在部署后改写静态文件，变量必须在构建前设置，例如写入项目根目录的 `.env.local`，变量见 [环境变量](#env-vars)。
-
-**部署**
+The Wrangler configuration deploys `dist/` as static assets. Set optional [environment variables](#env-vars) before building, for example in `.env.local`.
 
 ```bash
 npx wrangler login
 npm run deploy:cf
 ```
 
-`deploy:cf` 会先执行 `npm run build`，再通过 `wrangler deploy` 上传 `dist/` 目录。
+`deploy:cf` builds the app and then runs `wrangler deploy`.
 
 </details>
 
 <a id="docker-deployment"></a>
 <details>
-<summary><strong>🐳 方式五：Docker 部署</strong></summary>
+<summary><strong>Docker</strong></summary>
 
-如果你已将镜像发布到 `ghcr.io/88lin/gpt-image-studio:latest`，可按下面方式在服务器或本地容器环境中运行。
-
-**Docker CLI**
+To run the published image, use Docker or Docker Compose.
 
 ```bash
 docker run -d -p 8080:80 \
@@ -309,9 +221,7 @@ docker run -d -p 8080:80 \
   ghcr.io/88lin/gpt-image-studio:latest
 ```
 
-使用 host 网络时加 `--network host`，修改监听端口用 `-e PORT=28080`。
-
-**Docker Compose**
+For host networking, use `--network host` and set the listening port, for example with `-e PORT=28080`.
 
 ```yaml
 services:
@@ -324,9 +234,7 @@ services:
     restart: unless-stopped
 ```
 
-**挂载配置文件**
-
-`DEFAULT_API_URL` 指向容器内路径时，宿主机上的 JSON 配置文件需通过 volume 挂载：
+If `DEFAULT_API_URL` points to a JSON file, mount that file into the container.
 
 ```bash
 docker run -d -p 8080:80 \
@@ -335,27 +243,20 @@ docker run -d -p 8080:80 \
   ghcr.io/88lin/gpt-image-studio:latest
 ```
 
-**Docker 专属变量**
-
-| 变量 | 说明 |
+| Docker variable | Description |
 |------|------|
-| `ENABLE_API_PROXY=true` | 开启 Nginx 同源代理，请求发往 `/api-proxy/{路径}` 再转发到 `API_PROXY_URL` |
-| `API_PROXY_URL` | 代理转发的完整 API 基础地址（不自动补 `/v1`） |
-| `LOCK_API_PROXY=true` | 强制开启代理，用户无法关闭；需同时设置 `ENABLE_API_PROXY=true` |
-| `HOST` / `PORT` | Nginx 监听地址和端口，默认 `0.0.0.0:80` |
+| `ENABLE_API_PROXY=true` | Enables the same-origin Nginx proxy. Requests to `/api-proxy/{path}` are forwarded to `API_PROXY_URL`. |
+| `API_PROXY_URL` | Full upstream API base URL, including any required version prefix such as `/v1`. |
+| `LOCK_API_PROXY=true` | Forces the proxy on and prevents users from disabling it. Requires `ENABLE_API_PROXY=true`. |
+| `HOST` / `PORT` | Nginx listen address and port. Defaults to `0.0.0.0:80`. |
 
-> 开启 API 代理后，任何人都能将你的服务器作为代理来请求目标 API。建议仅在有访问控制（如 IP 白名单）或本地网络中开启。
+> Anyone who can reach an enabled proxy can send requests through it to the upstream API. Use it on a private network or restrict access, for example with an IP allowlist.
 
-> 若容器外层还有自己的反向代理（Nginx、Caddy 等），需一并调整其超时时间，否则约 60 秒后的长耗时图片生成仍会失败，详见 [常见问题](#faq)。
+If Nginx, Caddy, or another gateway sits in front of the container, configure timeouts there as well. See [Troubleshooting](#faq). Containers still accept the legacy `API_URL` setting alongside the newer `DEFAULT_API_URL` and `API_PROXY_URL` variables.
 
-> 旧版 `API_URL` 已拆分为 `DEFAULT_API_URL` 和 `API_PROXY_URL`，容器启动时自动兼容，无需立即修改。
+**Keep the upstream API address on the server**
 
-**隐藏真实 API 地址**
-
-同时开启 `ENABLE_API_PROXY` 和 `LOCK_API_PROXY`，真实地址只写在 `API_PROXY_URL` 中：
-
-- OpenAI 兼容接口：`DEFAULT_API_URL` 留空或填占位地址（如 `https://proxy`）。
-- 自定义供应商：预置 JSON 中的 `baseUrl` 留空并设置 `apiProxy: true`（仅支持同步配置）。
+Enable and lock the proxy. For an OpenAI-compatible API, leave `DEFAULT_API_URL` blank or use a placeholder such as `https://proxy`. For a synchronous custom provider, leave `baseUrl` blank and set `apiProxy: true` in the preset JSON.
 
 ```bash
 docker run -d -p 8080:80 \
@@ -366,182 +267,144 @@ docker run -d -p 8080:80 \
   ghcr.io/88lin/gpt-image-studio:latest
 ```
 
-**更新方式**
-
-使用 `latest` 标签时，重新拉取镜像并重启即可（如 `docker compose pull && docker compose up -d`）。若你没有发布自己的镜像，也可以直接使用 `npm run build` 生成静态产物后部署。
+To update a deployment that uses `latest`, pull the image and restart the container, for example with `docker compose pull && docker compose up -d`. You can also build and serve the static files directly.
 
 </details>
 
 <details>
-<summary><strong>💻 方式六：本地开发与静态构建</strong></summary>
+<summary><strong>Local development and static builds</strong></summary>
 
-**1. 环境变量（可选）**
+Install Node.js and npm. The GitHub Pages workflow uses Node.js 24.
 
-在项目根目录新建 `.env.local`：
+Optionally set a [preset API address](#preset-config) in `.env.local` at the project root.
 
 ```dotenv
 VITE_DEFAULT_API_URL=https://api.openai.com/v1
 ```
-
-**2. 安装依赖并启动**
 
 ```bash
 npm install
 npm run dev
 ```
 
-**3. 本地开发跨域代理（可选）**
-
-本地开发遇到浏览器 CORS 限制时，可开启开发服务器代理：
+If the provider blocks browser requests through CORS, copy the development proxy example.
 
 ```bash
 cp dev-proxy.config.example.json dev-proxy.config.json
 ```
 
-- 将 `dev-proxy.config.json` 中的 `target` 设为完整的 API 基础地址。代理不会自动补 `/v1`，OpenAI 兼容接口通常要写到版本前缀，如 `https://api.example.com/v1`。
-- 重启开发服务器，在 **「设置 → API 配置」** 中开启“API 代理”，请求会按 `http://localhost:5173/api-proxy/... -> target/...` 转发。
-- 仅在 `npm run dev` 时生效，不影响构建产物。
+Set `target` to the full API base URL, including the API version prefix when required, such as `https://api.example.com/v1`. Restart Vite and enable **API proxy** in **Settings → API Profiles**. During local development, requests to `http://localhost:5173/api-proxy/...` are forwarded to the configured target.
 
-**4. 本地故障模拟 API（可选）**
-
-复现图片 URL 跨域、接口返回结构异常、原始响应查看等问题时，可启动内置模拟服务：
-
-```powershell
-npm run mock:api
-```
-
-用法见 [本地故障模拟 API](docs/mock-image-api.md)。
-
-**5. 构建静态产物**
+To reproduce image URL CORS failures or unexpected response formats with a local test endpoint, run `npm run mock:api`. See the [local mock API guide (Chinese)](docs/mock-image-api.md).
 
 ```bash
 npm run build
 ```
 
-产物位于 `dist/`，可部署到任意静态文件服务器（如 Nginx、Netlify）。
+Deploy the files in `dist/` to a static file server such as Nginx or Netlify.
 
 </details>
 
----
-
 <a id="env-vars"></a>
-## ⚙️ 环境变量
+## Environment variables
 
-以下变量适用于所有部署方式。使用时注意：
+Set `VITE_*` variables before building. Docker reads the equivalent names without the `VITE_` prefix when the container starts. See the deployment sections for variables specific to Docker and the Windows client.
 
-- 构建时变量需在构建前设置。
-- Docker 使用去掉 `VITE_` 前缀的同名变量，在容器启动时读取。
-- Docker 和客户端的专用变量见各自的部署方式。
-
-| 构建时变量 | Docker 变量 | 说明 |
+| Build-time variable | Docker variable | Description |
 |------|------|------|
-| `VITE_DEFAULT_API_URL` | `DEFAULT_API_URL` | 预置配置，见下文 |
-| `VITE_LOCK_PRESET_CONFIG_PARAMS=true` | `LOCK_PRESET_CONFIG_PARAMS=true` | 锁定预置配置中除 API Key 外的参数，禁止编辑随预置引入的自定义供应商；当前锁定配置引用的供应商解除引用后才能删除 |
-| `VITE_PREVENT_PRESET_CONFIG_DELETION=true` | `PREVENT_PRESET_CONFIG_DELETION=true` | 禁止删除预置配置及随预置引入的自定义供应商，不锁定参数，普通配置不受影响 |
-| `VITE_SHOW_PRESET_CONFIG_ONLY=true` | `SHOW_PRESET_CONFIG_ONLY=true` | 只允许使用当前预置配置，禁止创建、复制、删除、拖动配置，禁止切换供应商和管理自定义供应商；未开启锁定时参数仍可编辑，API Key 始终可编辑 |
-| `VITE_SHOW_CONFIG_CHANGE_DIALOG=false` | `SHOW_CONFIG_CHANGE_DIALOG=false` | 关闭链接导入配置时的变更确认弹窗，直接导入；默认开启，已有相同配置始终不弹窗 |
-| `VITE_DEFAULT_UI_FONT` | `DEFAULT_UI_FONT` | 默认界面字体：`builtin`（内置，默认）、`system`（系统字体）或本机已安装的字体名称 |
-| `VITE_DEFAULT_MONO_FONT` | `DEFAULT_MONO_FONT` | 默认代码字体，取值规则同 `VITE_DEFAULT_UI_FONT` |
-| `VITE_BUILTIN_FONT_SOURCE` | `BUILTIN_FONT_SOURCE` | 内置字体来源：`cdn`（默认，公共 CDN）或 `local`（[`fonts/`](fonts) 目录中的文件） |
+| `VITE_DEFAULT_API_URL` | `DEFAULT_API_URL` | See [Preset configuration](#preset-config). |
+| `VITE_LOCK_PRESET_CONFIG_PARAMS=true` | `LOCK_PRESET_CONFIG_PARAMS=true` | Locks preset parameters except API keys and prevents editing custom providers supplied by a preset. To delete a provider used by a locked profile, remove the reference first. |
+| `VITE_PREVENT_PRESET_CONFIG_DELETION=true` | `PREVENT_PRESET_CONFIG_DELETION=true` | Prevents deletion of presets and their bundled custom providers while allowing edits. Regular profiles are unaffected. |
+| `VITE_SHOW_PRESET_CONFIG_ONLY=true` | `SHOW_PRESET_CONFIG_ONLY=true` | Shows only current presets. Users cannot create, duplicate, delete, or reorder profiles, switch providers, or manage custom providers. API keys remain editable. Other parameters are editable unless locked. |
+| `VITE_SHOW_CONFIG_CHANGE_DIALOG=false` | `SHOW_CONFIG_CHANGE_DIALOG=false` | Imports configuration links without the confirmation dialog. The dialog is enabled by default and is skipped when the configuration already matches. |
+| `VITE_DEFAULT_UI_FONT` | `DEFAULT_UI_FONT` | UI font. Use `builtin` (default), `system`, or the name of a locally installed font. |
+| `VITE_DEFAULT_MONO_FONT` | `DEFAULT_MONO_FONT` | Monospace font. Accepts the same values as `VITE_DEFAULT_UI_FONT`. |
+| `VITE_BUILTIN_FONT_SOURCE` | `BUILTIN_FONT_SOURCE` | Load built-in fonts from `cdn` (default) or `local` files in [`fonts/`](fonts). |
 
-> 旧变量 `VITE_SHOW_DEFAULT_CONFIG_ONLY`／`SHOW_DEFAULT_CONFIG_ONLY` 仍可使用，等同于对应的 `SHOW_PRESET_CONFIG_ONLY`。
-
----
+The legacy `VITE_SHOW_DEFAULT_CONFIG_ONLY` and `SHOW_DEFAULT_CONFIG_ONLY` names are aliases for the corresponding `SHOW_PRESET_CONFIG_ONLY` variables.
 
 <a id="preset-config"></a>
-## 📋 预置配置
+## Preset configuration
 
-`VITE_DEFAULT_API_URL` 支持三种写法。
+`VITE_DEFAULT_API_URL` accepts a URL, a URL with query parameters, or a source for a full JSON configuration.
 
-**1. API 地址**
+**API URL**
 
 ```dotenv
 VITE_DEFAULT_API_URL=https://api.openai.com/v1
 ```
 
-适合只提供一个配置的部署：
+This creates a single OpenAI-compatible profile with the ID `default-openai` and the app defaults for model, timeout, and other settings. An address ending in `/` is used as-is, with paths appended directly. When switching to JSON or an import link later, reuse `default-openai` to update that profile.
 
-- 自动创建 ID 为 `default-openai` 的 OpenAI 兼容预置配置，模型、超时等使用应用默认值。
-- 地址末尾带 `/` 时直接拼接接口，不补 `/v1`。
-- 之后改用 JSON 或导入链接时，把 `id` 设为 `default-openai` 即可继续更新这个配置。
-
-**2. API 地址 + 查询参数**
+**API URL with query parameters**
 
 ```dotenv
 VITE_DEFAULT_API_URL=https://api.openai.com/v1?model=gpt-image-2.6-sunburst&apiMode=images
 ```
 
-在地址后追加参数，预填 Key、模型等字段。可用参数与下文 [URL 传参快速填充](#url-quick-fill) 相同（`profileId` 除外）。
+Use the parameters listed in [Quick setup with URL parameters](#url-quick-fill), except `profileId`. Keep real API keys out of all deployment presets because the app embeds them in public client files.
 
-**3. 完整 JSON**
+**Full JSON configuration**
 
-需要预置多个配置、自定义供应商或 Agent 时，按下文 JSON 格式编写，再用以下任一方式提供：
-
-- **仓库内或本地文件（推荐）**：填写相对项目根目录的路径，如 `./gpt-image-config.example.json`。Docker 中填写容器内路径，宿主机文件需挂载到容器内。
-- **远程文件**：填写以 `.json` 结尾的 HTTP／HTTPS 地址，只需部署服务器能访问（可位于内网），用户浏览器不必能访问。
-- **导入链接**：在 [Vercel 在线体验](https://gpt-image-2.88lin.eu.org/) 或 [GitHub Pages 在线体验](https://88lin.github.io/gpt-image-studio) 中配置好后，复制配置的导入链接（含 `?settings=` 参数，不勾选“New API 变量配置”）。链接只包含当前选中的配置及其关联的自定义供应商。
+Use the JSON format below for multiple profiles, custom providers, or Agent presets. Reference a path relative to the project root, a remote HTTP or HTTPS URL ending in `.json`, or an import link containing `?settings=`. For Docker, mount a local configuration file and use its container path. A remote file must be reachable from the deployment server. It can be on a private network.
 
 ```dotenv
 VITE_DEFAULT_API_URL=./gpt-image-config.example.json
 VITE_DEFAULT_API_URL=https://example.com/gpt-image-config.json
-VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D%7D
+VITE_DEFAULT_API_URL=https://app.example.com/?settings=%7B%22profiles%22%3A%5B...%5D%7D
 ```
 
-文件路径和远程地址会在构建、开发服务器启动或容器启动时读取，并内嵌到页面中。
+To get an import link, create a profile in the app and copy its import link with **New API variables** disabled. The link includes the selected profile and any associated custom provider. Preset files are read during builds, development server startup, or container startup and embedded in the app.
 
-**重新部署时**
+**How redeployment affects presets**
 
-- **参数更新**：API 地址、模型、超时等与上次部署快照比较。部署值变化时覆盖一次本地值，之后保留用户修改，直到部署值再次变化。
-- **API Key**：始终由用户在本地管理，重新部署不覆盖。
-- **排序与删除**：预置配置可拖动；预置配置和预置供应商均可删除，删除后重新部署不会恢复。需要锁定参数或禁止删除时，使用上文的限制变量。
-- **下线预置清理**：部署端移除某个预置后，若用户未修改过且无历史任务引用，自动从本地删除；否则转为普通配置保留。
-- **失效供应商清理**：随预置引入的自定义供应商不再被任何配置使用、且从未被用户修改时，自动清理。
+- A deployment change to a field such as API address, model, or timeout overrides the local value once. Later user edits are preserved until that deployment value changes again.
+- API keys are managed locally and survive redeployment.
+- Users can reorder presets and delete presets or preset providers by default. Redeploying does not restore deleted entries. Use the restriction variables if you need to lock parameters or prevent deletion.
+- When a preset is removed from the deployment, the app deletes the local profile if it was never edited and no task references it. Otherwise it keeps it as a regular profile.
+- A bundled custom provider is removed when it has never been edited and no profile uses it.
 
 <a id="preset-config-json"></a>
-### JSON 格式
+### JSON format
 
-顶层字段：
+| Top-level field | Description |
+|------|------|
+| `profiles` | Array of preset API profiles. |
+| `customProviders` | Optional array of [custom provider definitions](#custom-provider-config) for requests, task polling, and result extraction. |
+| `agent` | Optional object selecting the Agent API mode and the text and image profiles. |
 
-- **`profiles`**（数组）：预置的 API 配置列表，每项对应用户配置列表中的一个配置。
-- **`customProviders`**（可选数组）：配置非标准 API 的请求参数、任务查询和结果读取方式，见 [自定义供应商](#custom-provider-config)。只使用内置供应商时可省略。
-- **`agent`**（可选对象）：Agent 的独立 API 模式及文本、图像配置选择，见下方示例。
-
-`profiles` 中每项的字段：
-
-| 字段 | 必填 | 说明 |
+| Profile field | Required | Description |
 |------|------|------|
-| `id` | 定向更新时填写 | 配置标识，见表下说明。 |
-| `name` | 是 | 配置名称。 |
-| `description` | 否 | 配置说明，支持 Markdown，显示在“当前配置”下方的说明卡片中。 |
-| `provider` | 是 | `"openai"`（OpenAI 兼容）、`"google"`（Google）、`"xai"`（xAI）、`"bytedance"`（字节跳动）、`"sb2api-async"`（sub2api 异步）、`"fal"`（fal.ai），或 `customProviders` 中的供应商 ID。 |
-| `baseUrl` | 是 | API 基础地址，末尾 `/` 的规则见表下说明；fal.ai 可留空。 |
-| `apiKey` | 否 | API Key。建议省略，由用户自行填写。 |
-| `model` | 是 | 模型 ID。多个模型以逗号分隔，默认使用第一个，用户可在首页切换。 |
-| `imageGenerationModel` | 否 | Responses API 的 `image_generation` 工具模型，可填任意该接口支持的图像模型，如 `gpt-image-2.6-sunburst`、`gpt-image-2.6-flare`；留空时不发送，使用 API 默认值。 |
-| `apiMode` | 否 | `"images"` 或 `"responses"`，默认 `"images"`。 |
-| `svgModel` | 否 | SVG 编写模型。OpenAI 兼容 Images API 留空使用 `gpt-6.1-sol`；Responses API 留空不指定，由接口使用外层 Responses 模型或默认编写模型；fal.ai 留空使用接口默认模型。 |
-| `svgReasoningEffort` | 否 | SVG 编写模型的推理强度：`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`。省略时使用编写模型自身默认值，fal.ai 不适用。 |
-| `isDefault` | 否 | 有多个配置时为默认项设置 `true`（只能有一个），首次使用时自动选中；只有一个配置时不填。 |
-| `timeout` | 否 | 请求超时秒数，默认 600。 |
-| `apiProxy` | 否 | 是否走部署端 API 代理，默认 `false`。 |
-| `responseFormatB64Json` | 否 | 是否要求返回 Base64 图片数据。省略时，仅网页版对 `x.ai`、`volces.com`、`bytepluses.com` 及其子域名默认开启；客户端及网页其他域名默认关闭。显式设置 `true` 或 `false` 后不随地址变化。 |
-| `transparentBackgroundMethod` | 否 | 透明背景实现方式：`"api"`（API 原生）或 `"local"`（本地后处理），默认值见表下说明。 |
+| `id` | For targeted updates | Stable profile ID. |
+| `name` | Yes | Display name. |
+| `description` | No | Markdown text shown below the current profile. |
+| `provider` | Yes | `"openai"`, `"google"`, `"xai"`, `"bytedance"`, `"sb2api-async"`, `"fal"`, or an ID from `customProviders`. |
+| `baseUrl` | Yes | API base URL. May be empty for fal.ai. See the trailing slash rule below. |
+| `apiKey` | No | Leave this out so users can enter their own keys. |
+| `model` | Yes | Model ID or comma-separated IDs. The first is selected by default. |
+| `imageGenerationModel` | No | Model used by the Responses API’s `image_generation` tool. Use an ID supported by the endpoint, such as `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare`. Leave blank to use the endpoint default. |
+| `apiMode` | No | `"images"` (default) or `"responses"`. |
+| `svgModel` | No | SVG writing model. If empty, OpenAI-compatible Images mode uses `gpt-6.1-sol`. Responses mode leaves the choice to the endpoint, which can use its outer Responses model or its default SVG writer. fal.ai uses its endpoint default. |
+| `svgReasoningEffort` | No | SVG reasoning effort. Accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. Omit to use the writing model’s default. Unavailable for fal.ai. |
+| `isDefault` | No | Set to `true` on at most one profile to select it on first use. Omit for a single profile. |
+| `timeout` | No | Request timeout in seconds. Defaults to 600. |
+| `apiProxy` | No | Use the deployment’s API proxy. Defaults to `false`. |
+| `responseFormatB64Json` | No | Request Base64 image data. If omitted, the web app enables it for `x.ai`, `volces.com`, `bytepluses.com`, and their subdomains. It defaults to off for other web domains and in the client. An explicit Boolean overrides the domain rule. |
+| `transparentBackgroundMethod` | No | `"api"` for provider-native transparency or `"local"` for background removal in the app. See defaults below. |
 
-补充说明：
+- **Profile IDs.** A preset or import link with a matching ID updates the existing profile. This includes the `profileId` query parameter and IDs in `settings` links. Standard share links created in the app omit the ID.
+- **Base URLs.** Without a trailing slash, the app adds the provider’s version prefix when needed (`/v1` for OpenAI-compatible APIs, `/v1beta` for Google, and `/v3` for ByteDance). A trailing slash tells the app to use the address as-is.
+- **Transparency defaults.** OpenAI-compatible, ByteDance, and fal.ai default to `"api"`. Google and xAI default to `"local"`. Custom providers default to `"api"` if both generation and editing map `$params.background`, and `"local"` otherwise.
 
-- **`id`**：之后的链接（查询参数 `profileId`、`settings` 链接）或预置 JSON 携带相同 ID 时，直接更新该配置而非新建。应用内普通分享链接会省略此字段。
-- **`baseUrl`**：未以 `/` 结尾时按 OpenAI 规则补齐 `/v1`（Google 补齐 `/v1beta`，字节跳动补齐 `/v3`）；以 `/` 结尾时直接基于该地址请求。
-- **`transparentBackgroundMethod` 默认值**：OpenAI 兼容、字节跳动和 fal.ai 为 `"api"`，Google 和 xAI 为 `"local"`；自定义供应商的生成和编辑请求都映射了 `$params.background` 时为 `"api"`，否则为 `"local"`。
-
-### 示例：仅 OpenAI 兼容
+### Example with one OpenAI-compatible profile
 
 ```json
 {
   "profiles": [
     {
       "id": "my-openai",
-      "name": "我的 OpenAI 配置",
-      "description": "使用前请阅读 [接口说明](https://example.com/docs)。",
+      "name": "My OpenAI profile",
+      "description": "Read the [API documentation](https://example.com/docs) before using this profile.",
       "provider": "openai",
       "baseUrl": "https://api.openai.com/v1",
       "model": "gpt-image-2.6-sunburst"
@@ -550,7 +413,7 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
 }
 ```
 
-### 示例：OpenAI 兼容 + sub2api + fal.ai 多配置
+### Example with OpenAI-compatible, sub2api, and fal.ai profiles
 
 ```json
 {
@@ -565,7 +428,7 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
     },
     {
       "id": "sub2api-profile",
-      "name": "sub2api 异步",
+      "name": "sub2api async",
       "provider": "sb2api-async",
       "baseUrl": "https://api.example.com/v1",
       "model": "gpt-image-2.6-sunburst"
@@ -581,20 +444,20 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
 }
 ```
 
-### 示例：预置 Agent 配置
+### Example with a preset Agent configuration
 
-`agent.apiConfigMode` 决定 Agent 是否使用独立的 API 配置：
-
-- **`off`**：沿用当前 API 配置。
-- **`native`**：文本模型通过 Responses API 调用 `image_generation` 工具生成图片。
-- **`hybrid`**：文本模型调用自定义工具，再由图像模型生成图片，适用于文本模型不支持原生图像工具的情况。
+| `agent.apiConfigMode` | Behavior |
+|------|------|
+| `off` | Uses the current API profile. |
+| `native` | The text model calls the Responses API’s `image_generation` tool. |
+| `hybrid` | The text model calls a custom tool that delegates to an image model. Use this when the text model lacks a native image tool. |
 
 ```json
 {
   "profiles": [
     {
       "id": "default-openai",
-      "name": "图像配置",
+      "name": "Image profile",
       "provider": "openai",
       "baseUrl": "https://api.example.com/v1",
       "model": "image-model",
@@ -603,7 +466,7 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
     },
     {
       "id": "default-openai-agent",
-      "name": "文本配置",
+      "name": "Text profile",
       "provider": "openai",
       "baseUrl": "https://api.example.com/v1",
       "model": "text-model",
@@ -618,35 +481,26 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
 }
 ```
 
-- `textProfileId` 和 `imageProfileId` 引用 `profiles` 中的 ID。
-- 文本配置须使用 OpenAI 兼容的 Responses API；图像配置可使用任意支持的供应商。
-- `agent` 及其三个字段都可省略，随部署更新和锁定的规则与预置配置相同。
-
----
+`textProfileId` and `imageProfileId` reference IDs in `profiles`. The text profile needs an OpenAI-compatible Responses API. The image profile can use any supported provider. The `agent` object and its three fields are optional and follow the same redeployment and locking rules as profile presets.
 
 <a id="custom-provider-config"></a>
-## 🔌 自定义供应商
+## Custom providers
 
-支持接入非标准的图像生成接口，包括同步请求和异步任务。可以通过以下两种方式让 AI 根据提示词和第三方 API 文档生成配置：
+Use a custom provider for a nonstandard image generation API, including synchronous and asynchronous endpoints.
 
-- **作为用户在网页/应用中添加**：进入 **「设置 → API 配置 → 供应商类型 → 创建自定义供应商」**，点击“复制生成提示词”，将提示词和 API 文档发给 AI；复制返回的 JSON，再回到网页或应用点击“从剪贴板粘贴并导入”。
-- **作为部署者配置预置供应商**：将 [文档中的提示词](docs/custom-provider-llm-prompt.md) 和 API 文档发给 AI，获取完整配置 JSON，再按 [预置配置](#preset-config) 的说明用于部署。
+- **In the app.** Open **Settings → API Profiles → Provider Type → Create custom provider**. Select **Copy configuration prompt**, give the prompt and the provider’s API documentation to an LLM, then copy the resulting JSON and select **Paste and import**.
+- **For a deployment.** Use the [custom provider configuration prompt](docs/custom-provider-llm-prompt.md) with the provider’s API documentation to create JSON, or configure the provider in the app and copy the profile’s import link. Use the result as a [deployment preset](#preset-config).
 
-`modelOverrides` 可按模型 ID（支持 `*` 通配符）配置不同接口，路径支持 `{model}` 占位符。完整字段见 [自定义供应商 LLM 提示词](docs/custom-provider-llm-prompt.md)。
+Use `modelOverrides` to define different endpoints by model ID, with `*` wildcards. Endpoint paths can use the `{model}` placeholder. See the [complete schema and mapping guide](docs/custom-provider-llm-prompt.md).
 
-**获取供应商定义**
-
-- **AI 生成**：在 [Vercel 在线体验](https://gpt-image-2.88lin.eu.org/) 或 [GitHub Pages 在线体验](https://88lin.github.io/gpt-image-studio) 的 **「设置 → API 配置 → 供应商类型 → 创建自定义供应商 → AI 一键生成与导入」** 中粘贴第三方 API 文档生成配置，再复制该配置的导入链接作为预置值。
-- **手动生成**：将 [自定义供应商 LLM 提示词](docs/custom-provider-llm-prompt.md) 和第三方 API 文档发给任意 LLM，获取完整 JSON。
-
-**完整 JSON 示例（异步任务供应商）**
+**Example with an asynchronous provider**
 
 ```json
 {
   "customProviders": [
     {
       "id": "custom-example-task",
-      "name": "示例异步任务供应商",
+      "name": "Example asynchronous provider",
       "submit": {
         "path": "images/generations",
         "method": "POST",
@@ -681,7 +535,7 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
   "profiles": [
     {
       "id": "example-profile",
-      "name": "示例异步任务供应商",
+      "name": "Example asynchronous provider",
       "provider": "custom-example-task",
       "baseUrl": "https://api.example.com/v1",
       "model": "gpt-image-2.6-sunburst",
@@ -691,37 +545,35 @@ VITE_DEFAULT_API_URL=https://你的域名?settings=%7B%22profiles%22%3A%5B...%5D
 }
 ```
 
----
-
 <a id="url-quick-fill"></a>
-## 🛠️ URL 传参快速填充
+## Quick setup with URL parameters
 
-通过 URL 查询参数快速填入 OpenAI 兼容配置，适合创建书签或集成分享。
+Use URL query parameters to prefill an OpenAI-compatible profile for bookmarks and integrations. Sharing a URL with an API key also shares access to that key.
 
-| 参数 | 说明 | 示例 |
+| Parameter | Description | Example |
 |------|------|------|
-| `apiUrl` | API Base URL | `?apiUrl=https://api.example.com/v1` |
-| `apiKey` | API Key | `?apiKey=sk-xxxx` |
-| `model` | 模型 ID，多个模型以逗号分隔，可在首页切换 | `?model=gpt-image-2.6-sunburst,gpt-image-2` |
-| `imageGenerationModel` | Responses API 的图像生成工具模型，留空使用 API 默认值 | `?imageGenerationModel=gpt-image-2.6-sunburst` |
-| `apiMode` | `images` 或 `responses`，默认 `images` | `?apiMode=responses` |
-| `profileName` | 配置名称，默认“URL 参数配置” | `?profileName=我的配置` |
-| `reasoningEffort` | Responses API 推理强度 | `?reasoningEffort=high` |
-| `svgModel` | SVG 编写模型；留空行为见上方配置字段说明 | `?svgModel=gpt-6.1-sol` |
-| `svgReasoningEffort` | SVG 编写模型的独立推理强度，fal.ai 不适用 | `?svgReasoningEffort=high` |
-| `timeout` | 请求超时秒数 | `?timeout=600` |
-| `responseFormatB64Json` | 是否要求返回 Base64 图片数据，留空按默认值 | `?responseFormatB64Json=false` |
-| `codexCli` | Codex CLI 兼容模式 | `?codexCli=true` |
-| `streamImages` | 流式传输，`true` 开启、`false` 关闭 | `?streamImages=true` |
-| `streamPartialImages` | 中间步骤图像数（需配合 streamImages） | `?streamPartialImages=2` |
-| `profileId` | 目标配置 ID；匹配到同 ID 配置时直接更新 | `?profileId=my-service` |
-| `transparentBackgroundMethod` | 透明背景实现方式：`api`（原生）或 `local`（本地后处理） | `?transparentBackgroundMethod=local` |
+| `apiUrl` | API base URL. | `?apiUrl=https://api.example.com/v1` |
+| `apiKey` | API key. | `?apiKey=sk-xxxx` |
+| `model` | Model ID or comma-separated list of selectable models. | `?model=gpt-image-2.6-sunburst,gpt-image-2` |
+| `imageGenerationModel` | Responses API image tool model. Blank uses the endpoint default. | `?imageGenerationModel=gpt-image-2.6-sunburst` |
+| `apiMode` | `images` (default) or `responses`. | `?apiMode=responses` |
+| `profileName` | Display name. | `?profileName=My%20profile` |
+| `reasoningEffort` | Responses API reasoning effort. | `?reasoningEffort=high` |
+| `svgModel` | SVG writing model. See the [profile field reference](#preset-config-json) for defaults. | `?svgModel=gpt-6.1-sol` |
+| `svgReasoningEffort` | Separate reasoning effort for the SVG writing model. Unavailable for fal.ai. | `?svgReasoningEffort=high` |
+| `timeout` | Request timeout in seconds. | `?timeout=600` |
+| `responseFormatB64Json` | Request Base64 image data. Blank uses the default. | `?responseFormatB64Json=false` |
+| `codexCli` | Codex CLI compatibility mode. | `?codexCli=true` |
+| `streamImages` | Enables or disables streaming. | `?streamImages=true` |
+| `streamPartialImages` | Number of partial images to request. Requires streaming. | `?streamPartialImages=2` |
+| `profileId` | Updates the profile with the matching ID. | `?profileId=my-service` |
+| `transparentBackgroundMethod` | `api` for native transparency or `local` for local background removal. | `?transparentBackgroundMethod=local` |
 
-手写链接省略参数时，更新已有配置会保留原值，新建配置使用部署或程序默认值。应用复制的配置链接会明确携带默认值和关闭状态；`reasoningEffort=`、`svgModel=`、`svgReasoningEffort=`、`responseFormatB64Json=` 均表示恢复默认。
+Omitted parameters preserve existing values when updating a profile and use deployment or app defaults for new ones. Links copied from the app include explicit defaults and off states. Use an empty value for `reasoningEffort`, `svgModel`, `svgReasoningEffort`, or `responseFormatB64Json` to reset that field.
 
-在客户端中，复制带 `apiUrl` 或 `settings` 参数的导入链接后切回客户端，即会提示导入。
+On Windows, copy a link that includes `apiUrl` or `settings` and return to the client to see the import prompt.
 
-集成示例（New API 聊天系统）：
+**New API integration examples**
 
 ```text
 https://gpt-image-2.88lin.eu.org/?apiUrl={address}&apiKey={key}&model={model}
@@ -731,119 +583,92 @@ https://gpt-image-2.88lin.eu.org/?apiUrl={address}&apiKey={key}&model={model}
 https://88lin.github.io/gpt-image-studio?apiUrl={address}&apiKey={key}&model={model}
 ```
 
----
-
 <a id="faq"></a>
-## 🩺 常见问题
+## Troubleshooting
 
 <details>
-<summary><strong>⏱️ 图片生成耗时超过约 1 分钟就失败</strong></summary>
+<summary><strong>Image generation fails after about a minute</strong></summary>
 
-**现象**：文生图、图生图进行约 60 秒后失败，提示 `504 Gateway Timeout` 或网络错误，稍后重试依旧失败；耗时较短的生成不受影响。
+If short generations succeed and longer ones consistently fail with `504 Gateway Timeout` or a network error, check the gateways between the app and the provider. Nginx defaults to a 60-second interval between upstream reads. A nonstreaming generation may return no data during that interval. A provider’s relay can impose a similar limit. See [the Nginx proxy module documentation](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout) and [upstream issue #7](https://github.com/CookSleep/gpt_image_playground/issues/7).
 
-**原因**：请求经过了默认读超时为 60 秒的反向代理。最常见的是自建部署时挡在应用前面的 Nginx——`proxy_read_timeout` 默认 60 秒，且它计算的是两次成功读取上游数据之间的间隔。图片生成期间，非流式请求的上游没有任何数据返回，Nginx 等待满 60 秒即返回 504。使用第三方中转站时，其中转网关也可能有同样的限制。（参考上游仓库 [Issue #7](https://github.com/CookSleep/gpt_image_playground/issues/7)。）
+1. For your own Nginx reverse proxy, increase the timeouts in the proxy location.
 
-**解决方案**：
+   ```nginx
+   # Allow time for long image generations and API calls.
+   proxy_connect_timeout 60s;
+   proxy_send_timeout 600s;
+   proxy_read_timeout 600s;
+   send_timeout 600s;
 
-1. **自建 Nginx 反代**：在代理 location 中加大超时，以下为实测可用的配置：
+   # Allow time for image uploads and large JSON request bodies.
+   client_body_timeout 300s;
+   client_header_timeout 60s;
+   ```
 
-```nginx
-# 长时间图像生成 / 上游 API 请求超时设置
-# 解决 generations 约 60 秒被 Nginx 504 的问题
-proxy_connect_timeout 60s;
-proxy_send_timeout 600s;
-proxy_read_timeout 600s;
-send_timeout 600s;
-
-# 请求里有图片上传、base64、较大 JSON 时保留
-client_body_timeout 300s;
-client_header_timeout 60s;
-```
-
-2. **Docker 部署**：镜像内的 Nginx 已按同样思路配置（`proxy_read_timeout 600s` 等，见 [`deploy/nginx.conf`](deploy/nginx.conf)），无需额外修改。但如果容器外层还有自己的 Nginx、Caddy 或 HTTPS 网关，外层代理同样需要修改；请求链路上每一层代理的超时都不应小于应用内的请求超时。
-
-3. **应用内缓解**（设置 → API 配置，对无法修改的网关同样有效）：
-   - 开启**流式传输**，并把**请求中间步骤图像数**设为 2 或 3：生成期间会持续推送中间图，代理的读超时不会触发，这是对网关超时最有效的缓解；需要服务商和网关支持流式。
-   - **请求超时 (秒)** 默认 600，可按实际生成耗时调整；它只影响浏览器端的等待，且不应大于链路上任一代理的超时。
-
-4. **GitHub Pages / Vercel / Cloudflare Workers 部署**：这些平台只托管静态文件，图片请求由浏览器直连 API 地址，链路中没有平台方的反向代理，不会出现此 60 秒限制（Vercel Serverless Functions 的时长上限也不适用，本项目不包含函数）。这些部署方式下仍出现约 1 分钟失败时，问题在 API 服务商或其中转网关一侧，可用上面的流式方案缓解，或更换无此限制的服务商。
+2. The Docker image already sets long timeouts in [`deploy/nginx.conf`](deploy/nginx.conf). If you run another gateway in front of it, adjust that gateway too. Set each proxy’s timeout at least as high as the app’s request timeout where possible.
+3. In **Settings → API Profiles**, enable **Streaming** and set **Preview images per request** to 2 or 3 if the endpoint and gateway support streaming. Partial output can keep the connection active. The app’s request timeout defaults to 600 seconds and controls how long it waits for the provider.
+4. GitHub Pages, Vercel, and Cloudflare Workers serve static files in this project. The browser calls the API directly in these deployments. Check the provider or relay if the same failure occurs there.
 
 </details>
 
 > [!IMPORTANT]
-> 给域名开启 Cloudflare 代理（小黄云）时注意：免费版代理请求上限为 100 秒（错误 524）。本应用的 API 请求由浏览器直连服务商、不经过你的域名，通常不受影响；但若把 API 也反向代理到该域名下，则需要关闭该域名的代理或升级方案。
-
----
+> If you route the API itself through Cloudflare’s proxy, long upstream requests may hit its Proxy Read Timeout and return error 524. Direct browser requests to a separate API host are outside your site domain’s proxy. See [Cloudflare’s 524 documentation](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/).
 
 <a id="announcements"></a>
-## 📢 公告卡片
+## Announcement cards
 
-[`public/announcements.json`](public/announcements.json) 定义启动时显示的公告卡片，随应用一起打包。
+[`public/announcements.json`](public/announcements.json) defines the announcement cards bundled with the app and displayed at startup. Add an object to the array and place any media in `public/announcements/`. Use an empty array (`[]`) to disable announcements in your deployment.
 
-- **添加公告**：在数组中追加一个对象，媒体文件放在 `public/announcements/` 中。
-- **关闭公告**：自行部署时把该文件改为 `[]`。
-
-| 字段 | 说明 |
+| Field | Description |
 |------|------|
-| `id` | 必填，唯一标识；已读记录按 id 保存，换 id 才会再次提示 |
-| `title` | 必填，标题 |
-| `content` | 必填，Markdown 正文 |
-| `note` | 可选，正文下方的次要说明（纯文本） |
-| `when` | 可选，显示条件，缺省时总是显示 |
-| `action` | 可选，主按钮 `{ "label": "下载客户端", "url": "https://..." }` |
-| `media` | 可选，卡片顶部的媒体 `{ "type": "html" \| "image", "src": "announcements/xxx.html", "aspectRatio": "16/9" }` |
+| `id` | Required unique ID. Read status is tracked by ID. Use a new ID to display the card again. |
+| `title` | Required heading. |
+| `content` | Required Markdown body. |
+| `note` | Optional plain text below the body. |
+| `when` | Optional display conditions. Omit to show the card unconditionally. |
+| `action` | Optional primary button, such as `{ "label": "Download the client", "url": "https://..." }`. |
+| `media` | Optional media at the top of the card, such as `{ "type": "html", "src": "announcements/example.html", "aspectRatio": "16/9" }`. The type can be `html` or `image`. |
 
-`media.src` 为不以 `/` 开头的相对路径；`html` 页面需引用同目录下的外部 `.css`、`.js` 文件。
+`media.src` must be relative and must omit the leading slash. An HTML media file should reference external CSS and JavaScript in the same directory.
 
-`when` 是一个对象，每个键都要满足：
+Every key in a `when` object must match. Use a literal for equality, an array to match any of its values, or an operator object with `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, or `in`. Combine conditions with `all`, `any`, and `not`. Invalid conditions hide the card and log a console message.
 
-- 值可以是字面量（等于）、数组（等于其中之一）或运算对象 `{ "eq" | "ne" | "gt" | "gte" | "lt" | "lte" | "in": 值 }`。
-- 可用 `all`、`any`、`not` 组合条件。
-- 条件写错时该条公告不显示，并在控制台提示。
-
-| 变量 | 取值 |
+| Variable | Values |
 |------|------|
-| `platform` | `"web"` 或 `"client"` |
-| `os` | `"windows"`、`"macos"`、`"linux"`、`"android"`、`"ios"` 或 `"other"` |
-| `language` | 浏览器语言，如 `"zh-CN"` |
-| `version` | 当前应用版本，如 `{ "gte": "0.8.0" }` |
-| `imageCount` | 画廊中成功生成的图片数 |
-| `taskCount` | 画廊任务数 |
-| `standalone` | 网页版是否以 PWA 方式运行 |
-| `now` | 当前时间，写带时区的 ISO 时间，如 `{ "lt": "2026-12-01T00:00:00+08:00" }` |
-
-示例：
+| `platform` | `"web"` or `"client"`. |
+| `os` | `"windows"`, `"macos"`, `"linux"`, `"android"`, `"ios"`, or `"other"`. |
+| `language` | Browser language, such as `"en-US"`. |
+| `version` | App version, such as `{ "gte": "0.8.0" }`. |
+| `imageCount` | Number of successfully generated images in Gallery. |
+| `taskCount` | Number of Gallery tasks. |
+| `standalone` | Whether the web app is running as an installed PWA. |
+| `now` | Current time. Use a timezone-aware ISO timestamp, such as `{ "lt": "2026-12-01T00:00:00+08:00" }`. |
 
 ```json
 [
-  { "id": "web-windows", "title": "网页版 Windows 用户", "content": "……", "when": { "platform": "web", "os": "windows" } },
-  { "id": "power-user", "title": "已生成超过 100 张图片", "content": "……", "when": { "imageCount": { "gt": 100 } } }
+  { "id": "web-windows", "title": "Web app on Windows", "content": "The desktop client is also available.", "when": { "platform": "web", "os": "windows" } },
+  { "id": "power-user", "title": "More than 100 images generated", "content": "Organize your results in collections.", "when": { "imageCount": { "gt": 100 } } }
 ]
 ```
 
----
+## Font licenses
 
-## 🔤 字体许可
+`VITE_BUILTIN_FONT_SOURCE` controls whether the bundled fonts load from a public CDN or from [`fonts/`](fonts). Read the full license texts in [`third-party-licenses/`](third-party-licenses) or in **Settings → About → Third-party licenses**.
 
-本项目内置以下两款字体，由 `VITE_BUILTIN_FONT_SOURCE` 决定从公共 CDN 加载还是使用 [`fonts/`](fonts) 目录中的字体文件。完整许可文本位于 [`third-party-licenses/`](third-party-licenses)，也可在应用的 **「设置 → 关于 → 第三方许可」** 中查看。
+| Font | Copyright holder | License | Project and license text |
+|------|------|------|------|
+| HarmonyOS Sans SC | Huawei Device Co., Ltd. | HarmonyOS Sans Fonts License Agreement | [Design resources](https://developer.huawei.com/consumer/cn/design/resource/) · [Upstream license](https://github.com/openharmony/resources/blob/master/LICENSE_Fonts) · [Bundled license](third-party-licenses/HarmonyOS-Sans-LICENSE.txt) |
+| Maple Mono NF CN | The Maple Mono Project Authors | SIL Open Font License 1.1 | [Maple Mono](https://github.com/subframe7536/maple-font) · [Bundled license](third-party-licenses/MapleMono-LICENSE.txt) |
 
-| 字体 | 版权方 | 许可 | 项目地址 | 许可文件 |
-|------|------|------|------|------|
-| HarmonyOS Sans SC | Huawei Device Co., Ltd. | HarmonyOS Sans Fonts License Agreement | [HarmonyOS 设计资源](https://developer.huawei.com/consumer/cn/design/resource/)，[许可证（License）](https://github.com/openharmony/resources/blob/master/LICENSE_Fonts) | [`third-party-licenses/HarmonyOS-Sans-LICENSE.txt`](third-party-licenses/HarmonyOS-Sans-LICENSE.txt) |
-| Maple Mono NF CN | The Maple Mono Project Authors | SIL Open Font License 1.1 | [subframe7536/maple-font](https://github.com/subframe7536/maple-font) | [`third-party-licenses/MapleMono-LICENSE.txt`](third-party-licenses/MapleMono-LICENSE.txt) |
+HarmonyOS Sans SC uses unmodified official TTF files in Regular, Medium, and Bold. Maple Mono NF CN uses the Regular weight from v7.9, converted to WOFF2 under the OFL with its names and glyphs preserved.
 
-- HarmonyOS Sans SC 为官方未经修改的 TTF 文件（Regular、Medium、Bold）。
-- Maple Mono NF CN 取自官方 v7.9 Release 的 Regular 字重，按 OFL 转换为 woff2 格式，未改动字形和名称。
-
-## ⭐ Star History
+## Star history
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/88lin/gpt-image-studio/star-history/assets/my-star-history/star-history-dark.svg">
   <img alt="Star history" src="https://raw.githubusercontent.com/88lin/gpt-image-studio/star-history/assets/my-star-history/star-history-light.svg">
 </picture>
 
----
+## License
 
-## 📄 许可证
-
-本项目基于 [MIT License](LICENSE) 开源。
+GPT Image Studio is distributed under the [MIT License](LICENSE).
