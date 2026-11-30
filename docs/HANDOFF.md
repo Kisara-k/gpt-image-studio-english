@@ -1,7 +1,6 @@
 ---
 updated: 2026-11-27
 branch: codex/english-localization
-commit: e1ebee0
 history: []
 plan: docs/english-localization-plan.md
 ---
